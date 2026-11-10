@@ -74,6 +74,12 @@ android {
             if (hasReleaseSigningConfig) {
                 signingConfig = signingConfigs.getByName("release")
             }
+            // R8 code shrinking/obfuscation and resource shrinking. Flutter
+            // enables these by default; stated explicitly so they cannot be
+            // switched off silently. Dart code is obfuscated separately with
+            // --obfuscate (see tool/build_release.*).
+            isMinifyEnabled = true
+            isShrinkResources = true
         }
     }
 }
