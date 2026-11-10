@@ -130,6 +130,7 @@ All direct dependencies are imported somewhere in `lib/`. `cupertino_icons` isn'
 | B9 | **Same-day ordering is unstable.** Sorting uses only `date`; picker dates are midnight, so same-day entries order arbitrarily. | `transaction_repository_impl.dart:39` | Confirmed |
 | B10 | **Week starts on Monday** (`weekday - 1`). In Egypt the week conventionally starts on Saturday. Product decision — see DECISIONS D-011. | `build_dashboard_summary.dart`, `transaction_formatters.dart` | Suspected (product) |
 | B11 | Release `ErrorWidget.builder` is hard-coded white (ignores dark theme). | `main.dart:28` | Confirmed |
+| B12 | **Daylight-saving errors in date arithmetic** (found in Phase 5). `dayCount` used `difference().inDays`, and ranges/trend points stepped with `Duration(days: n)`. In a month with Egypt's spring-forward change (e.g. April 2026, where midnight on the 24th doesn't exist), the month counted 29 days, the daily average was wrong, and trend points after the change no longer matched day keys (they showed zero). Reproduced by a test that fails on the old code in the Africa/Cairo zone. | `report_filter.dart`, `build_report.dart`, `build_dashboard_summary.dart`, `transaction_filter.dart` | Confirmed, fixed |
 | — | `BuildContext` across async gaps: all handlers check `context.mounted`/`mounted` after awaits. Streams/timers are cancelled in `close()`. Double-submit on the transaction form is prevented by `isSaving`. | — | Verified OK |
 | — | Auth/session, token refresh, network errors, deep links | N/A — no backend, no network, no deep links | N/A |
 

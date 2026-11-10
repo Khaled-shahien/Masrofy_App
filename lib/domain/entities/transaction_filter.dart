@@ -63,7 +63,7 @@ class TransactionFilter extends Equatable {
     }
     if (endDate != null &&
         !transaction.date.isBefore(
-          _day(endDate!).add(const Duration(days: 1)),
+          _nextDay(endDate!),
         )) {
       return false;
     }
@@ -154,3 +154,6 @@ class TransactionFilter extends Equatable {
 DateTime _day(DateTime date) => DateTime(date.year, date.month, date.day);
 
 bool _isBlank(String? value) => value == null || value.trim().isEmpty;
+
+DateTime _nextDay(DateTime date) =>
+    DateTime(date.year, date.month, date.day + 1);

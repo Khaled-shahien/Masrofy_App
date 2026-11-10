@@ -6,16 +6,23 @@ import '../../value_objects/money.dart';
 
 /// Aggregates filtered local transactions into report-ready summaries.
 class BuildReport {
-  const BuildReport({this._now});
+  const BuildReport({this._now, this._firstWeekday});
 
   final DateTime Function()? _now;
+
+  /// Provides the first day of the week for "this week" ranges
+  /// (DECISIONS D-011); Monday when not provided.
+  final int Function()? _firstWeekday;
 
   ReportData call({
     required Iterable<FinancialTransaction> transactions,
     required ReportFilter filter,
   }) {
     final now = _now?.call() ?? DateTime.now();
-    final range = filter.resolveDateRange(now);
+    final range = filter.resolveDateRange(
+      now,
+      firstWeekday: _firstWeekday?.call() ?? DateTime.monday,
+    );
     final currentTransactions = _filterTransactions(
       transactions,
       filter: filter,
@@ -162,7 +169,7 @@ class BuildReport {
     }
 
     return List<TimeSeriesPoint>.generate(range.dayCount, (index) {
-      final day = range.start.add(Duration(days: index));
+      final day = range.dayAt(index);
       final totals =
           totalsByDay[day] ?? (income: Money.zero, expense: Money.zero);
       return TimeSeriesPoint(

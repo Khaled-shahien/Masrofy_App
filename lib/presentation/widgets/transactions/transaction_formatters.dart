@@ -81,14 +81,6 @@ bool isSameMonth(DateTime left, DateTime right) {
   return left.year == right.year && left.month == right.month;
 }
 
-bool isInCurrentWeek(DateTime date, DateTime now) {
-  final today = DateTime(now.year, now.month, now.day);
-  final weekStart = today.subtract(Duration(days: today.weekday - 1));
-  final nextWeek = weekStart.add(const Duration(days: 7));
-  final value = DateTime(date.year, date.month, date.day);
-  return !value.isBefore(weekStart) && value.isBefore(nextWeek);
-}
-
 String _intlLocale(String localeName) {
   return switch (localeName) {
     'en' => 'en_US',

@@ -91,7 +91,7 @@ class DataManagementController {
       title: title,
       dateRangeLabel: rangeLabel(
         report.range.start,
-        report.range.endExclusive.subtract(const Duration(days: 1)),
+        report.range.lastDay,
       ),
       localeName: localeName,
     );

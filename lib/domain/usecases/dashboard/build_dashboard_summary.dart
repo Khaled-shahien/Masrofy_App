@@ -1,21 +1,27 @@
 import '../../entities/dashboard_summary.dart';
 import '../../entities/financial_transaction.dart';
 import '../../entities/transaction_type.dart';
+import '../../value_objects/calendar_week.dart';
 import '../../value_objects/money.dart';
 
 class BuildDashboardSummary {
-  const BuildDashboardSummary({this._now});
+  const BuildDashboardSummary({this._now, this._firstWeekday});
 
   final DateTime Function()? _now;
 
+  /// Provides the first day of the week (DECISIONS D-011); Monday when not
+  /// provided.
+  final int Function()? _firstWeekday;
+
   DashboardSummary call(Iterable<FinancialTransaction> transactions) {
     final now = _now?.call() ?? DateTime.now();
+    final firstWeekday = _firstWeekday?.call() ?? DateTime.monday;
     return DashboardSummary(
       today: _sumFor(transactions, (transaction) {
         return _isSameDay(transaction.date, now);
       }),
       week: _sumFor(transactions, (transaction) {
-        return _isInCurrentWeek(transaction.date, now);
+        return isInWeekOf(transaction.date, now, firstWeekday: firstWeekday);
       }),
       month: _sumFor(transactions, (transaction) {
         return _isSameMonth(transaction.date, now);
@@ -49,12 +55,4 @@ bool _isSameDay(DateTime left, DateTime right) {
 
 bool _isSameMonth(DateTime left, DateTime right) {
   return left.year == right.year && left.month == right.month;
-}
-
-bool _isInCurrentWeek(DateTime date, DateTime now) {
-  final today = DateTime(now.year, now.month, now.day);
-  final weekStart = today.subtract(Duration(days: today.weekday - 1));
-  final nextWeek = weekStart.add(const Duration(days: 7));
-  final value = DateTime(date.year, date.month, date.day);
-  return !value.isBefore(weekStart) && value.isBefore(nextWeek);
 }

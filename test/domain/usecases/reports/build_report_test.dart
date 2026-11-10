@@ -126,6 +126,31 @@ void main() {
     expect(report.summary.comparison.previousExpense, Money.fromMajor(0));
     expect(report.summary.comparison.changePercentage, 100);
   });
+
+  test('trend points stay aligned to days after a daylight-saving change', () {
+    // April 2026 springs forward on the 24th in Egypt. Stepping with
+    // Duration(days: 1) used to drift off midnight and drop later days.
+    final report = BuildReport(now: () => DateTime(2026, 5, 3))(
+      transactions: [
+        _transaction(
+          id: 'late-april',
+          amount: Money.fromMajor(75),
+          type: TransactionType.expense,
+          categoryId: 'food',
+          date: DateTime(2026, 4, 28),
+        ),
+      ],
+      filter: const ReportFilter(periodType: ReportPeriodType.previousMonth),
+    );
+
+    expect(report.timeSeries, hasLength(30));
+    final point = report.timeSeries.singleWhere(
+      (point) => point.expenseAmount.isPositive,
+    );
+    expect(point.date.day, 28);
+    expect(point.expenseAmount, Money.fromMajor(75));
+    expect(report.summary.averageDailyExpense, Money.fromMajor(2.5));
+  });
 }
 
 FinancialTransaction _transaction({

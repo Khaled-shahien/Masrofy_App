@@ -994,7 +994,7 @@ String _formatRange(
   final formatter = DateFormat.yMMMd(localizations.localeName);
   final start = formatter.format(range.start);
   final end = formatter.format(
-    range.endExclusive.subtract(const Duration(days: 1)),
+    range.lastDay,
   );
   return localizations.reportsDateRange(start, end);
 }

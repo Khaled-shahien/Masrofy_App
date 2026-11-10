@@ -42,6 +42,7 @@ import '../domain/usecases/transactions/delete_transaction.dart';
 import '../domain/usecases/transactions/save_transaction.dart';
 import '../domain/usecases/transactions/watch_transactions.dart';
 import '../domain/usecases/wallets/set_wallet_current_balance.dart';
+import '../domain/value_objects/calendar_week.dart';
 import '../presentation/cubits/budgets/budgets_cubit.dart';
 import '../presentation/cubits/categories/categories_cubit.dart';
 import '../presentation/cubits/reports/reports_cubit.dart';
@@ -186,10 +187,16 @@ Future<void> configureDependencies({
   _registerLazySingletonIfAbsent<CalculateBudgetProgress>(
     CalculateBudgetProgress.new,
   );
-  _registerLazySingletonIfAbsent<BuildDashboardSummary>(
-    BuildDashboardSummary.new,
+  // Week boundaries follow the current app language (DECISIONS D-011).
+  int firstWeekday() => firstWeekdayForLanguage(
+    serviceLocator<AppSettingsStore>().localeCode,
   );
-  _registerLazySingletonIfAbsent<BuildReport>(BuildReport.new);
+  _registerLazySingletonIfAbsent<BuildDashboardSummary>(
+    () => BuildDashboardSummary(firstWeekday: firstWeekday),
+  );
+  _registerLazySingletonIfAbsent<BuildReport>(
+    () => BuildReport(firstWeekday: firstWeekday),
+  );
   _registerLazySingletonIfAbsent<DataExportService>(DataExportService.new);
   _registerLazySingletonIfAbsent<BackupFilePicker>(
     PlatformBackupFilePicker.new,

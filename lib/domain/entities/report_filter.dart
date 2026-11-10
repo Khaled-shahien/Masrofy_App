@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../value_objects/calendar_week.dart';
 import 'transaction_type.dart';
 import 'wallet_type.dart';
 
@@ -15,17 +16,26 @@ class ReportDateRange extends Equatable {
   final DateTime start;
   final DateTime endExclusive;
 
+  /// Number of calendar days in the range. Computed on UTC dates so a
+  /// daylight-saving change (a 23- or 25-hour day) cannot shift the count.
   int get dayCount {
-    final days = endExclusive.difference(start).inDays;
+    final days = _utcDay(endExclusive).difference(_utcDay(start)).inDays;
     return days <= 0 ? 1 : days;
   }
 
+  /// Midnight of the [index]-th day of the range (calendar arithmetic).
+  DateTime dayAt(int index) =>
+      DateTime(start.year, start.month, start.day + index);
+
+  /// Midnight of the last day included in the range.
+  DateTime get lastDay =>
+      DateTime(endExclusive.year, endExclusive.month, endExclusive.day - 1);
+
+  /// The same number of days immediately before this range.
   ReportDateRange get previousEquivalent {
-    final duration = endExclusive.difference(start);
-    final previousEnd = start;
     return ReportDateRange(
-      start: previousEnd.subtract(duration),
-      endExclusive: previousEnd,
+      start: DateTime(start.year, start.month, start.day - dayCount),
+      endExclusive: start,
     );
   }
 
@@ -56,14 +66,21 @@ class ReportFilter extends Equatable {
   final WalletType? wallet;
   final TransactionType? transactionType;
 
-  ReportDateRange resolveDateRange(DateTime now) {
+  /// [firstWeekday] is a [DateTime.monday]..[DateTime.sunday] constant.
+  ReportDateRange resolveDateRange(
+    DateTime now, {
+    int firstWeekday = DateTime.monday,
+  }) {
     final today = DateTime(now.year, now.month, now.day);
     return switch (periodType) {
       ReportPeriodType.today => ReportDateRange(
         start: today,
-        endExclusive: today.add(const Duration(days: 1)),
+        endExclusive: _nextDay(today),
       ),
-      ReportPeriodType.thisWeek => _weekRange(today),
+      ReportPeriodType.thisWeek => ReportDateRange(
+        start: startOfWeek(today, firstWeekday: firstWeekday),
+        endExclusive: startOfNextWeek(today, firstWeekday: firstWeekday),
+      ),
       ReportPeriodType.thisMonth => _monthRange(today.year, today.month),
       ReportPeriodType.previousMonth =>
         today.month == 1
@@ -108,13 +125,11 @@ class ReportFilter extends Equatable {
   ];
 }
 
-ReportDateRange _weekRange(DateTime today) {
-  final start = today.subtract(Duration(days: today.weekday - 1));
-  return ReportDateRange(
-    start: start,
-    endExclusive: start.add(const Duration(days: 7)),
-  );
-}
+DateTime _utcDay(DateTime date) =>
+    DateTime.utc(date.year, date.month, date.day);
+
+DateTime _nextDay(DateTime date) =>
+    DateTime(date.year, date.month, date.day + 1);
 
 ReportDateRange _monthRange(int year, int month) {
   return ReportDateRange(
@@ -139,6 +154,6 @@ ReportDateRange _customRange(
   final inclusiveEnd = startValue.isAfter(endValue) ? startValue : endValue;
   return ReportDateRange(
     start: start,
-    endExclusive: inclusiveEnd.add(const Duration(days: 1)),
+    endExclusive: _nextDay(inclusiveEnd),
   );
 }
