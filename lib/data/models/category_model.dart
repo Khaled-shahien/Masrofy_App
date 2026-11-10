@@ -8,7 +8,10 @@ part 'category_model.freezed.dart';
 part 'category_model.g.dart';
 
 /// Serializable representation of a transaction category.
-@freezed
+///
+/// JSON generation is requested explicitly because [CategoryModel.fromJson]
+/// wraps the generated decoder with legacy normalization and validation.
+@Freezed(fromJson: true, toJson: true)
 abstract class CategoryModel with _$CategoryModel {
   /// Creates a serializable category record.
   const factory CategoryModel({
