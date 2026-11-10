@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:hive_ce/hive.dart';
 
 import '../../models/budget_model.dart';
+import '../decode_cache.dart';
 
 abstract interface class BudgetLocalDataSource {
   Stream<List<BudgetModel>> watchBudgets();
@@ -19,13 +20,14 @@ abstract interface class BudgetLocalDataSource {
 
 /// Persists budget JSON in the versioned local Hive budget box.
 class HiveBudgetLocalDataSource implements BudgetLocalDataSource {
-  const HiveBudgetLocalDataSource(this._box);
+  HiveBudgetLocalDataSource(this._box);
 
   final Box<String> _box;
+  late final _cache = DecodeCache<BudgetModel>(BudgetModel.fromJson);
 
   @override
   Future<List<BudgetModel>> getBudgets() async {
-    return _box.values.map(_decode).toList(growable: false);
+    return List<BudgetModel>.unmodifiable(_cache.decodeAll(_box.toMap()));
   }
 
   @override
@@ -51,14 +53,6 @@ class HiveBudgetLocalDataSource implements BudgetLocalDataSource {
     changes: _box.watch(),
     load: getBudgets,
   );
-
-  BudgetModel _decode(String value) {
-    final decoded = jsonDecode(value);
-    return switch (decoded) {
-      final Map<String, dynamic> json => BudgetModel.fromJson(json),
-      _ => throw const FormatException('Stored budget must be a JSON map.'),
-    };
-  }
 }
 
 /// Provides deterministic budget persistence for tests and local previews.

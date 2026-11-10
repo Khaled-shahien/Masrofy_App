@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:hive_ce/hive.dart';
 
 import '../../models/category_model.dart';
+import '../decode_cache.dart';
 
 /// Stores and observes serialized category records on the current device.
 abstract interface class CategoryLocalDataSource {
@@ -26,13 +27,14 @@ abstract interface class CategoryLocalDataSource {
 /// Persists category JSON in a versioned Hive string box.
 class HiveCategoryLocalDataSource implements CategoryLocalDataSource {
   /// Creates a Hive-backed category data source.
-  const HiveCategoryLocalDataSource(this._box);
+  HiveCategoryLocalDataSource(this._box);
 
   final Box<String> _box;
+  late final _cache = DecodeCache<CategoryModel>(CategoryModel.fromJson);
 
   @override
   Future<List<CategoryModel>> getCategories() async {
-    return _box.values.map(_decode).toList(growable: false);
+    return List<CategoryModel>.unmodifiable(_cache.decodeAll(_box.toMap()));
   }
 
   @override
@@ -60,14 +62,6 @@ class HiveCategoryLocalDataSource implements CategoryLocalDataSource {
     changes: _box.watch(),
     load: getCategories,
   );
-
-  CategoryModel _decode(String value) {
-    final decoded = jsonDecode(value);
-    return switch (decoded) {
-      final Map<String, dynamic> json => CategoryModel.fromJson(json),
-      _ => throw const FormatException('Stored category must be a JSON map.'),
-    };
-  }
 }
 
 /// Provides deterministic category persistence for tests and local previews.

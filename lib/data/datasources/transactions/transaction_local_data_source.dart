@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:hive_ce/hive.dart';
 
 import '../../models/financial_transaction_model.dart';
+import '../decode_cache.dart';
 
 abstract interface class TransactionLocalDataSource {
   Stream<List<FinancialTransactionModel>> watchTransactions();
@@ -20,13 +21,18 @@ abstract interface class TransactionLocalDataSource {
 }
 
 class HiveTransactionLocalDataSource implements TransactionLocalDataSource {
-  const HiveTransactionLocalDataSource(this._box);
+  HiveTransactionLocalDataSource(this._box);
 
   final Box<String> _box;
+  late final _cache = DecodeCache<FinancialTransactionModel>(
+    FinancialTransactionModel.fromJson,
+  );
 
   @override
   Future<List<FinancialTransactionModel>> getTransactions() async {
-    return _box.values.map(_decode).toList(growable: false);
+    return List<FinancialTransactionModel>.unmodifiable(
+      _cache.decodeAll(_box.toMap()),
+    );
   }
 
   @override
@@ -53,18 +59,6 @@ class HiveTransactionLocalDataSource implements TransactionLocalDataSource {
   @override
   Stream<List<FinancialTransactionModel>> watchTransactions() =>
       _watchSnapshots(changes: _box.watch(), load: getTransactions);
-
-  FinancialTransactionModel _decode(String value) {
-    final decoded = jsonDecode(value);
-    return switch (decoded) {
-      final Map<String, dynamic> json => FinancialTransactionModel.fromJson(
-        json,
-      ),
-      _ => throw const FormatException(
-        'Stored transaction must be a JSON map.',
-      ),
-    };
-  }
 }
 
 class InMemoryTransactionLocalDataSource implements TransactionLocalDataSource {
