@@ -51,73 +51,96 @@ class TransactionListTile extends StatelessWidget {
     return Semantics(
       button: onTap != null,
       label: '$categoryName, $amountText',
-      child: ListTile(
+      // A custom row instead of ListTile: ListTile rejects trailing content
+      // wider than its slot, which long amounts hit at large text sizes.
+      child: InkWell(
         onTap: onTap,
-        minVerticalPadding: AppSpacing.sm,
-        contentPadding: const EdgeInsetsDirectional.only(
-          start: AppSpacing.xs,
-          end: AppSpacing.xxs,
-        ),
-        leading: DecoratedBox(
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.14),
-            borderRadius: AppRadii.card,
+        borderRadius: AppRadii.card,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(
+            start: AppSpacing.xs,
+            end: AppSpacing.xxs,
+            top: AppSpacing.sm,
+            bottom: AppSpacing.sm,
           ),
-          child: SizedBox.square(
-            dimension: 46,
-            child: Icon(
-              category == null
-                  ? Icons.category_outlined
-                  : categoryIconFor(category.iconKey),
-              color: color,
-            ),
-          ),
-        ),
-        title: Text(
-          categoryName,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: AppSpacing.xxs),
-          child: Text(
-            _transactionSubtitle(transaction, localizations),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  amountText,
-                  textDirection: TextDirection.ltr,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: amountColor,
-                    fontWeight: FontWeight.w800,
-                  ),
+          child: Row(
+            children: [
+              _leading(category, color),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      categoryName,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.xxs),
+                      child: Text(
+                        _transactionSubtitle(transaction, localizations),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: AppSpacing.xxs),
-                _TransactionTypeBadge(
-                  type: transaction.type,
-                  color: amountColor,
-                ),
-              ],
-            ),
-            if (onDelete != null) ...[
-              const SizedBox(width: AppSpacing.xxs),
-              IconButton(
-                tooltip: localizations.transactionDeleteTooltip,
-                onPressed: () => _confirmDelete(context),
-                icon: const Icon(Icons.delete_outline),
               ),
+              const SizedBox(width: AppSpacing.xs),
+              Flexible(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      amountText,
+                      textDirection: TextDirection.ltr,
+                      textAlign: TextAlign.end,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: amountColor,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xxs),
+                    _TransactionTypeBadge(
+                      type: transaction.type,
+                      color: amountColor,
+                    ),
+                  ],
+                ),
+              ),
+              if (onDelete != null)
+                IconButton(
+                  tooltip: localizations.transactionDeleteTooltip,
+                  onPressed: () => _confirmDelete(context),
+                  icon: const Icon(Icons.delete_outline),
+                ),
             ],
-          ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _leading(Category? category, Color color) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.14),
+        borderRadius: AppRadii.card,
+      ),
+      child: SizedBox.square(
+        dimension: 46,
+        child: Icon(
+          category == null
+              ? Icons.category_outlined
+              : categoryIconFor(category.iconKey),
+          color: color,
         ),
       ),
     );
@@ -179,11 +202,13 @@ class _TransactionTypeBadge extends StatelessWidget {
           children: [
             Icon(icon, size: 12, color: color),
             const SizedBox(width: AppSpacing.xxs),
-            Text(
-              label,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: color,
-                fontWeight: FontWeight.w800,
+            Flexible(
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: color,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
           ],

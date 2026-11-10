@@ -7,8 +7,10 @@ class AppTheme {
   const AppTheme._();
 
   static const _seedColor = Color(0xFF006D77);
-  static const _incomeColor = Color(0xFF2A9D8F);
-  static const _expenseColor = Color(0xFFE76F51);
+  // Used for amount text, so they must meet WCAG AA (4.5:1) on every light
+  // surface: 5.3-6.6:1 and 4.8-6.0:1 respectively (AUDIT a11y pass).
+  static const _incomeColor = Color(0xFF00695C);
+  static const _expenseColor = Color(0xFFB23A1C);
   static const _savingsColor = Color(0xFF52796F);
   static const _warningColor = Color(0xFFE9C46A);
   static const _successColor = Color(0xFF2E7D32);

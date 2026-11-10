@@ -26,7 +26,6 @@ class MainShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final width = MediaQuery.sizeOf(context).width;
 
     // Delete runs from list actions without a form to show errors on.
     return BlocListener<TransactionsCubit, TransactionsState>(
@@ -36,7 +35,12 @@ class MainShell extends StatelessWidget {
       listener: (context, state) => ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.transactionDeleteFailed)),
       ),
-      child: _buildScaffold(context, l10n, width),
+      // Adapt to the space actually available (split screen, foldables,
+      // desktop windows), not to the device size.
+      child: LayoutBuilder(
+        builder: (context, constraints) =>
+            _buildScaffold(context, l10n, constraints.maxWidth),
+      ),
     );
   }
 
@@ -51,24 +55,19 @@ class MainShell extends StatelessWidget {
         title: Text(l10n.appName),
         actions: const [_PrivacyRevealButton()],
       ),
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          if (!showNavigationRail) {
-            return navigationShell;
-          }
-          return Row(
-            children: [
-              _AdaptiveNavigationRail(
-                selectedIndex: navigationShell.currentIndex,
-                onDestinationSelected: _goBranch,
-                extended: constraints.maxWidth >= AppBreakpoints.desktop,
-              ),
-              const VerticalDivider(width: 1),
-              Expanded(child: navigationShell),
-            ],
-          );
-        },
-      ),
+      body: showNavigationRail
+          ? Row(
+              children: [
+                _AdaptiveNavigationRail(
+                  selectedIndex: navigationShell.currentIndex,
+                  onDestinationSelected: _goBranch,
+                  extended: width >= AppBreakpoints.desktop,
+                ),
+                const VerticalDivider(width: 1),
+                Expanded(child: navigationShell),
+              ],
+            )
+          : navigationShell,
       floatingActionButton: _AddTransactionFab(extended: width >= 390),
       bottomNavigationBar: showNavigationRail
           ? null

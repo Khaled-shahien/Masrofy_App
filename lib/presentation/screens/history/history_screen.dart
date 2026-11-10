@@ -250,12 +250,17 @@ class _TransactionFiltersState extends State<_TransactionFilters> {
             ExpansionTile(
               tilePadding: EdgeInsets.zero,
               title: Text(l10n.transactionFiltersTitle),
-              trailing: TextButton.icon(
-                onPressed: context.read<TransactionsCubit>().clearFilters,
-                icon: const Icon(Icons.filter_alt_off_outlined),
-                label: Text(l10n.transactionClearFilters),
-              ),
               children: [
+                // Lives inside the panel: as the tile's trailing widget it
+                // replaced the expand arrow and overflowed at large text.
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: TextButton.icon(
+                    onPressed: context.read<TransactionsCubit>().clearFilters,
+                    icon: const Icon(Icons.filter_alt_off_outlined),
+                    label: Text(l10n.transactionClearFilters),
+                  ),
+                ),
                 LayoutBuilder(
                   builder: (context, constraints) {
                     final wide = constraints.maxWidth >= AppBreakpoints.desktop;

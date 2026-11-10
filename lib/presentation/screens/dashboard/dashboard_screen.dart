@@ -334,9 +334,7 @@ class _DashboardHeroCard extends StatelessWidget {
                       Text(
                         dateLabel,
                         style: textTheme.bodyMedium?.copyWith(
-                          color: colorScheme.onPrimaryContainer.withValues(
-                            alpha: 0.78,
-                          ),
+                          color: colorScheme.onPrimaryContainer,
                         ),
                       ),
                     ],

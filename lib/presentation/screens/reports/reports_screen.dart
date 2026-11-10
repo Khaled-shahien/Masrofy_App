@@ -309,13 +309,16 @@ class _ReportFilters extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
+            // Wrap, not Row: at large text sizes the button moves to its
+            // own line instead of overflowing.
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppSpacing.xs,
               children: [
-                Expanded(
-                  child: Text(
-                    localizations.reportsFiltersTitle,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
+                Text(
+                  localizations.reportsFiltersTitle,
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
                 TextButton.icon(
                   onPressed: context.read<ReportsCubit>().clearFilters,

@@ -39,11 +39,15 @@ class LoadingSkeleton extends StatelessWidget {
                 padding: const EdgeInsets.all(AppSpacing.md),
                 child: Row(
                   children: [
-                    _SkeletonBlock(
-                      width: 48,
-                      height: 48,
-                      color: highlightColor,
-                      radius: AppRadii.pill,
+                    // Flexible so the placeholder never overflows, even in
+                    // very narrow layouts or at large text scales.
+                    Flexible(
+                      child: _SkeletonBlock(
+                        width: 48,
+                        height: 48,
+                        color: highlightColor,
+                        radius: AppRadii.pill,
+                      ),
                     ),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
@@ -56,10 +60,14 @@ class LoadingSkeleton extends StatelessWidget {
                             color: highlightColor,
                           ),
                           const SizedBox(height: AppSpacing.xs),
-                          _SkeletonBlock(
-                            width: 140,
-                            height: 12,
-                            color: highlightColor,
+                          FractionallySizedBox(
+                            widthFactor: 0.55,
+                            alignment: AlignmentDirectional.centerStart,
+                            child: _SkeletonBlock(
+                              width: double.infinity,
+                              height: 12,
+                              color: highlightColor,
+                            ),
                           ),
                         ],
                       ),
