@@ -10,6 +10,7 @@ import '../l10n/generated/app_localizations.dart';
 import '../presentation/cubits/security/app_lock_cubit.dart';
 import '../presentation/cubits/settings/app_settings_cubit.dart';
 import '../presentation/cubits/transactions/transactions_cubit.dart';
+import '../presentation/data_management/data_management_controller.dart';
 import '../presentation/screens/onboarding/onboarding_screen.dart';
 import '../presentation/security/app_lock_gate.dart';
 
@@ -20,6 +21,13 @@ class MasrofyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final router = serviceLocator<GoRouter>();
 
+    return RepositoryProvider.value(
+      value: serviceLocator<DataManagementController>(),
+      child: _buildBlocProviders(router),
+    );
+  }
+
+  Widget _buildBlocProviders(GoRouter router) {
     return MultiBlocProvider(
       providers: [
         BlocProvider.value(value: serviceLocator<AppSettingsCubit>()),

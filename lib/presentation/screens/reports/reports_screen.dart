@@ -6,8 +6,6 @@ import 'package:intl/intl.dart';
 import '../../../core/diagnostics/app_logger.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../core/theme/masrofy_theme_extension.dart';
-import '../../../data/export/data_export_service.dart';
-import '../../../di/service_locator.dart';
 import '../../../domain/entities/category.dart';
 import '../../../domain/entities/report_filter.dart';
 import '../../../domain/entities/report_summary.dart';
@@ -17,6 +15,7 @@ import '../../../domain/value_objects/money.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../cubits/reports/reports_cubit.dart';
 import '../../cubits/reports/reports_state.dart';
+import '../../data_management/data_management_controller.dart';
 import '../../widgets/categories/category_localization.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/loading_skeleton.dart';
@@ -248,11 +247,11 @@ class _ReportHero extends StatelessWidget {
     String rangeLabel,
   ) async {
     final localizations = AppLocalizations.of(context);
-    final service = serviceLocator<DataExportService>();
+    final service = context.read<DataManagementController>();
     try {
       switch (action) {
         case _ReportExportAction.excel:
-          final file = service.buildTransactionsExcel(
+          final file = service.buildExcelFrom(
             transactions: report.transactions,
             categoriesById: categoriesById,
             localeName: localizations.localeName,
@@ -267,7 +266,7 @@ class _ReportHero extends StatelessWidget {
             ),
           );
         case _ReportExportAction.pdf:
-          final file = await service.buildReportPdf(
+          final file = await service.buildPdfFrom(
             report: report,
             categoriesById: categoriesById,
             title: localizations.reportsTitle,

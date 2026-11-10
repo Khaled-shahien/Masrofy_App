@@ -49,6 +49,7 @@ import '../presentation/cubits/security/app_lock_cubit.dart';
 import '../presentation/cubits/settings/app_settings_cubit.dart';
 import '../presentation/cubits/transactions/transactions_cubit.dart';
 import '../presentation/cubits/wallets/wallet_balances_cubit.dart';
+import '../presentation/data_management/data_management_controller.dart';
 import '../routing/app_router.dart';
 
 /// Shared application dependency container.
@@ -201,6 +202,16 @@ Future<void> configureDependencies({
       walletBalanceDataSource: serviceLocator<WalletBalanceLocalDataSource>(),
       settingsStore: serviceLocator<AppSettingsStore>(),
       resetCategories: defaultCategories.map(CategoryModel.fromDomain),
+    ),
+  );
+  _registerLazySingletonIfAbsent<DataManagementController>(
+    () => DataManagementController(
+      backupRestoreService: serviceLocator<BackupRestoreService>(),
+      exportService: serviceLocator<DataExportService>(),
+      backupFilePicker: serviceLocator<BackupFilePicker>(),
+      transactionRepository: serviceLocator<TransactionRepository>(),
+      categoryRepository: serviceLocator<CategoryRepository>(),
+      buildReport: serviceLocator<BuildReport>(),
     ),
   );
   _registerFactoryIfAbsent<CategoriesCubit>(

@@ -1,33 +1,24 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' as intl;
 
-import '../../../core/app_info.dart';
 import '../../../core/branding/brand_assets.dart';
 import '../../../core/diagnostics/app_logger.dart';
-import '../../../core/export/export_file_namer.dart';
 import '../../../core/security/app_lock_service.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../core/theme/masrofy_theme_extension.dart';
 import '../../../data/backup/backup_file_picker.dart';
 import '../../../data/backup/backup_restore_service.dart';
-import '../../../data/export/data_export_service.dart';
-import '../../../di/service_locator.dart';
 import '../../../domain/entities/exported_file.dart';
-import '../../../domain/entities/report_filter.dart';
-import '../../../domain/repositories/category_repository.dart';
-import '../../../domain/repositories/transaction_repository.dart';
-import '../../../domain/usecases/reports/build_report.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../cubits/security/app_lock_cubit.dart';
 import '../../cubits/security/app_lock_state.dart';
 import '../../cubits/settings/app_settings_cubit.dart';
+import '../../data_management/data_management_controller.dart';
 import '../../security/pin_input.dart';
 import '../../widgets/blocking_progress.dart';
 
@@ -403,7 +394,7 @@ class SettingsScreen extends StatelessWidget {
     }
     await _saveExport(
       context,
-      build: () => serviceLocator<BackupRestoreService>().buildBackupFile(),
+      build: context.read<DataManagementController>().buildBackup,
     );
   }
 
@@ -414,13 +405,14 @@ class SettingsScreen extends StatelessWidget {
     required Future<ExportedFile> Function() build,
   }) async {
     final l10n = AppLocalizations.of(context);
+    final controller = context.read<DataManagementController>();
     try {
       final file = await runWithBlockingProgress(
         context,
         label: l10n.commonPleaseWait,
         task: build,
       );
-      final location = await serviceLocator<DataExportService>().save(file);
+      final location = await controller.save(file);
       if (location == null || !context.mounted) {
         return;
       }
@@ -435,9 +427,10 @@ class SettingsScreen extends StatelessWidget {
 
   Future<void> _importBackup(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
+    final controller = context.read<DataManagementController>();
     PickedBackupFile? pickedFile;
     try {
-      pickedFile = await serviceLocator<BackupFilePicker>().pickBackupFile();
+      pickedFile = await controller.pickBackup();
     } on BackupFilePickerException {
       if (context.mounted) {
         _showSnackBar(context, l10n.backupImportInvalidFile);
@@ -478,10 +471,7 @@ class SettingsScreen extends StatelessWidget {
       await runWithBlockingProgress(
         context,
         label: l10n.commonPleaseWait,
-        task: () => serviceLocator<BackupRestoreService>().restoreBackupBytes(
-          bytes,
-          mode: mode,
-        ),
+        task: () => controller.restore(bytes, mode: mode),
       );
       if (!context.mounted) {
         return;
@@ -498,52 +488,32 @@ class SettingsScreen extends StatelessWidget {
 
   Future<void> _exportAllTransactions(BuildContext context) async {
     final localeName = Localizations.localeOf(context).toLanguageTag();
+    final controller = context.read<DataManagementController>();
     await _saveExport(
       context,
-      build: () async {
-        final transactions = await serviceLocator<TransactionRepository>()
-            .getTransactions();
-        final categories = await serviceLocator<CategoryRepository>()
-            .getCategories(includeHidden: true);
-        return serviceLocator<DataExportService>().buildTransactionsExcel(
-          transactions: transactions,
-          categoriesById: {
-            for (final category in categories) category.id: category,
-          },
-          localeName: localeName,
-        );
-      },
+      build: () => controller.buildTransactionsExcel(localeName: localeName),
     );
   }
 
   Future<void> _exportCurrentMonthReport(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
     final localeName = Localizations.localeOf(context).toLanguageTag();
+    final controller = context.read<DataManagementController>();
+    final dateFormat = intl.DateFormat.yMMMd(localeName);
     try {
-      final transactions = await serviceLocator<TransactionRepository>()
-          .getTransactions();
-      final categories = await serviceLocator<CategoryRepository>()
-          .getCategories(includeHidden: true);
-      final report = serviceLocator<BuildReport>()(
-        transactions: transactions,
-        filter: const ReportFilter(),
-      );
-      final dateFormat = intl.DateFormat.yMMMd(localeName);
-      final file = await serviceLocator<DataExportService>().buildReportPdf(
-        report: report,
-        categoriesById: {
-          for (final category in categories) category.id: category,
-        },
-        title: l10n.reportsTitle,
-        dateRangeLabel: l10n.reportsDateRange(
-          dateFormat.format(report.range.start),
-          dateFormat.format(
-            report.range.endExclusive.subtract(const Duration(days: 1)),
+      final file = await runWithBlockingProgress(
+        context,
+        label: l10n.commonPleaseWait,
+        task: () => controller.buildMonthReportPdf(
+          title: l10n.reportsTitle,
+          rangeLabel: (start, end) => l10n.reportsDateRange(
+            dateFormat.format(start),
+            dateFormat.format(end),
           ),
+          localeName: localeName,
         ),
-        localeName: localeName,
       );
-      await serviceLocator<DataExportService>().sharePdf(file);
+      await controller.sharePdf(file);
     } on Object catch (error, stackTrace) {
       AppLogger.instance.error('settings', error, stackTrace: stackTrace);
       if (context.mounted) {
@@ -553,23 +523,16 @@ class SettingsScreen extends StatelessWidget {
   }
 
   Future<void> _exportDiagnostics(BuildContext context) async {
+    final controller = context.read<DataManagementController>();
     await _saveExport(
       context,
-      build: () async {
-        final text = AppLogger.instance.exportAsText(
-          appVersion: AppInfo.version,
-        );
-        return ExportedFile(
-          fileName: const ExportFileNamer().diagnosticsText(),
-          mimeType: 'text/plain',
-          bytes: Uint8List.fromList(utf8.encode(text)),
-        );
-      },
+      build: () async => controller.buildDiagnostics(),
     );
   }
 
   Future<void> _deleteAllLocalData(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
+    final controller = context.read<DataManagementController>();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => _DangerConfirmDialog(
@@ -588,7 +551,7 @@ class SettingsScreen extends StatelessWidget {
       await runWithBlockingProgress(
         context,
         label: l10n.commonPleaseWait,
-        task: () => serviceLocator<BackupRestoreService>().deleteAllLocalData(),
+        task: controller.deleteAllLocalData,
       );
       if (!context.mounted) {
         return;

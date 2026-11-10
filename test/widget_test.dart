@@ -96,7 +96,7 @@ void main() {
       id: 'tx-edit',
       type: TransactionType.expense,
       amount: const Money.minor(1250),
-      categoryId: 'expense_food',
+      categoryId: 'expense_food_drink',
       date: DateTime(2019, 3, 4),
       createdAt: DateTime(2019, 3, 4),
       updatedAt: DateTime(2019, 3, 4),
