@@ -6,6 +6,7 @@ import '../../../core/theme/masrofy_theme_extension.dart';
 import '../../../di/service_locator.dart';
 import '../../../domain/entities/dashboard_summary.dart';
 import '../../../domain/usecases/dashboard/build_dashboard_summary.dart';
+import '../../../domain/value_objects/money.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../cubits/transactions/transactions_cubit.dart';
 import '../../cubits/transactions/transactions_state.dart';
@@ -15,7 +16,6 @@ import '../../widgets/privacy/financial_privacy.dart';
 import '../../widgets/transactions/add_transaction_sheet.dart';
 import '../../widgets/transactions/transaction_formatters.dart';
 import '../../widgets/transactions/transaction_list_tile.dart';
-import '../../../domain/value_objects/money.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});

@@ -6,10 +6,10 @@ import '../../../data/models/budget_model.dart';
 import '../../../data/models/category_model.dart';
 import '../../../data/models/financial_transaction_model.dart';
 import '../../../data/models/wallet_balance_model.dart';
+import '../storage_key_store.dart';
 import '../storage_quarantine_store.dart';
 import '../storage_schema.dart';
 import 'storage_migration_result.dart';
-import '../storage_key_store.dart';
 
 /// Runs ordered, retryable storage migrations for the app's local boxes.
 class StorageMigrationManager {
@@ -174,22 +174,22 @@ class StorageMigrationManager {
     quarantinedCount += await _scanBox(
       boxName: StorageSchema.categoriesBoxName,
       box: currentBoxes[StorageSchema.categoriesBoxName]!,
-      parser: (json) => CategoryModel.fromJson(json),
+      parser: CategoryModel.fromJson,
     );
     quarantinedCount += await _scanBox(
       boxName: StorageSchema.transactionsBoxName,
       box: currentBoxes[StorageSchema.transactionsBoxName]!,
-      parser: (json) => FinancialTransactionModel.fromJson(json),
+      parser: FinancialTransactionModel.fromJson,
     );
     quarantinedCount += await _scanBox(
       boxName: StorageSchema.walletBalancesBoxName,
       box: currentBoxes[StorageSchema.walletBalancesBoxName]!,
-      parser: (json) => WalletBalanceModel.fromJson(json),
+      parser: WalletBalanceModel.fromJson,
     );
     quarantinedCount += await _scanBox(
       boxName: StorageSchema.budgetsBoxName,
       box: currentBoxes[StorageSchema.budgetsBoxName]!,
-      parser: (json) => BudgetModel.fromJson(json),
+      parser: BudgetModel.fromJson,
     );
     return quarantinedCount;
   }

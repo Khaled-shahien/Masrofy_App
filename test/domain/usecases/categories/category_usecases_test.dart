@@ -29,7 +29,6 @@ void main() {
       () async {
         const custom = CategoryModel(
           id: 'custom_gifts',
-          type: TransactionType.expense,
           name: 'Gifts',
           iconKey: 'cardGiftcard',
           colorValue: 0xFF101010,

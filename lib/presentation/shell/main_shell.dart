@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -149,14 +151,16 @@ class _AddTransactionFabState extends State<_AddTransactionFab> {
 
   void _openAddTransaction(BuildContext context) {
     final transactionsCubit = context.read<TransactionsCubit>();
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (context) => BlocProvider.value(
-        value: transactionsCubit,
-        child: const AddTransactionSheet(),
+    unawaited(
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        showDragHandle: true,
+        builder: (context) => BlocProvider.value(
+          value: transactionsCubit,
+          child: const AddTransactionSheet(),
+        ),
       ),
     );
   }

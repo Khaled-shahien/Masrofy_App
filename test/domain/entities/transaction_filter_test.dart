@@ -62,7 +62,7 @@ void main() {
       type: TransactionType.expense,
       categoryId: 'food',
       wallet: WalletType.cash,
-      startDate: DateTime(2026, 7, 1),
+      startDate: DateTime(2026, 7),
       endDate: DateTime(2026, 7, 31),
       minAmount: Money.fromMajor(100),
       maxAmount: Money.fromMajor(200),

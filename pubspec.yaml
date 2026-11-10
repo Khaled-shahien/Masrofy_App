@@ -32,6 +32,9 @@ dependencies:
   flutter:
     sdk: flutter
 
+  # Not referenced directly, but framework widgets compile CupertinoIcons
+  # glyphs into the app; without the font they would render as boxes.
+  cupertino_icons: ^1.0.8
   flutter_localizations:
     sdk: flutter
   intl: any

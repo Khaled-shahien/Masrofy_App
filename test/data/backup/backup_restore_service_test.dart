@@ -33,12 +33,12 @@ void main() {
     expect(backup['backupFormatVersion'], 2);
     expect(backup['schemaVersion'], 4);
     expect(backup['createdAt'], '2026-07-12T09:05:00.000');
-    expect(backup['data']['transactions'], hasLength(1));
-    expect(backup['data']['categories'], hasLength(1));
-    expect(backup['data']['budgets'], hasLength(1));
-    expect(backup['data']['walletBalances'], hasLength(1));
+    expect(_data(backup)['transactions'], hasLength(1));
+    expect(_data(backup)['categories'], hasLength(1));
+    expect(_data(backup)['budgets'], hasLength(1));
+    expect(_data(backup)['walletBalances'], hasLength(1));
     expect(
-      backup['data']['settings'],
+      _data(backup)['settings'],
       {
         'localeCode': 'en',
         'themeMode': 'dark',
@@ -137,7 +137,8 @@ void main() {
     ]);
     final target = _service(transactions: targetTransactions);
     final backup = _decode((await _service().buildBackupFile()).bytes);
-    backup['data']['transactions'].add(backup['data']['transactions'].first);
+    final records = _data(backup)['transactions'] as List<dynamic>;
+    records.add(records.first);
 
     await expectLater(
       target.restoreBackupBytes(
@@ -245,7 +246,8 @@ void main() {
     ]);
     final service = _service(transactions: targetTransactions);
     final backup = _decode((await _service().buildBackupFile()).bytes);
-    backup['data']['budgets'].first.remove('createdAt');
+    ((_data(backup)['budgets'] as List<dynamic>).first as Map<String, dynamic>)
+        .remove('createdAt');
 
     await expectLater(
       service.restoreBackupBytes(_encode(backup), mode: BackupImportMode.merge),
@@ -424,7 +426,7 @@ WalletBalanceModel _wallet(
   return WalletBalanceModel(
     walletType: walletType,
     baseBalance: baseBalance,
-    updatedAt: DateTime(2026, 7, 1),
+    updatedAt: DateTime(2026, 7),
   );
 }
 
@@ -473,3 +475,6 @@ class _FailingWalletBalanceLocalDataSource
     return _inner.watchWalletBalances();
   }
 }
+
+Map<String, dynamic> _data(Map<String, dynamic> backup) =>
+    backup['data'] as Map<String, dynamic>;

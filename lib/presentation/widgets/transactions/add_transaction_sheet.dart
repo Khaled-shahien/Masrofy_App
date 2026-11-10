@@ -408,7 +408,7 @@ class _WalletChoiceGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
-    final wallets = WalletType.values;
+    const wallets = WalletType.values;
 
     return InputDecorator(
       decoration: InputDecoration(

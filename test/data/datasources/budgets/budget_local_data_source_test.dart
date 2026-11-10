@@ -33,8 +33,8 @@ void main() {
       amount: Money.fromMajor(1000),
       month: 7,
       year: 2026,
-      createdAt: DateTime(2026, 7, 1),
-      updatedAt: DateTime(2026, 7, 1),
+      createdAt: DateTime(2026, 7),
+      updatedAt: DateTime(2026, 7),
     );
 
     await dataSource.saveBudget(model);
@@ -59,8 +59,8 @@ void main() {
       amount: Money.fromMajor(1000),
       month: 7,
       year: 2026,
-      createdAt: DateTime(2026, 7, 1),
-      updatedAt: DateTime(2026, 7, 1),
+      createdAt: DateTime(2026, 7),
+      updatedAt: DateTime(2026, 7),
     );
 
     await dataSource.saveBudget(model);

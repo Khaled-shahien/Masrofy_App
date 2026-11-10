@@ -73,7 +73,7 @@ void main() {
       return service.verifyPin('0000', now: now);
     }
 
-    final expected = AppLockService.lockoutSchedule;
+    const expected = AppLockService.lockoutSchedule;
     for (var round = 0; round < 5; round++) {
       final result = await failTwice();
       final duration = expected[round.clamp(0, expected.length - 1)];

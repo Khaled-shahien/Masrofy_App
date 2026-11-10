@@ -87,7 +87,6 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
         themeMode: _store.themeMode,
         hideFinancialAmounts: _store.hideFinancialAmounts,
         onboardingCompleted: _store.onboardingCompleted,
-        revealFinancialAmounts: false,
       ),
     );
   }

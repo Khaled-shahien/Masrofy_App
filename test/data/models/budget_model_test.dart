@@ -13,7 +13,7 @@ void main() {
         amount: Money.fromMajor(1200),
         period: const BudgetPeriod(year: 2026, month: 7),
         note: 'Groceries',
-        createdAt: DateTime(2026, 7, 1),
+        createdAt: DateTime(2026, 7),
         updatedAt: DateTime(2026, 7, 2),
       ),
     );

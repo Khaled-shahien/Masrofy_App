@@ -5,9 +5,9 @@ import 'package:masrofy/domain/entities/category.dart';
 import 'package:masrofy/domain/entities/financial_transaction.dart';
 import 'package:masrofy/domain/entities/transaction_type.dart';
 import 'package:masrofy/domain/entities/wallet_type.dart';
+import 'package:masrofy/domain/value_objects/money.dart';
 import 'package:masrofy/l10n/generated/app_localizations.dart';
 import 'package:masrofy/presentation/widgets/transactions/transaction_list_tile.dart';
-import 'package:masrofy/domain/value_objects/money.dart';
 
 void main() {
   testWidgets('confirms before deleting a transaction', (tester) async {

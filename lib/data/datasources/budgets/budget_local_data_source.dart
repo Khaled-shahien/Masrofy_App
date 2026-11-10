@@ -55,7 +55,7 @@ class HiveBudgetLocalDataSource implements BudgetLocalDataSource {
   BudgetModel _decode(String value) {
     final decoded = jsonDecode(value);
     return switch (decoded) {
-      Map<String, dynamic> json => BudgetModel.fromJson(json),
+      final Map<String, dynamic> json => BudgetModel.fromJson(json),
       _ => throw const FormatException('Stored budget must be a JSON map.'),
     };
   }

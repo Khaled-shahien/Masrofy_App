@@ -57,7 +57,7 @@ class HiveWalletBalanceLocalDataSource implements WalletBalanceLocalDataSource {
   WalletBalanceModel _decode(String value) {
     final decoded = jsonDecode(value);
     return switch (decoded) {
-      Map<String, dynamic> json => WalletBalanceModel.fromJson(json),
+      final Map<String, dynamic> json => WalletBalanceModel.fromJson(json),
       _ => throw const FormatException(
         'Stored wallet balance must be a JSON map.',
       ),

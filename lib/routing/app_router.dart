@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -111,7 +113,11 @@ class AppRouter {
         pageBuilder: (context, state) => _fadeThroughPage(
           state: state,
           child: BlocProvider(
-            create: (context) => serviceLocator<CategoriesCubit>()..load(),
+            create: (context) {
+              final cubit = serviceLocator<CategoriesCubit>();
+              unawaited(cubit.load());
+              return cubit;
+            },
             child: const CategoriesScreen(),
           ),
         ),

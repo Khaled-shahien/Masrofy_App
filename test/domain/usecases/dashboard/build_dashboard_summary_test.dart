@@ -33,7 +33,7 @@ void main() {
         id: 'month-expense',
         amount: Money.fromMajor(25),
         type: TransactionType.expense,
-        date: DateTime(2026, 7, 1),
+        date: DateTime(2026, 7),
       ),
       _transaction(
         id: 'old-expense',

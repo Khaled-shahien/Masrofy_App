@@ -13,24 +13,17 @@ void main() {
     dataSource = InMemoryCategoryLocalDataSource([
       const CategoryModel(
         id: 'expense_second',
-        type: TransactionType.expense,
         name: 'Second',
-        iconKey: 'category',
         sortOrder: 2,
       ),
       const CategoryModel(
         id: 'expense_hidden',
-        type: TransactionType.expense,
         name: 'Hidden',
-        iconKey: 'category',
-        sortOrder: 0,
         isHidden: true,
       ),
       const CategoryModel(
         id: 'expense_first',
-        type: TransactionType.expense,
         name: 'First',
-        iconKey: 'category',
         sortOrder: 1,
       ),
       const CategoryModel(
@@ -38,7 +31,6 @@ void main() {
         type: TransactionType.income,
         name: 'Salary',
         iconKey: 'payments',
-        sortOrder: 0,
       ),
     ]);
     repository = CategoryRepositoryImpl(localDataSource: dataSource);

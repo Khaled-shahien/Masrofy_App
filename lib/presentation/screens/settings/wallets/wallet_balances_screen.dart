@@ -5,6 +5,7 @@ import '../../../../core/theme/app_design_tokens.dart';
 import '../../../../core/theme/masrofy_theme_extension.dart';
 import '../../../../domain/entities/wallet_balance_summary.dart';
 import '../../../../domain/entities/wallet_type.dart';
+import '../../../../domain/value_objects/money.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../cubits/wallets/wallet_balances_cubit.dart';
 import '../../../cubits/wallets/wallet_balances_state.dart';
@@ -12,7 +13,6 @@ import '../../../widgets/categories/category_localization.dart';
 import '../../../widgets/loading_skeleton.dart';
 import '../../../widgets/privacy/financial_privacy.dart';
 import '../../../widgets/transactions/transaction_formatters.dart';
-import '../../../../domain/value_objects/money.dart';
 
 class WalletBalancesScreen extends StatelessWidget {
   const WalletBalancesScreen({super.key});

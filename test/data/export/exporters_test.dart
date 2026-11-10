@@ -53,7 +53,7 @@ void main() {
   test('ReportPdfExporter creates a PDF document', () async {
     final report = BuildReport(now: () => DateTime(2026, 7, 12))(
       transactions: [_transaction()],
-      filter: const ReportFilter(periodType: ReportPeriodType.thisMonth),
+      filter: const ReportFilter(),
     );
     final exporter = ReportPdfExporter(
       namer: ExportFileNamer(now: () => DateTime(2026, 7, 12, 9, 5)),

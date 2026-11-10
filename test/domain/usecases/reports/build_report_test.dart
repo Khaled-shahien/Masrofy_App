@@ -14,15 +14,15 @@ void main() {
     expect(week.start, DateTime(2026, 7, 6));
     expect(week.endExclusive, DateTime(2026, 7, 13));
 
-    final leapFebruary = const ReportFilter(
-      periodType: ReportPeriodType.thisMonth,
-    ).resolveDateRange(DateTime(2024, 2, 14));
+    final leapFebruary = const ReportFilter().resolveDateRange(
+      DateTime(2024, 2, 14),
+    );
     expect(leapFebruary.dayCount, 29);
   });
 
   test('aggregates totals, category ratios, trend, and comparison safely', () {
     final report = BuildReport(now: () => DateTime(2026, 7, 15))(
-      filter: const ReportFilter(periodType: ReportPeriodType.thisMonth),
+      filter: const ReportFilter(),
       transactions: [
         _transaction(
           id: 'expense-1',
@@ -111,7 +111,7 @@ void main() {
 
   test('handles zero previous totals without division by zero', () {
     final report = BuildReport(now: () => DateTime(2026, 7, 15))(
-      filter: const ReportFilter(periodType: ReportPeriodType.thisMonth),
+      filter: const ReportFilter(),
       transactions: [
         _transaction(
           id: 'expense',

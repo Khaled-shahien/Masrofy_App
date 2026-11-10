@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
 import 'package:masrofy/data/datasources/categories/category_local_data_source.dart';
 import 'package:masrofy/data/models/category_model.dart';
-import 'package:masrofy/domain/entities/transaction_type.dart';
 import 'package:masrofy/domain/entities/wallet_type.dart';
 
 void main() {
@@ -30,7 +29,6 @@ void main() {
   test('stores category records as JSON strings by stable ID', () async {
     const model = CategoryModel(
       id: 'custom_gifts',
-      type: TransactionType.expense,
       name: 'Gifts',
       iconKey: 'redeem',
       colorValue: 0xFF123456,

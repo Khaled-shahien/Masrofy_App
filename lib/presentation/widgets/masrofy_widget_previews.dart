@@ -6,11 +6,11 @@ import '../../core/theme/app_theme.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/financial_transaction.dart';
 import '../../domain/entities/transaction_type.dart';
+import '../../domain/value_objects/money.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'empty_state.dart';
 import 'loading_skeleton.dart';
 import 'transactions/transaction_list_tile.dart';
-import '../../domain/value_objects/money.dart';
 
 Widget masrofyPreviewWrapper(Widget child) {
   return MaterialApp(
@@ -55,7 +55,7 @@ Widget emptyStatePreview() {
   wrapper: masrofyPreviewWrapper,
 )
 Widget loadingSkeletonPreview() {
-  return const LoadingSkeleton(itemCount: 4);
+  return const LoadingSkeleton();
 }
 
 @Preview(

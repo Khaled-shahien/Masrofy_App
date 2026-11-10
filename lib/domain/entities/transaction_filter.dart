@@ -1,11 +1,11 @@
 import 'package:equatable/equatable.dart';
 
+import '../../core/text/numeral_normalizer.dart';
+import '../value_objects/money.dart';
 import 'category.dart';
 import 'financial_transaction.dart';
 import 'transaction_type.dart';
 import 'wallet_type.dart';
-import '../../core/text/numeral_normalizer.dart';
-import '../value_objects/money.dart';
 
 /// Immutable local filter used for transaction search and history views.
 class TransactionFilter extends Equatable {

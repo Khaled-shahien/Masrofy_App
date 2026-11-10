@@ -9,8 +9,8 @@ import '../../../domain/repositories/transaction_repository.dart';
 import '../../../domain/repositories/wallet_balance_repository.dart';
 import '../../../domain/usecases/wallets/set_wallet_current_balance.dart';
 import '../../../domain/usecases/wallets/wallet_balance_calculator.dart';
-import 'wallet_balances_state.dart';
 import '../../../domain/value_objects/money.dart';
+import 'wallet_balances_state.dart';
 
 class WalletBalancesCubit extends Cubit<WalletBalancesState> {
   WalletBalancesCubit({

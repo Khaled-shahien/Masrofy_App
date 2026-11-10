@@ -110,7 +110,7 @@ flowchart LR
 
 ### Dependency usage check
 
-All direct dependencies are imported somewhere in `lib/` except **`cupertino_icons`** (no `CupertinoIcons` usage) — removable.
+All direct dependencies are imported somewhere in `lib/`. `cupertino_icons` isn't imported directly, but it **must stay**: framework widgets compile `CupertinoIcons` glyphs into the app (confirmed by the release build's icon tree-shaker). A removal attempted in Phase 2 was reverted.
 `crypto` is used by the PIN hasher and quarantine store. `uuid` for IDs. `flutter_web_plugins` for `usePathUrlStrategy`.
 
 ---

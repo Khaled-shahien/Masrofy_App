@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
-import 'wallet_type.dart';
 import '../value_objects/money.dart';
+import 'wallet_type.dart';
 
 /// Presents the current balance for a wallet after transaction activity.
 class WalletBalanceSummary extends Equatable {

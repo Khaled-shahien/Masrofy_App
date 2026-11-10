@@ -1,15 +1,19 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' as intl;
 
 import '../../../core/branding/brand_assets.dart';
+import '../../../core/security/app_lock_service.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../core/theme/masrofy_theme_extension.dart';
 import '../../../data/backup/backup_file_picker.dart';
 import '../../../data/backup/backup_restore_service.dart';
 import '../../../data/export/data_export_service.dart';
 import '../../../di/service_locator.dart';
+import '../../../domain/entities/exported_file.dart';
 import '../../../domain/entities/report_filter.dart';
 import '../../../domain/repositories/category_repository.dart';
 import '../../../domain/repositories/transaction_repository.dart';
@@ -19,9 +23,7 @@ import '../../../routing/app_router.dart';
 import '../../cubits/security/app_lock_cubit.dart';
 import '../../cubits/security/app_lock_state.dart';
 import '../../cubits/settings/app_settings_cubit.dart';
-import '../../../core/security/app_lock_service.dart';
 import '../../security/pin_input.dart';
-import '../../../domain/entities/exported_file.dart';
 import '../../widgets/blocking_progress.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -129,9 +131,11 @@ class SettingsScreen extends StatelessWidget {
                                   ),
                                   value: settings.hideFinancialAmounts,
                                   onChanged: (value) {
-                                    context
-                                        .read<AppSettingsCubit>()
-                                        .setHideFinancialAmounts(value);
+                                    unawaited(
+                                      context
+                                          .read<AppSettingsCubit>()
+                                          .setHideFinancialAmounts(value),
+                                    );
                                   },
                                 ),
                               ),
@@ -178,7 +182,9 @@ class SettingsScreen extends StatelessWidget {
                                           .lockStatus
                                           .biometricEnabled,
                                       onChanged: (value) {
-                                        _setBiometricUnlock(context, value);
+                                        unawaited(
+                                          _setBiometricUnlock(context, value),
+                                        );
                                       },
                                     ),
                                   ),
@@ -287,7 +293,6 @@ class SettingsScreen extends StatelessWidget {
                         title: l10n.settingsAboutTitle,
                         children: [
                           Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
                               ClipRRect(
                                 borderRadius: BorderRadius.circular(
@@ -346,14 +351,14 @@ class SettingsScreen extends StatelessWidget {
     if (value == null) {
       return;
     }
-    context.read<AppSettingsCubit>().setLocale(Locale(value));
+    unawaited(context.read<AppSettingsCubit>().setLocale(Locale(value)));
   }
 
   void _setThemeMode(BuildContext context, ThemeMode? value) {
     if (value == null) {
       return;
     }
-    context.read<AppSettingsCubit>().setThemeMode(value);
+    unawaited(context.read<AppSettingsCubit>().setThemeMode(value));
   }
 
   Future<void> _exportBackup(BuildContext context) async {
@@ -504,7 +509,7 @@ class SettingsScreen extends StatelessWidget {
           .getCategories(includeHidden: true);
       final report = serviceLocator<BuildReport>()(
         transactions: transactions,
-        filter: const ReportFilter(periodType: ReportPeriodType.thisMonth),
+        filter: const ReportFilter(),
       );
       final dateFormat = intl.DateFormat.yMMMd(localeName);
       final file = await serviceLocator<DataExportService>().buildReportPdf(

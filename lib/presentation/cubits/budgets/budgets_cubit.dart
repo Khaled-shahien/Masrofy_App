@@ -14,8 +14,8 @@ import '../../../domain/usecases/budgets/save_budget.dart';
 import '../../../domain/usecases/budgets/watch_budgets.dart';
 import '../../../domain/usecases/categories/watch_categories.dart';
 import '../../../domain/usecases/transactions/watch_transactions.dart';
-import 'budgets_state.dart';
 import '../../../domain/value_objects/money.dart';
+import 'budgets_state.dart';
 
 class BudgetsCubit extends Cubit<BudgetsState> {
   BudgetsCubit({

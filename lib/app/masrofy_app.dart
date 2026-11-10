@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -22,7 +24,11 @@ class MasrofyApp extends StatelessWidget {
       providers: [
         BlocProvider.value(value: serviceLocator<AppSettingsCubit>()),
         BlocProvider(
-          create: (context) => serviceLocator<AppLockCubit>()..load(),
+          create: (context) {
+            final cubit = serviceLocator<AppLockCubit>();
+            unawaited(cubit.load());
+            return cubit;
+          },
         ),
         BlocProvider(
           create: (context) => serviceLocator<TransactionsCubit>()..load(),

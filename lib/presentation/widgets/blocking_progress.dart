@@ -19,7 +19,6 @@ Future<T> runWithBlockingProgress<T>(
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      useRootNavigator: true,
       builder: (_) => _BlockingProgressDialog(label: label),
     ).whenComplete(() => dialogShown = false),
   );

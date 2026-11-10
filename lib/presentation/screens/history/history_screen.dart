@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -8,6 +10,7 @@ import '../../../domain/entities/financial_transaction.dart';
 import '../../../domain/entities/transaction_filter.dart';
 import '../../../domain/entities/transaction_type.dart';
 import '../../../domain/entities/wallet_type.dart';
+import '../../../domain/value_objects/money.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../cubits/transactions/transactions_cubit.dart';
 import '../../cubits/transactions/transactions_state.dart';
@@ -20,7 +23,6 @@ import '../../widgets/privacy/financial_privacy.dart';
 import '../../widgets/transactions/add_transaction_sheet.dart';
 import '../../widgets/transactions/transaction_formatters.dart';
 import '../../widgets/transactions/transaction_list_tile.dart';
-import '../../../domain/value_objects/money.dart';
 
 class HistoryScreen extends StatelessWidget {
   const HistoryScreen({super.key});
@@ -625,7 +627,7 @@ class _TransactionDetailsSheet extends StatelessWidget {
                   child: OutlinedButton.icon(
                     onPressed: () {
                       Navigator.of(context).pop();
-                      _showEditTransaction(parentContext, transaction);
+                      unawaited(_showEditTransaction(parentContext, transaction));
                     },
                     icon: const Icon(Icons.edit_outlined),
                     label: Text(l10n.editTransactionTitle),
@@ -672,7 +674,7 @@ class _TransactionDetailsSheet extends StatelessWidget {
       return;
     }
     Navigator.of(context).pop();
-    parentContext.read<TransactionsCubit>().delete(transaction.id);
+    unawaited(parentContext.read<TransactionsCubit>().delete(transaction.id));
   }
 }
 

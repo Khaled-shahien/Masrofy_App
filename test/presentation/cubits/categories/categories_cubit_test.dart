@@ -244,7 +244,7 @@ class _FakeCategoryRepository implements CategoryRepository {
 
   List<Category> storedCategories = const [];
   Category? savedCategory;
-  Object? saveError;
+  Error? saveError;
   TransactionType? lastWatchedType;
   bool? lastIncludeHidden;
 

@@ -64,7 +64,7 @@ class HiveCategoryLocalDataSource implements CategoryLocalDataSource {
   CategoryModel _decode(String value) {
     final decoded = jsonDecode(value);
     return switch (decoded) {
-      Map<String, dynamic> json => CategoryModel.fromJson(json),
+      final Map<String, dynamic> json => CategoryModel.fromJson(json),
       _ => throw const FormatException('Stored category must be a JSON map.'),
     };
   }

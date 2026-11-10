@@ -57,7 +57,9 @@ class HiveTransactionLocalDataSource implements TransactionLocalDataSource {
   FinancialTransactionModel _decode(String value) {
     final decoded = jsonDecode(value);
     return switch (decoded) {
-      Map<String, dynamic> json => FinancialTransactionModel.fromJson(json),
+      final Map<String, dynamic> json => FinancialTransactionModel.fromJson(
+        json,
+      ),
       _ => throw const FormatException(
         'Stored transaction must be a JSON map.',
       ),

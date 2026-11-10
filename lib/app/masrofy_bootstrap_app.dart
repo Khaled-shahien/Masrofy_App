@@ -106,7 +106,6 @@ class _MasrofyBootstrapAppState extends State<MasrofyBootstrapApp> {
       locale: widget.locale,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
-      themeMode: ThemeMode.system,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       onGenerateTitle: (context) => AppLocalizations.of(context).appName,

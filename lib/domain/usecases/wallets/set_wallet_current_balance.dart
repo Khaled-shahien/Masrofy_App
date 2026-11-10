@@ -2,8 +2,8 @@ import '../../entities/wallet_balance.dart';
 import '../../entities/wallet_type.dart';
 import '../../repositories/transaction_repository.dart';
 import '../../repositories/wallet_balance_repository.dart';
-import 'wallet_balance_calculator.dart';
 import '../../value_objects/money.dart';
+import 'wallet_balance_calculator.dart';
 
 class SetWalletCurrentBalance {
   SetWalletCurrentBalance({

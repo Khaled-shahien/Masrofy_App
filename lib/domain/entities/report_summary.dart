@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
 
+import '../value_objects/money.dart';
 import 'financial_transaction.dart';
 import 'report_filter.dart';
-import '../value_objects/money.dart';
 
 class CategorySpendingSummary extends Equatable {
   const CategorySpendingSummary({

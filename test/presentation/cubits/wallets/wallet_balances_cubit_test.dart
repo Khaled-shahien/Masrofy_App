@@ -8,9 +8,9 @@ import 'package:masrofy/domain/entities/wallet_type.dart';
 import 'package:masrofy/domain/repositories/transaction_repository.dart';
 import 'package:masrofy/domain/repositories/wallet_balance_repository.dart';
 import 'package:masrofy/domain/usecases/wallets/set_wallet_current_balance.dart';
+import 'package:masrofy/domain/value_objects/money.dart';
 import 'package:masrofy/presentation/cubits/wallets/wallet_balances_cubit.dart';
 import 'package:masrofy/presentation/cubits/wallets/wallet_balances_state.dart';
-import 'package:masrofy/domain/value_objects/money.dart';
 
 void main() {
   test('stays loading until balances and transactions both emit', () async {

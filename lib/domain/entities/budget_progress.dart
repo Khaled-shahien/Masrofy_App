@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
-import 'budget.dart';
 import '../value_objects/money.dart';
+import 'budget.dart';
 
 /// Classifies budget consumption for user-facing status presentation.
 enum BudgetStatus { safe, approaching, exceeded }

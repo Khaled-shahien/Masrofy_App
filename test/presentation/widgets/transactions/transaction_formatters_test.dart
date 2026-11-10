@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masrofy/domain/entities/financial_transaction.dart';
 import 'package:masrofy/domain/entities/transaction_type.dart';
-import 'package:masrofy/presentation/widgets/transactions/transaction_formatters.dart';
 import 'package:masrofy/domain/value_objects/money.dart';
+import 'package:masrofy/presentation/widgets/transactions/transaction_formatters.dart';
 
 void main() {
   test('obscures money and transaction amounts without changing values', () {
@@ -41,7 +41,7 @@ void main() {
   });
 
   test('formats Arabic amounts with the Egyptian locale', () {
-    final text = formatMoney(Money.fromMajor(12.5), localeName: 'ar');
+    final text = formatMoney(Money.fromMajor(12.5));
     expect(text, contains('ج.م'));
     // Two decimals are kept; the digits depend on intl's ar_EG data.
     expect(

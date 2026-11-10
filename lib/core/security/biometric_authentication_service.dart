@@ -94,7 +94,6 @@ class LocalAuthBiometricAuthenticationService
       final didAuthenticate = await _auth.authenticate(
         localizedReason: localizedReason,
         biometricOnly: true,
-        sensitiveTransaction: true,
         persistAcrossBackgrounding: true,
       );
       return didAuthenticate

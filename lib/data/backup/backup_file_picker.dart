@@ -46,7 +46,6 @@ class PlatformBackupFilePicker implements BackupFilePicker {
     final result = await (_filePicker ?? FilePicker.platform).pickFiles(
       type: FileType.custom,
       allowedExtensions: const ['json'],
-      allowMultiple: false,
       withData: true,
     );
     if (result == null || result.files.isEmpty) {

@@ -2,8 +2,8 @@ import '../../entities/budget.dart';
 import '../../entities/budget_progress.dart';
 import '../../entities/financial_transaction.dart';
 import '../../entities/transaction_type.dart';
-import 'budget_rules.dart';
 import '../../value_objects/money.dart';
+import 'budget_rules.dart';
 
 /// Calculates budget consumption from real expense transactions.
 class CalculateBudgetProgress {

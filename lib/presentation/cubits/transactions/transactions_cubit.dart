@@ -11,8 +11,8 @@ import '../../../domain/usecases/categories/watch_categories.dart';
 import '../../../domain/usecases/transactions/delete_transaction.dart';
 import '../../../domain/usecases/transactions/save_transaction.dart';
 import '../../../domain/usecases/transactions/watch_transactions.dart';
-import 'transactions_state.dart';
 import '../../../domain/value_objects/money.dart';
+import 'transactions_state.dart';
 
 class TransactionsCubit extends Cubit<TransactionsState> {
   TransactionsCubit({

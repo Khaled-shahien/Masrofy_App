@@ -80,7 +80,7 @@ T _enumFromName<T extends Enum>(List<T> values, String? name, T fallback) {
     }
   }
 
-  throw FormatException('Invalid enum value for storage record.');
+  throw const FormatException('Invalid enum value for storage record.');
 }
 
 void _validateNullableString(Object? value, String fieldName) {

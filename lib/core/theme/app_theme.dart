@@ -18,7 +18,6 @@ class AppTheme {
   static ThemeData light() {
     final colorScheme = ColorScheme.fromSeed(
       seedColor: _seedColor,
-      brightness: Brightness.light,
     );
 
     return _buildTheme(
@@ -53,13 +52,13 @@ class AppTheme {
     return _buildTheme(
       colorScheme: colorScheme,
       extension: MasrofyThemeExtension(
-        income: Color(0xFF7DD3C7),
-        expense: Color(0xFFFFA08A),
+        income: const Color(0xFF7DD3C7),
+        expense: const Color(0xFFFFA08A),
         savings: const Color(0xFFA7C4B5),
-        warning: Color(0xFFF3D77C),
-        success: Color(0xFF81C784),
-        danger: Color(0xFFEF9A9A),
-        info: Color(0xFF90CAF9),
+        warning: const Color(0xFFF3D77C),
+        success: const Color(0xFF81C784),
+        danger: const Color(0xFFEF9A9A),
+        info: const Color(0xFF90CAF9),
         budgetSafe: const Color(0xFF81C784),
         budgetWarning: const Color(0xFFFFD166),
         budgetExceeded: const Color(0xFFEF9A9A),

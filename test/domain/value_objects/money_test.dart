@@ -46,8 +46,8 @@ void main() {
 
     test('toFixedString always prints two decimals', () {
       expect(Money.fromMajor(1200).toFixedString(), '1200.00');
-      expect(Money.minor(5).toFixedString(), '0.05');
-      expect(Money.minor(-1250).toFixedString(), '-12.50');
+      expect(const Money.minor(5).toFixedString(), '0.05');
+      expect(const Money.minor(-1250).toFixedString(), '-12.50');
     });
   });
 
@@ -55,17 +55,17 @@ void main() {
     Money? parse(String text) => Money.tryParse(text);
 
     test('parses plain and decimal ASCII input', () {
-      expect(parse('150'), Money.minor(15000));
-      expect(parse('12.5'), Money.minor(1250));
-      expect(parse('12.05'), Money.minor(1205));
-      expect(parse('.5'), Money.minor(50));
-      expect(parse('12.'), Money.minor(1200));
-      expect(parse('  7  '), Money.minor(700));
+      expect(parse('150'), const Money.minor(15000));
+      expect(parse('12.5'), const Money.minor(1250));
+      expect(parse('12.05'), const Money.minor(1205));
+      expect(parse('.5'), const Money.minor(50));
+      expect(parse('12.'), const Money.minor(1200));
+      expect(parse('  7  '), const Money.minor(700));
     });
 
     test('treats comma as a thousands separator, never as a decimal', () {
       expect(parse('1,500'), Money.fromMajor(1500));
-      expect(parse('1,234,567.89'), Money.minor(123456789));
+      expect(parse('1,234,567.89'), const Money.minor(123456789));
       expect(parse('1 500'), Money.fromMajor(1500));
       expect(parse('1,5'), isNull);
       expect(parse('15,00'), isNull);
@@ -73,7 +73,7 @@ void main() {
 
     test('accepts Arabic-Indic digits and separators', () {
       expect(parse('١٥٠'), Money.fromMajor(150));
-      expect(parse('١٢٫٥'), Money.minor(1250));
+      expect(parse('١٢٫٥'), const Money.minor(1250));
       expect(parse('١٬٥٠٠'), Money.fromMajor(1500));
       expect(parse('۲۵'), Money.fromMajor(25));
     });

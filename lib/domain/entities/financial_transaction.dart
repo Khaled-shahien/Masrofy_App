@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
 
+import '../value_objects/money.dart';
 import 'transaction_type.dart';
 import 'wallet_type.dart';
-import '../value_objects/money.dart';
 
 /// A locally stored income or expense entry.
 class FinancialTransaction extends Equatable {

@@ -16,8 +16,8 @@ import 'package:masrofy/di/service_locator.dart';
 import 'package:masrofy/domain/entities/transaction_type.dart';
 import 'package:masrofy/domain/repositories/category_repository.dart';
 import 'package:masrofy/domain/repositories/transaction_repository.dart';
-import 'package:masrofy/presentation/cubits/settings/app_settings_cubit.dart';
 import 'package:masrofy/domain/value_objects/money.dart';
+import 'package:masrofy/presentation/cubits/settings/app_settings_cubit.dart';
 
 void main() {
   group('startup bootstrap and dependency registration', () {

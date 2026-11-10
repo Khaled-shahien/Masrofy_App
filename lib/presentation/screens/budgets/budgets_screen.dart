@@ -7,6 +7,7 @@ import '../../../core/theme/masrofy_theme_extension.dart';
 import '../../../domain/entities/budget.dart';
 import '../../../domain/entities/budget_progress.dart';
 import '../../../domain/entities/category.dart';
+import '../../../domain/value_objects/money.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../cubits/budgets/budgets_cubit.dart';
 import '../../cubits/budgets/budgets_state.dart';
@@ -16,7 +17,6 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/loading_skeleton.dart';
 import '../../widgets/privacy/financial_privacy.dart';
 import '../../widgets/transactions/transaction_formatters.dart';
-import '../../../domain/value_objects/money.dart';
 
 class BudgetsScreen extends StatelessWidget {
   const BudgetsScreen({super.key});

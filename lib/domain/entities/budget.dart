@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
-import 'budget_period.dart';
 import '../value_objects/money.dart';
+import 'budget_period.dart';
 
 /// A monthly spending limit for one expense category.
 class Budget extends Equatable {

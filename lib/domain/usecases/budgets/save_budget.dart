@@ -5,8 +5,8 @@ import '../../entities/budget_period.dart';
 import '../../entities/transaction_type.dart';
 import '../../repositories/budget_repository.dart';
 import '../../repositories/category_repository.dart';
-import 'budget_usecase_exception.dart';
 import '../../value_objects/money.dart';
+import 'budget_usecase_exception.dart';
 
 class SaveBudgetInput {
   const SaveBudgetInput({
@@ -68,7 +68,6 @@ class SaveBudget {
 
     final existing = await _budgetRepository.getBudgets(
       period: input.period,
-      includeArchived: false,
     );
     final duplicate = existing.any(
       (budget) =>
