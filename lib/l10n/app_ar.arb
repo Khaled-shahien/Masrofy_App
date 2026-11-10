@@ -557,5 +557,21 @@
   "onboardingPrivacyTitle": "خصوصية من البداية",
   "onboardingPrivacyBody": "أخفِ المبالغ، واستخدم قفل PIN، ويمكنك الفتح بالبصمة أو الوجه عندما يدعم جهازك ذلك.",
   "onboardingBackupTitle": "نسخ احتياطي وتصدير",
-  "onboardingBackupBody": "أنشئ نسخًا احتياطية محلية وصدّر التقارير عندما تحتاج للاحتفاظ بسجلاتك أو مشاركتها."
+  "onboardingBackupBody": "أنشئ نسخًا احتياطية محلية وصدّر التقارير عندما تحتاج للاحتفاظ بسجلاتك أو مشاركتها.",
+  "startupUnreadableDataBody": "لا يمكن قراءة البيانات المحلية على هذا الجهاز. يحدث هذا غالبًا بعد نقل التطبيق من جهاز آخر أو استعادة نسخة احتياطية للجهاز بدون مفتاح التشفير. يمكنك إعادة ضبط البيانات المحلية ثم استعادة ملف نسخة احتياطية من Masrofy.",
+  "@startupUnreadableDataBody": {
+    "description": "Startup failure body when encrypted local data exists but its key is missing."
+  },
+  "startupResetLocalDataAction": "إعادة ضبط البيانات المحلية",
+  "@startupResetLocalDataAction": {
+    "description": "Button that deletes unreadable local data during startup recovery."
+  },
+  "startupResetLocalDataTitle": "إعادة ضبط البيانات المحلية؟",
+  "@startupResetLocalDataTitle": {
+    "description": "Confirmation dialog title for startup data reset."
+  },
+  "startupResetLocalDataBody": "سيتم حذف البيانات المحلية غير القابلة للقراءة نهائيًا. يمكنك بعد ذلك استعادة ملف نسخة احتياطية من الإعدادات.",
+  "@startupResetLocalDataBody": {
+    "description": "Confirmation dialog body for startup data reset."
+  }
 }

@@ -958,4 +958,18 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get onboardingBackupBody =>
       'أنشئ نسخًا احتياطية محلية وصدّر التقارير عندما تحتاج للاحتفاظ بسجلاتك أو مشاركتها.';
+
+  @override
+  String get startupUnreadableDataBody =>
+      'لا يمكن قراءة البيانات المحلية على هذا الجهاز. يحدث هذا غالبًا بعد نقل التطبيق من جهاز آخر أو استعادة نسخة احتياطية للجهاز بدون مفتاح التشفير. يمكنك إعادة ضبط البيانات المحلية ثم استعادة ملف نسخة احتياطية من Masrofy.';
+
+  @override
+  String get startupResetLocalDataAction => 'إعادة ضبط البيانات المحلية';
+
+  @override
+  String get startupResetLocalDataTitle => 'إعادة ضبط البيانات المحلية؟';
+
+  @override
+  String get startupResetLocalDataBody =>
+      'سيتم حذف البيانات المحلية غير القابلة للقراءة نهائيًا. يمكنك بعد ذلك استعادة ملف نسخة احتياطية من الإعدادات.';
 }

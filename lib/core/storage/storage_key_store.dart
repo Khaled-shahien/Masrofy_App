@@ -9,6 +9,9 @@ abstract interface class StorageKeyStore {
   Future<String?> readEncryptionKey();
 
   Future<void> saveEncryptionKey(String key);
+
+  /// Removes the stored key. Used only when resetting unreadable local data.
+  Future<void> deleteEncryptionKey();
 }
 
 enum StorageEncryptionFailureReason {
@@ -22,6 +25,15 @@ class StorageEncryptionException implements Exception {
 
   final StorageEncryptionFailureReason reason;
   final String message;
+
+  /// Whether existing encrypted data can never be decrypted on this device.
+  ///
+  /// This happens when the platform restored the app's files from a device
+  /// backup but not its Keystore/Keychain key. Retrying cannot help; the only
+  /// way forward is to reset local data and restore a Masrofy backup file.
+  bool get isUnrecoverable =>
+      reason == StorageEncryptionFailureReason.missingKeyForExistingData ||
+      reason == StorageEncryptionFailureReason.invalidKey;
 
   @override
   String toString() => 'StorageEncryptionException($reason): $message';
@@ -45,6 +57,11 @@ class FlutterSecureStorageKeyStore implements StorageKeyStore {
   Future<void> saveEncryptionKey(String key) {
     return _storage.write(key: _encryptionKeyName, value: key);
   }
+
+  @override
+  Future<void> deleteEncryptionKey() {
+    return _storage.delete(key: _encryptionKeyName);
+  }
 }
 
 /// In-memory key storage used by tests.
@@ -57,6 +74,11 @@ class InMemoryStorageKeyStore implements StorageKeyStore {
   @override
   Future<void> saveEncryptionKey(String key) async {
     _key = key;
+  }
+
+  @override
+  Future<void> deleteEncryptionKey() async {
+    _key = null;
   }
 }
 

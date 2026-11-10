@@ -93,6 +93,36 @@ class LocalStorageBootstrap {
     );
   }
 
+  /// Every box name the app has ever written, current and legacy.
+  static const allBoxNames = <String>[
+    StorageSchema.metadataBoxName,
+    StorageSchema.quarantineBoxName,
+    StorageSchema.legacyQuarantineBoxName,
+    StorageSchema.categoriesBoxName,
+    StorageSchema.transactionsBoxName,
+    StorageSchema.settingsBoxName,
+    StorageSchema.walletBalancesBoxName,
+    StorageSchema.budgetsBoxName,
+    StorageSchema.legacyCategoriesBoxName,
+    StorageSchema.legacyTransactionsBoxName,
+    StorageSchema.legacySettingsBoxName,
+    StorageSchema.legacyWalletBalancesBoxName,
+  ];
+
+  /// Permanently deletes all local boxes and the encryption key.
+  ///
+  /// Only offered to the user when startup fails with an unrecoverable
+  /// encryption error (see [StorageEncryptionException.isUnrecoverable]),
+  /// i.e. when the data is already unreadable. Hive must be initialized,
+  /// which [initialize] does before it can fail with that error.
+  static Future<void> resetLocalData({StorageKeyStore? keyStore}) async {
+    await Hive.close();
+    for (final boxName in allBoxNames) {
+      await Hive.deleteBoxFromDisk(boxName);
+    }
+    await (keyStore ?? FlutterSecureStorageKeyStore()).deleteEncryptionKey();
+  }
+
   static Future<bool> _encryptedDataExists() async {
     for (final boxName in [
       StorageSchema.categoriesBoxName,

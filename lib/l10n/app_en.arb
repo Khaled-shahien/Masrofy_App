@@ -290,5 +290,9 @@
   "onboardingPrivacyTitle": "Private by default",
   "onboardingPrivacyBody": "Hide amounts, use a PIN lock, and optionally unlock with biometrics when your device supports it.",
   "onboardingBackupTitle": "Backup and export",
-  "onboardingBackupBody": "Create local backups and export reports whenever you need to keep or share your records."
+  "onboardingBackupBody": "Create local backups and export reports whenever you need to keep or share your records.",
+  "startupUnreadableDataBody": "Local data cannot be read on this device. This usually happens after moving the app from another device or restoring a device backup without its encryption key. You can reset local data and then restore a Masrofy backup file.",
+  "startupResetLocalDataAction": "Reset local data",
+  "startupResetLocalDataTitle": "Reset local data?",
+  "startupResetLocalDataBody": "The unreadable local data will be permanently deleted. You can then restore a backup file from Settings."
 }

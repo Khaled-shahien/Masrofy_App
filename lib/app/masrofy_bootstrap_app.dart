@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../core/branding/brand_assets.dart';
 import '../core/storage/local_storage_bootstrap.dart';
+import '../core/storage/storage_key_store.dart';
 import '../core/theme/app_theme.dart';
 import '../di/service_locator.dart';
 import '../l10n/generated/app_localizations.dart';
@@ -53,9 +54,14 @@ class MasrofyBootstrapApp extends StatefulWidget {
     this.appBuilder,
     this.locale,
     this.controller,
+    this.resetLocalData,
   });
 
   final AppBootstrap? bootstrap;
+
+  /// Deletes unreadable local data; defaults to
+  /// [LocalStorageBootstrap.resetLocalData].
+  final AppBootstrap? resetLocalData;
   final AppBuilder? appBuilder;
   final Locale? locale;
   final AppBootstrapController? controller;
@@ -86,6 +92,13 @@ class _MasrofyBootstrapAppState extends State<MasrofyBootstrapApp> {
     });
   }
 
+  void _resetAndRetry() {
+    final reset = widget.resetLocalData ?? LocalStorageBootstrap.resetLocalData;
+    setState(() {
+      _bootstrapFuture = reset().then((_) => _controller.retry(_bootstrap));
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -105,9 +118,13 @@ class _MasrofyBootstrapAppState extends State<MasrofyBootstrapApp> {
           }
 
           if (snapshot.hasError) {
-            final errorDetails = kDebugMode ? snapshot.error.toString() : null;
+            final error = snapshot.error;
+            final errorDetails = kDebugMode ? error.toString() : null;
+            final unrecoverable =
+                error is StorageEncryptionException && error.isUnrecoverable;
             return StartupFailureScreen(
               onRetry: _retry,
+              onResetLocalData: unrecoverable ? _resetAndRetry : null,
               debugDetails: errorDetails,
             );
           }

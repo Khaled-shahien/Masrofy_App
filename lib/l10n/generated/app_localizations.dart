@@ -1843,6 +1843,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أنشئ نسخًا احتياطية محلية وصدّر التقارير عندما تحتاج للاحتفاظ بسجلاتك أو مشاركتها.'**
   String get onboardingBackupBody;
+
+  /// Startup failure body when encrypted local data exists but its key is missing.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن قراءة البيانات المحلية على هذا الجهاز. يحدث هذا غالبًا بعد نقل التطبيق من جهاز آخر أو استعادة نسخة احتياطية للجهاز بدون مفتاح التشفير. يمكنك إعادة ضبط البيانات المحلية ثم استعادة ملف نسخة احتياطية من Masrofy.'**
+  String get startupUnreadableDataBody;
+
+  /// Button that deletes unreadable local data during startup recovery.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة ضبط البيانات المحلية'**
+  String get startupResetLocalDataAction;
+
+  /// Confirmation dialog title for startup data reset.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة ضبط البيانات المحلية؟'**
+  String get startupResetLocalDataTitle;
+
+  /// Confirmation dialog body for startup data reset.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم حذف البيانات المحلية غير القابلة للقراءة نهائيًا. يمكنك بعد ذلك استعادة ملف نسخة احتياطية من الإعدادات.'**
+  String get startupResetLocalDataBody;
 }
 
 class _AppLocalizationsDelegate

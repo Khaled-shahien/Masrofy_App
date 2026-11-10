@@ -965,4 +965,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onboardingBackupBody =>
       'Create local backups and export reports whenever you need to keep or share your records.';
+
+  @override
+  String get startupUnreadableDataBody =>
+      'Local data cannot be read on this device. This usually happens after moving the app from another device or restoring a device backup without its encryption key. You can reset local data and then restore a Masrofy backup file.';
+
+  @override
+  String get startupResetLocalDataAction => 'Reset local data';
+
+  @override
+  String get startupResetLocalDataTitle => 'Reset local data?';
+
+  @override
+  String get startupResetLocalDataBody =>
+      'The unreadable local data will be permanently deleted. You can then restore a backup file from Settings.';
 }
