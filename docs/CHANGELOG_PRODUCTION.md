@@ -137,3 +137,15 @@
 **Verification.** `flutter analyze`: 0 issues; `flutter test`: 185/185; `flutter test integration_test -d emulator-5554`: 2/2.
 
 **Risks / follow-ups.** The iOS and Linux CI jobs can only be proven on GitHub's runners (first run happens when the branch is pushed). Third-party action steps other than checkout/flutter-action are pinned by major tag, not SHA.
+
+## Phase 7 — Production readiness
+
+**Summary.** Release documentation and a full independent self-review.
+
+- `docs/PRIVACY_POLICY.md`, `docs/STORE_COMPLIANCE.md` (Data safety, App Privacy, verified release permissions, SDK levels, export compliance), README release/signing/versioning/diagnostics guide, launch gap analysis (DECISIONS).
+- Observability: local PII-free diagnostics with export (Phase 3); remote crash reporting deliberately omitted (D-003). Force update: N/A (D-016).
+- **Independent review** by a fresh agent (AUDIT "Post-implementation review"): one High bug found and fixed — the background privacy-timeout lock never triggered on devices (R1); two low/medium items accepted and documented (R2, R4); one mitigated by configuration (R3).
+
+**Final verification.** `dart format` clean; `flutter analyze --fatal-infos`: 0 issues; `flutter test`: **187/187**; coverage gate: domain 81.2 %, cubits 82.4 %; integration tests 2/2 on the Pixel 7 Pro emulator; obfuscated signed release APK built and inspected (Phase 2 addendum).
+
+**Behavior changes.** With app lock on, reopening the app after more than 30 s in the background now asks for the PIN, as originally intended.

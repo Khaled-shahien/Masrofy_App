@@ -251,3 +251,16 @@ All direct dependencies are imported somewhere in `lib/`. `cupertino_icons` isn'
 
 Environment/backend items (flavors, API base URLs, interceptors, token refresh, backend rules, App Check)
 are **not applicable**: the app has no network layer. Flavors are reduced to build-time identity (see D-005).
+
+## Post-implementation independent review (2026-11-11)
+
+A fresh reviewer agent reviewed the full diff against `origin/main`.
+
+| # | Finding | Severity | Resolution |
+|---|---|---|---|
+| R1 | **Privacy-timeout lock never fired on devices.** Returning to the app, Flutter replays `hidden → inactive → resumed`; `markBackgrounded()` overwrote the timestamp on each, so the elapsed time was ~0 (pre-existing bug, not covered by tests). | High | **Fixed**: the timestamp is recorded only on the first transition; regression test reproduces the real sequence and fails on the old code. |
+| R2 | Lockout uses the wall clock; moving the clock forward shortens it. | Medium | **Accepted limitation** (D-012): no trusted monotonic clock survives app restarts offline. Mitigation idea: platform `elapsedRealtime` + boot count via a channel. |
+| R3 | If reading the Hive key *throws*, startup offers only Retry. | Low | **Mitigated by configuration**: `flutter_secure_storage` 10 uses `resetOnError = true`, so a broken entry is wiped and read as missing, which triggers the existing "Reset local data" recovery. |
+| R4 | Records that fail to parse during migration are quarantined as metadata only (raw JSON is not kept). | Low | **Accepted** (pre-existing behavior; only malformed records). Follow-up: keep the raw value inside the encrypted quarantine box. |
+
+Areas reported clean: Money parsing/arithmetic, backup v1/v2 restore, DecodeCache, resetLocalData, FLAG_SECURE channel, logger privacy, async lifecycle, CI workflow, DST calendar arithmetic.
