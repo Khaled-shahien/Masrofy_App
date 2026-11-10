@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../core/branding/brand_assets.dart';
+import '../core/diagnostics/app_logger.dart';
+import '../core/diagnostics/file_log_sink.dart';
 import '../core/storage/local_storage_bootstrap.dart';
 import '../core/storage/storage_key_store.dart';
 import '../core/theme/app_theme.dart';
@@ -136,7 +138,23 @@ class _MasrofyBootstrapAppState extends State<MasrofyBootstrapApp> {
 }
 
 Future<void> _defaultBootstrap() async {
-  final storageResult = await LocalStorageBootstrap.initialize();
+  // Restore the diagnostics log first so storage failures are recorded.
+  final logger = AppLogger(sink: await createFileLogSink());
+  await logger.restore();
+  AppLogger.instance = logger;
+
+  final LocalStorageBootstrapResult storageResult;
+  try {
+    storageResult = await LocalStorageBootstrap.initialize();
+  } on Object catch (error, stackTrace) {
+    logger.error(
+      'startup',
+      error,
+      stackTrace: stackTrace,
+      context: 'storage initialization failed',
+    );
+    rethrow;
+  }
   await configureDependencies(
     existingInstallation: storageResult.existingInstallation,
   );

@@ -992,4 +992,27 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get backupExportWarningBody =>
       'ملف النسخة الاحتياطية يحتوي على كل بياناتك المالية بدون تشفير. احفظه في مكان آمن ولا تشاركه مع أي شخص.';
+
+  @override
+  String get transactionsLoadError => 'تعذر تحميل المعاملات';
+
+  @override
+  String get transactionSaveFailed => 'تعذر حفظ المعاملة';
+
+  @override
+  String get transactionDeleteFailed => 'تعذر حذف المعاملة';
+
+  @override
+  String get walletBalanceSaveFailed => 'تعذر حفظ رصيد المحفظة';
+
+  @override
+  String get commonLoadErrorBody =>
+      'تعذر تحميل بياناتك المحلية. حاول مرة أخرى.';
+
+  @override
+  String get settingsExportDiagnosticsTitle => 'تصدير سجل التشخيص';
+
+  @override
+  String get settingsExportDiagnosticsSubtitle =>
+      'سجل أخطاء بدون أي بيانات مالية، لمشاركته عند الإبلاغ عن مشكلة';
 }

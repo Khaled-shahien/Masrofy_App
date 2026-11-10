@@ -11,6 +11,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../cubits/transactions/transactions_cubit.dart';
 import '../../cubits/transactions/transactions_state.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/load_error_view.dart';
 import '../../widgets/loading_skeleton.dart';
 import '../../widgets/privacy/financial_privacy.dart';
 import '../../widgets/transactions/add_transaction_sheet.dart';
@@ -29,6 +30,13 @@ class DashboardScreen extends StatelessWidget {
       builder: (context, state) {
         if (state.status == TransactionsStatus.loading) {
           return const LoadingSkeleton();
+        }
+        if (state.status == TransactionsStatus.failure &&
+            !state.hasTransactions) {
+          return LoadErrorView(
+            title: l10n.transactionsLoadError,
+            onRetry: context.read<TransactionsCubit>().load,
+          );
         }
         if (!state.hasTransactions) {
           return EmptyState(

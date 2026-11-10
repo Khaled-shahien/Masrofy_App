@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/diagnostics/app_logger.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../core/theme/masrofy_theme_extension.dart';
 import '../../../data/export/data_export_service.dart';
@@ -275,7 +276,8 @@ class _ReportHero extends StatelessWidget {
           );
           await service.sharePdf(file);
       }
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      AppLogger.instance.error('reports', error, stackTrace: stackTrace);
       if (!context.mounted) {
         return;
       }

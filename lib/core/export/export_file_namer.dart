@@ -10,6 +10,8 @@ class ExportFileNamer {
 
   String backupJson() => 'masrofy_backup_${_stamp()}.json';
 
+  String diagnosticsText() => 'masrofy_diagnostics_${_stamp()}.txt';
+
   String _stamp() {
     final value = _now?.call() ?? DateTime.now();
     String two(int number) => number.toString().padLeft(2, '0');

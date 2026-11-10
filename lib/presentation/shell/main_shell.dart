@@ -8,6 +8,7 @@ import '../../core/theme/app_design_tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../cubits/settings/app_settings_cubit.dart';
 import '../cubits/transactions/transactions_cubit.dart';
+import '../cubits/transactions/transactions_state.dart';
 import '../widgets/transactions/add_transaction_sheet.dart';
 
 class MainShell extends StatelessWidget {
@@ -26,8 +27,25 @@ class MainShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final width = MediaQuery.sizeOf(context).width;
-    final showNavigationRail = width >= AppBreakpoints.tablet;
 
+    // Delete runs from list actions without a form to show errors on.
+    return BlocListener<TransactionsCubit, TransactionsState>(
+      listenWhen: (previous, current) =>
+          previous.failure != current.failure &&
+          current.failure == TransactionsFailure.delete,
+      listener: (context, state) => ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.transactionDeleteFailed)),
+      ),
+      child: _buildScaffold(context, l10n, width),
+    );
+  }
+
+  Widget _buildScaffold(
+    BuildContext context,
+    AppLocalizations l10n,
+    double width,
+  ) {
+    final showNavigationRail = width >= AppBreakpoints.tablet;
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.appName),

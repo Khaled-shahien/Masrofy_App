@@ -597,5 +597,33 @@
   "backupExportWarningBody": "ملف النسخة الاحتياطية يحتوي على كل بياناتك المالية بدون تشفير. احفظه في مكان آمن ولا تشاركه مع أي شخص.",
   "@backupExportWarningBody": {
     "description": "Warning shown before exporting an unencrypted backup."
+  },
+  "transactionsLoadError": "تعذر تحميل المعاملات",
+  "@transactionsLoadError": {
+    "description": "Shown when transactions cannot be loaded."
+  },
+  "transactionSaveFailed": "تعذر حفظ المعاملة",
+  "@transactionSaveFailed": {
+    "description": "Shown when saving a transaction fails."
+  },
+  "transactionDeleteFailed": "تعذر حذف المعاملة",
+  "@transactionDeleteFailed": {
+    "description": "Shown when deleting a transaction fails."
+  },
+  "walletBalanceSaveFailed": "تعذر حفظ رصيد المحفظة",
+  "@walletBalanceSaveFailed": {
+    "description": "Shown when saving a wallet balance fails."
+  },
+  "commonLoadErrorBody": "تعذر تحميل بياناتك المحلية. حاول مرة أخرى.",
+  "@commonLoadErrorBody": {
+    "description": "Generic body text for a screen whose data failed to load."
+  },
+  "settingsExportDiagnosticsTitle": "تصدير سجل التشخيص",
+  "@settingsExportDiagnosticsTitle": {
+    "description": "Settings action that exports the local error log."
+  },
+  "settingsExportDiagnosticsSubtitle": "سجل أخطاء بدون أي بيانات مالية، لمشاركته عند الإبلاغ عن مشكلة",
+  "@settingsExportDiagnosticsSubtitle": {
+    "description": "Subtitle of the export diagnostics action."
   }
 }

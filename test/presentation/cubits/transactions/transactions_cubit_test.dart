@@ -101,6 +101,62 @@ void main() {
     expect(cubit.state.filter.query, 'salary');
     expect(cubit.state.filteredTransactions.single.id, 'salary-1');
   });
+
+  test('maps validation errors to typed failures', () async {
+    cubit.load();
+
+    final saved = await cubit.save(
+      SaveTransactionInput(
+        type: TransactionType.expense,
+        amount: Money.fromMajor(10),
+        categoryId: 'missing',
+        date: DateTime(2026, 7, 12),
+      ),
+    );
+
+    expect(saved, isFalse);
+    expect(cubit.state.failure, TransactionsFailure.unknownCategory);
+    expect(cubit.state.isSaving, isFalse);
+  });
+
+  test('reports a typed load failure when storage cannot be read', () async {
+    final failing = _FailingTransactionDataSource();
+    final repository = TransactionRepositoryImpl(localDataSource: failing);
+    final categoryRepository = CategoryRepositoryImpl(
+      localDataSource: categoryDataSource,
+    );
+    final failingCubit = TransactionsCubit(
+      watchTransactions: WatchTransactions(repository),
+      watchCategories: WatchCategories(categoryRepository),
+      saveTransaction: SaveTransaction(
+        repository: repository,
+        categoryRepository: categoryRepository,
+      ),
+      deleteTransaction: DeleteTransaction(repository),
+    );
+    addTearDown(failingCubit.close);
+
+    final failed = failingCubit.stream.firstWhere(
+      (state) => state.status == TransactionsStatus.failure,
+    );
+    failingCubit.load();
+    final state = await failed;
+
+    expect(state.failure, TransactionsFailure.load);
+
+    await failingCubit.delete('food-1');
+    expect(failingCubit.state.failure, TransactionsFailure.delete);
+  });
+}
+
+class _FailingTransactionDataSource extends InMemoryTransactionLocalDataSource {
+  @override
+  Stream<List<FinancialTransactionModel>> watchTransactions() =>
+      Stream.error(const FormatException('corrupt'));
+
+  @override
+  Future<void> deleteTransaction(String id) =>
+      Future.error(const FormatException('corrupt'));
 }
 
 Category _category(String id, TransactionType type) {

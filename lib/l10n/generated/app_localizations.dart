@@ -1903,6 +1903,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ملف النسخة الاحتياطية يحتوي على كل بياناتك المالية بدون تشفير. احفظه في مكان آمن ولا تشاركه مع أي شخص.'**
   String get backupExportWarningBody;
+
+  /// Shown when transactions cannot be loaded.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل المعاملات'**
+  String get transactionsLoadError;
+
+  /// Shown when saving a transaction fails.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر حفظ المعاملة'**
+  String get transactionSaveFailed;
+
+  /// Shown when deleting a transaction fails.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر حذف المعاملة'**
+  String get transactionDeleteFailed;
+
+  /// Shown when saving a wallet balance fails.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر حفظ رصيد المحفظة'**
+  String get walletBalanceSaveFailed;
+
+  /// Generic body text for a screen whose data failed to load.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل بياناتك المحلية. حاول مرة أخرى.'**
+  String get commonLoadErrorBody;
+
+  /// Settings action that exports the local error log.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصدير سجل التشخيص'**
+  String get settingsExportDiagnosticsTitle;
+
+  /// Subtitle of the export diagnostics action.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل أخطاء بدون أي بيانات مالية، لمشاركته عند الإبلاغ عن مشكلة'**
+  String get settingsExportDiagnosticsSubtitle;
 }
 
 class _AppLocalizationsDelegate

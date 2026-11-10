@@ -69,14 +69,13 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
   Widget build(BuildContext context) {
     return BlocConsumer<TransactionsCubit, TransactionsState>(
       listenWhen: (previous, current) =>
-          previous.errorMessage != current.errorMessage &&
-          current.errorMessage != null,
+          previous.failure != current.failure && current.failure != null,
       listener: (context, state) {
         final l10n = AppLocalizations.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              _localizedTransactionError(l10n, state.errorMessage!),
+              localizedTransactionFailure(l10n, state.failure!),
             ),
           ),
         );
@@ -359,13 +358,21 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
   }
 }
 
-String _localizedTransactionError(AppLocalizations l10n, String error) {
-  return switch (error) {
-    'invalidAmount' => l10n.transactionAmountRequired,
-    'missingCategory' => l10n.transactionCategoryRequired,
-    'unknownCategory' => l10n.transactionUnknownCategoryValidation,
-    'categoryTypeMismatch' => l10n.transactionCategoryTypeValidation,
-    _ => error,
+/// User-facing text for a [TransactionsFailure].
+String localizedTransactionFailure(
+  AppLocalizations l10n,
+  TransactionsFailure failure,
+) {
+  return switch (failure) {
+    TransactionsFailure.load => l10n.transactionsLoadError,
+    TransactionsFailure.save => l10n.transactionSaveFailed,
+    TransactionsFailure.delete => l10n.transactionDeleteFailed,
+    TransactionsFailure.invalidAmount => l10n.transactionAmountRequired,
+    TransactionsFailure.missingCategory => l10n.transactionCategoryRequired,
+    TransactionsFailure.unknownCategory =>
+      l10n.transactionUnknownCategoryValidation,
+    TransactionsFailure.categoryTypeMismatch =>
+      l10n.transactionCategoryTypeValidation,
   };
 }
 

@@ -32,7 +32,7 @@ Invoke-Step dart @('format', '--output=none', '--set-exit-if-changed', 'lib', 't
 Invoke-Step flutter @('analyze', '--fatal-infos')
 Invoke-Step flutter @('test')
 
-$common = @('--release', '--obfuscate', "--split-debug-info=$symbols")
+$common = @('--release', '--obfuscate', "--split-debug-info=$symbols", "--dart-define=MASROFY_VERSION=$version")
 if ($Target -eq 'android') {
   Invoke-Step flutter (@('build', 'appbundle') + $common)
   Write-Host 'AAB: build/app/outputs/bundle/release/app-release.aab'

@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/diagnostics/app_logger.dart';
+
 import '../../../domain/entities/category.dart';
 import '../../../domain/entities/financial_transaction.dart';
 import '../../../domain/entities/transaction_filter.dart';
@@ -33,51 +35,56 @@ class TransactionsCubit extends Cubit<TransactionsState> {
   Timer? _searchDebounce;
 
   void load() {
-    emit(state.copyWith(status: TransactionsStatus.loading, clearError: true));
+    emit(
+      state.copyWith(status: TransactionsStatus.loading, clearFailure: true),
+    );
     unawaited(_transactionsSubscription?.cancel());
     unawaited(_categoriesSubscription?.cancel());
 
     _transactionsSubscription = _watchTransactions().listen(
       (transactions) => _emitData(transactions: transactions),
-      onError: (Object error, StackTrace stackTrace) {
-        emit(
-          state.copyWith(
-            status: TransactionsStatus.failure,
-            errorMessage: 'تعذر تحميل المعاملات',
-          ),
-        );
-      },
+      onError: (Object error, StackTrace stackTrace) =>
+          _loadFailed(error, stackTrace, 'watch transactions'),
     );
 
     _categoriesSubscription = _watchCategories(includeHidden: true).listen(
       (categories) => _emitData(categories: categories),
-      onError: (Object error, StackTrace stackTrace) {
-        emit(
-          state.copyWith(
-            status: TransactionsStatus.failure,
-            errorMessage: 'تعذر تحميل التصنيفات',
-          ),
-        );
-      },
+      onError: (Object error, StackTrace stackTrace) =>
+          _loadFailed(error, stackTrace, 'watch categories'),
     );
   }
 
   Future<bool> save(SaveTransactionInput input) async {
-    emit(state.copyWith(isSaving: true, clearError: true));
+    emit(state.copyWith(isSaving: true, clearFailure: true));
     try {
       await _saveTransaction(input);
-      emit(state.copyWith(isSaving: false, clearError: true));
+      emit(state.copyWith(isSaving: false, clearFailure: true));
       return true;
     } on TransactionValidationException catch (error) {
-      emit(state.copyWith(isSaving: false, errorMessage: error.reason.name));
-      return false;
-    } on Object {
       emit(
         state.copyWith(
           isSaving: false,
-          errorMessage: 'تعذر حفظ المعاملة',
+          failure: switch (error.reason) {
+            TransactionValidationFailureReason.invalidAmount =>
+              TransactionsFailure.invalidAmount,
+            TransactionValidationFailureReason.missingCategory =>
+              TransactionsFailure.missingCategory,
+            TransactionValidationFailureReason.unknownCategory =>
+              TransactionsFailure.unknownCategory,
+            TransactionValidationFailureReason.categoryTypeMismatch =>
+              TransactionsFailure.categoryTypeMismatch,
+          },
         ),
       );
+      return false;
+    } on Object catch (error, stackTrace) {
+      AppLogger.instance.error(
+        'transactions',
+        error,
+        stackTrace: stackTrace,
+        context: 'save failed',
+      );
+      emit(state.copyWith(isSaving: false, failure: TransactionsFailure.save));
       return false;
     }
   }
@@ -85,8 +92,14 @@ class TransactionsCubit extends Cubit<TransactionsState> {
   Future<void> delete(String id) async {
     try {
       await _deleteTransaction(id);
-    } on Object {
-      emit(state.copyWith(errorMessage: 'تعذر حذف المعاملة'));
+    } on Object catch (error, stackTrace) {
+      AppLogger.instance.error(
+        'transactions',
+        error,
+        stackTrace: stackTrace,
+        context: 'delete failed',
+      );
+      emit(state.copyWith(failure: TransactionsFailure.delete));
     }
   }
 
@@ -167,7 +180,7 @@ class TransactionsCubit extends Cubit<TransactionsState> {
           state.categories,
           filter,
         ),
-        clearError: true,
+        clearFailure: true,
       ),
     );
   }
@@ -188,7 +201,22 @@ class TransactionsCubit extends Cubit<TransactionsState> {
           nextCategories,
           state.filter,
         ),
-        clearError: true,
+        clearFailure: true,
+      ),
+    );
+  }
+
+  void _loadFailed(Object error, StackTrace stackTrace, String context) {
+    AppLogger.instance.error(
+      'transactions',
+      error,
+      stackTrace: stackTrace,
+      context: context,
+    );
+    emit(
+      state.copyWith(
+        status: TransactionsStatus.failure,
+        failure: TransactionsFailure.load,
       ),
     );
   }

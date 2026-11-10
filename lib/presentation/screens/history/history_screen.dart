@@ -18,6 +18,7 @@ import '../../models/transaction_day_group.dart';
 import '../../widgets/categories/category_localization.dart';
 import '../../widgets/categories/category_visual_registry.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/load_error_view.dart';
 import '../../widgets/loading_skeleton.dart';
 import '../../widgets/privacy/financial_privacy.dart';
 import '../../widgets/transactions/add_transaction_sheet.dart';
@@ -35,6 +36,13 @@ class HistoryScreen extends StatelessWidget {
       builder: (context, state) {
         if (state.status == TransactionsStatus.loading) {
           return const LoadingSkeleton();
+        }
+        if (state.status == TransactionsStatus.failure &&
+            !state.hasTransactions) {
+          return LoadErrorView(
+            title: l10n.transactionsLoadError,
+            onRetry: context.read<TransactionsCubit>().load,
+          );
         }
         if (!state.hasTransactions) {
           return EmptyState(
@@ -627,7 +635,9 @@ class _TransactionDetailsSheet extends StatelessWidget {
                   child: OutlinedButton.icon(
                     onPressed: () {
                       Navigator.of(context).pop();
-                      unawaited(_showEditTransaction(parentContext, transaction));
+                      unawaited(
+                        _showEditTransaction(parentContext, transaction),
+                      );
                     },
                     icon: const Icon(Icons.edit_outlined),
                     label: Text(l10n.editTransactionTitle),

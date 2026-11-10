@@ -4,31 +4,34 @@ import '../../../domain/entities/wallet_balance_summary.dart';
 
 enum WalletBalancesStatus { initial, loading, ready, failure }
 
+/// Why the last wallet operation failed (mapped to localized text in the UI).
+enum WalletBalancesFailure { load, save }
+
 class WalletBalancesState extends Equatable {
   const WalletBalancesState({
     this.status = WalletBalancesStatus.initial,
     this.summaries = const [],
     this.isSaving = false,
-    this.errorMessage,
+    this.failure,
   });
 
   final WalletBalancesStatus status;
   final List<WalletBalanceSummary> summaries;
   final bool isSaving;
-  final String? errorMessage;
+  final WalletBalancesFailure? failure;
 
   WalletBalancesState copyWith({
     WalletBalancesStatus? status,
     List<WalletBalanceSummary>? summaries,
     bool? isSaving,
-    String? errorMessage,
-    bool clearError = false,
+    WalletBalancesFailure? failure,
+    bool clearFailure = false,
   }) {
     return WalletBalancesState(
       status: status ?? this.status,
       summaries: summaries ?? this.summaries,
       isSaving: isSaving ?? this.isSaving,
-      errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
+      failure: clearFailure ? null : failure ?? this.failure,
     );
   }
 
@@ -37,6 +40,6 @@ class WalletBalancesState extends Equatable {
     status,
     summaries,
     isSaving,
-    errorMessage,
+    failure,
   ];
 }

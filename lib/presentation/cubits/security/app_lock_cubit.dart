@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/diagnostics/app_logger.dart';
 import '../../../core/security/app_lock_service.dart';
 import '../../../core/security/biometric_authentication_service.dart';
 import '../../../core/security/screen_privacy_service.dart';
@@ -61,7 +62,8 @@ class AppLockCubit extends Cubit<AppLockState> {
           clearError: true,
         ),
       );
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      AppLogger.instance.error('app-lock', error, stackTrace: stackTrace);
       emit(
         state.copyWith(
           viewStatus: AppLockViewStatus.failure,
@@ -164,7 +166,8 @@ class AppLockCubit extends Cubit<AppLockState> {
     try {
       result = await _appLockService.verifyPin(pin, now: _now());
       status = await _appLockService.loadStatus(now: _now());
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      AppLogger.instance.error('app-lock', error, stackTrace: stackTrace);
       emit(
         state.copyWith(
           viewStatus: AppLockViewStatus.ready,
@@ -204,7 +207,8 @@ class AppLockCubit extends Cubit<AppLockState> {
     final AppLockStatus status;
     try {
       status = await _appLockService.loadStatus(now: _now());
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      AppLogger.instance.error('app-lock', error, stackTrace: stackTrace);
       emit(
         state.copyWith(
           viewStatus: AppLockViewStatus.ready,

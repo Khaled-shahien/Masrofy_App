@@ -300,5 +300,12 @@
   "commonPleaseWait": "Please wait…",
   "commonContinue": "Continue",
   "backupExportWarningTitle": "Keep your backup safe",
-  "backupExportWarningBody": "The backup file contains all your financial data without encryption. Store it somewhere safe and do not share it with anyone."
+  "backupExportWarningBody": "The backup file contains all your financial data without encryption. Store it somewhere safe and do not share it with anyone.",
+  "transactionsLoadError": "Could not load transactions",
+  "transactionSaveFailed": "Could not save the transaction",
+  "transactionDeleteFailed": "Could not delete the transaction",
+  "walletBalanceSaveFailed": "Could not save the wallet balance",
+  "commonLoadErrorBody": "Your local data could not be loaded. Try again.",
+  "settingsExportDiagnosticsTitle": "Export diagnostics",
+  "settingsExportDiagnosticsSubtitle": "An error log without any financial data, to share when reporting a problem"
 }

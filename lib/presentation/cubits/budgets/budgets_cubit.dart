@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/diagnostics/app_logger.dart';
 import '../../../domain/entities/budget.dart';
 import '../../../domain/entities/budget_period.dart';
 import '../../../domain/entities/category.dart';
@@ -125,7 +126,8 @@ class BudgetsCubit extends Cubit<BudgetsState> {
         ),
       );
       return false;
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      AppLogger.instance.error('budgets', error, stackTrace: stackTrace);
       emit(
         state.copyWith(
           isSaving: false,
@@ -141,7 +143,8 @@ class BudgetsCubit extends Cubit<BudgetsState> {
     try {
       await _deleteBudget(id);
       emit(state.copyWith(isSaving: false, clearFailure: true));
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      AppLogger.instance.error('budgets', error, stackTrace: stackTrace);
       emit(
         state.copyWith(
           isSaving: false,

@@ -23,11 +23,11 @@ class WalletBalancesScreen extends StatelessWidget {
 
     return BlocConsumer<WalletBalancesCubit, WalletBalancesState>(
       listenWhen: (previous, current) =>
-          previous.errorMessage != current.errorMessage &&
-          current.errorMessage != null,
+          previous.failure != current.failure &&
+          current.failure == WalletBalancesFailure.save,
       listener: (context, state) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(state.errorMessage!)),
+          SnackBar(content: Text(localizations.walletBalanceSaveFailed)),
         );
       },
       builder: (context, state) {

@@ -24,7 +24,7 @@ dart format --output=none --set-exit-if-changed lib test integration_test
 flutter analyze --fatal-infos
 flutter test
 
-common=(--release --obfuscate "--split-debug-info=${symbols}")
+common=(--release --obfuscate "--split-debug-info=${symbols}" "--dart-define=MASROFY_VERSION=${version}")
 
 case "$target" in
   android)

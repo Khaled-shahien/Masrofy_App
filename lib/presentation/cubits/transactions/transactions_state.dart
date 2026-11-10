@@ -6,6 +6,18 @@ import '../../../domain/entities/transaction_filter.dart';
 
 enum TransactionsStatus { initial, loading, ready, failure }
 
+/// Why the last transactions operation failed. Mapped to localized text in
+/// the UI; never contains raw error details (AUDIT M-2).
+enum TransactionsFailure {
+  load,
+  save,
+  delete,
+  invalidAmount,
+  missingCategory,
+  unknownCategory,
+  categoryTypeMismatch,
+}
+
 class TransactionsState extends Equatable {
   const TransactionsState({
     this.status = TransactionsStatus.initial,
@@ -14,7 +26,7 @@ class TransactionsState extends Equatable {
     this.categories = const [],
     this.filter = const TransactionFilter(),
     this.isSaving = false,
-    this.errorMessage,
+    this.failure,
   });
 
   final TransactionsStatus status;
@@ -23,7 +35,7 @@ class TransactionsState extends Equatable {
   final List<Category> categories;
   final TransactionFilter filter;
   final bool isSaving;
-  final String? errorMessage;
+  final TransactionsFailure? failure;
 
   bool get hasTransactions => transactions.isNotEmpty;
 
@@ -36,8 +48,8 @@ class TransactionsState extends Equatable {
     List<Category>? categories,
     TransactionFilter? filter,
     bool? isSaving,
-    String? errorMessage,
-    bool clearError = false,
+    TransactionsFailure? failure,
+    bool clearFailure = false,
   }) {
     return TransactionsState(
       status: status ?? this.status,
@@ -46,7 +58,7 @@ class TransactionsState extends Equatable {
       categories: categories ?? this.categories,
       filter: filter ?? this.filter,
       isSaving: isSaving ?? this.isSaving,
-      errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
+      failure: clearFailure ? null : failure ?? this.failure,
     );
   }
 
@@ -58,6 +70,6 @@ class TransactionsState extends Equatable {
     categories,
     filter,
     isSaving,
-    errorMessage,
+    failure,
   ];
 }

@@ -1000,4 +1000,27 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get backupExportWarningBody =>
       'The backup file contains all your financial data without encryption. Store it somewhere safe and do not share it with anyone.';
+
+  @override
+  String get transactionsLoadError => 'Could not load transactions';
+
+  @override
+  String get transactionSaveFailed => 'Could not save the transaction';
+
+  @override
+  String get transactionDeleteFailed => 'Could not delete the transaction';
+
+  @override
+  String get walletBalanceSaveFailed => 'Could not save the wallet balance';
+
+  @override
+  String get commonLoadErrorBody =>
+      'Your local data could not be loaded. Try again.';
+
+  @override
+  String get settingsExportDiagnosticsTitle => 'Export diagnostics';
+
+  @override
+  String get settingsExportDiagnosticsSubtitle =>
+      'An error log without any financial data, to share when reporting a problem';
 }

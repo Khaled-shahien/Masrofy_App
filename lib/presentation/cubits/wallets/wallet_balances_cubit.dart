@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/diagnostics/app_logger.dart';
+
 import '../../../domain/entities/financial_transaction.dart';
 import '../../../domain/entities/wallet_balance.dart';
 import '../../../domain/entities/wallet_type.dart';
@@ -33,7 +35,7 @@ class WalletBalancesCubit extends Cubit<WalletBalancesState> {
 
   void load() {
     emit(
-      state.copyWith(status: WalletBalancesStatus.loading, clearError: true),
+      state.copyWith(status: WalletBalancesStatus.loading, clearFailure: true),
     );
     unawaited(_balancesSubscription?.cancel());
     unawaited(_transactionsSubscription?.cancel());
@@ -67,19 +69,22 @@ class WalletBalancesCubit extends Cubit<WalletBalancesState> {
     required WalletType walletType,
     required Money currentBalance,
   }) async {
-    emit(state.copyWith(isSaving: true, clearError: true));
+    emit(state.copyWith(isSaving: true, clearFailure: true));
     try {
       await _setWalletCurrentBalance(
         walletType: walletType,
         currentBalance: currentBalance,
       );
-      emit(state.copyWith(isSaving: false, clearError: true));
-    } on Object {
+      emit(state.copyWith(isSaving: false, clearFailure: true));
+    } on Object catch (error, stackTrace) {
+      AppLogger.instance.error(
+        'wallets',
+        error,
+        stackTrace: stackTrace,
+        context: 'save balance failed',
+      );
       emit(
-        state.copyWith(
-          isSaving: false,
-          errorMessage: 'تعذر حفظ رصيد المحفظة',
-        ),
+        state.copyWith(isSaving: false, failure: WalletBalancesFailure.save),
       );
     }
   }
@@ -87,7 +92,10 @@ class WalletBalancesCubit extends Cubit<WalletBalancesState> {
   void _emitReady() {
     if (!_hasBalancesSnapshot || !_hasTransactionsSnapshot) {
       emit(
-        state.copyWith(status: WalletBalancesStatus.loading, clearError: true),
+        state.copyWith(
+          status: WalletBalancesStatus.loading,
+          clearFailure: true,
+        ),
       );
       return;
     }
@@ -98,16 +106,22 @@ class WalletBalancesCubit extends Cubit<WalletBalancesState> {
           balances: _balances,
           transactions: _transactions,
         ),
-        clearError: true,
+        clearFailure: true,
       ),
     );
   }
 
   void _emitFailure(Object error, StackTrace stackTrace) {
+    AppLogger.instance.error(
+      'wallets',
+      error,
+      stackTrace: stackTrace,
+      context: 'load failed',
+    );
     emit(
       state.copyWith(
         status: WalletBalancesStatus.failure,
-        errorMessage: 'تعذر تحميل أرصدة المحافظ',
+        failure: WalletBalancesFailure.load,
       ),
     );
   }

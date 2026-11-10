@@ -1,11 +1,16 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' as intl;
 
+import '../../../core/app_info.dart';
 import '../../../core/branding/brand_assets.dart';
+import '../../../core/diagnostics/app_logger.dart';
+import '../../../core/export/export_file_namer.dart';
 import '../../../core/security/app_lock_service.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../core/theme/masrofy_theme_extension.dart';
@@ -275,6 +280,16 @@ class SettingsScreen extends StatelessWidget {
                           ),
                           const Divider(height: AppSpacing.md),
                           _SettingsActionTile(
+                            key: const ValueKey(
+                              'settings-export-diagnostics-tile',
+                            ),
+                            icon: Icons.bug_report_outlined,
+                            title: l10n.settingsExportDiagnosticsTitle,
+                            subtitle: l10n.settingsExportDiagnosticsSubtitle,
+                            onTap: () => _exportDiagnostics(context),
+                          ),
+                          const Divider(height: AppSpacing.md),
+                          _SettingsActionTile(
                             key: const ValueKey('settings-delete-data-tile'),
                             icon: Icons.delete_forever_outlined,
                             title: l10n.settingsDeleteAllDataTitle,
@@ -410,7 +425,8 @@ class SettingsScreen extends StatelessWidget {
         return;
       }
       _showSnackBar(context, l10n.exportSavedMessage(file.fileName));
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      AppLogger.instance.error('settings', error, stackTrace: stackTrace);
       if (context.mounted) {
         _showSnackBar(context, l10n.exportFailedMessage);
       }
@@ -472,7 +488,8 @@ class SettingsScreen extends StatelessWidget {
       }
       context.read<AppSettingsCubit>().reload();
       _showSnackBar(context, l10n.backupImportSuccess);
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      AppLogger.instance.error('settings', error, stackTrace: stackTrace);
       if (context.mounted) {
         _showSnackBar(context, l10n.backupImportFailed);
       }
@@ -527,11 +544,28 @@ class SettingsScreen extends StatelessWidget {
         localeName: localeName,
       );
       await serviceLocator<DataExportService>().sharePdf(file);
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      AppLogger.instance.error('settings', error, stackTrace: stackTrace);
       if (context.mounted) {
         _showSnackBar(context, l10n.exportFailedMessage);
       }
     }
+  }
+
+  Future<void> _exportDiagnostics(BuildContext context) async {
+    await _saveExport(
+      context,
+      build: () async {
+        final text = AppLogger.instance.exportAsText(
+          appVersion: AppInfo.version,
+        );
+        return ExportedFile(
+          fileName: const ExportFileNamer().diagnosticsText(),
+          mimeType: 'text/plain',
+          bytes: Uint8List.fromList(utf8.encode(text)),
+        );
+      },
+    );
   }
 
   Future<void> _deleteAllLocalData(BuildContext context) async {
@@ -561,7 +595,8 @@ class SettingsScreen extends StatelessWidget {
       }
       context.read<AppSettingsCubit>().reload();
       _showSnackBar(context, l10n.deleteAllDataSuccess);
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      AppLogger.instance.error('settings', error, stackTrace: stackTrace);
       if (context.mounted) {
         _showSnackBar(context, l10n.deleteAllDataFailed);
       }
@@ -588,7 +623,8 @@ class SettingsScreen extends StatelessWidget {
       if (context.mounted) {
         _showSnackBar(context, l10n.appLockEnabledMessage);
       }
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      AppLogger.instance.error('settings', error, stackTrace: stackTrace);
       if (context.mounted) {
         _showSnackBar(context, l10n.appLockOperationFailed);
       }
@@ -615,7 +651,8 @@ class SettingsScreen extends StatelessWidget {
       if (context.mounted) {
         _showSnackBar(context, l10n.appLockPinChangedMessage);
       }
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      AppLogger.instance.error('settings', error, stackTrace: stackTrace);
       if (context.mounted) {
         _showSnackBar(context, l10n.appLockOperationFailed);
       }
@@ -636,7 +673,8 @@ class SettingsScreen extends StatelessWidget {
       if (context.mounted) {
         _showSnackBar(context, l10n.appLockDisabledMessage);
       }
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      AppLogger.instance.error('settings', error, stackTrace: stackTrace);
       if (context.mounted) {
         _showSnackBar(context, l10n.appLockOperationFailed);
       }

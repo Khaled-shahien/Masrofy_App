@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import '../../core/diagnostics/app_logger.dart';
 import '../../core/export/export_file_namer.dart';
 import '../../core/settings/app_settings_store.dart';
 import '../../core/storage/storage_schema.dart';
@@ -129,7 +130,8 @@ class BackupRestoreService {
     try {
       await _applySnapshot(target);
       await _verifySnapshot(target);
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      AppLogger.instance.error('backup', error, stackTrace: stackTrace);
       await _restoreRollback(rollback);
       throw const BackupRestoreException(
         BackupRestoreFailureReason.writeFailure,
@@ -154,7 +156,8 @@ class BackupRestoreService {
     try {
       await _applySnapshot(target);
       await _verifySnapshot(target);
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      AppLogger.instance.error('backup', error, stackTrace: stackTrace);
       await _restoreRollback(rollback);
       throw const BackupRestoreException(
         BackupRestoreFailureReason.writeFailure,
@@ -212,7 +215,8 @@ class BackupRestoreService {
       return _BackupSnapshot.fromJson(data);
     } on BackupRestoreException {
       rethrow;
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      AppLogger.instance.error('backup', error, stackTrace: stackTrace);
       throw const BackupRestoreException(
         BackupRestoreFailureReason.malformed,
         'Backup file is malformed.',
@@ -257,7 +261,8 @@ class BackupRestoreService {
   Future<void> _restoreRollback(_BackupSnapshot rollback) async {
     try {
       await _applySnapshot(rollback);
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      AppLogger.instance.error('backup', error, stackTrace: stackTrace);
       throw const BackupRestoreException(
         BackupRestoreFailureReason.writeFailure,
         'Backup restore rollback failed.',
