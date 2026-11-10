@@ -1,0 +1,44 @@
+# Masrofy Privacy Policy
+
+_Last updated: 10 November 2026_
+
+Masrofy is a personal expense tracker that works entirely on your device.
+
+## What we collect
+
+**Nothing.** Masrofy has no account, no server and no analytics. We (the developer) never receive your transactions, budgets, wallet balances, notes, names or any other information.
+
+## What stays on your device
+
+- Your financial records (transactions, categories, budgets, wallet balances and settings) are stored only on your phone, in an encrypted database. The encryption key is kept in your device's secure storage (Android Keystore / iOS Keychain).
+- If you turn on **App lock**, your PIN is never stored. Only a salted, one-way hash is kept in secure storage. Biometric unlock is handled entirely by your device; Masrofy never sees your fingerprint or face data.
+- A small **diagnostics log** of app errors is kept on the device. It contains only error types and technical stack traces, never amounts, notes, names or dates. It leaves your device only if you choose **Settings → Export diagnostics** and share the file yourself.
+
+## Files you create
+
+When you export a backup, an Excel file or a PDF report, the file is saved or shared wherever **you** choose (for example your Downloads folder or a cloud drive). **Backup files are not encrypted** and contain all your financial records, so store them somewhere safe and only share them with people you trust.
+
+## Permissions
+
+- **Biometrics** (Face ID / fingerprint) — only if you enable biometric unlock.
+- No location, contacts, camera, microphone, internet or advertising permissions are requested.
+
+## Device backups
+
+To protect your encrypted data, Masrofy turns off Android's automatic cloud backup of app data. To move to a new phone, export a Masrofy backup file and import it on the new device.
+
+## Deleting your data
+
+Use **Settings → Delete all local data**, or uninstall the app. Because nothing is stored anywhere else, this removes all your data permanently (except backup files you exported yourself).
+
+## Children
+
+Masrofy isn't directed at children and doesn't knowingly collect any information from anyone.
+
+## Changes
+
+If this policy changes, the new version will be published at this address with a new date.
+
+## Contact
+
+Khaled Shaheen — via the project page: https://github.com/Khaled-shahien/masrofy_app

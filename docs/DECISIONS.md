@@ -26,3 +26,19 @@ Decisions made autonomously during the production-readiness engagement. Each one
 | D-020 | **`freezed` 4 / `build_runner` ≥ 2.16 are blocked by the SDK.** | Override `analyzer`/`test` versions. | They need analyzer 14+, which conflicts with the `test` version that `flutter_test` pins in Flutter 3.47.9. Wait for a Flutter release; overriding SDK pins is unsafe. The language version therefore stays at 3.12 (see D-014). |
 | D-021 | Removed unused dev dependencies `mockito`, `checks`, `coverage`. | Keep them. | None is imported; `flutter test --coverage` doesn't need `coverage`. `mockito` also blocked toolchain upgrades. |
 | D-022 | Stay on `equatable` 2.x. | Upgrade to 3.0. | `excel` 4.0.6 (latest) requires `equatable ^2.0.0`. No functional gain justifies forking `excel`. |
+| D-023 | Golden tests are tagged `golden`, generated on Windows and verified in a Windows CI job only. | Linux goldens; tolerance-based comparator. | Font rasterization differs per OS; a tolerance would hide real regressions. CI never re-blesses goldens. |
+| D-024 | The UI keeps the platform font (no `fontFamily` in the theme); bundled Noto fonts are used for PDF exports and goldens. | Switch the UI to Noto. | Changing the app's font is a visible design change nobody requested. Noto is required for Arabic shaping in PDFs. |
+| D-025 | Keep Gradle 8.14 / AGP 8.11 / Kotlin 2.2 for this release (Flutter shows deprecation warnings). | Upgrade to Gradle 9 / AGP 9 / Kotlin 2.3 now. | The build is verified working (debug, release, obfuscated); a build-toolchain major upgrade deserves its own change with a device re-test. Schedule before Flutter drops support. |
+
+## Gap analysis for a real launch
+
+| Gap | Status | Recommendation |
+|---|---|---|
+| Backend / sync / multi-device | None by design (local-first) | Keep local-first for v1. If sync is wanted, add end-to-end-encrypted sync as a separate product decision; it would reopen D-003/D-016. |
+| Payments / subscriptions | None | Not needed for v1. If monetized, prefer a one-time unlock via the stores; don't implement payments in-app without a decision. |
+| Server-side validation | N/A (no server) | — |
+| Admin tooling | N/A | — |
+| Encrypted backups | Plaintext with warning (D-009) | Next feature: password-protected backups (AES-GCM + Argon2/PBKDF2). |
+| Crash visibility | Local diagnostics export only (D-003) | Acceptable for a privacy-first v1; revisit with an explicit opt-in if field issues are hard to reproduce. |
+| Force update / kill switch | None (D-016) | Use Play In-App Updates later; no backend required. |
+| Store assets | Missing | Owner action (HUMAN_ACTIONS). |

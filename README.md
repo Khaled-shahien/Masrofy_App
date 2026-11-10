@@ -69,12 +69,13 @@ Never commit real keystores, signing passwords, or local signing configuration.
 | Architecture | Layered architecture, repository pattern, dependency injection |
 | Navigation | `go_router` |
 | Dependency injection | `get_it` |
-| Local data | Hive, `hive_flutter`, `path_provider` |
+| Local data | `hive_ce` (AES-encrypted boxes), `path_provider` |
+| Money | Integer minor units (`Money` value type, piasters) |
 | Security | `flutter_secure_storage`, `local_auth`, `crypto` |
 | Reports and export | `fl_chart`, `excel`, `pdf`, `printing` |
 | Models and generation | Freezed, JSON serialization, Build Runner |
 | Localization | Flutter localization generation, `intl`, Arabic RTL |
-| Testing | Flutter Test, BLoC Test, Mockito, Checks, Integration Test |
+| Testing | Flutter Test, BLoC Test, golden and accessibility tests, Integration Test |
 
 ## Architecture
 
@@ -108,33 +109,33 @@ lib/
 
 ## Reliability and Testing
 
-The repository includes 42 unit and widget test files plus an integration test
-covering the onboarding flow.
+The suite has **185 unit, widget, accessibility and golden tests** plus **2
+device integration tests**:
 
-The latest documentation review verified 119 passing non-integration tests
-across:
+- Exact money arithmetic, Arabic-digit amount parsing and DST-safe date ranges
+- Transaction, budget, category, wallet and report use cases
+- Storage migrations (including schema v4), encryption-key recovery and
+  compatibility with databases written by the original Hive 2.2.3
+- Backup v1/v2 restore, rollback, merge and newer-schema rejection
+- PIN normalization, escalating lockout, biometrics and the app-switcher
+  privacy cover
+- Cubit state transitions and typed failures
+- WCAG contrast, tap targets and 200 % text scale on every tab, in Arabic and
+  English, light and dark
+- Golden images of core widgets (RTL/LTR, light/dark)
+- Add → history → delete → undo on an Android emulator
 
-- Financial calculations and filtering
-- Transaction, budget, category, and wallet use cases
-- Repository and local data-source behavior
-- Storage migration and encryption handling
-- Backup validation, rollback, merge, and restore behavior
-- PIN, biometric, and privacy-lock behavior
-- Cubit state transitions and failure mapping
-- Dashboard, reports, budgets, history, onboarding, and settings widgets
-- Dependency initialization and startup failure handling
-
-Static analysis completes without warnings or errors under the documented
-toolchain. The
-[Flutter Quality Checks](https://github.com/Khaled-shahien/masrofy_app/actions/workflows/flutter-quality.yml)
-workflow runs analysis and all non-integration tests for changes targeting
-`main`.
+The [Flutter Quality Checks](https://github.com/Khaled-shahien/masrofy_app/actions/workflows/flutter-quality.yml)
+workflow enforces formatting, `flutter analyze --fatal-infos`, generated-code
+freshness, all tests with a coverage gate (domain and cubits ≥ 80 %), goldens
+on Windows, an obfuscated Android App Bundle, an iOS build without code
+signing, and emulator integration tests.
 
 ## Getting Started
 
 ### Requirements
 
-- Flutter compatible with Dart `^3.12.0-113.2.beta`
+- Flutter **3.47.9 stable** (Dart `^3.12.0`; CI uses the same version)
 - Android Studio or Xcode for mobile development
 - An emulator, simulator, or physical device
 
@@ -162,34 +163,66 @@ after changing Freezed models, JSON mappings, or localization resources.
 ## Validation Commands
 
 ```sh
-flutter analyze --no-pub
-flutter test --no-pub
-flutter build apk --debug --no-pub
+dart format --output=none --set-exit-if-changed lib test integration_test tool
+flutter analyze --fatal-infos
+flutter test --coverage
+dart run tool/coverage_gate.dart coverage/lcov.info 80
+flutter test integration_test   # needs a device or emulator
 ```
 
-Run the integration flow on a compatible target:
+Golden images are generated on Windows: review changes with
+`flutter test --tags golden` and regenerate deliberately with
+`--update-goldens`.
+
+Performance benchmark (5,000 encrypted records):
 
 ```sh
-flutter test integration_test
+flutter test tool/benchmarks/decode_benchmark_test.dart
 ```
 
-## Android Release Signing
+## Release Builds
 
-The repository includes `android/key.properties.example` with placeholders.
-Create a local `android/key.properties` file for release signing and keep all
-real values outside version control.
+Release builds are always obfuscated and keep their Dart symbols outside the
+app:
 
-Expected settings:
-
-```properties
-storeFile=<path-to-your-keystore>
-storePassword=<your-store-password>
-keyAlias=<your-key-alias>
-keyPassword=<your-key-password>
+```sh
+tool/build_release.sh android     # Play Store .aab
+tool/build_release.sh ios         # App Store .ipa (macOS)
+pwsh tool/build_release.ps1       # Windows, Android .aab
 ```
 
-The real properties file and common keystore extensions are already excluded
-by `.gitignore`.
+Each script runs format/analyze/test first, then builds with
+`--obfuscate --split-debug-info=build/symbols/<target>/<version>` and stamps
+`MASROFY_VERSION`. **Archive the `build/symbols` folder for every shipped
+version** (never commit it): it is required to read stack traces.
+
+Versioning: bump `version:` in `pubspec.yaml` for every store upload
+(`major.minor.patch+build`; the build number must always increase).
+
+### Android signing
+
+Create `android/key.properties` from `android/key.properties.example` (or set
+the `MASROFY_ANDROID_*` environment variables). Release builds refuse to run
+without signing; only CI may build unsigned bundles
+(`MASROFY_ALLOW_UNSIGNED_RELEASE=true`). The real properties file and
+keystores are git-ignored.
+
+### iOS signing
+
+Open `ios/Runner.xcworkspace` in Xcode, select the team for the `Runner`
+target and keep automatic signing. The app ships a `PrivacyInfo.xcprivacy`
+manifest and declares Arabic and English localizations.
+
+## Diagnostics
+
+Masrofy has no remote crash reporting by design. Errors are recorded locally
+(error type and stack trace only, digits scrubbed, no financial data) and a
+user can share them from **Settings → Export diagnostics**. Release logs
+contain obfuscated names; symbolize them with the archived symbols:
+
+```sh
+flutter symbolize -i <stack trace file> -d build/symbols/android/<version>/app.android-arm64.symbols
+```
 
 ## Product Screenshots
 
@@ -209,14 +242,19 @@ privacy or backup controls.
 
 ## Current Status and Roadmap
 
-Masrofy is an actively improved portfolio project. Current priorities include:
+A production-readiness pass is documented in [`docs/`](docs/):
+[`AUDIT.md`](docs/AUDIT.md), [`DECISIONS.md`](docs/DECISIONS.md),
+[`CHANGELOG_PRODUCTION.md`](docs/CHANGELOG_PRODUCTION.md),
+[`FINAL_REPORT.md`](docs/FINAL_REPORT.md) and the owner's to-do list in
+[`HUMAN_ACTIONS.md`](docs/HUMAN_ACTIONS.md).
 
-- Add anonymized screenshots and a short product walkthrough
-- Extend CI with formatting and Android build verification
-- Expand device-backed integration coverage
-- Continue extracting large screens into smaller reusable components
-- Review dependency updates in isolated, tested groups
-- Complete production release and store-readiness checks
+Next steps:
+
+- Add anonymized screenshots and store listing assets
+- Password-protected backups (DECISIONS D-009)
+- Dedicated releases for `flutter_secure_storage` 11 and `file_picker` 13
+  (DECISIONS D-018, D-019)
+- Profile on a low-end physical Android device
 
 No public store release, APK, or hosted demo is claimed at this time.
 
