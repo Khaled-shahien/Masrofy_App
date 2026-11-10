@@ -89,6 +89,62 @@ void main() {
     expect(outcome, BiometricAuthenticationOutcome.success);
     expect(cubit.state.isLocked, isFalse);
   });
+  test('locks after the timeout across the real resume sequence', () async {
+    var now = DateTime(2026, 7, 12, 9);
+    final service = _service(InMemorySecureValueStore());
+    await service.setupPin('1234');
+    final cubit = AppLockCubit(
+      appLockService: service,
+      biometricAuthenticationService: InMemoryBiometricAuthenticationService(),
+      screenPrivacy: InMemoryScreenPrivacyService(),
+      now: () => now,
+    );
+    addTearDown(cubit.close);
+    await cubit.load();
+    await cubit.unlock('1234');
+
+    // Leaving: inactive -> hidden -> paused.
+    cubit
+      ..markBackgrounded()
+      ..markBackgrounded()
+      ..markBackgrounded();
+    now = now.add(const Duration(minutes: 10));
+    // Returning: Flutter replays hidden -> inactive before resumed.
+    cubit
+      ..markBackgrounded()
+      ..markBackgrounded()
+      ..markResumed();
+
+    expect(cubit.state.isLocked, isTrue);
+  });
+
+  test('a short interruption does not lock', () async {
+    var now = DateTime(2026, 7, 12, 9);
+    final service = _service(InMemorySecureValueStore());
+    await service.setupPin('1234');
+    final cubit = AppLockCubit(
+      appLockService: service,
+      biometricAuthenticationService: InMemoryBiometricAuthenticationService(),
+      screenPrivacy: InMemoryScreenPrivacyService(),
+      now: () => now,
+    );
+    addTearDown(cubit.close);
+    await cubit.load();
+    await cubit.unlock('1234');
+
+    cubit.markBackgrounded();
+    now = now.add(const Duration(seconds: 5));
+    cubit.markResumed();
+    expect(cubit.state.isLocked, isFalse);
+
+    // The next background period starts fresh after resuming.
+    now = now.add(const Duration(minutes: 5));
+    cubit.markBackgrounded();
+    now = now.add(const Duration(seconds: 5));
+    cubit.markResumed();
+    expect(cubit.state.isLocked, isFalse);
+  });
+
   test('protects the window only while app lock is enabled', () async {
     final privacy = InMemoryScreenPrivacyService();
     final service = _service(InMemorySecureValueStore());

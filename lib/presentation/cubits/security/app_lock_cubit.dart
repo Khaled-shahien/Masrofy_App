@@ -239,8 +239,12 @@ class AppLockCubit extends Cubit<AppLockState> {
     emit(state.copyWith(isLocked: true, clearError: true));
   }
 
+  /// Records when the app first left the foreground. Returning to the app
+  /// runs paused -> hidden -> inactive -> resumed, so later transitions must
+  /// not overwrite the timestamp (it would make the elapsed time ~0 and the
+  /// privacy timeout would never lock the app).
   void markBackgrounded() {
-    _backgroundedAt = _now();
+    _backgroundedAt ??= _now();
   }
 
   void markResumed() {
