@@ -34,11 +34,7 @@ void main() {
 
   test('rejects incorrect PIN and locks out after repeated failures', () async {
     final store = InMemorySecureValueStore();
-    final service = _service(
-      store,
-      maxFailedAttempts: 3,
-      lockoutDuration: const Duration(minutes: 2),
-    );
+    final service = _service(store, lockoutThreshold: 3);
     final now = DateTime(2026, 7, 12, 9);
     await service.setupPin('1234');
 
@@ -53,7 +49,7 @@ void main() {
     final locked = await service.verifyPin('2222', now: now);
 
     expect(locked.outcome, PinVerificationOutcome.lockedOut);
-    expect(locked.lockoutUntil, now.add(const Duration(minutes: 2)));
+    expect(locked.lockoutUntil, now.add(const Duration(minutes: 1)));
     expect(
       (await service.verifyPin('1234', now: now)).outcome,
       PinVerificationOutcome.lockedOut,
@@ -64,6 +60,53 @@ void main() {
         now: now.add(const Duration(minutes: 3)),
       )).isSuccess,
       isTrue,
+    );
+  });
+
+  test('lockouts escalate until a successful unlock resets them', () async {
+    final service = _service(InMemorySecureValueStore(), lockoutThreshold: 2);
+    var now = DateTime(2026, 7, 12, 9);
+    await service.setupPin('1234');
+
+    Future<PinVerificationResult> failTwice() async {
+      await service.verifyPin('0000', now: now);
+      return service.verifyPin('0000', now: now);
+    }
+
+    final expected = AppLockService.lockoutSchedule;
+    for (var round = 0; round < 5; round++) {
+      final result = await failTwice();
+      final duration = expected[round.clamp(0, expected.length - 1)];
+      expect(result.outcome, PinVerificationOutcome.lockedOut);
+      expect(result.lockoutUntil, now.add(duration), reason: 'round $round');
+      now = now.add(duration);
+    }
+
+    expect((await service.verifyPin('1234', now: now)).isSuccess, isTrue);
+    final afterReset = await failTwice();
+    expect(afterReset.lockoutUntil, now.add(expected.first));
+  });
+
+  test('isValidPin normalizes digits and enforces 4 to 8 digits', () {
+    expect(AppLockService.isValidPin('1234'), isTrue);
+    expect(AppLockService.isValidPin('١٢٣٤'), isTrue);
+    expect(AppLockService.isValidPin('12345678'), isTrue);
+    expect(AppLockService.isValidPin('123'), isFalse);
+    expect(AppLockService.isValidPin('123456789'), isFalse);
+    expect(AppLockService.isValidPin('12a4'), isFalse);
+  });
+
+  test('accepts PINs typed with Arabic-Indic digits', () async {
+    final service = _service(InMemorySecureValueStore());
+
+    await service.setupPin('١٢٣٤');
+
+    expect((await service.verifyPin('1234')).isSuccess, isTrue);
+    expect((await service.verifyPin('۱۲۳۴')).isSuccess, isTrue);
+    expect((await service.verifyPin(' ١٢٣٤ ')).isSuccess, isTrue);
+    expect(
+      (await service.verifyPin('١٢٣٥')).outcome,
+      PinVerificationOutcome.invalidPin,
     );
   });
 
@@ -146,14 +189,12 @@ void main() {
 
 AppLockService _service(
   InMemorySecureValueStore store, {
-  int maxFailedAttempts = 5,
-  Duration lockoutDuration = const Duration(minutes: 5),
+  int lockoutThreshold = 5,
 }) {
   return AppLockService(
     secureStore: store,
     random: Random(7),
     hashIterations: 12,
-    maxFailedAttempts: maxFailedAttempts,
-    lockoutDuration: lockoutDuration,
+    lockoutThreshold: lockoutThreshold,
   );
 }

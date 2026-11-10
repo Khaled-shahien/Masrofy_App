@@ -8,6 +8,7 @@ import '../../core/theme/app_design_tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../cubits/security/app_lock_cubit.dart';
 import '../cubits/security/app_lock_state.dart';
+import 'pin_input.dart';
 
 class AppLockGate extends StatefulWidget {
   const AppLockGate({
@@ -235,6 +236,7 @@ class _AppLockScreenState extends State<_AppLockScreen> {
                       obscureText: true,
                       textDirection: TextDirection.ltr,
                       keyboardType: TextInputType.number,
+                      inputFormatters: pinInputFormatters,
                       decoration: InputDecoration(
                         labelText: l10n.appLockPinLabel,
                         prefixIcon: const Icon(Icons.pin_outlined),

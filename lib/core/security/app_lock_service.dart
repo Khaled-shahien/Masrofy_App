@@ -5,6 +5,8 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'package:equatable/equatable.dart';
 
+import '../text/numeral_normalizer.dart';
+
 import 'secure_value_store.dart';
 
 enum AppLockFailureReason { validation, invalidPin, lockedOut, disabled }
@@ -104,9 +106,17 @@ class AppLockService {
     required this._secureStore,
     Random? random,
     this._hashIterations = 12000,
-    this._maxFailedAttempts = 5,
-    this._lockoutDuration = const Duration(minutes: 5),
+    this._lockoutThreshold = 5,
   }) : _random = random ?? Random.secure();
+
+  /// Lockout length after the 1st, 2nd, 3rd and later groups of
+  /// [_lockoutThreshold] consecutive failures (DECISIONS D-012).
+  static const lockoutSchedule = <Duration>[
+    Duration(minutes: 1),
+    Duration(minutes: 5),
+    Duration(minutes: 30),
+    Duration(minutes: 60),
+  ];
 
   static const defaultPrivacyTimeout = Duration(seconds: 30);
 
@@ -120,8 +130,7 @@ class AppLockService {
   final SecureValueStore _secureStore;
   final Random _random;
   final int _hashIterations;
-  final int _maxFailedAttempts;
-  final Duration _lockoutDuration;
+  final int _lockoutThreshold;
 
   Future<AppLockStatus> loadStatus({DateTime? now}) async {
     final hash = await _secureStore.read(_hashKey);
@@ -131,8 +140,9 @@ class AppLockService {
     final currentTime = now ?? DateTime.now();
     final lockoutUntil = _parseDate(await _secureStore.read(_lockoutUntilKey));
     if (lockoutUntil != null && !currentTime.isBefore(lockoutUntil)) {
+      // The failure count is kept so repeated lockouts escalate; it resets
+      // only after a successful unlock.
       await _secureStore.delete(_lockoutUntilKey);
-      await _secureStore.write(_failedAttemptsKey, '0');
     }
 
     return AppLockStatus(
@@ -148,7 +158,8 @@ class AppLockService {
     );
   }
 
-  Future<void> setupPin(String pin) async {
+  Future<void> setupPin(String rawPin) async {
+    final pin = normalizePin(rawPin);
     _validatePin(pin);
     final salt = _generateSalt();
     await _secureStore.write(_saltKey, salt);
@@ -161,9 +172,10 @@ class AppLockService {
   }
 
   Future<PinVerificationResult> verifyPin(
-    String pin, {
+    String rawPin, {
     DateTime? now,
   }) async {
+    final pin = normalizePin(rawPin);
     final currentTime = now ?? DateTime.now();
     final status = await loadStatus(now: currentTime);
     if (!status.enabled) {
@@ -189,7 +201,7 @@ class AppLockService {
       );
     }
 
-    if (_hashPin(pin: pin, salt: salt) == storedHash) {
+    if (_constantTimeEquals(_hashPin(pin: pin, salt: salt), storedHash)) {
       await _resetFailures();
       return const PinVerificationResult(
         outcome: PinVerificationOutcome.success,
@@ -199,8 +211,8 @@ class AppLockService {
 
     final failedAttempts = status.failedAttempts + 1;
     await _secureStore.write(_failedAttemptsKey, failedAttempts.toString());
-    if (failedAttempts >= _maxFailedAttempts) {
-      final lockoutUntil = currentTime.add(_lockoutDuration);
+    if (failedAttempts % _lockoutThreshold == 0) {
+      final lockoutUntil = currentTime.add(lockoutDurationFor(failedAttempts));
       await _secureStore.write(
         _lockoutUntilKey,
         lockoutUntil.toIso8601String(),
@@ -271,6 +283,25 @@ class AppLockService {
     );
   }
 
+  /// Lockout applied after [failedAttempts] consecutive failures.
+  Duration lockoutDurationFor(int failedAttempts) {
+    final group = failedAttempts ~/ _lockoutThreshold;
+    final index = (group - 1).clamp(0, lockoutSchedule.length - 1);
+    return lockoutSchedule[index];
+  }
+
+  /// Normalizes Arabic-Indic digits and stray whitespace so the same PIN
+  /// verifies regardless of the keyboard used (AUDIT H-4).
+  static String normalizePin(String pin) => normalizeDigits(pin.trim());
+
+  static const minPinLength = 4;
+  static const maxPinLength = 8;
+  static final _pinPattern = RegExp('^[0-9]{$minPinLength,$maxPinLength}\$');
+
+  /// Whether [rawPin] is 4–8 digits once normalized.
+  static bool isValidPin(String rawPin) =>
+      _pinPattern.hasMatch(normalizePin(rawPin));
+
   Future<void> _resetFailures() async {
     await _secureStore.write(_failedAttemptsKey, '0');
     await _secureStore.delete(_lockoutUntilKey);
@@ -297,13 +328,23 @@ class AppLockService {
   }
 
   void _validatePin(String pin) {
-    final isDigitsOnly = RegExp(r'^\d{4,8}$').hasMatch(pin);
-    if (!isDigitsOnly) {
+    if (!isValidPin(pin)) {
       throw const AppLockException(
         AppLockFailureReason.validation,
         'PIN must be 4 to 8 digits.',
       );
     }
+  }
+
+  bool _constantTimeEquals(String left, String right) {
+    if (left.length != right.length) {
+      return false;
+    }
+    var difference = 0;
+    for (var index = 0; index < left.length; index++) {
+      difference |= left.codeUnitAt(index) ^ right.codeUnitAt(index);
+    }
+    return difference == 0;
   }
 
   Duration _readPrivacyTimeout(String? value) {

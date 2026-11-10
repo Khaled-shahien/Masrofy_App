@@ -19,6 +19,8 @@ import '../../../routing/app_router.dart';
 import '../../cubits/security/app_lock_cubit.dart';
 import '../../cubits/security/app_lock_state.dart';
 import '../../cubits/settings/app_settings_cubit.dart';
+import '../../../core/security/app_lock_service.dart';
+import '../../security/pin_input.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -802,9 +804,10 @@ class _PinSetupDialogState extends State<_PinSetupDialog> {
   bool get _isValid {
     final pin = _pinController.text.trim();
     final current = _currentController.text.trim();
-    return RegExp(r'^\d{4,8}$').hasMatch(pin) &&
-        pin == _confirmController.text.trim() &&
-        (!widget.requireCurrentPin || RegExp(r'^\d{4,8}$').hasMatch(current));
+    return isValidPinInput(pin) &&
+        AppLockService.normalizePin(pin) ==
+            AppLockService.normalizePin(_confirmController.text) &&
+        (!widget.requireCurrentPin || isValidPinInput(current));
   }
 
   @override
@@ -832,6 +835,7 @@ class _PinSetupDialogState extends State<_PinSetupDialog> {
               controller: _currentController,
               obscureText: true,
               keyboardType: TextInputType.number,
+              inputFormatters: pinInputFormatters,
               decoration: InputDecoration(
                 labelText: l10n.appLockCurrentPinLabel,
                 prefixIcon: const Icon(Icons.lock_outline),
@@ -844,6 +848,7 @@ class _PinSetupDialogState extends State<_PinSetupDialog> {
             controller: _pinController,
             obscureText: true,
             keyboardType: TextInputType.number,
+            inputFormatters: pinInputFormatters,
             decoration: InputDecoration(
               labelText: l10n.appLockPinLabel,
               helperText: l10n.appLockPinHelper,
@@ -856,6 +861,7 @@ class _PinSetupDialogState extends State<_PinSetupDialog> {
             controller: _confirmController,
             obscureText: true,
             keyboardType: TextInputType.number,
+            inputFormatters: pinInputFormatters,
             decoration: InputDecoration(
               labelText: l10n.appLockConfirmPinLabel,
               prefixIcon: const Icon(Icons.verified_user_outlined),
@@ -908,7 +914,7 @@ class _CurrentPinDialog extends StatefulWidget {
 class _CurrentPinDialogState extends State<_CurrentPinDialog> {
   final TextEditingController _controller = TextEditingController();
 
-  bool get _isValid => RegExp(r'^\d{4,8}$').hasMatch(_controller.text.trim());
+  bool get _isValid => isValidPinInput(_controller.text);
 
   @override
   void dispose() {
@@ -926,6 +932,7 @@ class _CurrentPinDialogState extends State<_CurrentPinDialog> {
         autofocus: true,
         obscureText: true,
         keyboardType: TextInputType.number,
+        inputFormatters: pinInputFormatters,
         decoration: InputDecoration(
           labelText: l10n.appLockCurrentPinLabel,
           prefixIcon: const Icon(Icons.lock_outline),
