@@ -1,4 +1,4 @@
-package com.example.masrofy
+package com.khaledshahien.masrofy
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 
