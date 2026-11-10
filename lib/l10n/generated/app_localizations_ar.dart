@@ -1033,4 +1033,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get exportCategoriesHeading => 'التصنيفات';
+
+  @override
+  String get transactionDeletedMessage => 'تم حذف المعاملة';
+
+  @override
+  String get commonUndo => 'تراجع';
 }

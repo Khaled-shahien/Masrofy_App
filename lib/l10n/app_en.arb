@@ -313,5 +313,7 @@
   "exportNetLabel": "Net",
   "exportTransactionCountLabel": "Transactions",
   "exportDailyAverageLabel": "Daily average expense",
-  "exportCategoriesHeading": "Categories"
+  "exportCategoriesHeading": "Categories",
+  "transactionDeletedMessage": "Transaction deleted",
+  "commonUndo": "Undo"
 }

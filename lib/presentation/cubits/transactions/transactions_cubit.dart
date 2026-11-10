@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/diagnostics/app_logger.dart';
-
 import '../../../domain/entities/category.dart';
 import '../../../domain/entities/financial_transaction.dart';
 import '../../../domain/entities/transaction_filter.dart';
@@ -11,6 +10,7 @@ import '../../../domain/entities/transaction_type.dart';
 import '../../../domain/entities/wallet_type.dart';
 import '../../../domain/usecases/categories/watch_categories.dart';
 import '../../../domain/usecases/transactions/delete_transaction.dart';
+import '../../../domain/usecases/transactions/restore_transaction.dart';
 import '../../../domain/usecases/transactions/save_transaction.dart';
 import '../../../domain/usecases/transactions/watch_transactions.dart';
 import '../../../domain/value_objects/money.dart';
@@ -22,6 +22,7 @@ class TransactionsCubit extends Cubit<TransactionsState> {
     required WatchCategories watchCategories,
     required this._saveTransaction,
     required this._deleteTransaction,
+    required this._restoreTransaction,
   }) : _watchCategories = watchCategories,
        super(const TransactionsState());
 
@@ -29,6 +30,7 @@ class TransactionsCubit extends Cubit<TransactionsState> {
   final WatchCategories _watchCategories;
   final SaveTransaction _saveTransaction;
   final DeleteTransaction _deleteTransaction;
+  final RestoreTransaction _restoreTransaction;
 
   StreamSubscription<List<FinancialTransaction>>? _transactionsSubscription;
   StreamSubscription<List<Category>>? _categoriesSubscription;
@@ -89,9 +91,13 @@ class TransactionsCubit extends Cubit<TransactionsState> {
     }
   }
 
-  Future<void> delete(String id) async {
+  /// Deletes [id] and returns the removed transaction so the UI can offer
+  /// Undo; returns `null` if it failed (the failure is in the state).
+  Future<FinancialTransaction?> delete(String id) async {
+    final deleted = state.transactions.where((item) => item.id == id);
     try {
       await _deleteTransaction(id);
+      return deleted.isEmpty ? null : deleted.first;
     } on Object catch (error, stackTrace) {
       AppLogger.instance.error(
         'transactions',
@@ -100,6 +106,22 @@ class TransactionsCubit extends Cubit<TransactionsState> {
         context: 'delete failed',
       );
       emit(state.copyWith(failure: TransactionsFailure.delete));
+      return null;
+    }
+  }
+
+  /// Restores a transaction returned by [delete].
+  Future<void> undoDelete(FinancialTransaction transaction) async {
+    try {
+      await _restoreTransaction(transaction);
+    } on Object catch (error, stackTrace) {
+      AppLogger.instance.error(
+        'transactions',
+        error,
+        stackTrace: stackTrace,
+        context: 'undo delete failed',
+      );
+      emit(state.copyWith(failure: TransactionsFailure.save));
     }
   }
 

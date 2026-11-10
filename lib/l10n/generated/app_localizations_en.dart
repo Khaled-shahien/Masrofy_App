@@ -1041,4 +1041,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportCategoriesHeading => 'Categories';
+
+  @override
+  String get transactionDeletedMessage => 'Transaction deleted';
+
+  @override
+  String get commonUndo => 'Undo';
 }

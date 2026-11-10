@@ -11,6 +11,7 @@ import 'package:masrofy/domain/entities/transaction_type.dart';
 import 'package:masrofy/domain/entities/wallet_type.dart';
 import 'package:masrofy/domain/usecases/categories/watch_categories.dart';
 import 'package:masrofy/domain/usecases/transactions/delete_transaction.dart';
+import 'package:masrofy/domain/usecases/transactions/restore_transaction.dart';
 import 'package:masrofy/domain/usecases/transactions/save_transaction.dart';
 import 'package:masrofy/domain/usecases/transactions/watch_transactions.dart';
 import 'package:masrofy/domain/value_objects/money.dart';
@@ -61,6 +62,7 @@ void main() {
         categoryRepository: categoryRepository,
       ),
       deleteTransaction: DeleteTransaction(transactionRepository),
+      restoreTransaction: RestoreTransaction(transactionRepository),
     );
   });
 
@@ -102,6 +104,27 @@ void main() {
     expect(cubit.state.filteredTransactions.single.id, 'salary-1');
   });
 
+  test('delete returns the removed transaction and undo restores it', () async {
+    final ready = cubit.stream.firstWhere(
+      (state) => state.transactions.length == 2,
+    );
+    cubit.load();
+    await ready;
+    final original = cubit.state.transactions.firstWhere(
+      (transaction) => transaction.id == 'food-1',
+    );
+
+    final deleted = await cubit.delete('food-1');
+    expect(deleted, original);
+    expect(await transactionDataSource.getTransactions(), hasLength(1));
+
+    await cubit.undoDelete(deleted!);
+    final restored = (await transactionDataSource.getTransactions())
+        .singleWhere((model) => model.id == 'food-1')
+        .toDomain();
+    expect(restored, original, reason: 'same id, amount and timestamps');
+  });
+
   test('maps validation errors to typed failures', () async {
     cubit.load();
 
@@ -133,6 +156,7 @@ void main() {
         categoryRepository: categoryRepository,
       ),
       deleteTransaction: DeleteTransaction(repository),
+      restoreTransaction: RestoreTransaction(repository),
     );
     addTearDown(failingCubit.close);
 

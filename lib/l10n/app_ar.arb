@@ -649,5 +649,13 @@
   "exportCategoriesHeading": "التصنيفات",
   "@exportCategoriesHeading": {
     "description": "Category breakdown heading in exported report."
+  },
+  "transactionDeletedMessage": "تم حذف المعاملة",
+  "@transactionDeletedMessage": {
+    "description": "Snackbar after deleting a transaction."
+  },
+  "commonUndo": "تراجع",
+  "@commonUndo": {
+    "description": "Undo action label."
   }
 }

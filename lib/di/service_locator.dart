@@ -39,6 +39,7 @@ import '../domain/usecases/categories/watch_categories.dart';
 import '../domain/usecases/dashboard/build_dashboard_summary.dart';
 import '../domain/usecases/reports/build_report.dart';
 import '../domain/usecases/transactions/delete_transaction.dart';
+import '../domain/usecases/transactions/restore_transaction.dart';
 import '../domain/usecases/transactions/save_transaction.dart';
 import '../domain/usecases/transactions/watch_transactions.dart';
 import '../domain/usecases/wallets/set_wallet_current_balance.dart';
@@ -235,6 +236,9 @@ Future<void> configureDependencies({
       watchCategories: serviceLocator<WatchCategories>(),
       saveTransaction: serviceLocator<SaveTransaction>(),
       deleteTransaction: serviceLocator<DeleteTransaction>(),
+      restoreTransaction: RestoreTransaction(
+        serviceLocator<TransactionRepository>(),
+      ),
     ),
   );
   _registerLazySingletonIfAbsent<AppSettingsCubit>(

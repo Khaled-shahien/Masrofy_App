@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/theme/app_design_tokens.dart';
@@ -145,9 +146,9 @@ class HistoryScreen extends StatelessWidget {
                                   transaction,
                                   categoriesById[transaction.categoryId],
                                 ),
-                                onDelete: () => context
-                                    .read<TransactionsCubit>()
-                                    .delete(transaction.id),
+                                onDelete: () => unawaited(
+                                  _deleteWithUndo(context, transaction),
+                                ),
                               ),
                             ),
                           );
@@ -689,8 +690,34 @@ class _TransactionDetailsSheet extends StatelessWidget {
       return;
     }
     Navigator.of(context).pop();
-    unawaited(parentContext.read<TransactionsCubit>().delete(transaction.id));
+    unawaited(_deleteWithUndo(parentContext, transaction));
   }
+}
+
+/// Deletes [transaction] and offers Undo in a snackbar.
+Future<void> _deleteWithUndo(
+  BuildContext context,
+  FinancialTransaction transaction,
+) async {
+  final l10n = AppLocalizations.of(context);
+  final cubit = context.read<TransactionsCubit>();
+  final messenger = ScaffoldMessenger.of(context);
+  final deleted = await cubit.delete(transaction.id);
+  if (deleted == null) {
+    return; // The failure snackbar is shown by MainShell.
+  }
+  unawaited(HapticFeedback.lightImpact());
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(l10n.transactionDeletedMessage),
+        action: SnackBarAction(
+          label: l10n.commonUndo,
+          onPressed: () => unawaited(cubit.undoDelete(deleted)),
+        ),
+      ),
+    );
 }
 
 class _DetailRow extends StatelessWidget {

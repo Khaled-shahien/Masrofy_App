@@ -14,6 +14,7 @@ import 'package:masrofy/domain/entities/transaction_type.dart';
 import 'package:masrofy/domain/entities/wallet_type.dart';
 import 'package:masrofy/domain/usecases/categories/watch_categories.dart';
 import 'package:masrofy/domain/usecases/transactions/delete_transaction.dart';
+import 'package:masrofy/domain/usecases/transactions/restore_transaction.dart';
 import 'package:masrofy/domain/usecases/transactions/save_transaction.dart';
 import 'package:masrofy/domain/usecases/transactions/watch_transactions.dart';
 import 'package:masrofy/domain/value_objects/money.dart';
@@ -139,6 +140,7 @@ class _HistoryHarness {
         now: () => DateTime(2026, 7, 12),
       ),
       deleteTransaction: DeleteTransaction(transactionRepository),
+      restoreTransaction: RestoreTransaction(transactionRepository),
     );
   }
 

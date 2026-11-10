@@ -1981,6 +1981,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'التصنيفات'**
   String get exportCategoriesHeading;
+
+  /// Snackbar after deleting a transaction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حذف المعاملة'**
+  String get transactionDeletedMessage;
+
+  /// Undo action label.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع'**
+  String get commonUndo;
 }
 
 class _AppLocalizationsDelegate
