@@ -1,8 +1,10 @@
+import 'package:excel/excel.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masrofy/core/export/export_file_namer.dart';
 import 'package:masrofy/data/export/report_pdf_exporter.dart';
 import 'package:masrofy/data/export/transaction_excel_exporter.dart';
 import 'package:masrofy/domain/entities/category.dart';
+import 'package:masrofy/domain/entities/export_labels.dart';
 import 'package:masrofy/domain/entities/financial_transaction.dart';
 import 'package:masrofy/domain/entities/report_filter.dart';
 import 'package:masrofy/domain/entities/transaction_type.dart';
@@ -48,6 +50,42 @@ void main() {
     expect(file.fileName, endsWith('.xlsx'));
     expect(file.mimeType, contains('spreadsheetml'));
     expect(file.bytes, isNotEmpty);
+  });
+
+  test('Excel export uses the supplied (Arabic) labels and names', () {
+    final file = const TransactionExcelExporter().build(
+      transactions: [_transaction()],
+      categoriesById: categoriesById,
+      localeName: 'ar',
+      labels: ExportLabels(
+        date: 'التاريخ',
+        type: 'النوع',
+        category: 'التصنيف',
+        amount: 'المبلغ',
+        wallet: 'المحفظة',
+        person: 'الشخص',
+        note: 'ملاحظة',
+        metric: 'المؤشر',
+        value: 'القيمة',
+        income: 'دخل',
+        expenses: 'مصروفات',
+        net: 'الصافي',
+        transactionCount: 'العدد',
+        dailyAverage: 'المتوسط',
+        categories: 'التصنيفات',
+        typeName: (type) => type == TransactionType.expense ? 'مصروف' : 'دخل',
+        walletName: (wallet) => 'محفظة',
+        categoryName: (category, id) => 'أكل',
+      ),
+    );
+
+    final sheet = Excel.decodeBytes(file.bytes).tables['Transactions']!;
+    final header = sheet.rows.first.map((cell) => cell?.value.toString());
+    final row = sheet.rows[1].map((cell) => cell?.value.toString()).toList();
+    expect(header.first, 'التاريخ');
+    expect(header, contains('المبلغ'));
+    expect(row[1], 'مصروف');
+    expect(row[2], 'أكل');
   });
 
   test('ReportPdfExporter creates a PDF document', () async {

@@ -3,6 +3,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../../core/export/export_file_namer.dart';
 import '../../domain/entities/category.dart';
+import '../../domain/entities/export_labels.dart';
 import '../../domain/entities/exported_file.dart';
 import '../../domain/entities/report_summary.dart';
 
@@ -18,7 +19,9 @@ class ReportPdfExporter {
     required String title,
     required String dateRangeLabel,
     required String localeName,
+    ExportLabels? labels,
   }) async {
+    final text = labels ?? ExportLabels.english();
     final fonts = await _PdfFonts.load();
     final regularFont = localeName == 'ar'
         ? fonts.arabicRegular
@@ -46,31 +49,36 @@ class ReportPdfExporter {
           pw.Text(dateRangeLabel),
           pw.SizedBox(height: 16),
           pw.TableHelper.fromTextArray(
-            headers: const ['Metric', 'Value'],
+            headers: [text.metric, text.value],
             data: [
-              ['Income', report.summary.totalIncome.toFixedString()],
-              ['Expenses', report.summary.totalExpense.toFixedString()],
-              ['Net', report.summary.netBalance.toFixedString()],
-              ['Transactions', report.summary.transactionCount.toString()],
+              [text.income, report.summary.totalIncome.toFixedString()],
+              [text.expenses, report.summary.totalExpense.toFixedString()],
+              [text.net, report.summary.netBalance.toFixedString()],
               [
-                'Daily average',
+                text.transactionCount,
+                report.summary.transactionCount.toString(),
+              ],
+              [
+                text.dailyAverage,
                 report.summary.averageDailyExpense.toFixedString(),
               ],
             ],
           ),
           pw.SizedBox(height: 16),
           pw.Text(
-            'Categories',
+            text.categories,
             style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 8),
           pw.TableHelper.fromTextArray(
-            headers: const ['Category', 'Expenses', 'Income'],
+            headers: [text.category, text.expenses, text.income],
             data: [
               for (final summary in report.categorySummaries)
                 [
-                  categoriesById[summary.categoryId]?.name ??
-                      summary.categoryId,
+                  text.categoryName(
+                    categoriesById[summary.categoryId],
+                    summary.categoryId,
+                  ),
                   summary.expenseAmount.toFixedString(),
                   summary.incomeAmount.toFixedString(),
                 ],

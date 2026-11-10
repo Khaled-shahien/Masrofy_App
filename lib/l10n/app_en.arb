@@ -307,5 +307,11 @@
   "walletBalanceSaveFailed": "Could not save the wallet balance",
   "commonLoadErrorBody": "Your local data could not be loaded. Try again.",
   "settingsExportDiagnosticsTitle": "Export diagnostics",
-  "settingsExportDiagnosticsSubtitle": "An error log without any financial data, to share when reporting a problem"
+  "settingsExportDiagnosticsSubtitle": "An error log without any financial data, to share when reporting a problem",
+  "exportMetricHeader": "Metric",
+  "exportValueHeader": "Value",
+  "exportNetLabel": "Net",
+  "exportTransactionCountLabel": "Transactions",
+  "exportDailyAverageLabel": "Daily average expense",
+  "exportCategoriesHeading": "Categories"
 }

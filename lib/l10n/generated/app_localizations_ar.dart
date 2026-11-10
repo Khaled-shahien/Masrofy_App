@@ -1015,4 +1015,22 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settingsExportDiagnosticsSubtitle =>
       'سجل أخطاء بدون أي بيانات مالية، لمشاركته عند الإبلاغ عن مشكلة';
+
+  @override
+  String get exportMetricHeader => 'المؤشر';
+
+  @override
+  String get exportValueHeader => 'القيمة';
+
+  @override
+  String get exportNetLabel => 'الصافي';
+
+  @override
+  String get exportTransactionCountLabel => 'عدد المعاملات';
+
+  @override
+  String get exportDailyAverageLabel => 'متوسط المصروف اليومي';
+
+  @override
+  String get exportCategoriesHeading => 'التصنيفات';
 }

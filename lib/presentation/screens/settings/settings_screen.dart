@@ -19,6 +19,7 @@ import '../../cubits/security/app_lock_cubit.dart';
 import '../../cubits/security/app_lock_state.dart';
 import '../../cubits/settings/app_settings_cubit.dart';
 import '../../data_management/data_management_controller.dart';
+import '../../data_management/export_labels_l10n.dart';
 import '../../security/pin_input.dart';
 import '../../widgets/blocking_progress.dart';
 
@@ -491,7 +492,10 @@ class SettingsScreen extends StatelessWidget {
     final controller = context.read<DataManagementController>();
     await _saveExport(
       context,
-      build: () => controller.buildTransactionsExcel(localeName: localeName),
+      build: () => controller.buildTransactionsExcel(
+        localeName: localeName,
+        labels: exportLabelsFor(AppLocalizations.of(context)),
+      ),
     );
   }
 
@@ -505,6 +509,7 @@ class SettingsScreen extends StatelessWidget {
         context,
         label: l10n.commonPleaseWait,
         task: () => controller.buildMonthReportPdf(
+          labels: exportLabelsFor(l10n),
           title: l10n.reportsTitle,
           rangeLabel: (start, end) => l10n.reportsDateRange(
             dateFormat.format(start),

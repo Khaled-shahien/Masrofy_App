@@ -625,5 +625,29 @@
   "settingsExportDiagnosticsSubtitle": "سجل أخطاء بدون أي بيانات مالية، لمشاركته عند الإبلاغ عن مشكلة",
   "@settingsExportDiagnosticsSubtitle": {
     "description": "Subtitle of the export diagnostics action."
+  },
+  "exportMetricHeader": "المؤشر",
+  "@exportMetricHeader": {
+    "description": "Column header in exported report summary."
+  },
+  "exportValueHeader": "القيمة",
+  "@exportValueHeader": {
+    "description": "Column header in exported report summary."
+  },
+  "exportNetLabel": "الصافي",
+  "@exportNetLabel": {
+    "description": "Net balance row label in exported report."
+  },
+  "exportTransactionCountLabel": "عدد المعاملات",
+  "@exportTransactionCountLabel": {
+    "description": "Transaction count row label in exported report."
+  },
+  "exportDailyAverageLabel": "متوسط المصروف اليومي",
+  "@exportDailyAverageLabel": {
+    "description": "Daily average row label in exported report."
+  },
+  "exportCategoriesHeading": "التصنيفات",
+  "@exportCategoriesHeading": {
+    "description": "Category breakdown heading in exported report."
   }
 }

@@ -1945,6 +1945,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'سجل أخطاء بدون أي بيانات مالية، لمشاركته عند الإبلاغ عن مشكلة'**
   String get settingsExportDiagnosticsSubtitle;
+
+  /// Column header in exported report summary.
+  ///
+  /// In ar, this message translates to:
+  /// **'المؤشر'**
+  String get exportMetricHeader;
+
+  /// Column header in exported report summary.
+  ///
+  /// In ar, this message translates to:
+  /// **'القيمة'**
+  String get exportValueHeader;
+
+  /// Net balance row label in exported report.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصافي'**
+  String get exportNetLabel;
+
+  /// Transaction count row label in exported report.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد المعاملات'**
+  String get exportTransactionCountLabel;
+
+  /// Daily average row label in exported report.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسط المصروف اليومي'**
+  String get exportDailyAverageLabel;
+
+  /// Category breakdown heading in exported report.
+  ///
+  /// In ar, this message translates to:
+  /// **'التصنيفات'**
+  String get exportCategoriesHeading;
 }
 
 class _AppLocalizationsDelegate

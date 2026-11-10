@@ -4,6 +4,7 @@ import 'package:excel/excel.dart';
 
 import '../../core/export/export_file_namer.dart';
 import '../../domain/entities/category.dart';
+import '../../domain/entities/export_labels.dart';
 import '../../domain/entities/exported_file.dart';
 import '../../domain/entities/financial_transaction.dart';
 
@@ -17,30 +18,38 @@ class TransactionExcelExporter {
     required Iterable<FinancialTransaction> transactions,
     required Map<String, Category> categoriesById,
     required String localeName,
+    ExportLabels? labels,
   }) {
+    final text = labels ?? ExportLabels.english();
     final workbook = Excel.createExcel();
     final sheet = workbook['Transactions'];
     workbook.setDefaultSheet('Transactions');
     sheet.appendRow([
-      TextCellValue('Date'),
-      TextCellValue('Type'),
-      TextCellValue('Category'),
-      TextCellValue('Amount'),
-      TextCellValue('Wallet'),
-      TextCellValue('Person'),
-      TextCellValue('Note'),
+      TextCellValue(text.date),
+      TextCellValue(text.type),
+      TextCellValue(text.category),
+      TextCellValue(text.amount),
+      TextCellValue(text.wallet),
+      TextCellValue(text.person),
+      TextCellValue(text.note),
     ]);
 
     for (final transaction in transactions) {
       sheet.appendRow([
         TextCellValue(_dateText(transaction.date)),
-        TextCellValue(transaction.type.name),
+        TextCellValue(text.typeName(transaction.type)),
         TextCellValue(
-          categoriesById[transaction.categoryId]?.name ??
-              transaction.categoryId,
+          text.categoryName(
+            categoriesById[transaction.categoryId],
+            transaction.categoryId,
+          ),
         ),
         DoubleCellValue(transaction.amount.major),
-        TextCellValue(transaction.wallet?.name ?? ''),
+        TextCellValue(
+          transaction.wallet == null
+              ? ''
+              : text.walletName(transaction.wallet!),
+        ),
         TextCellValue(transaction.personName ?? ''),
         TextCellValue(transaction.note ?? ''),
       ]);

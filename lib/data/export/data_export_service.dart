@@ -1,6 +1,7 @@
 import 'package:printing/printing.dart';
 
 import '../../domain/entities/category.dart';
+import '../../domain/entities/export_labels.dart';
 import '../../domain/entities/exported_file.dart';
 import '../../domain/entities/financial_transaction.dart';
 import '../../domain/entities/report_summary.dart';
@@ -26,11 +27,13 @@ class DataExportService {
     required Iterable<FinancialTransaction> transactions,
     required Map<String, Category> categoriesById,
     required String localeName,
+    ExportLabels? labels,
   }) {
     return _transactionExcelExporter.build(
       transactions: transactions,
       categoriesById: categoriesById,
       localeName: localeName,
+      labels: labels,
     );
   }
 
@@ -40,6 +43,7 @@ class DataExportService {
     required String title,
     required String dateRangeLabel,
     required String localeName,
+    ExportLabels? labels,
   }) {
     return _reportPdfExporter.build(
       report: report,
@@ -47,6 +51,7 @@ class DataExportService {
       title: title,
       dateRangeLabel: dateRangeLabel,
       localeName: localeName,
+      labels: labels,
     );
   }
 

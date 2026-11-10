@@ -1023,4 +1023,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsExportDiagnosticsSubtitle =>
       'An error log without any financial data, to share when reporting a problem';
+
+  @override
+  String get exportMetricHeader => 'Metric';
+
+  @override
+  String get exportValueHeader => 'Value';
+
+  @override
+  String get exportNetLabel => 'Net';
+
+  @override
+  String get exportTransactionCountLabel => 'Transactions';
+
+  @override
+  String get exportDailyAverageLabel => 'Daily average expense';
+
+  @override
+  String get exportCategoriesHeading => 'Categories';
 }

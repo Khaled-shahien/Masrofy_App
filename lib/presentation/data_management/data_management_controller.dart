@@ -8,6 +8,7 @@ import '../../data/backup/backup_file_picker.dart';
 import '../../data/backup/backup_restore_service.dart';
 import '../../data/export/data_export_service.dart';
 import '../../domain/entities/category.dart';
+import '../../domain/entities/export_labels.dart';
 import '../../domain/entities/exported_file.dart';
 import '../../domain/entities/financial_transaction.dart';
 import '../../domain/entities/report_filter.dart';
@@ -59,6 +60,7 @@ class DataManagementController {
 
   Future<ExportedFile> buildTransactionsExcel({
     required String localeName,
+    ExportLabels? labels,
   }) async {
     final transactions = await _transactions.getTransactions();
     final categories = await _categories.getCategories(includeHidden: true);
@@ -68,6 +70,7 @@ class DataManagementController {
         for (final category in categories) category.id: category,
       },
       localeName: localeName,
+      labels: labels,
     );
   }
 
@@ -76,6 +79,7 @@ class DataManagementController {
     required String title,
     required ReportRangeLabel rangeLabel,
     required String localeName,
+    ExportLabels? labels,
   }) async {
     final transactions = await _transactions.getTransactions();
     final categories = await _categories.getCategories(includeHidden: true);
@@ -94,6 +98,7 @@ class DataManagementController {
         report.range.lastDay,
       ),
       localeName: localeName,
+      labels: labels,
     );
   }
 
@@ -102,11 +107,13 @@ class DataManagementController {
     required Iterable<FinancialTransaction> transactions,
     required Map<String, Category> categoriesById,
     required String localeName,
+    ExportLabels? labels,
   }) {
     return _export.buildTransactionsExcel(
       transactions: transactions,
       categoriesById: categoriesById,
       localeName: localeName,
+      labels: labels,
     );
   }
 
@@ -117,6 +124,7 @@ class DataManagementController {
     required String title,
     required String dateRangeLabel,
     required String localeName,
+    ExportLabels? labels,
   }) {
     return _export.buildReportPdf(
       report: report,
@@ -124,6 +132,7 @@ class DataManagementController {
       title: title,
       dateRangeLabel: dateRangeLabel,
       localeName: localeName,
+      labels: labels,
     );
   }
 

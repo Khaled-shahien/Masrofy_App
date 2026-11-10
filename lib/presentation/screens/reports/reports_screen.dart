@@ -16,6 +16,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../cubits/reports/reports_cubit.dart';
 import '../../cubits/reports/reports_state.dart';
 import '../../data_management/data_management_controller.dart';
+import '../../data_management/export_labels_l10n.dart';
 import '../../widgets/categories/category_localization.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/loading_skeleton.dart';
@@ -252,6 +253,7 @@ class _ReportHero extends StatelessWidget {
       switch (action) {
         case _ReportExportAction.excel:
           final file = service.buildExcelFrom(
+            labels: exportLabelsFor(localizations),
             transactions: report.transactions,
             categoriesById: categoriesById,
             localeName: localizations.localeName,
@@ -267,6 +269,7 @@ class _ReportHero extends StatelessWidget {
           );
         case _ReportExportAction.pdf:
           final file = await service.buildPdfFrom(
+            labels: exportLabelsFor(localizations),
             report: report,
             categoriesById: categoriesById,
             title: localizations.reportsTitle,
