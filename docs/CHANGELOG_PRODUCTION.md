@@ -89,3 +89,29 @@
 **Not changed (by measurement).** Lists already use slivers; startup work runs behind the loading screen; assets are small. A 5,000-record first load could move to a background isolate if device profiling shows it's needed (follow-up).
 
 **Behavior changes.** None.
+
+## Phase 5 — UI/UX
+
+**Summary.** The design system was already centralized (`AppTheme`, `ColorScheme`, `MasrofyThemeExtension`, spacing/radius/duration tokens) with dark mode, Arabic/English ARB localization and RTL. This phase closed the measurable gaps.
+
+| Change | Audit IDs |
+|---|---|
+| Automated accessibility suite (`test/a11y`): tap targets ≥ 48dp, labeled targets, WCAG text contrast on every tab in ar/en × light/dark, and no overflow at **200 % text scale**. | a11y |
+| Contrast: light income/expense amount colors 2.7–3.3:1 → 4.8–6.6:1; hero date opacity removed. | a11y |
+| Layout: custom transaction row (no `ListTile` trailing overflow), flexible badge, filter header wrap, "Clear filters" moved out of `ExpansionTile.trailing`, skeleton safe at any width, shell picks rail vs bottom bar from constraints. | a11y, adaptive |
+| Week starts Saturday in Arabic, Monday in English; DST-safe calendar arithmetic (fixes a 29-day April and an empty trend after the clock change). | L-2, B12 |
+| Localized Excel/PDF exports (headers, types, wallets, category names). | L-5 |
+| Load-error states with retry on Dashboard/History (Phase 3), blocking progress for long operations (Phase 2), Undo after deleting a transaction + light haptic. | U2, UX |
+
+**Commits.** `450dc49`, `3872833`, `5fd7072`, and this phase's undo commit.
+
+**Verification.** `flutter analyze` (strict): 0 issues; `flutter test`: 181/181, including 6 accessibility tests.
+
+**Behavior changes (user-visible).**
+- Income/expense amounts in the light theme are darker (same hues).
+- Arabic "this week" totals and reports cover Saturday–Friday.
+- Exports are in the app language.
+- History: "Clear filters" is inside the filter panel; deleting shows an Undo snackbar.
+- Reports in a month with a clock change now include every day.
+
+**Not applicable.** Offline banner / connectivity auto-retry: the app makes no network requests. Skeleton loading, empty and error states already existed on Budgets, Categories, Reports and Wallets.
