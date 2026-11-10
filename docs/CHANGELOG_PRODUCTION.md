@@ -46,3 +46,28 @@
 - The application ID must be confirmed before the first store upload (D-004).
 - iOS changes (privacy manifest registration, Info.plist) can only be compiled on macOS — covered by the CI macOS job (Phase 6).
 - Gradle 8.14 / AGP 8.11 / Kotlin 2.2 trigger Flutter deprecation warnings; upgrade in Phase 7.
+
+### Phase 2 addendum — release build verification
+
+`flutter build apk --release --obfuscate --split-debug-info` succeeded (60.8 MB universal APK, 3 ABIs; an AAB delivers a single ABI per device). Checked in the artifact: merged manifest `package=com.khaledshahien.masrofy`, `allowBackup=false`, `dataExtractionRules` set, no `debuggable`; R8 `mapping.txt` produced; the shipped `libapp.so` has no `.debug_info` section, Dart class names are obfuscated, and enum `.name` strings (used for persistence) are intact. The build's icon tree-shaker showed `CupertinoIcons` glyphs are compiled in, so the `cupertino_icons` removal was reverted.
+
+## Phase 3 — Architecture alignment
+
+**Summary.** Brought all features onto one error model, made the analyzer strict, and moved the remaining orchestration out of widgets.
+
+| Change | Audit IDs |
+|---|---|
+| Strict lint set (async safety: `unawaited_futures`, `discarded_futures`, `cancel_subscriptions`, `close_sinks`, `only_throw_errors`, `avoid_dynamic_calls`; plus consistency rules). 97 auto-fixes, the rest by hand. **0 issues.** | M-12 |
+| `TransactionsCubit` / `WalletBalancesCubit` expose typed failure enums (like Budgets/Categories); hardcoded Arabic strings removed. Dashboard/History show a load-error state with retry; delete failures show a snackbar. | M-2, A1 |
+| Local `AppLogger` (PII-free, digits scrubbed, error *types* only, 200-entry ring buffer in app-private storage), wired into `FlutterError.onError`, `PlatformDispatcher.onError`, startup and every meaningful catch. "Export diagnostics" in Settings. | M-7, L-3 |
+| `DataManagementController` owns backup/restore/export/delete orchestration (provided via `RepositoryProvider`); widgets no longer use the service locator for it. | M-18, A2 |
+| `hive` → `hive_ce`, verified against real files written by hive 2.2.3 (encrypted box with a compacted delete, plain box). | M-11 |
+| `go_router` 18; compatible upgrades; unused `mockito`/`checks`/`coverage` removed; `CategoryModel` requests JSON codegen explicitly (output byte-identical). `flutter_secure_storage` 11, `file_picker` 13, `freezed` 4, `equatable` 3 deliberately not adopted (D-018..D-022). | M-10 |
+
+**Commits.** `26a21ba`, `b4184ac`, `9bc7d4c`, `db613a5`, `be5b0a5`, `4a74fd5`, `e6afff7`.
+
+**Verification.** Format clean; `flutter analyze` (strict): no issues; `flutter test`: 165/165.
+
+**Behavior changes.** Error messages for transactions and wallets now follow the app language. A failed load shows "Could not load transactions" with *Try again* instead of the empty-state onboarding text. A new Settings action: *Export diagnostics*.
+
+**Risks / follow-ups.** In obfuscated release builds the logged error types are obfuscated; symbolize them with the archived `build/symbols` (documented in README, Phase 7). `DashboardScreen` still calls the pure `BuildDashboardSummary` use case from the service locator; that's harmless, since it has no I/O.
