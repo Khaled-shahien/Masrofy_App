@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 
 import '../../../data/models/budget_model.dart';
 import '../../../data/models/category_model.dart';

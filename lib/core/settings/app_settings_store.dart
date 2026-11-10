@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 
 /// Safe, user-facing settings that may be included in a local backup.
 class AppSettingsSnapshot {

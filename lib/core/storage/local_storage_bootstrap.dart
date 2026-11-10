@@ -1,4 +1,4 @@
-import 'package:hive_flutter/hive_flutter.dart';
+import 'package:hive_ce_flutter/hive_flutter.dart';
 
 import 'migrations/storage_migration_manager.dart';
 import 'storage_key_store.dart';

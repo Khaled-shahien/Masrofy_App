@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:masrofy/core/storage/migrations/storage_migration_manager.dart';
 import 'package:masrofy/core/storage/storage_key_store.dart';
 import 'package:masrofy/core/storage/storage_quarantine_store.dart';

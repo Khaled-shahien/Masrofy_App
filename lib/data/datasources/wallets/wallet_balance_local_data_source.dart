@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 
 import '../../../domain/entities/wallet_type.dart';
 import '../../models/wallet_balance_model.dart';

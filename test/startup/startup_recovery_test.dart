@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:masrofy/app/masrofy_bootstrap_app.dart';
 import 'package:masrofy/core/storage/local_storage_bootstrap.dart';
 import 'package:masrofy/core/storage/storage_key_store.dart';
