@@ -50,7 +50,8 @@ class DataExportService {
     );
   }
 
-  Future<String> save(ExportedFile file) => _writer.write(file);
+  /// Lets the user save [file]; returns `null` if they cancelled.
+  Future<String?> save(ExportedFile file) => _writer.write(file);
 
   Future<void> sharePdf(ExportedFile file) {
     return Printing.sharePdf(bytes: file.bytes, filename: file.fileName);

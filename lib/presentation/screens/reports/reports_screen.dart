@@ -256,12 +256,14 @@ class _ReportHero extends StatelessWidget {
             categoriesById: categoriesById,
             localeName: localizations.localeName,
           );
-          final path = await service.save(file);
-          if (!context.mounted) {
+          final location = await service.save(file);
+          if (location == null || !context.mounted) {
             return;
           }
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(localizations.exportSavedMessage(path))),
+            SnackBar(
+              content: Text(localizations.exportSavedMessage(file.fileName)),
+            ),
           );
         case _ReportExportAction.pdf:
           final file = await service.buildReportPdf(

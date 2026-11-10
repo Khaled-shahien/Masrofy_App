@@ -21,6 +21,8 @@ import '../../cubits/security/app_lock_state.dart';
 import '../../cubits/settings/app_settings_cubit.dart';
 import '../../../core/security/app_lock_service.dart';
 import '../../security/pin_input.dart';
+import '../../../domain/entities/exported_file.dart';
+import '../../widgets/blocking_progress.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -356,14 +358,53 @@ class SettingsScreen extends StatelessWidget {
 
   Future<void> _exportBackup(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
+    // Backups are plaintext JSON (DECISIONS D-009): make that explicit.
+    final proceed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        icon: const Icon(Icons.shield_outlined),
+        title: Text(l10n.backupExportWarningTitle),
+        content: Text(l10n.backupExportWarningBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.commonCancel),
+          ),
+          FilledButton(
+            key: const ValueKey('backup-export-continue'),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.commonContinue),
+          ),
+        ],
+      ),
+    );
+    if (proceed != true || !context.mounted) {
+      return;
+    }
+    await _saveExport(
+      context,
+      build: () => serviceLocator<BackupRestoreService>().buildBackupFile(),
+    );
+  }
+
+  /// Builds an export behind a progress dialog, then lets the user choose
+  /// where to save it. Cancelling the save dialog is not an error.
+  Future<void> _saveExport(
+    BuildContext context, {
+    required Future<ExportedFile> Function() build,
+  }) async {
+    final l10n = AppLocalizations.of(context);
     try {
-      final file = await serviceLocator<BackupRestoreService>()
-          .buildBackupFile();
-      final path = await serviceLocator<DataExportService>().save(file);
-      if (!context.mounted) {
+      final file = await runWithBlockingProgress(
+        context,
+        label: l10n.commonPleaseWait,
+        task: build,
+      );
+      final location = await serviceLocator<DataExportService>().save(file);
+      if (location == null || !context.mounted) {
         return;
       }
-      _showSnackBar(context, l10n.exportSavedMessage(path));
+      _showSnackBar(context, l10n.exportSavedMessage(file.fileName));
     } on Object {
       if (context.mounted) {
         _showSnackBar(context, l10n.exportFailedMessage);
@@ -411,10 +452,15 @@ class SettingsScreen extends StatelessWidget {
       }
     }
 
+    final bytes = pickedFile.bytes;
     try {
-      await serviceLocator<BackupRestoreService>().restoreBackupBytes(
-        pickedFile.bytes,
-        mode: mode,
+      await runWithBlockingProgress(
+        context,
+        label: l10n.commonPleaseWait,
+        task: () => serviceLocator<BackupRestoreService>().restoreBackupBytes(
+          bytes,
+          mode: mode,
+        ),
       );
       if (!context.mounted) {
         return;
@@ -429,30 +475,23 @@ class SettingsScreen extends StatelessWidget {
   }
 
   Future<void> _exportAllTransactions(BuildContext context) async {
-    final l10n = AppLocalizations.of(context);
     final localeName = Localizations.localeOf(context).toLanguageTag();
-    try {
-      final transactions = await serviceLocator<TransactionRepository>()
-          .getTransactions();
-      final categories = await serviceLocator<CategoryRepository>()
-          .getCategories(includeHidden: true);
-      final file = serviceLocator<DataExportService>().buildTransactionsExcel(
-        transactions: transactions,
-        categoriesById: {
-          for (final category in categories) category.id: category,
-        },
-        localeName: localeName,
-      );
-      final path = await serviceLocator<DataExportService>().save(file);
-      if (!context.mounted) {
-        return;
-      }
-      _showSnackBar(context, l10n.exportSavedMessage(path));
-    } on Object {
-      if (context.mounted) {
-        _showSnackBar(context, l10n.exportFailedMessage);
-      }
-    }
+    await _saveExport(
+      context,
+      build: () async {
+        final transactions = await serviceLocator<TransactionRepository>()
+            .getTransactions();
+        final categories = await serviceLocator<CategoryRepository>()
+            .getCategories(includeHidden: true);
+        return serviceLocator<DataExportService>().buildTransactionsExcel(
+          transactions: transactions,
+          categoriesById: {
+            for (final category in categories) category.id: category,
+          },
+          localeName: localeName,
+        );
+      },
+    );
   }
 
   Future<void> _exportCurrentMonthReport(BuildContext context) async {
@@ -507,7 +546,11 @@ class SettingsScreen extends StatelessWidget {
     }
 
     try {
-      await serviceLocator<BackupRestoreService>().deleteAllLocalData();
+      await runWithBlockingProgress(
+        context,
+        label: l10n.commonPleaseWait,
+        task: () => serviceLocator<BackupRestoreService>().deleteAllLocalData(),
+      );
       if (!context.mounted) {
         return;
       }

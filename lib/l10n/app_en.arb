@@ -144,7 +144,7 @@
   "reportsExportMenu": "Export",
   "exportReportPdf": "Export report PDF",
   "exportTransactionsExcel": "Export transactions Excel",
-  "exportSavedMessage": "Export saved to {path}",
+  "exportSavedMessage": "Saved {path}",
   "exportFailedMessage": "Export failed",
   "settingsDataManagementTitle": "Data management",
   "settingsExportBackupTitle": "Export backup",
@@ -296,5 +296,9 @@
   "startupResetLocalDataTitle": "Reset local data?",
   "startupResetLocalDataBody": "The unreadable local data will be permanently deleted. You can then restore a backup file from Settings.",
   "appLockUnavailableMessage": "Secure storage on this device is unavailable. Try again.",
-  "appLockPrivacyCoverLabel": "Content hidden to protect your privacy"
+  "appLockPrivacyCoverLabel": "Content hidden to protect your privacy",
+  "commonPleaseWait": "Please wait…",
+  "commonContinue": "Continue",
+  "backupExportWarningTitle": "Keep your backup safe",
+  "backupExportWarningBody": "The backup file contains all your financial data without encryption. Store it somewhere safe and do not share it with anyone."
 }

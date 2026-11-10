@@ -481,7 +481,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String exportSavedMessage(Object path) {
-    return 'Export saved to $path';
+    return 'Saved $path';
   }
 
   @override
@@ -987,4 +987,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get appLockPrivacyCoverLabel =>
       'Content hidden to protect your privacy';
+
+  @override
+  String get commonPleaseWait => 'Please wait…';
+
+  @override
+  String get commonContinue => 'Continue';
+
+  @override
+  String get backupExportWarningTitle => 'Keep your backup safe';
+
+  @override
+  String get backupExportWarningBody =>
+      'The backup file contains all your financial data without encryption. Store it somewhere safe and do not share it with anyone.';
 }

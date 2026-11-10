@@ -207,7 +207,7 @@
   "reportsExportMenu": "تصدير",
   "exportReportPdf": "تصدير التقرير PDF",
   "exportTransactionsExcel": "تصدير المعاملات Excel",
-  "exportSavedMessage": "تم حفظ التصدير في {path}",
+  "exportSavedMessage": "تم الحفظ: {path}",
   "exportFailedMessage": "تعذر التصدير",
   "settingsDataManagementTitle": "إدارة البيانات",
   "settingsExportBackupTitle": "تصدير نسخة احتياطية",
@@ -581,5 +581,21 @@
   "appLockPrivacyCoverLabel": "المحتوى مخفي لحماية خصوصيتك",
   "@appLockPrivacyCoverLabel": {
     "description": "Semantics label for the privacy cover shown in the app switcher."
+  },
+  "commonPleaseWait": "يرجى الانتظار…",
+  "@commonPleaseWait": {
+    "description": "Label shown in the blocking progress dialog."
+  },
+  "commonContinue": "متابعة",
+  "@commonContinue": {
+    "description": "Generic continue button."
+  },
+  "backupExportWarningTitle": "احتفظ بالنسخة الاحتياطية في مكان آمن",
+  "@backupExportWarningTitle": {
+    "description": "Title of the warning shown before exporting a backup."
+  },
+  "backupExportWarningBody": "ملف النسخة الاحتياطية يحتوي على كل بياناتك المالية بدون تشفير. احفظه في مكان آمن ولا تشاركه مع أي شخص.",
+  "@backupExportWarningBody": {
+    "description": "Warning shown before exporting an unencrypted backup."
   }
 }

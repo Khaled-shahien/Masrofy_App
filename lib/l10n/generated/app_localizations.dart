@@ -965,7 +965,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportSavedMessage.
   ///
   /// In ar, this message translates to:
-  /// **'تم حفظ التصدير في {path}'**
+  /// **'تم الحفظ: {path}'**
   String exportSavedMessage(Object path);
 
   /// No description provided for @exportFailedMessage.
@@ -1879,6 +1879,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المحتوى مخفي لحماية خصوصيتك'**
   String get appLockPrivacyCoverLabel;
+
+  /// Label shown in the blocking progress dialog.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى الانتظار…'**
+  String get commonPleaseWait;
+
+  /// Generic continue button.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة'**
+  String get commonContinue;
+
+  /// Title of the warning shown before exporting a backup.
+  ///
+  /// In ar, this message translates to:
+  /// **'احتفظ بالنسخة الاحتياطية في مكان آمن'**
+  String get backupExportWarningTitle;
+
+  /// Warning shown before exporting an unencrypted backup.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملف النسخة الاحتياطية يحتوي على كل بياناتك المالية بدون تشفير. احفظه في مكان آمن ولا تشاركه مع أي شخص.'**
+  String get backupExportWarningBody;
 }
 
 class _AppLocalizationsDelegate

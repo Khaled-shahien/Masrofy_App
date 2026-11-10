@@ -7,7 +7,8 @@ import '../../domain/entities/exported_file.dart';
 class LocalExportWriter {
   const LocalExportWriter();
 
-  Future<String> write(ExportedFile file) async {
+  /// Starts a browser download; the browser decides where it goes.
+  Future<String?> write(ExportedFile file) async {
     final blob = html.Blob(<Object>[file.bytes], file.mimeType);
     final url = html.Url.createObjectUrlFromBlob(blob);
     try {
