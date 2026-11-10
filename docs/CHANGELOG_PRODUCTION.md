@@ -71,3 +71,21 @@
 **Behavior changes.** Error messages for transactions and wallets now follow the app language. A failed load shows "Could not load transactions" with *Try again* instead of the empty-state onboarding text. A new Settings action: *Export diagnostics*.
 
 **Risks / follow-ups.** In obfuscated release builds the logged error types are obfuscated; symbolize them with the archived `build/symbols` (documented in README, Phase 7). `DashboardScreen` still calls the pure `BuildDashboardSummary` use case from the service locator; that's harmless, since it has no I/O.
+
+## Phase 4 — Performance
+
+**Baseline and method.** No device was available, so measurements use a reproducible host benchmark (`flutter test tool/benchmarks/decode_benchmark_test.dart`: 5,000 AES-encrypted transactions, the snapshot read every watching cubit performs after each write) and the release artifact. Profile-mode device metrics (cold start, frame times) are listed in `HUMAN_ACTIONS.md`.
+
+| Metric | Before | After |
+|---|---|---|
+| Snapshot read, 5,000 records (first) | 1.7–2.5 s | ~1.7 s (unchanged: one-time decode) |
+| Snapshot read after a write | 1.7–2.5 s **× 3 cubits** | **2.5–6 ms**, shared by all cubits |
+| Cost breakdown per record | `jsonDecode` 3 µs, model parse ~380 µs (local `DateTime` construction ≈ 84–150 µs × 3 fields) | parse only for changed records |
+| History rebuild | 1 `DateFormat` construction + format per transaction | cached formatters, 1 format per day group |
+| Release APK (universal, 3 ABIs) | — | 60.8 MB; arm64 `libapp.so` 8.4 MB, `libflutter.so` 11.8 MB; AAB per-device download ≈ 20–25 MB |
+
+**Changes.** `DecodeCache` in the Hive data sources (`67025be`); cached `NumberFormat`/`DateFormat` (Phase 2, `4a7f3d4`); day-group headings formatted once (this phase).
+
+**Not changed (by measurement).** Lists already use slivers; startup work runs behind the loading screen; assets are small. A 5,000-record first load could move to a background isolate if device profiling shows it's needed (follow-up).
+
+**Behavior changes.** None.
