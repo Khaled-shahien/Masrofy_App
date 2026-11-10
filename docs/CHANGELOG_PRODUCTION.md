@@ -115,3 +115,25 @@
 - Reports in a month with a clock change now include every day.
 
 **Not applicable.** Offline banner / connectivity auto-retry: the app makes no network requests. Skeleton loading, empty and error states already existed on Budgets, Categories, Reports and Wallets.
+
+## Phase 6 — Testing & CI/CD
+
+**Summary.** Raised the suite from 119 to 185 tests (plus 2 device integration tests) and turned CI into a full gate.
+
+| Layer | Added |
+|---|---|
+| Unit | `Money` arithmetic/parsing, calendar weeks & DST, `DecodeCache`, `AppLogger` (scrubbing, persistence), PIN normalization/lockout escalation, v4 migration, backup v1→v2, hive 2.2.3 file compatibility, typed cubit failures, delete/undo, `DataManagementController` round trip |
+| Widget | startup recovery, app-lock privacy cover, blocking progress, Arabic-digit amount entry, edit keeps fractions, localized Excel |
+| Accessibility | tap targets, labels, WCAG contrast (ar/en × light/dark), 200 % text scale |
+| Golden | core widgets (transaction rows, empty state, load error) in ar/en × light/dark with bundled fonts |
+| Integration | onboarding; add (Arabic digits) → History → delete → Undo, on an Android emulator |
+
+**Coverage.** Domain **81.2 %**, cubits **82.4 %** (gate: 80 %); overall 72.4 % (was 69.2 %).
+
+**CI** (`.github/workflows/flutter-quality.yml`): quality (format, `analyze --fatal-infos`, codegen/l10n freshness, randomized tests, coverage gate) → goldens (Windows) · Android obfuscated AAB · iOS no-codesign build · emulator integration tests.
+
+**Device measurements (Pixel 7 Pro emulator, x86_64 on Windows, profile mode).** Cold first launch after install: framework init 0.87 s, **time to first frame 2.84 s**, first frame rasterized 3.14 s. An emulator on a laptop is an upper bound; re-measure on a low-end physical device (HUMAN_ACTIONS).
+
+**Verification.** `flutter analyze`: 0 issues; `flutter test`: 185/185; `flutter test integration_test -d emulator-5554`: 2/2.
+
+**Risks / follow-ups.** The iOS and Linux CI jobs can only be proven on GitHub's runners (first run happens when the branch is pushed). Third-party action steps other than checkout/flutter-action are pinned by major tag, not SHA.
