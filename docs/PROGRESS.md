@@ -10,13 +10,14 @@ Helper conventions: every commit has run `dart format`, `flutter analyze` (0 iss
 | 1 — Discovery & audit | ✅ Done (`docs/AUDIT.md`) |
 | 2 — Critical fixes & hardening | ✅ Done (see `CHANGELOG_PRODUCTION.md`) |
 | 3 — Architecture alignment | ✅ Done |
-| 4 — Performance | ⏳ In progress |
-| 5 — UI/UX | ⬜ |
-| 6 — Testing & CI | ⬜ |
-| 7 — Production readiness | ⬜ |
+| 4 — Performance | ✅ Done |
+| 5 — UI/UX | ✅ Done |
+| 6 — Testing & CI | ✅ Done |
+| 7 — Production readiness | ⏳ Self-review + final report |
 
-## Phase 4 tasks
+## Remaining
 
-- [ ] Decode cache in Hive data sources (M-9) + measured benchmark
-- [ ] Group history by day key, format once per group (M-8 rest)
-- [ ] Record size numbers from the release APK
+- [x] Release docs (privacy policy, store compliance, README)
+- [ ] Independent self-review of the full diff; fix findings
+- [ ] Final verification run (format, analyze, tests, release build)
+- [ ] `docs/FINAL_REPORT.md` + production readiness checklist

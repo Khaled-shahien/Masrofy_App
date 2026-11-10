@@ -23,8 +23,15 @@ Everything below needs access, accounts or decisions that can't be done from the
 - D-011 Saturday week start for Arabic.
 - D-016 force-update mechanism (needs a backend).
 
-## Verification I couldn't perform here
+## Verification still needed on real hardware
 
-- **iOS build** — this machine is Windows; `flutter build ios` needs macOS + Xcode. CI includes a macOS job that builds without codesigning.
-- **Profile-mode performance metrics on a physical device** (cold start, frame times). Run `flutter run --profile` on a low-end Android device and record them in `docs/CHANGELOG_PRODUCTION.md`.
-- **Real-device checks:** biometric unlock, `FLAG_SECURE` in recents, the "Save as" dialog on Android 10–15 and iOS 16+, and RTL with an Arabic keyboard.
+Already verified here: debug and obfuscated release APK builds (merged manifest, R8 mapping, stripped `libapp.so`), both integration tests and a profile-mode startup trace on a Pixel 7 Pro **emulator** (time to first frame 2.84 s, cold, x86_64).
+
+- **iOS build** — this machine is Windows; `flutter build ios` needs macOS + Xcode. The CI `ios` job runs it on every PR; check its first run after pushing the branch, especially the `PrivacyInfo.xcprivacy` entry added to `project.pbxproj`.
+- **Low-end Android phone, profile mode:** `flutter run --profile --trace-startup`, then scroll History with ~2,000 transactions and watch the DevTools frame chart. Record the numbers in `docs/CHANGELOG_PRODUCTION.md`.
+- **Real-device behavior:** biometric unlock; app content hidden in Recents and screenshots blocked with app lock on; the "Save as" dialog on Android 10–15 and iOS 16+; restoring a backup on a second phone; the PIN entered with an Arabic keyboard.
+- **First CI run:** push `production-readiness` and open a PR to `main`; all five jobs (quality, goldens, android, ios, integration) should pass.
+
+## Keep after every release
+
+- Archive `build/symbols/<target>/<version>` (needed for `flutter symbolize`); never commit it.
