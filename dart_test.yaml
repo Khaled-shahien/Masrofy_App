@@ -1,0 +1,4 @@
+tags:
+  # Pixel comparisons depend on the host's font rasterizer. Goldens are
+  # generated and verified on Windows only (CI job "goldens").
+  golden:

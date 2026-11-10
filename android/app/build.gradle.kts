@@ -94,7 +94,10 @@ gradle.taskGraph.whenReady {
                     task.name.startsWith("package")
                 )
     }
-    if (isReleaseBuild && !hasReleaseSigningConfig) {
+    // CI compiles release bundles to prove they build, without any signing
+    // secrets. Such artifacts are unsigned and cannot be uploaded to Play.
+    val allowUnsigned = System.getenv("MASROFY_ALLOW_UNSIGNED_RELEASE") == "true"
+    if (isReleaseBuild && !hasReleaseSigningConfig && !allowUnsigned) {
         throw GradleException(
             "Android release signing is not configured. " +
                 "Create android/key.properties from key.properties.example " +

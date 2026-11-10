@@ -47,7 +47,9 @@ void main() {
         // One record changes, as after a typical edit.
         final first = (await source.getTransactions()).first;
         await source.saveTransaction(
-          FinancialTransactionModel.fromJson(first.toJson()..['note'] = 'edited'),
+          FinancialTransactionModel.fromJson(
+            first.toJson()..['note'] = 'edited',
+          ),
         );
       }
       final stopwatch = Stopwatch()..start();
@@ -63,7 +65,9 @@ void main() {
     final raw = box.values.toList();
     final tValues = sw.elapsedMicroseconds;
     sw.reset();
-    final decoded = [for (final v in values) jsonDecode(v) as Map<String, dynamic>];
+    final decoded = [
+      for (final v in values) jsonDecode(v) as Map<String, dynamic>,
+    ];
     final tJson = sw.elapsedMicroseconds;
     sw.reset();
     for (final json in decoded) {
@@ -71,6 +75,8 @@ void main() {
     }
     final tModel = sw.elapsedMicroseconds;
     // ignore: avoid_print
-    print('values µs=$tValues (${raw.length}) jsonDecode µs=$tJson fromJson µs=$tModel');
+    print(
+      'values µs=$tValues (${raw.length}) jsonDecode µs=$tJson fromJson µs=$tModel',
+    );
   });
 }

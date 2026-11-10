@@ -48,3 +48,6 @@ app.*.map.json
 /android/key.properties
 /android/*.jks
 /android/*.keystore
+
+# Golden test diffs
+test/goldens/failures/
