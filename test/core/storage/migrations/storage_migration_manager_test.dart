@@ -134,13 +134,11 @@ void main() {
         expect(result.quarantinedRecordCount, 1);
         expect(Hive.box<String>(StorageSchema.transactionsBoxName).length, 1);
         expect(Hive.box<String>(StorageSchema.quarantineBoxName).length, 1);
-        final quarantineJson =
-            jsonDecode(
-                  Hive.box<String>(
-                    StorageSchema.quarantineBoxName,
-                  ).values.single,
-                )
-                as Map<String, Object?>;
+        final quarantineJson = jsonDecode(
+          Hive.box<String>(
+            StorageSchema.quarantineBoxName,
+          ).values.single,
+        ) as Map<String, Object?>;
         expect(quarantineJson, isNot(contains('rawValue')));
         expect(quarantineJson['errorCategory'], 'formatException');
       },

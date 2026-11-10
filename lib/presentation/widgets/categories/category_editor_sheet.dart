@@ -11,13 +11,12 @@ import 'category_visual_registry.dart';
 part 'category_editor_pickers.dart';
 
 /// Persists values collected by [CategoryEditorSheet].
-typedef CategoryEditorSubmit =
-    Future<bool> Function({
-      required String name,
-      required String iconKey,
-      required int colorValue,
-      required WalletType? defaultWallet,
-    });
+typedef CategoryEditorSubmit = Future<bool> Function({
+  required String name,
+  required String iconKey,
+  required int colorValue,
+  required WalletType? defaultWallet,
+});
 
 /// Form used to create or edit a custom category.
 class CategoryEditorSheet extends StatefulWidget {
