@@ -16,15 +16,19 @@ List<TransactionDayGroup> groupTransactionsByDay(
   required String localeName,
 }) {
   final groups = <TransactionDayGroup>[];
+  DateTime? currentDay;
 
+  // Input is sorted newest first; compare calendar days and format each
+  // heading once per group rather than once per transaction (AUDIT M-8).
   for (final transaction in transactions) {
-    final dayLabel = formatDay(transaction.date, localeName: localeName);
-    if (groups.isNotEmpty && groups.last.dayLabel == dayLabel) {
+    final day = currentDay;
+    if (day != null && groups.isNotEmpty && isSameDay(day, transaction.date)) {
       groups.last.transactions.add(transaction);
     } else {
+      currentDay = transaction.date;
       groups.add(
         TransactionDayGroup(
-          dayLabel: dayLabel,
+          dayLabel: formatDay(transaction.date, localeName: localeName),
           transactions: [transaction],
         ),
       );
