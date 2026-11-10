@@ -20,6 +20,7 @@ import 'package:masrofy/l10n/generated/app_localizations.dart';
 import 'package:masrofy/presentation/cubits/transactions/transactions_cubit.dart';
 import 'package:masrofy/presentation/cubits/transactions/transactions_state.dart';
 import 'package:masrofy/presentation/screens/history/history_screen.dart';
+import 'package:masrofy/domain/value_objects/money.dart';
 
 void main() {
   testWidgets('filters history with debounced search', (tester) async {
@@ -174,7 +175,7 @@ FinancialTransaction _transaction({
   return FinancialTransaction(
     id: id,
     type: type,
-    amount: type == TransactionType.expense ? 120 : 1000,
+    amount: Money.fromMajor(type == TransactionType.expense ? 120 : 1000),
     categoryId: categoryId,
     wallet: wallet,
     note: note,

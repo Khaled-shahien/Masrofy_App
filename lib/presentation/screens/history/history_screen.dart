@@ -20,6 +20,7 @@ import '../../widgets/privacy/financial_privacy.dart';
 import '../../widgets/transactions/add_transaction_sheet.dart';
 import '../../widgets/transactions/transaction_formatters.dart';
 import '../../widgets/transactions/transaction_list_tile.dart';
+import '../../../domain/value_objects/money.dart';
 
 class HistoryScreen extends StatelessWidget {
   const HistoryScreen({super.key});
@@ -342,8 +343,8 @@ class _TransactionFiltersState extends State<_TransactionFilters> {
 
   void _setAmountRange(BuildContext context) {
     context.read<TransactionsCubit>().setAmountRange(
-      minAmount: _parseAmount(_minAmountController.text),
-      maxAmount: _parseAmount(_maxAmountController.text),
+      minAmount: Money.tryParse(_minAmountController.text),
+      maxAmount: Money.tryParse(_maxAmountController.text),
     );
   }
 }
@@ -760,16 +761,4 @@ WalletType? _walletFromName(String? value) {
   return null;
 }
 
-double? _parseAmount(String? value) {
-  if (value == null) {
-    return null;
-  }
-  return double.tryParse(value.replaceAll(',', '.').trim());
-}
-
-String _amountText(double? value) {
-  if (value == null) {
-    return '';
-  }
-  return value.toStringAsFixed(value.truncateToDouble() == value ? 0 : 2);
-}
+String _amountText(Money? value) => value?.toInputString() ?? '';

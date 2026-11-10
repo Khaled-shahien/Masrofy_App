@@ -6,6 +6,7 @@ import '../../entities/transaction_type.dart';
 import '../../repositories/budget_repository.dart';
 import '../../repositories/category_repository.dart';
 import 'budget_usecase_exception.dart';
+import '../../value_objects/money.dart';
 
 class SaveBudgetInput {
   const SaveBudgetInput({
@@ -18,7 +19,7 @@ class SaveBudgetInput {
 
   final String? id;
   final String categoryId;
-  final double amount;
+  final Money amount;
   final BudgetPeriod period;
   final String? note;
 }
@@ -40,9 +41,9 @@ class SaveBudget {
   final DateTime Function() _now;
 
   Future<void> call(SaveBudgetInput input) async {
-    if (input.amount <= 0) {
+    if (input.amount < Money.minInput || input.amount > Money.maxInput) {
       throw const InvalidBudgetException(
-        'Budget amount must be greater than zero.',
+        'Budget amount is out of range.',
       );
     }
     if (input.categoryId.trim().isEmpty) {

@@ -12,6 +12,7 @@ import '../../../domain/usecases/transactions/delete_transaction.dart';
 import '../../../domain/usecases/transactions/save_transaction.dart';
 import '../../../domain/usecases/transactions/watch_transactions.dart';
 import 'transactions_state.dart';
+import '../../../domain/value_objects/money.dart';
 
 class TransactionsCubit extends Cubit<TransactionsState> {
   TransactionsCubit({
@@ -126,7 +127,7 @@ class TransactionsCubit extends Cubit<TransactionsState> {
     );
   }
 
-  void setAmountRange({double? minAmount, double? maxAmount}) {
+  void setAmountRange({Money? minAmount, Money? maxAmount}) {
     _setFilter(
       state.filter.copyWith(
         minAmount: minAmount,

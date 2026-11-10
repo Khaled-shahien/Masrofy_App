@@ -15,6 +15,7 @@ import '../../widgets/privacy/financial_privacy.dart';
 import '../../widgets/transactions/add_transaction_sheet.dart';
 import '../../widgets/transactions/transaction_formatters.dart';
 import '../../widgets/transactions/transaction_list_tile.dart';
+import '../../../domain/value_objects/money.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
@@ -422,7 +423,7 @@ class _HeroMetric extends StatelessWidget {
 
   final IconData icon;
   final String label;
-  final double amount;
+  final Money amount;
   final Color color;
   final bool obscureAmounts;
 
@@ -482,7 +483,7 @@ class _AmountMetric extends StatelessWidget {
   });
 
   final String label;
-  final double value;
+  final Money value;
   final Color color;
   final bool obscure;
 

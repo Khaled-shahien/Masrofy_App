@@ -2,6 +2,7 @@ import '../../entities/financial_transaction.dart';
 import '../../entities/report_filter.dart';
 import '../../entities/report_summary.dart';
 import '../../entities/transaction_type.dart';
+import '../../value_objects/money.dart';
 
 /// Aggregates filtered local transactions into report-ready summaries.
 class BuildReport {
@@ -60,10 +61,12 @@ class BuildReport {
         totalExpense: totalExpense,
         netBalance: totalIncome - totalExpense,
         transactionCount: currentTransactions.length,
-        averageDailyExpense: totalExpense / range.dayCount,
+        averageDailyExpense: Money.minor(
+          (totalExpense.minorUnits / range.dayCount).round(),
+        ),
         highestExpenseTransaction: _highestExpense(currentTransactions),
         highestSpendingCategory: categorySummaries
-            .where((summary) => summary.expenseAmount > 0)
+            .where((summary) => summary.expenseAmount.isPositive)
             .firstOrNull,
         comparison: comparison,
       ),
@@ -92,13 +95,14 @@ class BuildReport {
 
   List<CategorySpendingSummary> _buildCategorySummaries(
     Iterable<FinancialTransaction> transactions, {
-    required double totalExpense,
-    required double totalIncome,
+    required Money totalExpense,
+    required Money totalIncome,
   }) {
-    final byCategory = <String, ({double income, double expense})>{};
+    final byCategory = <String, ({Money income, Money expense})>{};
     for (final transaction in transactions) {
       final current =
-          byCategory[transaction.categoryId] ?? (income: 0.0, expense: 0.0);
+          byCategory[transaction.categoryId] ??
+          (income: Money.zero, expense: Money.zero);
       byCategory[transaction.categoryId] = switch (transaction.type) {
         TransactionType.income => (
           income: current.income + transaction.amount,
@@ -117,12 +121,8 @@ class BuildReport {
             categoryId: entry.key,
             expenseAmount: entry.value.expense,
             incomeAmount: entry.value.income,
-            expenseRatio: totalExpense == 0
-                ? 0
-                : entry.value.expense / totalExpense,
-            incomeRatio: totalIncome == 0
-                ? 0
-                : entry.value.income / totalIncome,
+            expenseRatio: entry.value.expense.ratioTo(totalExpense),
+            incomeRatio: entry.value.income.ratioTo(totalIncome),
           );
         }).toList()..sort((left, right) {
           final expenseComparison = right.expenseAmount.compareTo(
@@ -140,14 +140,15 @@ class BuildReport {
     Iterable<FinancialTransaction> transactions,
     ReportDateRange range,
   ) {
-    final totalsByDay = <DateTime, ({double income, double expense})>{};
+    final totalsByDay = <DateTime, ({Money income, Money expense})>{};
     for (final transaction in transactions) {
       final day = DateTime(
         transaction.date.year,
         transaction.date.month,
         transaction.date.day,
       );
-      final current = totalsByDay[day] ?? (income: 0.0, expense: 0.0);
+      final current =
+          totalsByDay[day] ?? (income: Money.zero, expense: Money.zero);
       totalsByDay[day] = switch (transaction.type) {
         TransactionType.income => (
           income: current.income + transaction.amount,
@@ -162,7 +163,8 @@ class BuildReport {
 
     return List<TimeSeriesPoint>.generate(range.dayCount, (index) {
       final day = range.start.add(Duration(days: index));
-      final totals = totalsByDay[day] ?? (income: 0.0, expense: 0.0);
+      final totals =
+          totalsByDay[day] ?? (income: Money.zero, expense: Money.zero);
       return TimeSeriesPoint(
         date: day,
         incomeAmount: totals.income,
@@ -171,13 +173,16 @@ class BuildReport {
     }, growable: false);
   }
 
-  double _sumType(
+  Money _sumType(
     Iterable<FinancialTransaction> transactions,
     TransactionType type,
   ) {
     return transactions
         .where((transaction) => transaction.type == type)
-        .fold<double>(0, (sum, transaction) => sum + transaction.amount);
+        .fold<Money>(
+          Money.zero,
+          (sum, transaction) => sum + transaction.amount,
+        );
   }
 
   FinancialTransaction? _highestExpense(
@@ -196,13 +201,13 @@ class BuildReport {
   }
 
   double _changePercentage({
-    required double current,
-    required double previous,
+    required Money current,
+    required Money previous,
   }) {
-    if (previous == 0) {
-      return current == 0 ? 0 : 100;
+    if (previous.isZero) {
+      return current.isZero ? 0 : 100;
     }
-    return ((current - previous) / previous) * 100;
+    return (current - previous).ratioTo(previous) * 100;
   }
 }
 

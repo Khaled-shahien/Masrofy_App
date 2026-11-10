@@ -1,6 +1,8 @@
 import '../../domain/entities/financial_transaction.dart';
 import '../../domain/entities/transaction_type.dart';
 import '../../domain/entities/wallet_type.dart';
+import '../../domain/value_objects/money.dart';
+import 'money_json.dart';
 
 /// Serializable local storage representation of a financial transaction.
 class FinancialTransactionModel {
@@ -19,7 +21,7 @@ class FinancialTransactionModel {
 
   final String id;
   final TransactionType type;
-  final double amount;
+  final Money amount;
   final String categoryId;
   final DateTime date;
   final String? note;
@@ -45,7 +47,7 @@ class FinancialTransactionModel {
         typeValue as String?,
         TransactionType.expense,
       ),
-      amount: _requiredDouble(json, 'amount'),
+      amount: readMoney(json, 'amount'),
       categoryId: _requiredString(json, 'categoryId'),
       date: date,
       note: json['note'] as String?,
@@ -77,7 +79,7 @@ class FinancialTransactionModel {
     return <String, dynamic>{
       'id': id,
       'type': type.name,
-      'amount': amount,
+      'amountMinor': amount.minorUnits,
       'categoryId': categoryId,
       'date': date.toIso8601String(),
       'note': note,
@@ -117,14 +119,6 @@ DateTime? _optionalDate(Object? value) {
     return null;
   }
   return DateTime.tryParse(value);
-}
-
-double _requiredDouble(Map<String, dynamic> json, String fieldName) {
-  final value = json[fieldName];
-  if (value is num) {
-    return value.toDouble();
-  }
-  throw FormatException('Invalid or missing $fieldName.');
 }
 
 String _requiredString(Map<String, dynamic> json, String fieldName) {

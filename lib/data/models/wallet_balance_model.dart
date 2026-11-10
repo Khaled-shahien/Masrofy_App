@@ -1,5 +1,7 @@
 import '../../domain/entities/wallet_balance.dart';
 import '../../domain/entities/wallet_type.dart';
+import '../../domain/value_objects/money.dart';
+import 'money_json.dart';
 
 /// Serializable local storage representation of a wallet balance.
 class WalletBalanceModel {
@@ -10,7 +12,7 @@ class WalletBalanceModel {
   });
 
   final WalletType walletType;
-  final double baseBalance;
+  final Money baseBalance;
   final DateTime updatedAt;
 
   factory WalletBalanceModel.fromJson(Map<String, dynamic> json) {
@@ -25,7 +27,7 @@ class WalletBalanceModel {
         walletTypeValue as String?,
         WalletType.cash,
       ),
-      baseBalance: _requiredDouble(json, 'baseBalance'),
+      baseBalance: readMoney(json, 'baseBalance'),
       updatedAt: updatedAt,
     );
   }
@@ -41,7 +43,7 @@ class WalletBalanceModel {
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
       'walletType': walletType.name,
-      'baseBalance': baseBalance,
+      'baseBalanceMinor': baseBalance.minorUnits,
       'updatedAt': updatedAt.toIso8601String(),
     };
   }
@@ -65,15 +67,6 @@ DateTime _requiredDate(Object? value, String fieldName) {
     throw FormatException('Invalid or missing $fieldName.');
   }
   return parsed;
-}
-
-double _requiredDouble(Map<String, dynamic> json, String fieldName) {
-  final value = json[fieldName];
-  if (value is num) {
-    return value.toDouble();
-  }
-
-  throw FormatException('Invalid or missing $fieldName.');
 }
 
 T _enumFromName<T extends Enum>(List<T> values, String? name, T fallback) {

@@ -2,11 +2,14 @@ import 'package:intl/intl.dart';
 
 import '../../../domain/entities/financial_transaction.dart';
 import '../../../domain/entities/transaction_type.dart';
+import '../../../domain/value_objects/money.dart';
 
 const maskedAmountText = '••••';
 
+/// Formats [value] as currency, showing piasters only when the amount has
+/// a fractional part (DECISIONS D-013): `1,200 ج.م`, `12.50 ج.م`.
 String formatMoney(
-  num value, {
+  Money value, {
   String localeName = 'ar',
   String currencySymbol = 'ج.م',
   bool obscure = false,
@@ -14,11 +17,28 @@ String formatMoney(
   if (obscure) {
     return maskedAmountText;
   }
-  return NumberFormat.currency(
-    locale: _intlLocale(localeName),
-    symbol: currencySymbol,
-    decimalDigits: 0,
-  ).format(value);
+  return _currencyFormat(
+    _intlLocale(localeName),
+    currencySymbol,
+    value.hasFraction ? 2 : 0,
+  ).format(value.major);
+}
+
+// NumberFormat/DateFormat construction parses locale data; formatting runs
+// for every list tile on every rebuild, so instances are cached (AUDIT M-8).
+final _currencyFormats = <String, NumberFormat>{};
+final _dayFormats = <String, DateFormat>{};
+final _shortDateFormats = <String, DateFormat>{};
+
+NumberFormat _currencyFormat(String locale, String symbol, int decimals) {
+  return _currencyFormats.putIfAbsent(
+    '$locale|$symbol|$decimals',
+    () => NumberFormat.currency(
+      locale: locale,
+      symbol: symbol,
+      decimalDigits: decimals,
+    ),
+  );
 }
 
 String formatTransactionAmount(
@@ -38,11 +58,17 @@ String formatTransactionAmount(
 }
 
 String formatDay(DateTime date, {String localeName = 'ar'}) {
-  return DateFormat.yMMMMEEEEd(_intlLocale(localeName)).format(date);
+  final locale = _intlLocale(localeName);
+  return _dayFormats
+      .putIfAbsent(locale, () => DateFormat.yMMMMEEEEd(locale))
+      .format(date);
 }
 
 String formatShortDate(DateTime date, {String localeName = 'ar'}) {
-  return DateFormat.MMMd(_intlLocale(localeName)).format(date);
+  final locale = _intlLocale(localeName);
+  return _shortDateFormats
+      .putIfAbsent(locale, () => DateFormat.MMMd(locale))
+      .format(date);
 }
 
 bool isSameDay(DateTime left, DateTime right) {

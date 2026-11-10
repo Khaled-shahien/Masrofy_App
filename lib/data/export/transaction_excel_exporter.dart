@@ -39,7 +39,7 @@ class TransactionExcelExporter {
           categoriesById[transaction.categoryId]?.name ??
               transaction.categoryId,
         ),
-        DoubleCellValue(transaction.amount),
+        DoubleCellValue(transaction.amount.major),
         TextCellValue(transaction.wallet?.name ?? ''),
         TextCellValue(transaction.personName ?? ''),
         TextCellValue(transaction.note ?? ''),

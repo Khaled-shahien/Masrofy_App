@@ -17,6 +17,7 @@ import 'package:masrofy/data/models/wallet_balance_model.dart';
 import 'package:masrofy/domain/entities/category.dart';
 import 'package:masrofy/domain/entities/transaction_type.dart';
 import 'package:masrofy/domain/entities/wallet_type.dart';
+import 'package:masrofy/domain/value_objects/money.dart';
 
 void main() {
   test('builds a complete versioned backup with safe settings', () async {
@@ -29,8 +30,8 @@ void main() {
     final backup = _decode(file.bytes);
 
     expect(file.fileName, 'masrofy_backup_20260712_0905.json');
-    expect(backup['backupFormatVersion'], 1);
-    expect(backup['schemaVersion'], 3);
+    expect(backup['backupFormatVersion'], 2);
+    expect(backup['schemaVersion'], 4);
     expect(backup['createdAt'], '2026-07-12T09:05:00.000');
     expect(backup['data']['transactions'], hasLength(1));
     expect(backup['data']['categories'], hasLength(1));
@@ -98,14 +99,14 @@ void main() {
   test('merge restore deduplicates by ID and imported records win', () async {
     final importedService = _service(
       transactions: InMemoryTransactionLocalDataSource([
-        _transaction(amount: 99),
+        _transaction(amount: Money.fromMajor(99)),
         _transaction(id: 'tx-2'),
       ]),
       categories: InMemoryCategoryLocalDataSource([_category()]),
     );
     final backup = await importedService.buildBackupFile();
     final targetTransactions = InMemoryTransactionLocalDataSource([
-      _transaction(amount: 10),
+      _transaction(amount: Money.fromMajor(10)),
       _transaction(id: 'local-only'),
     ]);
     final target = _service(transactions: targetTransactions);
@@ -126,7 +127,7 @@ void main() {
       transactions
           .singleWhere((transaction) => transaction.id == 'tx-1')
           .amount,
-      99,
+      Money.fromMajor(99),
     );
   });
 
@@ -184,6 +185,60 @@ void main() {
     );
   });
 
+  test('rejects backups written by a newer storage schema', () async {
+    final service = _service();
+    final backup = _decode((await service.buildBackupFile()).bytes)
+      ..['schemaVersion'] = 99;
+
+    await expectLater(
+      service.restoreBackupBytes(_encode(backup), mode: BackupImportMode.merge),
+      throwsA(
+        isA<BackupRestoreException>().having(
+          (error) => error.reason,
+          'reason',
+          BackupRestoreFailureReason.unsupportedVersion,
+        ),
+      ),
+    );
+  });
+
+  test('restores v1 backups that stored amounts as doubles', () async {
+    final target = InMemoryTransactionLocalDataSource();
+    final wallets = InMemoryWalletBalanceLocalDataSource();
+    final service = _service(transactions: target, wallets: wallets);
+    final backup = _decode((await _service().buildBackupFile()).bytes);
+    backup['backupFormatVersion'] = 1;
+    backup['schemaVersion'] = 3;
+    final data = backup['data'] as Map<String, dynamic>;
+    for (final record in [
+      ...(data['transactions'] as List),
+      ...(data['budgets'] as List),
+    ]) {
+      final json = record as Map<String, dynamic>;
+      json.remove('amountMinor');
+      json['amount'] = 12.35;
+    }
+    for (final record in data['walletBalances'] as List) {
+      final json = record as Map<String, dynamic>;
+      json.remove('baseBalanceMinor');
+      json['baseBalance'] = 100.1;
+    }
+
+    await service.restoreBackupBytes(
+      _encode(backup),
+      mode: BackupImportMode.replace,
+    );
+
+    expect(
+      (await target.getTransactions()).single.amount,
+      const Money.minor(1235),
+    );
+    expect(
+      (await wallets.getWalletBalances()).single.baseBalance,
+      const Money.minor(10010),
+    );
+  });
+
   test('rejects partial records before touching existing data', () async {
     final targetTransactions = InMemoryTransactionLocalDataSource([
       _transaction(id: 'existing'),
@@ -211,7 +266,7 @@ void main() {
     ]);
     final wallets = _FailingWalletBalanceLocalDataSource(
       InMemoryWalletBalanceLocalDataSource([
-        _wallet(WalletType.instaPay, baseBalance: 42),
+        _wallet(WalletType.instaPay, baseBalance: Money.fromMajor(42)),
       ]),
     );
     final store = InMemoryAppSettingsStore();
@@ -334,7 +389,7 @@ CategoryModel _category({
 FinancialTransactionModel _transaction({
   String id = 'tx-1',
   String categoryId = 'food',
-  double amount = 25,
+  Money amount = const Money.minor(2500),
 }) {
   return FinancialTransactionModel(
     id: id,
@@ -354,7 +409,7 @@ BudgetModel _budget({
   return BudgetModel(
     id: id,
     categoryId: categoryId,
-    amount: 500,
+    amount: Money.fromMajor(500),
     month: 7,
     year: 2026,
     createdAt: DateTime(2026, 7),
@@ -364,7 +419,7 @@ BudgetModel _budget({
 
 WalletBalanceModel _wallet(
   WalletType walletType, {
-  double baseBalance = 100,
+  Money baseBalance = const Money.minor(10000),
 }) {
   return WalletBalanceModel(
     walletType: walletType,

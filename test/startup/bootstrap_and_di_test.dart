@@ -17,6 +17,7 @@ import 'package:masrofy/domain/entities/transaction_type.dart';
 import 'package:masrofy/domain/repositories/category_repository.dart';
 import 'package:masrofy/domain/repositories/transaction_repository.dart';
 import 'package:masrofy/presentation/cubits/settings/app_settings_cubit.dart';
+import 'package:masrofy/domain/value_objects/money.dart';
 
 void main() {
   group('startup bootstrap and dependency registration', () {
@@ -72,7 +73,7 @@ void main() {
           FinancialTransactionModel(
             id: 'existing',
             type: TransactionType.expense,
-            amount: 42,
+            amount: Money.fromMajor(42),
             categoryId: 'expense_other',
             date: DateTime(2026, 7, 11),
             createdAt: DateTime(2026, 7, 11),

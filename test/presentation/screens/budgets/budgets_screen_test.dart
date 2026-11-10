@@ -26,6 +26,7 @@ import 'package:masrofy/l10n/generated/app_localizations.dart';
 import 'package:masrofy/presentation/cubits/budgets/budgets_cubit.dart';
 import 'package:masrofy/presentation/cubits/budgets/budgets_state.dart';
 import 'package:masrofy/presentation/screens/budgets/budgets_screen.dart';
+import 'package:masrofy/domain/value_objects/money.dart';
 
 void main() {
   testWidgets('shows empty state and opens the budget editor', (tester) async {
@@ -50,7 +51,10 @@ void main() {
   testWidgets('renders exceeded budget progress and delete confirmation', (
     tester,
   ) async {
-    final harness = _BudgetHarness(seedBudget: true, spentAmount: 1200);
+    final harness = _BudgetHarness(
+      seedBudget: true,
+      spentAmount: Money.fromMajor(1200),
+    );
     addTearDown(harness.close);
     final loaded = harness.cubit.stream.firstWhere(
       (state) => state.status == BudgetsStatus.loaded,
@@ -93,7 +97,7 @@ Future<void> _pumpScreen(
 class _BudgetHarness {
   _BudgetHarness({
     required bool seedBudget,
-    double spentAmount = 0,
+    Money spentAmount = Money.zero,
   }) {
     budgetDataSource = InMemoryBudgetLocalDataSource([
       if (seedBudget)
@@ -101,7 +105,7 @@ class _BudgetHarness {
           Budget(
             id: 'budget-1',
             categoryId: 'food',
-            amount: 1000,
+            amount: Money.fromMajor(1000),
             period: const BudgetPeriod(year: 2026, month: 7),
             createdAt: DateTime(2026, 7),
             updatedAt: DateTime(2026, 7),
@@ -112,7 +116,7 @@ class _BudgetHarness {
       CategoryModel.fromDomain(_category()),
     ]);
     transactionDataSource = InMemoryTransactionLocalDataSource([
-      if (spentAmount > 0)
+      if (spentAmount.isPositive)
         FinancialTransactionModel.fromDomain(
           FinancialTransaction(
             id: 'tx-1',

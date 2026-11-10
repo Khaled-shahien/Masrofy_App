@@ -48,13 +48,13 @@ class ReportPdfExporter {
           pw.TableHelper.fromTextArray(
             headers: const ['Metric', 'Value'],
             data: [
-              ['Income', report.summary.totalIncome.toStringAsFixed(2)],
-              ['Expenses', report.summary.totalExpense.toStringAsFixed(2)],
-              ['Net', report.summary.netBalance.toStringAsFixed(2)],
+              ['Income', report.summary.totalIncome.toFixedString()],
+              ['Expenses', report.summary.totalExpense.toFixedString()],
+              ['Net', report.summary.netBalance.toFixedString()],
               ['Transactions', report.summary.transactionCount.toString()],
               [
                 'Daily average',
-                report.summary.averageDailyExpense.toStringAsFixed(2),
+                report.summary.averageDailyExpense.toFixedString(),
               ],
             ],
           ),
@@ -71,8 +71,8 @@ class ReportPdfExporter {
                 [
                   categoriesById[summary.categoryId]?.name ??
                       summary.categoryId,
-                  summary.expenseAmount.toStringAsFixed(2),
-                  summary.incomeAmount.toStringAsFixed(2),
+                  summary.expenseAmount.toFixedString(),
+                  summary.incomeAmount.toFixedString(),
                 ],
             ],
           ),

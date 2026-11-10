@@ -13,6 +13,7 @@ import 'package:masrofy/data/models/wallet_balance_model.dart';
 import 'package:masrofy/domain/entities/category.dart';
 import 'package:masrofy/domain/entities/transaction_type.dart';
 import 'package:masrofy/domain/entities/wallet_type.dart';
+import 'package:masrofy/domain/value_objects/money.dart';
 
 void main() {
   group('StorageMigrationManager', () {
@@ -73,7 +74,7 @@ void main() {
             FinancialTransactionModel(
               id: 'tx-1',
               type: TransactionType.expense,
-              amount: 50,
+              amount: Money.fromMajor(50),
               categoryId: 'expense_other',
               date: DateTime(2026, 7, 11),
               createdAt: DateTime(2026, 7, 11),
@@ -99,7 +100,7 @@ void main() {
           jsonEncode(
             WalletBalanceModel(
               walletType: WalletType.cash,
-              baseBalance: 100,
+              baseBalance: Money.fromMajor(100),
               updatedAt: DateTime(2026, 7, 11),
             ).toJson(),
           ),
@@ -145,6 +146,86 @@ void main() {
         expect(quarantineJson['errorCategory'], 'formatException');
       },
     );
+
+    test('v4 rewrites floating-point amounts as integer piasters', () async {
+      final keyStore = InMemoryStorageKeyStore();
+      final encryptionService = StorageEncryptionService(keyStore);
+      final cipher = HiveAesCipher(
+        await encryptionService.readOrCreateKeyBytes(),
+      );
+      await Hive.box<String>(
+        StorageSchema.metadataBoxName,
+      ).put('schemaVersion', '3');
+      final transactions = await Hive.openBox<String>(
+        StorageSchema.transactionsBoxName,
+        encryptionCipher: cipher,
+      );
+      final budgets = await Hive.openBox<String>(
+        StorageSchema.budgetsBoxName,
+        encryptionCipher: cipher,
+      );
+      final wallets = await Hive.openBox<String>(
+        StorageSchema.walletBalancesBoxName,
+        encryptionCipher: cipher,
+      );
+      await transactions.put(
+        'tx-1',
+        jsonEncode({
+          'id': 'tx-1',
+          'type': 'expense',
+          'amount': 0.1 + 0.2,
+          'categoryId': 'expense_other',
+          'date': '2026-07-11T00:00:00.000',
+        }),
+      );
+      await budgets.put(
+        'b-1',
+        jsonEncode({
+          'id': 'b-1',
+          'categoryId': 'expense_other',
+          'amount': 1500.5,
+          'month': 7,
+          'year': 2026,
+          'createdAt': '2026-07-01T00:00:00.000',
+          'updatedAt': '2026-07-01T00:00:00.000',
+        }),
+      );
+      await wallets.put(
+        'cash',
+        jsonEncode({
+          'walletType': 'cash',
+          'baseBalance': -20.25,
+          'updatedAt': '2026-07-01T00:00:00.000',
+        }),
+      );
+
+      final manager = StorageMigrationManager(
+        encryptionService: encryptionService,
+        quarantineStore: StorageQuarantineStore(
+          await Hive.openBox<String>(
+            StorageSchema.quarantineBoxName,
+            encryptionCipher: cipher,
+          ),
+        ),
+        metadataBox: Hive.box<String>(StorageSchema.metadataBoxName),
+        legacyQuarantineBox: Hive.box<String>(
+          StorageSchema.legacyQuarantineBoxName,
+        ),
+        encryptedDataExists: true,
+      );
+
+      final result = await manager.migrate();
+
+      expect(result.success, isTrue);
+      expect(result.appliedMigrations, ['money-minor-units-v4']);
+      expect(result.storedSchemaVersion, 4);
+      Map<String, dynamic> raw(Box<String> box, String key) =>
+          jsonDecode(box.get(key)!) as Map<String, dynamic>;
+      expect(raw(transactions, 'tx-1'), containsPair('amountMinor', 30));
+      expect(raw(transactions, 'tx-1'), isNot(contains('amount')));
+      expect(raw(budgets, 'b-1'), containsPair('amountMinor', 150050));
+      expect(raw(wallets, 'cash'), containsPair('baseBalanceMinor', -2025));
+    });
 
     test('is idempotent when migration is rerun', () async {
       final encryptionService = StorageEncryptionService(

@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import 'budget_period.dart';
+import '../value_objects/money.dart';
 
 /// A monthly spending limit for one expense category.
 class Budget extends Equatable {
@@ -17,7 +18,7 @@ class Budget extends Equatable {
 
   final String id;
   final String categoryId;
-  final double amount;
+  final Money amount;
   final BudgetPeriod period;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -27,7 +28,7 @@ class Budget extends Equatable {
   Budget copyWith({
     String? id,
     String? categoryId,
-    double? amount,
+    Money? amount,
     BudgetPeriod? period,
     DateTime? createdAt,
     DateTime? updatedAt,

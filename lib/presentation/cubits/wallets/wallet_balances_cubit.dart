@@ -10,6 +10,7 @@ import '../../../domain/repositories/wallet_balance_repository.dart';
 import '../../../domain/usecases/wallets/set_wallet_current_balance.dart';
 import '../../../domain/usecases/wallets/wallet_balance_calculator.dart';
 import 'wallet_balances_state.dart';
+import '../../../domain/value_objects/money.dart';
 
 class WalletBalancesCubit extends Cubit<WalletBalancesState> {
   WalletBalancesCubit({
@@ -64,7 +65,7 @@ class WalletBalancesCubit extends Cubit<WalletBalancesState> {
 
   Future<void> setCurrentBalance({
     required WalletType walletType,
-    required double currentBalance,
+    required Money currentBalance,
   }) async {
     emit(state.copyWith(isSaving: true, clearError: true));
     try {

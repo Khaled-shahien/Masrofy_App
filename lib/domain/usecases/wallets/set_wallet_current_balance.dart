@@ -3,6 +3,7 @@ import '../../entities/wallet_type.dart';
 import '../../repositories/transaction_repository.dart';
 import '../../repositories/wallet_balance_repository.dart';
 import 'wallet_balance_calculator.dart';
+import '../../value_objects/money.dart';
 
 class SetWalletCurrentBalance {
   SetWalletCurrentBalance({
@@ -18,7 +19,7 @@ class SetWalletCurrentBalance {
 
   Future<void> call({
     required WalletType walletType,
-    required double currentBalance,
+    required Money currentBalance,
   }) async {
     final transactions = await _transactionRepository.getTransactions();
     final transactionNet = calculateTransactionNet(

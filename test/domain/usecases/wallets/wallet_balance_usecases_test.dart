@@ -9,6 +9,7 @@ import 'package:masrofy/domain/repositories/transaction_repository.dart';
 import 'package:masrofy/domain/repositories/wallet_balance_repository.dart';
 import 'package:masrofy/domain/usecases/wallets/set_wallet_current_balance.dart';
 import 'package:masrofy/domain/usecases/wallets/wallet_balance_calculator.dart';
+import 'package:masrofy/domain/value_objects/money.dart';
 
 void main() {
   test(
@@ -18,7 +19,7 @@ void main() {
         balances: [
           WalletBalance(
             walletType: WalletType.instaPay,
-            baseBalance: 500,
+            baseBalance: Money.fromMajor(500),
             updatedAt: DateTime(2026),
           ),
         ],
@@ -26,19 +27,19 @@ void main() {
           _transaction(
             id: 'income',
             type: TransactionType.income,
-            amount: 200,
+            amount: Money.fromMajor(200),
             wallet: WalletType.instaPay,
           ),
           _transaction(
             id: 'expense',
             type: TransactionType.expense,
-            amount: 75,
+            amount: Money.fromMajor(75),
             wallet: WalletType.instaPay,
           ),
           _transaction(
             id: 'vodafone-expense',
             type: TransactionType.expense,
-            amount: 20,
+            amount: Money.fromMajor(20),
             wallet: WalletType.vodafoneCash,
           ),
         ],
@@ -46,10 +47,10 @@ void main() {
 
       expect(summaries, hasLength(2));
       expect(summaries.first.walletType, WalletType.instaPay);
-      expect(summaries.first.transactionNet, 125);
-      expect(summaries.first.currentBalance, 625);
+      expect(summaries.first.transactionNet, Money.fromMajor(125));
+      expect(summaries.first.currentBalance, Money.fromMajor(625));
       expect(summaries.last.walletType, WalletType.vodafoneCash);
-      expect(summaries.last.currentBalance, -20);
+      expect(summaries.last.currentBalance, Money.fromMajor(-20));
     },
   );
 
@@ -61,13 +62,13 @@ void main() {
         _transaction(
           id: 'expense',
           type: TransactionType.expense,
-          amount: 120,
+          amount: Money.fromMajor(120),
           wallet: WalletType.vodafoneCash,
         ),
         _transaction(
           id: 'income',
           type: TransactionType.income,
-          amount: 50,
+          amount: Money.fromMajor(50),
           wallet: WalletType.vodafoneCash,
         ),
       ]);
@@ -79,12 +80,12 @@ void main() {
 
       await useCase(
         walletType: WalletType.vodafoneCash,
-        currentBalance: 300,
+        currentBalance: Money.fromMajor(300),
       );
 
       final saved = walletRepository.savedBalance;
       expect(saved?.walletType, WalletType.vodafoneCash);
-      expect(saved?.baseBalance, 370);
+      expect(saved?.baseBalance, Money.fromMajor(370));
       expect(saved?.updatedAt, DateTime(2026, 7, 11));
     },
   );
@@ -93,7 +94,7 @@ void main() {
 FinancialTransaction _transaction({
   required String id,
   required TransactionType type,
-  required double amount,
+  required Money amount,
   required WalletType wallet,
 }) {
   return FinancialTransaction(

@@ -10,6 +10,7 @@ import '../../l10n/generated/app_localizations.dart';
 import 'empty_state.dart';
 import 'loading_skeleton.dart';
 import 'transactions/transaction_list_tile.dart';
+import '../../domain/value_objects/money.dart';
 
 Widget masrofyPreviewWrapper(Widget child) {
   return MaterialApp(
@@ -70,7 +71,7 @@ Widget transactionTilePreview() {
       transaction: FinancialTransaction(
         id: 'preview-transaction',
         type: TransactionType.expense,
-        amount: 170,
+        amount: Money.fromMajor(170),
         categoryId: 'subscriptions',
         date: now,
         note: 'باقة فون',

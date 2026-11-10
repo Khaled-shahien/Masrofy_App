@@ -4,6 +4,7 @@ import 'package:masrofy/domain/entities/financial_transaction.dart';
 import 'package:masrofy/domain/entities/transaction_filter.dart';
 import 'package:masrofy/domain/entities/transaction_type.dart';
 import 'package:masrofy/domain/entities/wallet_type.dart';
+import 'package:masrofy/domain/value_objects/money.dart';
 
 void main() {
   const category = Category(
@@ -63,15 +64,17 @@ void main() {
       wallet: WalletType.cash,
       startDate: DateTime(2026, 7, 1),
       endDate: DateTime(2026, 7, 31),
-      minAmount: 100,
-      maxAmount: 200,
+      minAmount: Money.fromMajor(100),
+      maxAmount: Money.fromMajor(200),
       hasPersonName: true,
       hasNote: true,
     );
 
     expect(filter.matches(transaction, category: category), isTrue);
     expect(
-      filter.copyWith(minAmount: 200).matches(transaction, category: category),
+      filter
+          .copyWith(minAmount: Money.fromMajor(200))
+          .matches(transaction, category: category),
       isFalse,
     );
   });
@@ -84,7 +87,7 @@ FinancialTransaction _transaction({
   return FinancialTransaction(
     id: 'tx-1',
     type: TransactionType.expense,
-    amount: 125,
+    amount: Money.fromMajor(125),
     categoryId: 'food',
     wallet: WalletType.cash,
     date: DateTime(2026, 7, 10),

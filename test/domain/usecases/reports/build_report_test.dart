@@ -4,6 +4,7 @@ import 'package:masrofy/domain/entities/report_filter.dart';
 import 'package:masrofy/domain/entities/transaction_type.dart';
 import 'package:masrofy/domain/entities/wallet_type.dart';
 import 'package:masrofy/domain/usecases/reports/build_report.dart';
+import 'package:masrofy/domain/value_objects/money.dart';
 
 void main() {
   test('resolves week and leap-year month boundaries', () {
@@ -25,28 +26,28 @@ void main() {
       transactions: [
         _transaction(
           id: 'expense-1',
-          amount: 300,
+          amount: Money.fromMajor(300),
           type: TransactionType.expense,
           categoryId: 'food',
           date: DateTime(2026, 7, 10),
         ),
         _transaction(
           id: 'expense-2',
-          amount: 100,
+          amount: Money.fromMajor(100),
           type: TransactionType.expense,
           categoryId: 'transport',
           date: DateTime(2026, 7, 11),
         ),
         _transaction(
           id: 'income-1',
-          amount: 800,
+          amount: Money.fromMajor(800),
           type: TransactionType.income,
           categoryId: 'salary',
           date: DateTime(2026, 7, 11),
         ),
         _transaction(
           id: 'previous',
-          amount: 250,
+          amount: Money.fromMajor(250),
           type: TransactionType.expense,
           categoryId: 'food',
           date: DateTime(2026, 6, 10),
@@ -54,14 +55,14 @@ void main() {
       ],
     );
 
-    expect(report.summary.totalExpense, 400);
-    expect(report.summary.totalIncome, 800);
-    expect(report.summary.netBalance, 400);
+    expect(report.summary.totalExpense, Money.fromMajor(400));
+    expect(report.summary.totalIncome, Money.fromMajor(800));
+    expect(report.summary.netBalance, Money.fromMajor(400));
     expect(report.summary.highestExpenseTransaction?.id, 'expense-1');
     expect(report.summary.highestSpendingCategory?.categoryId, 'food');
     expect(report.categorySummaries.first.expenseRatio, 0.75);
-    expect(report.summary.comparison.previousExpense, 250);
-    expect(report.summary.comparison.changeAmount, 150);
+    expect(report.summary.comparison.previousExpense, Money.fromMajor(250));
+    expect(report.summary.comparison.changeAmount, Money.fromMajor(150));
     expect(report.timeSeries, hasLength(31));
   });
 
@@ -78,7 +79,7 @@ void main() {
       transactions: [
         _transaction(
           id: 'included',
-          amount: 300,
+          amount: Money.fromMajor(300),
           type: TransactionType.expense,
           categoryId: 'food',
           wallet: WalletType.cash,
@@ -86,7 +87,7 @@ void main() {
         ),
         _transaction(
           id: 'wrong-wallet',
-          amount: 100,
+          amount: Money.fromMajor(100),
           type: TransactionType.expense,
           categoryId: 'food',
           wallet: WalletType.instaPay,
@@ -94,7 +95,7 @@ void main() {
         ),
         _transaction(
           id: 'wrong-type',
-          amount: 100,
+          amount: Money.fromMajor(100),
           type: TransactionType.income,
           categoryId: 'food',
           wallet: WalletType.cash,
@@ -104,8 +105,8 @@ void main() {
     );
 
     expect(report.summary.transactionCount, 1);
-    expect(report.summary.totalExpense, 300);
-    expect(report.summary.totalIncome, 0);
+    expect(report.summary.totalExpense, Money.fromMajor(300));
+    expect(report.summary.totalIncome, Money.fromMajor(0));
   });
 
   test('handles zero previous totals without division by zero', () {
@@ -114,7 +115,7 @@ void main() {
       transactions: [
         _transaction(
           id: 'expense',
-          amount: 300,
+          amount: Money.fromMajor(300),
           type: TransactionType.expense,
           categoryId: 'food',
           date: DateTime(2026, 7, 10),
@@ -122,14 +123,14 @@ void main() {
       ],
     );
 
-    expect(report.summary.comparison.previousExpense, 0);
+    expect(report.summary.comparison.previousExpense, Money.fromMajor(0));
     expect(report.summary.comparison.changePercentage, 100);
   });
 }
 
 FinancialTransaction _transaction({
   required String id,
-  required double amount,
+  required Money amount,
   required TransactionType type,
   required String categoryId,
   required DateTime date,

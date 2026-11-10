@@ -22,6 +22,7 @@ import 'package:masrofy/domain/usecases/categories/watch_categories.dart';
 import 'package:masrofy/domain/usecases/transactions/watch_transactions.dart';
 import 'package:masrofy/presentation/cubits/budgets/budgets_cubit.dart';
 import 'package:masrofy/presentation/cubits/budgets/budgets_state.dart';
+import 'package:masrofy/domain/value_objects/money.dart';
 
 void main() {
   late InMemoryBudgetLocalDataSource budgetDataSource;
@@ -50,14 +51,16 @@ void main() {
 
   setUp(() async {
     budgetDataSource = InMemoryBudgetLocalDataSource([
-      BudgetModel.fromDomain(_budget(id: 'budget-1', amount: 1000)),
+      BudgetModel.fromDomain(
+        _budget(id: 'budget-1', amount: Money.fromMajor(1000)),
+      ),
     ]);
     categoryDataSource = InMemoryCategoryLocalDataSource([
       CategoryModel.fromDomain(_category()),
     ]);
     transactionDataSource = InMemoryTransactionLocalDataSource([
       FinancialTransactionModel.fromDomain(
-        _transaction(id: 'tx-1', amount: 900),
+        _transaction(id: 'tx-1', amount: Money.fromMajor(900)),
       ),
     ]);
     budgetRepository = BudgetRepositoryImpl(localDataSource: budgetDataSource);
@@ -86,7 +89,7 @@ void main() {
     final state = await loaded;
 
     expect(state.selectedPeriod, const BudgetPeriod(year: 2026, month: 7));
-    expect(state.progress.single.spentAmount, 900);
+    expect(state.progress.single.spentAmount, Money.fromMajor(900));
     expect(state.progress.single.status, BudgetStatus.approaching);
   });
 
@@ -99,7 +102,10 @@ void main() {
     cubit.load();
     await loaded;
 
-    final saved = await cubit.save(categoryId: 'food', amount: 500);
+    final saved = await cubit.save(
+      categoryId: 'food',
+      amount: Money.fromMajor(500),
+    );
 
     expect(saved, isFalse);
     expect(cubit.state.failure, BudgetsFailure.duplicate);
@@ -125,7 +131,7 @@ void main() {
   });
 }
 
-Budget _budget({required String id, required double amount}) {
+Budget _budget({required String id, required Money amount}) {
   return Budget(
     id: id,
     categoryId: 'food',
@@ -138,7 +144,7 @@ Budget _budget({required String id, required double amount}) {
 
 FinancialTransaction _transaction({
   required String id,
-  required double amount,
+  required Money amount,
 }) {
   return FinancialTransaction(
     id: id,

@@ -15,6 +15,7 @@ import 'package:masrofy/domain/usecases/transactions/save_transaction.dart';
 import 'package:masrofy/domain/usecases/transactions/watch_transactions.dart';
 import 'package:masrofy/presentation/cubits/transactions/transactions_cubit.dart';
 import 'package:masrofy/presentation/cubits/transactions/transactions_state.dart';
+import 'package:masrofy/domain/value_objects/money.dart';
 
 void main() {
   late InMemoryCategoryLocalDataSource categoryDataSource;
@@ -124,7 +125,7 @@ FinancialTransaction _transaction({
   return FinancialTransaction(
     id: id,
     type: type,
-    amount: type == TransactionType.expense ? 120 : 1000,
+    amount: Money.fromMajor(type == TransactionType.expense ? 120 : 1000),
     categoryId: categoryId,
     wallet: wallet,
     note: note,

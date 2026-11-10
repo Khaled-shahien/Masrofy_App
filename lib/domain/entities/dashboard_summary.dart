@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import '../value_objects/money.dart';
 
 class DashboardPeriodTotals extends Equatable {
   const DashboardPeriodTotals({
@@ -6,10 +7,10 @@ class DashboardPeriodTotals extends Equatable {
     required this.expense,
   });
 
-  final double income;
-  final double expense;
+  final Money income;
+  final Money expense;
 
-  double get net => income - expense;
+  Money get net => income - expense;
 
   @override
   List<Object?> get props => [income, expense];

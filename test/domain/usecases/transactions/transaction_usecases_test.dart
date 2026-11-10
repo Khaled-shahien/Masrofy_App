@@ -7,6 +7,7 @@ import 'package:masrofy/data/repositories/transaction_repository_impl.dart';
 import 'package:masrofy/domain/entities/category.dart';
 import 'package:masrofy/domain/entities/transaction_type.dart';
 import 'package:masrofy/domain/usecases/transactions/save_transaction.dart';
+import 'package:masrofy/domain/value_objects/money.dart';
 
 void main() {
   test('SaveTransaction creates a validated transaction', () async {
@@ -27,7 +28,7 @@ void main() {
     await usecase(
       SaveTransactionInput(
         type: TransactionType.expense,
-        amount: 100,
+        amount: Money.fromMajor(100),
         categoryId: 'expense_food_drink',
         date: DateTime(2026, 7, 11),
         note: '  coffee  ',
@@ -56,7 +57,7 @@ void main() {
       () => usecase(
         SaveTransactionInput(
           type: TransactionType.expense,
-          amount: 0,
+          amount: Money.fromMajor(0),
           categoryId: 'expense_food_drink',
           date: DateTime(2026, 7, 11),
         ),
@@ -86,7 +87,7 @@ void main() {
         id: 'tx-1',
         createdAt: createdAt,
         type: TransactionType.expense,
-        amount: 250,
+        amount: Money.fromMajor(250),
         categoryId: 'expense_food_drink',
         date: DateTime(2026, 7, 11),
       ),
@@ -115,7 +116,7 @@ void main() {
       () => usecase(
         SaveTransactionInput(
           type: TransactionType.expense,
-          amount: 20,
+          amount: Money.fromMajor(20),
           categoryId: 'missing',
           date: DateTime(2026, 7, 11),
         ),
@@ -147,7 +148,7 @@ void main() {
       () => usecase(
         SaveTransactionInput(
           type: TransactionType.income,
-          amount: 20,
+          amount: Money.fromMajor(20),
           categoryId: 'expense_food_drink',
           date: DateTime(2026, 7, 11),
         ),

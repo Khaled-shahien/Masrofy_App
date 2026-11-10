@@ -3,13 +3,14 @@ import 'package:masrofy/data/models/financial_transaction_model.dart';
 import 'package:masrofy/domain/entities/financial_transaction.dart';
 import 'package:masrofy/domain/entities/transaction_type.dart';
 import 'package:masrofy/domain/entities/wallet_type.dart';
+import 'package:masrofy/domain/value_objects/money.dart';
 
 void main() {
   test('FinancialTransactionModel round-trips between domain and JSON', () {
     final transaction = FinancialTransaction(
       id: 'tx-1',
       type: TransactionType.expense,
-      amount: 125.5,
+      amount: Money.fromMajor(125.5),
       categoryId: 'expense_food_drink',
       date: DateTime(2026, 7, 11),
       note: 'Lunch',
@@ -37,7 +38,7 @@ void main() {
       });
 
       expect(model.type, TransactionType.expense);
-      expect(model.amount, 20);
+      expect(model.amount, Money.fromMajor(20));
       expect(model.wallet, isNull);
       expect(model.createdAt, DateTime.parse('2026-07-11T00:00:00.000'));
       expect(model.updatedAt, DateTime.parse('2026-07-11T00:00:00.000'));

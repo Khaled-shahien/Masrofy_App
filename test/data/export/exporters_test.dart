@@ -7,6 +7,7 @@ import 'package:masrofy/domain/entities/financial_transaction.dart';
 import 'package:masrofy/domain/entities/report_filter.dart';
 import 'package:masrofy/domain/entities/transaction_type.dart';
 import 'package:masrofy/domain/usecases/reports/build_report.dart';
+import 'package:masrofy/domain/value_objects/money.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -75,7 +76,7 @@ FinancialTransaction _transaction() {
   return FinancialTransaction(
     id: 'tx-1',
     type: TransactionType.expense,
-    amount: 120,
+    amount: Money.fromMajor(120),
     categoryId: 'food',
     date: DateTime(2026, 7, 10),
     createdAt: DateTime(2026, 7, 10),

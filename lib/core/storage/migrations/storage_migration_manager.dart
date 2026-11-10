@@ -66,10 +66,13 @@ class StorageMigrationManager {
       if (storedVersion < 3) {
         quarantinedCount += await _migratePlaintextQuarantine();
         appliedMigrations.add('plaintext-quarantine-to-sanitized-v3');
-        await _metadataBox.put(
-          _schemaVersionKey,
-          StorageSchema.currentVersion.toString(),
-        );
+        await _metadataBox.put(_schemaVersionKey, '3');
+      }
+
+      if (storedVersion < 4) {
+        await _rewriteMoneyAsMinorUnits(currentBoxes);
+        appliedMigrations.add('money-minor-units-v4');
+        await _metadataBox.put(_schemaVersionKey, '4');
       }
 
       quarantinedCount += await _validateCurrentData(currentBoxes);
@@ -189,6 +192,46 @@ class StorageMigrationManager {
       parser: (json) => BudgetModel.fromJson(json),
     );
     return quarantinedCount;
+  }
+
+  /// Re-encodes money records so amounts are stored as integer piasters
+  /// (`amountMinor`, `baseBalanceMinor`) instead of floating-point pounds.
+  /// Unreadable records are left untouched for [_validateCurrentData] to
+  /// quarantine. Idempotent: models read both encodings.
+  Future<void> _rewriteMoneyAsMinorUnits(
+    Map<String, Box<String>> currentBoxes,
+  ) async {
+    Future<void> rewrite(
+      String boxName,
+      Map<String, dynamic> Function(Map<String, dynamic> json) reencode,
+    ) async {
+      final box = currentBoxes[boxName]!;
+      final updates = <String, String>{};
+      for (final entry in box.toMap().entries) {
+        try {
+          final json = Map<String, dynamic>.from(
+            jsonDecode(entry.value) as Map,
+          );
+          updates[entry.key.toString()] = jsonEncode(reencode(json));
+        } on Object {
+          // Left for validation/quarantine.
+        }
+      }
+      await box.putAll(updates);
+    }
+
+    await rewrite(
+      StorageSchema.transactionsBoxName,
+      (json) => FinancialTransactionModel.fromJson(json).toJson(),
+    );
+    await rewrite(
+      StorageSchema.budgetsBoxName,
+      (json) => BudgetModel.fromJson(json).toJson(),
+    );
+    await rewrite(
+      StorageSchema.walletBalancesBoxName,
+      (json) => WalletBalanceModel.fromJson(json).toJson(),
+    );
   }
 
   Future<int> _copyAndValidateCategories({

@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import 'financial_transaction.dart';
 import 'report_filter.dart';
+import '../value_objects/money.dart';
 
 class CategorySpendingSummary extends Equatable {
   const CategorySpendingSummary({
@@ -13,8 +14,8 @@ class CategorySpendingSummary extends Equatable {
   });
 
   final String categoryId;
-  final double expenseAmount;
-  final double incomeAmount;
+  final Money expenseAmount;
+  final Money incomeAmount;
   final double expenseRatio;
   final double incomeRatio;
 
@@ -36,8 +37,8 @@ class TimeSeriesPoint extends Equatable {
   });
 
   final DateTime date;
-  final double incomeAmount;
-  final double expenseAmount;
+  final Money incomeAmount;
+  final Money expenseAmount;
 
   @override
   List<Object?> get props => [date, incomeAmount, expenseAmount];
@@ -50,8 +51,8 @@ class ReportComparisonSummary extends Equatable {
     required this.changePercentage,
   });
 
-  final double previousExpense;
-  final double changeAmount;
+  final Money previousExpense;
+  final Money changeAmount;
   final double changePercentage;
 
   @override
@@ -74,11 +75,11 @@ class ReportSummary extends Equatable {
     this.highestSpendingCategory,
   });
 
-  final double totalIncome;
-  final double totalExpense;
-  final double netBalance;
+  final Money totalIncome;
+  final Money totalExpense;
+  final Money netBalance;
   final int transactionCount;
-  final double averageDailyExpense;
+  final Money averageDailyExpense;
   final FinancialTransaction? highestExpenseTransaction;
   final CategorySpendingSummary? highestSpendingCategory;
   final ReportComparisonSummary comparison;
@@ -115,7 +116,7 @@ class ReportData extends Equatable {
 
   bool get hasTransactions => summary.transactionCount > 0;
 
-  bool get hasExpenses => summary.totalExpense > 0;
+  bool get hasExpenses => summary.totalExpense.isPositive;
 
   @override
   List<Object?> get props => [

@@ -3,6 +3,7 @@ import '../../entities/transaction_type.dart';
 import '../../entities/wallet_balance.dart';
 import '../../entities/wallet_balance_summary.dart';
 import '../../entities/wallet_type.dart';
+import '../../value_objects/money.dart';
 
 const trackedWalletTypes = <WalletType>[
   WalletType.instaPay,
@@ -21,7 +22,7 @@ List<WalletBalanceSummary> buildWalletBalanceSummaries({
     for (final walletType in trackedWalletTypes)
       WalletBalanceSummary(
         walletType: walletType,
-        baseBalance: balancesByWallet[walletType]?.baseBalance ?? 0,
+        baseBalance: balancesByWallet[walletType]?.baseBalance ?? Money.zero,
         transactionNet: calculateTransactionNet(
           walletType: walletType,
           transactions: transactions,
@@ -30,11 +31,11 @@ List<WalletBalanceSummary> buildWalletBalanceSummaries({
   ];
 }
 
-double calculateTransactionNet({
+Money calculateTransactionNet({
   required WalletType walletType,
   required Iterable<FinancialTransaction> transactions,
 }) {
-  var total = 0.0;
+  var total = Money.zero;
   for (final transaction in transactions.where(
     (transaction) => transaction.wallet == walletType,
   )) {

@@ -3,6 +3,7 @@ import 'package:masrofy/data/datasources/transactions/transaction_local_data_sou
 import 'package:masrofy/data/repositories/transaction_repository_impl.dart';
 import 'package:masrofy/domain/entities/financial_transaction.dart';
 import 'package:masrofy/domain/entities/transaction_type.dart';
+import 'package:masrofy/domain/value_objects/money.dart';
 
 void main() {
   test('saves, sorts, watches, and deletes local transactions', () async {
@@ -39,7 +40,7 @@ FinancialTransaction _transaction({
   return FinancialTransaction(
     id: id,
     type: TransactionType.expense,
-    amount: 50,
+    amount: Money.fromMajor(50),
     categoryId: 'expense_other',
     date: date,
     createdAt: date,

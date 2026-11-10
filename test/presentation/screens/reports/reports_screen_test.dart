@@ -19,6 +19,7 @@ import 'package:masrofy/l10n/generated/app_localizations.dart';
 import 'package:masrofy/presentation/cubits/reports/reports_cubit.dart';
 import 'package:masrofy/presentation/cubits/reports/reports_state.dart';
 import 'package:masrofy/presentation/screens/reports/reports_screen.dart';
+import 'package:masrofy/domain/value_objects/money.dart';
 
 void main() {
   testWidgets('renders report metrics, charts, and filters', (tester) async {
@@ -98,7 +99,7 @@ class _ReportHarness {
           _transaction(
             id: 'expense',
             type: TransactionType.expense,
-            amount: 250,
+            amount: Money.fromMajor(250),
             categoryId: 'food',
             wallet: WalletType.cash,
           ),
@@ -107,7 +108,7 @@ class _ReportHarness {
           _transaction(
             id: 'income',
             type: TransactionType.income,
-            amount: 900,
+            amount: Money.fromMajor(900),
             categoryId: 'salary',
             wallet: WalletType.instaPay,
           ),
@@ -153,7 +154,7 @@ Category _category(String id, TransactionType type) {
 FinancialTransaction _transaction({
   required String id,
   required TransactionType type,
-  required double amount,
+  required Money amount,
   required String categoryId,
   required WalletType wallet,
 }) {

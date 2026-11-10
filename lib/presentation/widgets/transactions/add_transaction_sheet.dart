@@ -7,6 +7,7 @@ import '../../../domain/entities/financial_transaction.dart';
 import '../../../domain/entities/transaction_type.dart';
 import '../../../domain/entities/wallet_type.dart';
 import '../../../domain/usecases/transactions/save_transaction.dart';
+import '../../../domain/value_objects/money.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../cubits/transactions/transactions_cubit.dart';
 import '../../cubits/transactions/transactions_state.dart';
@@ -46,7 +47,8 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
     if (transaction == null) {
       return;
     }
-    _amountController.text = transaction.amount.toStringAsFixed(0);
+    // Exact value: rounding here silently changed amounts on edit (AUDIT H-2).
+    _amountController.text = transaction.amount.toInputString();
     _noteController.text = transaction.note ?? '';
     _personController.text = transaction.personName ?? '';
     _type = transaction.type;
@@ -180,9 +182,10 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                                 suffixText: l10n.currencySymbol,
                                 labelText: l10n.transactionAmountLabel,
                               ),
+                              textInputAction: TextInputAction.next,
                               validator: (value) {
-                                final amount = _parseAmount(value);
-                                if (amount == null || amount <= 0) {
+                                final amount = Money.tryParse(value);
+                                if (amount == null || amount < Money.minInput) {
                                   return l10n.transactionAmountRequired;
                                 }
                                 return null;
@@ -313,7 +316,9 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
     final picked = await showDatePicker(
       context: context,
       initialDate: _date,
-      firstDate: DateTime(2020),
+      firstDate: _date.isBefore(_earliestPickerDate)
+          ? _date
+          : _earliestPickerDate,
       lastDate: DateTime.now().add(const Duration(days: 365)),
     );
     if (picked != null) {
@@ -329,7 +334,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
       SaveTransactionInput(
         id: widget.initialTransaction?.id,
         type: _type,
-        amount: _parseAmount(_amountController.text)!,
+        amount: Money.tryParse(_amountController.text)!,
         categoryId: _categoryId!,
         date: _date,
         createdAt: widget.initialTransaction?.createdAt,
@@ -426,9 +431,4 @@ class _WalletChoiceGroup extends StatelessWidget {
   }
 }
 
-double? _parseAmount(String? value) {
-  if (value == null) {
-    return null;
-  }
-  return double.tryParse(value.replaceAll(',', '.').trim());
-}
+final _earliestPickerDate = DateTime(2000);

@@ -10,6 +10,7 @@ import 'package:masrofy/domain/repositories/wallet_balance_repository.dart';
 import 'package:masrofy/domain/usecases/wallets/set_wallet_current_balance.dart';
 import 'package:masrofy/presentation/cubits/wallets/wallet_balances_cubit.dart';
 import 'package:masrofy/presentation/cubits/wallets/wallet_balances_state.dart';
+import 'package:masrofy/domain/value_objects/money.dart';
 
 void main() {
   test('stays loading until balances and transactions both emit', () async {
@@ -32,7 +33,7 @@ void main() {
     walletRepository.emit([
       WalletBalance(
         walletType: WalletType.instaPay,
-        baseBalance: 100,
+        baseBalance: Money.fromMajor(100),
         updatedAt: DateTime(2026, 7, 13),
       ),
     ]);
@@ -43,7 +44,7 @@ void main() {
     transactionRepository.emit([
       _transaction(
         type: TransactionType.expense,
-        amount: 25,
+        amount: Money.fromMajor(25),
         wallet: WalletType.instaPay,
       ),
     ]);
@@ -53,13 +54,13 @@ void main() {
     final summary = cubit.state.summaries.singleWhere(
       (summary) => summary.walletType == WalletType.instaPay,
     );
-    expect(summary.currentBalance, 75);
+    expect(summary.currentBalance, Money.fromMajor(75));
   });
 }
 
 FinancialTransaction _transaction({
   required TransactionType type,
-  required double amount,
+  required Money amount,
   required WalletType wallet,
 }) {
   return FinancialTransaction(

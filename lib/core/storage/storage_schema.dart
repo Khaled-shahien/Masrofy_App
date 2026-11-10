@@ -2,7 +2,8 @@
 class StorageSchema {
   const StorageSchema._();
 
-  static const currentVersion = 3;
+  /// v4 (2026-11): money stored as integer minor units.
+  static const currentVersion = 4;
 
   static const metadataBoxName = 'storage_metadata_v1';
   static const quarantineBoxName = 'storage_quarantine_v2';

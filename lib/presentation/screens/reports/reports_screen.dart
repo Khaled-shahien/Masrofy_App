@@ -20,6 +20,7 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/loading_skeleton.dart';
 import '../../widgets/privacy/financial_privacy.dart';
 import '../../widgets/transactions/transaction_formatters.dart';
+import '../../../domain/value_objects/money.dart';
 
 class ReportsScreen extends StatelessWidget {
   const ReportsScreen({super.key});
@@ -509,7 +510,7 @@ class _SummaryGrid extends StatelessWidget {
             categoriesById[highestCategory.categoryId],
           );
     final highestCategoryAmount = formatMoney(
-      highestCategory?.expenseAmount ?? 0,
+      highestCategory?.expenseAmount ?? Money.zero,
       localeName: localizations.localeName,
       currencySymbol: localizations.currencySymbol,
       obscure: obscureAmounts,
@@ -718,7 +719,7 @@ class _ExpenseDistributionChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
     final summaries = report.categorySummaries
-        .where((summary) => summary.expenseAmount > 0)
+        .where((summary) => summary.expenseAmount.isPositive)
         .take(6)
         .toList(growable: false);
 
@@ -733,7 +734,7 @@ class _ExpenseDistributionChart extends StatelessWidget {
                 sections: [
                   for (final summary in summaries)
                     PieChartSectionData(
-                      value: summary.expenseAmount,
+                      value: summary.expenseAmount.major,
                       color: _categoryColor(
                         context,
                         categoriesById[summary.categoryId],
@@ -761,12 +762,13 @@ class _TrendChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
     final colors = Theme.of(context).extension<MasrofyThemeExtension>()!;
+    // Charts plot pounds as doubles; totals themselves stay exact.
     final maxY = report.timeSeries.fold<double>(
       0,
       (max, point) => [
         max,
-        point.expenseAmount,
-        point.incomeAmount,
+        point.expenseAmount.major,
+        point.incomeAmount.major,
       ].reduce((left, right) => left > right ? left : right),
     );
 
@@ -785,12 +787,12 @@ class _TrendChart extends StatelessWidget {
                   _line(
                     report.timeSeries,
                     color: colors.expense,
-                    value: (point) => point.expenseAmount,
+                    value: (point) => point.expenseAmount.major,
                   ),
                   _line(
                     report.timeSeries,
                     color: colors.income,
-                    value: (point) => point.incomeAmount,
+                    value: (point) => point.incomeAmount.major,
                   ),
                 ],
               ),
@@ -826,8 +828,8 @@ class _IncomeExpenseChart extends StatelessWidget {
     final localizations = AppLocalizations.of(context);
     final colors = Theme.of(context).extension<MasrofyThemeExtension>()!;
     final maxY = [
-      report.summary.totalIncome,
-      report.summary.totalExpense,
+      report.summary.totalIncome.major,
+      report.summary.totalExpense.major,
     ].reduce((left, right) => left > right ? left : right);
 
     return _ChartCard(
@@ -845,7 +847,7 @@ class _IncomeExpenseChart extends StatelessWidget {
                     x: 0,
                     barRods: [
                       BarChartRodData(
-                        toY: report.summary.totalIncome,
+                        toY: report.summary.totalIncome.major,
                         color: colors.income,
                         width: 28,
                         borderRadius: BorderRadius.circular(AppRadii.sm),
@@ -856,7 +858,7 @@ class _IncomeExpenseChart extends StatelessWidget {
                     x: 1,
                     barRods: [
                       BarChartRodData(
-                        toY: report.summary.totalExpense,
+                        toY: report.summary.totalExpense.major,
                         color: colors.expense,
                         width: 28,
                         borderRadius: BorderRadius.circular(AppRadii.sm),
@@ -996,7 +998,7 @@ String _formatRange(
 
 String _money(
   AppLocalizations localizations,
-  double value, [
+  Money value, [
   bool obscure = false,
 ]) {
   return formatMoney(

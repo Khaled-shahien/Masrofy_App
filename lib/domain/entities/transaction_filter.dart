@@ -4,6 +4,8 @@ import 'category.dart';
 import 'financial_transaction.dart';
 import 'transaction_type.dart';
 import 'wallet_type.dart';
+import '../../core/text/numeral_normalizer.dart';
+import '../value_objects/money.dart';
 
 /// Immutable local filter used for transaction search and history views.
 class TransactionFilter extends Equatable {
@@ -26,8 +28,8 @@ class TransactionFilter extends Equatable {
   final WalletType? wallet;
   final DateTime? startDate;
   final DateTime? endDate;
-  final double? minAmount;
-  final double? maxAmount;
+  final Money? minAmount;
+  final Money? maxAmount;
   final bool? hasPersonName;
   final bool? hasNote;
 
@@ -79,14 +81,14 @@ class TransactionFilter extends Equatable {
       return false;
     }
 
-    final normalizedQuery = query.trim().toLowerCase();
+    // Users may type Arabic-Indic digits when searching for an amount.
+    final normalizedQuery = normalizeDigits(query.trim()).toLowerCase();
     if (normalizedQuery.isEmpty) {
       return true;
     }
 
     final fields = <String>[
-      transaction.amount.toStringAsFixed(0),
-      transaction.amount.toString(),
+      transaction.amount.toInputString(),
       transaction.note ?? '',
       transaction.personName ?? '',
       category?.name ?? '',
@@ -104,8 +106,8 @@ class TransactionFilter extends Equatable {
     WalletType? wallet,
     DateTime? startDate,
     DateTime? endDate,
-    double? minAmount,
-    double? maxAmount,
+    Money? minAmount,
+    Money? maxAmount,
     bool? hasPersonName,
     bool? hasNote,
     bool clearType = false,

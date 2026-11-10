@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import 'transaction_type.dart';
 import 'wallet_type.dart';
+import '../value_objects/money.dart';
 
 /// A locally stored income or expense entry.
 class FinancialTransaction extends Equatable {
@@ -20,7 +21,7 @@ class FinancialTransaction extends Equatable {
 
   final String id;
   final TransactionType type;
-  final double amount;
+  final Money amount;
   final String categoryId;
   final DateTime date;
   final String? note;
@@ -32,7 +33,7 @@ class FinancialTransaction extends Equatable {
   FinancialTransaction copyWith({
     String? id,
     TransactionType? type,
-    double? amount,
+    Money? amount,
     String? categoryId,
     DateTime? date,
     String? note,

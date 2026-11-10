@@ -12,6 +12,7 @@ import '../../../widgets/categories/category_localization.dart';
 import '../../../widgets/loading_skeleton.dart';
 import '../../../widgets/privacy/financial_privacy.dart';
 import '../../../widgets/transactions/transaction_formatters.dart';
+import '../../../../domain/value_objects/money.dart';
 
 class WalletBalancesScreen extends StatelessWidget {
   const WalletBalancesScreen({super.key});
@@ -219,7 +220,7 @@ class _WalletBalanceCard extends StatelessWidget {
     final localizations = AppLocalizations.of(context);
     final cubit = context.read<WalletBalancesCubit>();
 
-    final result = await showDialog<double>(
+    final result = await showDialog<Money>(
       context: context,
       builder: (dialogContext) => _WalletBalanceDialog(
         walletName: localizedWalletName(localizations, summary.walletType),
@@ -289,7 +290,7 @@ class _WalletBalanceDialog extends StatefulWidget {
   });
 
   final String walletName;
-  final double initialBalance;
+  final Money initialBalance;
 
   @override
   State<_WalletBalanceDialog> createState() => _WalletBalanceDialogState();
@@ -303,7 +304,9 @@ class _WalletBalanceDialogState extends State<_WalletBalanceDialog> {
   void initState() {
     super.initState();
     _controller = TextEditingController(
-      text: widget.initialBalance.toStringAsFixed(0),
+      text: widget.initialBalance.isNegative
+          ? ''
+          : widget.initialBalance.toInputString(),
     );
   }
 
@@ -333,8 +336,8 @@ class _WalletBalanceDialogState extends State<_WalletBalanceDialog> {
             prefixIcon: const Icon(Icons.account_balance_wallet_outlined),
           ),
           validator: (value) {
-            final amount = _parseAmount(value);
-            if (amount == null || amount < 0) {
+            final amount = Money.tryParse(value);
+            if (amount == null) {
               return localizations.walletCurrentBalanceRequired;
             }
             return null;
@@ -352,7 +355,7 @@ class _WalletBalanceDialogState extends State<_WalletBalanceDialog> {
             if (!_formKey.currentState!.validate()) {
               return;
             }
-            Navigator.of(context).pop(_parseAmount(_controller.text));
+            Navigator.of(context).pop(Money.tryParse(_controller.text));
           },
           child: Text(localizations.commonSave),
         ),
@@ -414,11 +417,4 @@ Color _walletColor(BuildContext context, WalletType walletType) {
     WalletType.vodafoneCash => colors.savings,
     WalletType.cash => colors.warning,
   };
-}
-
-double? _parseAmount(String? value) {
-  if (value == null) {
-    return null;
-  }
-  return double.tryParse(value.replaceAll(',', '.').trim());
 }

@@ -79,7 +79,12 @@ class BackupRestoreService {
   }) : _categoryDataSource = categoryDataSource,
        _namer = namer ?? const ExportFileNamer();
 
-  static const int backupFormatVersion = 1;
+  /// v2 (2026-11): money stored as integer minor units. v1 files (amounts as
+  /// floating-point pounds) are still accepted and converted on restore.
+  static const int backupFormatVersion = 2;
+
+  /// Oldest backup format this version can restore.
+  static const int minimumSupportedBackupFormatVersion = 1;
 
   final TransactionLocalDataSource _transactionDataSource;
   final CategoryLocalDataSource _categoryDataSource;
@@ -176,7 +181,10 @@ class BackupRestoreService {
       if (decoded is! Map<String, dynamic>) {
         throw const FormatException('Backup root must be a map.');
       }
-      if (decoded['backupFormatVersion'] != backupFormatVersion) {
+      final formatVersion = decoded['backupFormatVersion'];
+      if (formatVersion is! int ||
+          formatVersion < minimumSupportedBackupFormatVersion ||
+          formatVersion > backupFormatVersion) {
         throw const BackupRestoreException(
           BackupRestoreFailureReason.unsupportedVersion,
           'Unsupported backup version.',
@@ -185,6 +193,13 @@ class BackupRestoreService {
       final schemaVersion = decoded['schemaVersion'];
       if (schemaVersion is! int || schemaVersion < 1) {
         throw const FormatException('Invalid schema version.');
+      }
+      if (schemaVersion > StorageSchema.currentVersion) {
+        // Written by a newer app; fields we do not know would be lost.
+        throw const BackupRestoreException(
+          BackupRestoreFailureReason.unsupportedVersion,
+          'Backup was created by a newer app version.',
+        );
       }
       final createdAt = decoded['createdAt'];
       if (createdAt is! String || DateTime.tryParse(createdAt) == null) {

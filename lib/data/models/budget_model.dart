@@ -1,5 +1,7 @@
 import '../../domain/entities/budget.dart';
 import '../../domain/entities/budget_period.dart';
+import '../../domain/value_objects/money.dart';
+import 'money_json.dart';
 
 /// Serializable local storage representation of a monthly budget.
 class BudgetModel {
@@ -17,7 +19,7 @@ class BudgetModel {
 
   final String id;
   final String categoryId;
-  final double amount;
+  final Money amount;
   final int month;
   final int year;
   final DateTime createdAt;
@@ -34,7 +36,7 @@ class BudgetModel {
     return BudgetModel(
       id: _requiredString(json, 'id'),
       categoryId: _requiredString(json, 'categoryId'),
-      amount: _requiredDouble(json, 'amount'),
+      amount: readMoney(json, 'amount'),
       month: month,
       year: _requiredInt(json, 'year'),
       note: json['note'] as String?,
@@ -62,7 +64,7 @@ class BudgetModel {
     return <String, dynamic>{
       'id': id,
       'categoryId': categoryId,
-      'amount': amount,
+      'amountMinor': amount.minorUnits,
       'month': month,
       'year': year,
       'note': note,
@@ -95,14 +97,6 @@ DateTime _requiredDate(Object? value, String fieldName) {
     throw FormatException('Invalid or missing $fieldName.');
   }
   return parsed;
-}
-
-double _requiredDouble(Map<String, dynamic> json, String fieldName) {
-  final value = json[fieldName];
-  if (value is num) {
-    return value.toDouble();
-  }
-  throw FormatException('Invalid or missing $fieldName.');
 }
 
 int _requiredInt(Map<String, dynamic> json, String fieldName) {

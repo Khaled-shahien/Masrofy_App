@@ -16,6 +16,7 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/loading_skeleton.dart';
 import '../../widgets/privacy/financial_privacy.dart';
 import '../../widgets/transactions/transaction_formatters.dart';
+import '../../../domain/value_objects/money.dart';
 
 class BudgetsScreen extends StatelessWidget {
   const BudgetsScreen({super.key});
@@ -151,16 +152,12 @@ class _BudgetSummaryCard extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final colors = Theme.of(context).extension<MasrofyThemeExtension>()!;
     final obscureAmounts = financialAmountsObscured(context);
-    final totalBudget = progress.fold<double>(
-      0,
-      (sum, item) => sum + item.budget.amount,
-    );
-    final totalSpent = progress.fold<double>(
-      0,
-      (sum, item) => sum + item.spentAmount,
-    );
+    final totalBudget = Money.sum(progress.map((item) => item.budget.amount));
+    final totalSpent = Money.sum(progress.map((item) => item.spentAmount));
     final totalRemaining = totalBudget - totalSpent;
-    final ratio = totalBudget <= 0 ? 0.0 : (totalSpent / totalBudget);
+    final ratio = totalBudget.isPositive
+        ? totalSpent.ratioTo(totalBudget)
+        : 0.0;
     final statusColor = ratio >= 1
         ? colors.budgetExceeded
         : ratio >= 0.8
@@ -577,7 +574,7 @@ class _BudgetEditorSheetState extends State<_BudgetEditorSheet> {
     super.initState();
     _categoryId = widget.budget?.categoryId;
     _amountController = TextEditingController(
-      text: widget.budget?.amount.toStringAsFixed(0) ?? '',
+      text: widget.budget?.amount.toInputString() ?? '',
     );
     _noteController = TextEditingController(text: widget.budget?.note ?? '');
   }
@@ -654,8 +651,8 @@ class _BudgetEditorSheetState extends State<_BudgetEditorSheet> {
                   prefixIcon: const Icon(Icons.payments_outlined),
                 ),
                 validator: (value) {
-                  final amount = _parseAmount(value);
-                  if (amount == null || amount <= 0) {
+                  final amount = Money.tryParse(value);
+                  if (amount == null || amount < Money.minInput) {
                     return localizations.budgetAmountRequired;
                   }
                   return null;
@@ -703,7 +700,7 @@ class _BudgetEditorSheetState extends State<_BudgetEditorSheet> {
       return;
     }
     final categoryId = _categoryId;
-    final amount = _parseAmount(_amountController.text);
+    final amount = Money.tryParse(_amountController.text);
     if (categoryId == null || amount == null) {
       return;
     }
@@ -801,7 +798,7 @@ Color _statusColor(BuildContext context, BudgetStatus status) {
 
 String _money(
   AppLocalizations localizations,
-  double value,
+  Money value,
   bool obscureAmounts,
 ) {
   return formatMoney(
@@ -810,11 +807,4 @@ String _money(
     currencySymbol: localizations.currencySymbol,
     obscure: obscureAmounts,
   );
-}
-
-double? _parseAmount(String? value) {
-  if (value == null) {
-    return null;
-  }
-  return double.tryParse(value.replaceAll(',', '.').trim());
 }

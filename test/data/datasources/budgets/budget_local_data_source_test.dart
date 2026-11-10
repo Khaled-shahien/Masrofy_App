@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
 import 'package:masrofy/data/datasources/budgets/budget_local_data_source.dart';
 import 'package:masrofy/data/models/budget_model.dart';
+import 'package:masrofy/domain/value_objects/money.dart';
 
 void main() {
   late Directory temporaryDirectory;
@@ -29,7 +30,7 @@ void main() {
     final model = BudgetModel(
       id: 'budget-1',
       categoryId: 'food',
-      amount: 1000,
+      amount: Money.fromMajor(1000),
       month: 7,
       year: 2026,
       createdAt: DateTime(2026, 7, 1),
@@ -55,7 +56,7 @@ void main() {
     final model = BudgetModel(
       id: 'budget-1',
       categoryId: 'food',
-      amount: 1000,
+      amount: Money.fromMajor(1000),
       month: 7,
       year: 2026,
       createdAt: DateTime(2026, 7, 1),

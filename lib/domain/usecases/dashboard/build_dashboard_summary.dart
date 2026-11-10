@@ -1,6 +1,7 @@
 import '../../entities/dashboard_summary.dart';
 import '../../entities/financial_transaction.dart';
 import '../../entities/transaction_type.dart';
+import '../../value_objects/money.dart';
 
 class BuildDashboardSummary {
   const BuildDashboardSummary({this._now});
@@ -26,8 +27,8 @@ class BuildDashboardSummary {
     Iterable<FinancialTransaction> transactions,
     bool Function(FinancialTransaction transaction) test,
   ) {
-    var income = 0.0;
-    var expense = 0.0;
+    var income = Money.zero;
+    var expense = Money.zero;
     for (final transaction in transactions.where(test)) {
       switch (transaction.type) {
         case TransactionType.income:

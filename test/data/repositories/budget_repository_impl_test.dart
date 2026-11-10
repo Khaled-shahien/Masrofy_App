@@ -3,6 +3,7 @@ import 'package:masrofy/data/datasources/budgets/budget_local_data_source.dart';
 import 'package:masrofy/data/repositories/budget_repository_impl.dart';
 import 'package:masrofy/domain/entities/budget.dart';
 import 'package:masrofy/domain/entities/budget_period.dart';
+import 'package:masrofy/domain/value_objects/money.dart';
 
 void main() {
   test('saves, filters, watches, and deletes budgets', () async {
@@ -57,7 +58,7 @@ Budget _budget({
   return Budget(
     id: id,
     categoryId: 'food',
-    amount: 1000,
+    amount: Money.fromMajor(1000),
     period: period,
     isArchived: isArchived,
     createdAt: period.start,

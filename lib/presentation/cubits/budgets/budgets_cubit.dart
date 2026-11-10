@@ -15,6 +15,7 @@ import '../../../domain/usecases/budgets/watch_budgets.dart';
 import '../../../domain/usecases/categories/watch_categories.dart';
 import '../../../domain/usecases/transactions/watch_transactions.dart';
 import 'budgets_state.dart';
+import '../../../domain/value_objects/money.dart';
 
 class BudgetsCubit extends Cubit<BudgetsState> {
   BudgetsCubit({
@@ -83,7 +84,7 @@ class BudgetsCubit extends Cubit<BudgetsState> {
 
   Future<bool> save({
     required String categoryId,
-    required double amount,
+    required Money amount,
     String? id,
     String? note,
   }) async {

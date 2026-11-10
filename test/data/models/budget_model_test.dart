@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:masrofy/data/models/budget_model.dart';
 import 'package:masrofy/domain/entities/budget.dart';
 import 'package:masrofy/domain/entities/budget_period.dart';
+import 'package:masrofy/domain/value_objects/money.dart';
 
 void main() {
   test('maps budget records to and from JSON safely', () {
@@ -9,7 +10,7 @@ void main() {
       Budget(
         id: 'budget-1',
         categoryId: 'food',
-        amount: 1200,
+        amount: Money.fromMajor(1200),
         period: const BudgetPeriod(year: 2026, month: 7),
         note: 'Groceries',
         createdAt: DateTime(2026, 7, 1),
@@ -22,7 +23,7 @@ void main() {
 
     expect(decoded.id, 'budget-1');
     expect(decoded.categoryId, 'food');
-    expect(decoded.amount, 1200);
+    expect(decoded.amount, Money.fromMajor(1200));
     expect(decoded.period, const BudgetPeriod(year: 2026, month: 7));
     expect(decoded.note, 'Groceries');
   });

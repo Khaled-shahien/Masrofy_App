@@ -5,6 +5,7 @@ import '../../entities/transaction_type.dart';
 import '../../entities/wallet_type.dart';
 import '../../repositories/category_repository.dart';
 import '../../repositories/transaction_repository.dart';
+import '../../value_objects/money.dart';
 
 enum TransactionValidationFailureReason {
   invalidAmount,
@@ -28,7 +29,7 @@ class SaveTransactionInput {
 
   final String? id;
   final TransactionType type;
-  final double amount;
+  final Money amount;
   final String categoryId;
   final DateTime date;
   final DateTime? createdAt;
@@ -61,10 +62,10 @@ class SaveTransaction {
 
   Future<void> call(SaveTransactionInput input) async {
     final amount = input.amount;
-    if (amount <= 0) {
+    if (amount < Money.minInput || amount > Money.maxInput) {
       throw const TransactionValidationException(
         TransactionValidationFailureReason.invalidAmount,
-        'Transaction amount must be greater than zero.',
+        'Transaction amount is out of range.',
       );
     }
     if (input.categoryId.trim().isEmpty) {

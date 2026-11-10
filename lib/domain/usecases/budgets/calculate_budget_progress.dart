@@ -3,6 +3,7 @@ import '../../entities/budget_progress.dart';
 import '../../entities/financial_transaction.dart';
 import '../../entities/transaction_type.dart';
 import 'budget_rules.dart';
+import '../../value_objects/money.dart';
 
 /// Calculates budget consumption from real expense transactions.
 class CalculateBudgetProgress {
@@ -24,11 +25,11 @@ class CalculateBudgetProgress {
                     transaction.categoryId == budget.categoryId &&
                     budget.period.contains(transaction.date),
               )
-              .fold<double>(
-                0,
+              .fold<Money>(
+                Money.zero,
                 (total, transaction) => total + transaction.amount,
               );
-          final ratio = budget.amount == 0 ? 0.0 : spent / budget.amount;
+          final ratio = spent.ratioTo(budget.amount);
           final remaining = budget.amount - spent;
           return BudgetProgress(
             budget: budget,

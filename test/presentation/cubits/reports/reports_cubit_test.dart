@@ -15,6 +15,7 @@ import 'package:masrofy/domain/usecases/reports/build_report.dart';
 import 'package:masrofy/domain/usecases/transactions/watch_transactions.dart';
 import 'package:masrofy/presentation/cubits/reports/reports_cubit.dart';
 import 'package:masrofy/presentation/cubits/reports/reports_state.dart';
+import 'package:masrofy/domain/value_objects/money.dart';
 
 void main() {
   late InMemoryCategoryLocalDataSource categoryDataSource;
@@ -31,7 +32,7 @@ void main() {
         _transaction(
           id: 'expense',
           type: TransactionType.expense,
-          amount: 250,
+          amount: Money.fromMajor(250),
           categoryId: 'food',
           wallet: WalletType.cash,
         ),
@@ -40,7 +41,7 @@ void main() {
         _transaction(
           id: 'income',
           type: TransactionType.income,
-          amount: 900,
+          amount: Money.fromMajor(900),
           categoryId: 'salary',
           wallet: WalletType.instaPay,
         ),
@@ -73,8 +74,8 @@ void main() {
     cubit.load();
     final state = await loaded;
 
-    expect(state.report?.summary.totalExpense, 250);
-    expect(state.report?.summary.totalIncome, 900);
+    expect(state.report?.summary.totalExpense, Money.fromMajor(250));
+    expect(state.report?.summary.totalIncome, Money.fromMajor(900));
     expect(state.categories, hasLength(2));
   });
 
@@ -88,8 +89,8 @@ void main() {
     cubit.setWallet(WalletType.cash);
 
     expect(cubit.state.filter.wallet, WalletType.cash);
-    expect(cubit.state.report?.summary.totalExpense, 250);
-    expect(cubit.state.report?.summary.totalIncome, 0);
+    expect(cubit.state.report?.summary.totalExpense, Money.fromMajor(250));
+    expect(cubit.state.report?.summary.totalIncome, Money.fromMajor(0));
 
     cubit.setTransactionType(TransactionType.income);
     expect(cubit.state.status, ReportsStatus.empty);
@@ -115,7 +116,7 @@ Category _category(String id, TransactionType type) {
 FinancialTransaction _transaction({
   required String id,
   required TransactionType type,
-  required double amount,
+  required Money amount,
   required String categoryId,
   required WalletType wallet,
 }) {

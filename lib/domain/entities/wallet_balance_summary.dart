@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import 'wallet_type.dart';
+import '../value_objects/money.dart';
 
 /// Presents the current balance for a wallet after transaction activity.
 class WalletBalanceSummary extends Equatable {
@@ -11,10 +12,10 @@ class WalletBalanceSummary extends Equatable {
   });
 
   final WalletType walletType;
-  final double baseBalance;
-  final double transactionNet;
+  final Money baseBalance;
+  final Money transactionNet;
 
-  double get currentBalance => baseBalance + transactionNet;
+  Money get currentBalance => baseBalance + transactionNet;
 
   @override
   List<Object> get props => [walletType, baseBalance, transactionNet];

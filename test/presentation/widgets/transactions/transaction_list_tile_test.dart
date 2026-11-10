@@ -7,6 +7,7 @@ import 'package:masrofy/domain/entities/transaction_type.dart';
 import 'package:masrofy/domain/entities/wallet_type.dart';
 import 'package:masrofy/l10n/generated/app_localizations.dart';
 import 'package:masrofy/presentation/widgets/transactions/transaction_list_tile.dart';
+import 'package:masrofy/domain/value_objects/money.dart';
 
 void main() {
   testWidgets('confirms before deleting a transaction', (tester) async {
@@ -63,7 +64,7 @@ FinancialTransaction _transaction() {
   return FinancialTransaction(
     id: 'tx-1',
     type: TransactionType.expense,
-    amount: 125,
+    amount: Money.fromMajor(125),
     categoryId: 'food',
     wallet: WalletType.cash,
     note: 'Lunch',
