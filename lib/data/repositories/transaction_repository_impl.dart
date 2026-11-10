@@ -37,7 +37,16 @@ class TransactionRepositoryImpl implements TransactionRepository {
     Iterable<FinancialTransactionModel> models,
   ) {
     final transactions = models.map((model) => model.toDomain()).toList();
-    transactions.sort((left, right) => right.date.compareTo(left.date));
+    // Newest first. Picker dates are midnight, so same-day entries are
+    // ordered by creation time (then id) to keep the order stable.
+    transactions.sort((left, right) {
+      final byDate = right.date.compareTo(left.date);
+      if (byDate != 0) {
+        return byDate;
+      }
+      final byCreation = right.createdAt.compareTo(left.createdAt);
+      return byCreation != 0 ? byCreation : left.id.compareTo(right.id);
+    });
     return List<FinancialTransaction>.unmodifiable(transactions);
   }
 }
