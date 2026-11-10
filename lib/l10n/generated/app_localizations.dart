@@ -1867,6 +1867,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'سيتم حذف البيانات المحلية غير القابلة للقراءة نهائيًا. يمكنك بعد ذلك استعادة ملف نسخة احتياطية من الإعدادات.'**
   String get startupResetLocalDataBody;
+
+  /// Shown on the lock screen when secure storage cannot be read.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر الوصول إلى التخزين الآمن على الجهاز. حاول مرة أخرى.'**
+  String get appLockUnavailableMessage;
+
+  /// Semantics label for the privacy cover shown in the app switcher.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحتوى مخفي لحماية خصوصيتك'**
+  String get appLockPrivacyCoverLabel;
 }
 
 class _AppLocalizationsDelegate

@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/security/app_lock_service.dart';
 import '../../../core/security/biometric_authentication_service.dart';
+import '../../../core/security/screen_privacy_service.dart';
 import 'app_lock_state.dart';
 
 class AppLockCubit extends Cubit<AppLockState> {
@@ -9,33 +12,64 @@ class AppLockCubit extends Cubit<AppLockState> {
     required this._appLockService,
     required BiometricAuthenticationService biometricAuthenticationService,
     this._lifecyclePolicy = const AppLockLifecyclePolicy(),
+    ScreenPrivacyService screenPrivacy =
+        const MethodChannelScreenPrivacyService(),
     DateTime Function()? now,
   }) : _biometricAuthenticationService = biometricAuthenticationService,
+       _screenPrivacy = screenPrivacy,
        _now = now ?? DateTime.now,
        super(const AppLockState());
+
+  /// Error code emitted when secure storage is unavailable.
+  static const unavailableError = 'unavailable';
 
   final AppLockService _appLockService;
   final BiometricAuthenticationService _biometricAuthenticationService;
   final AppLockLifecyclePolicy _lifecyclePolicy;
+  final ScreenPrivacyService _screenPrivacy;
   final DateTime Function() _now;
   DateTime? _backgroundedAt;
 
+  @override
+  void onChange(Change<AppLockState> change) {
+    super.onChange(change);
+    final wasEnabled = change.currentState.lockStatus.enabled;
+    final isEnabled = change.nextState.lockStatus.enabled;
+    if (wasEnabled != isEnabled) {
+      // Hide the window from recents/screenshots only while app lock is on
+      // (DECISIONS D-010). Best effort; failures are handled in the service.
+      unawaited(_screenPrivacy.setSecure(isEnabled));
+    }
+  }
+
+  /// Loads the lock configuration. Fails closed: if secure storage cannot be
+  /// read, the app stays covered and offers a retry.
   Future<void> load() async {
     emit(
       state.copyWith(viewStatus: AppLockViewStatus.loading, clearError: true),
     );
-    final status = await _appLockService.loadStatus(now: _now());
-    final availability = await _biometricAuthenticationService
-        .checkAvailability();
-    emit(
-      state.copyWith(
-        viewStatus: AppLockViewStatus.ready,
-        lockStatus: status,
-        isLocked: status.enabled,
-        biometricAvailability: availability,
-        clearError: true,
-      ),
-    );
+    try {
+      final status = await _appLockService.loadStatus(now: _now());
+      final availability = await _biometricAuthenticationService
+          .checkAvailability();
+      emit(
+        state.copyWith(
+          viewStatus: AppLockViewStatus.ready,
+          lockStatus: status,
+          isLocked: status.enabled,
+          biometricAvailability: availability,
+          clearError: true,
+        ),
+      );
+    } on Object {
+      emit(
+        state.copyWith(
+          viewStatus: AppLockViewStatus.failure,
+          isLocked: true,
+          errorMessage: unavailableError,
+        ),
+      );
+    }
   }
 
   Future<void> reload({bool keepUnlocked = true}) async {
@@ -125,8 +159,24 @@ class AppLockCubit extends Cubit<AppLockState> {
     emit(
       state.copyWith(viewStatus: AppLockViewStatus.verifying, clearError: true),
     );
-    final result = await _appLockService.verifyPin(pin, now: _now());
-    final status = await _appLockService.loadStatus(now: _now());
+    final PinVerificationResult result;
+    final AppLockStatus status;
+    try {
+      result = await _appLockService.verifyPin(pin, now: _now());
+      status = await _appLockService.loadStatus(now: _now());
+    } on Object {
+      emit(
+        state.copyWith(
+          viewStatus: AppLockViewStatus.ready,
+          isLocked: true,
+          errorMessage: unavailableError,
+        ),
+      );
+      return PinVerificationResult(
+        outcome: PinVerificationOutcome.unavailable,
+        failedAttempts: state.lockStatus.failedAttempts,
+      );
+    }
     emit(
       state.copyWith(
         viewStatus: AppLockViewStatus.ready,
@@ -151,7 +201,19 @@ class AppLockCubit extends Cubit<AppLockState> {
     final outcome = await _biometricAuthenticationService.authenticate(
       localizedReason: localizedReason,
     );
-    final status = await _appLockService.loadStatus(now: _now());
+    final AppLockStatus status;
+    try {
+      status = await _appLockService.loadStatus(now: _now());
+    } on Object {
+      emit(
+        state.copyWith(
+          viewStatus: AppLockViewStatus.ready,
+          isLocked: true,
+          errorMessage: unavailableError,
+        ),
+      );
+      return BiometricAuthenticationOutcome.failed;
+    }
     emit(
       state.copyWith(
         viewStatus: AppLockViewStatus.ready,

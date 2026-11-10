@@ -972,4 +972,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get startupResetLocalDataBody =>
       'سيتم حذف البيانات المحلية غير القابلة للقراءة نهائيًا. يمكنك بعد ذلك استعادة ملف نسخة احتياطية من الإعدادات.';
+
+  @override
+  String get appLockUnavailableMessage =>
+      'تعذر الوصول إلى التخزين الآمن على الجهاز. حاول مرة أخرى.';
+
+  @override
+  String get appLockPrivacyCoverLabel => 'المحتوى مخفي لحماية خصوصيتك';
 }

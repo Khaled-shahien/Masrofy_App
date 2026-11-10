@@ -979,4 +979,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get startupResetLocalDataBody =>
       'The unreadable local data will be permanently deleted. You can then restore a backup file from Settings.';
+
+  @override
+  String get appLockUnavailableMessage =>
+      'Secure storage on this device is unavailable. Try again.';
+
+  @override
+  String get appLockPrivacyCoverLabel =>
+      'Content hidden to protect your privacy';
 }

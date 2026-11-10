@@ -294,5 +294,7 @@
   "startupUnreadableDataBody": "Local data cannot be read on this device. This usually happens after moving the app from another device or restoring a device backup without its encryption key. You can reset local data and then restore a Masrofy backup file.",
   "startupResetLocalDataAction": "Reset local data",
   "startupResetLocalDataTitle": "Reset local data?",
-  "startupResetLocalDataBody": "The unreadable local data will be permanently deleted. You can then restore a backup file from Settings."
+  "startupResetLocalDataBody": "The unreadable local data will be permanently deleted. You can then restore a backup file from Settings.",
+  "appLockUnavailableMessage": "Secure storage on this device is unavailable. Try again.",
+  "appLockPrivacyCoverLabel": "Content hidden to protect your privacy"
 }

@@ -3,8 +3,10 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masrofy/core/security/app_lock_service.dart';
 import 'package:masrofy/core/security/biometric_authentication_service.dart';
+import 'package:masrofy/core/security/screen_privacy_service.dart';
 import 'package:masrofy/core/security/secure_value_store.dart';
 import 'package:masrofy/presentation/cubits/security/app_lock_cubit.dart';
+import 'package:masrofy/presentation/cubits/security/app_lock_state.dart';
 
 void main() {
   test('loads unlocked when app lock is disabled by default', () async {
@@ -87,23 +89,93 @@ void main() {
     expect(outcome, BiometricAuthenticationOutcome.success);
     expect(cubit.state.isLocked, isFalse);
   });
+  test('protects the window only while app lock is enabled', () async {
+    final privacy = InMemoryScreenPrivacyService();
+    final service = _service(InMemorySecureValueStore());
+    final cubit = _cubit(service: service, privacy: privacy);
+    addTearDown(cubit.close);
+
+    await cubit.load();
+    expect(privacy.requests, isEmpty);
+
+    await cubit.setupPin('1234');
+    expect(privacy.isSecure, isTrue);
+
+    await cubit.disable(currentPin: '1234');
+    expect(privacy.isSecure, isFalse);
+  });
+
+  test(
+    'fails closed and recovers when secure storage is unavailable',
+    () async {
+      final store = _FlakySecureValueStore();
+      final service = _service(store);
+      await service.setupPin('1234');
+      final cubit = _cubit(service: service);
+      addTearDown(cubit.close);
+
+      store.failing = true;
+      await cubit.load();
+      expect(cubit.state.viewStatus, AppLockViewStatus.failure);
+      expect(cubit.state.isLocked, isTrue);
+
+      store.failing = false;
+      await cubit.load();
+      expect(cubit.state.viewStatus, AppLockViewStatus.ready);
+      expect(cubit.state.isLocked, isTrue);
+    },
+  );
+
+  test('stays locked when PIN verification cannot reach storage', () async {
+    final store = _FlakySecureValueStore();
+    final service = _service(store);
+    await service.setupPin('1234');
+    final cubit = _cubit(service: service);
+    addTearDown(cubit.close);
+    await cubit.load();
+
+    store.failing = true;
+    final result = await cubit.unlock('1234');
+
+    expect(result.outcome, PinVerificationOutcome.unavailable);
+    expect(cubit.state.isLocked, isTrue);
+    expect(cubit.state.viewStatus, AppLockViewStatus.ready);
+    expect(cubit.state.errorMessage, AppLockCubit.unavailableError);
+  });
 }
 
 AppLockCubit _cubit({
   AppLockService? service,
   BiometricAuthenticationService? biometrics,
+  ScreenPrivacyService? privacy,
 }) {
   return AppLockCubit(
     appLockService: service ?? _service(InMemorySecureValueStore()),
     biometricAuthenticationService:
         biometrics ?? InMemoryBiometricAuthenticationService(),
+    screenPrivacy: privacy ?? InMemoryScreenPrivacyService(),
   );
 }
 
-AppLockService _service(InMemorySecureValueStore store) {
+AppLockService _service(SecureValueStore store) {
   return AppLockService(
     secureStore: store,
     random: Random(3),
     hashIterations: 4,
   );
+}
+
+class _FlakySecureValueStore extends InMemorySecureValueStore {
+  bool failing = false;
+
+  @override
+  Future<String?> read(String key) {
+    if (failing) {
+      throw const SecureValueStoreException(
+        SecureValueFailureReason.unavailable,
+        'unavailable',
+      );
+    }
+    return super.read(key);
+  }
 }

@@ -573,5 +573,13 @@
   "startupResetLocalDataBody": "سيتم حذف البيانات المحلية غير القابلة للقراءة نهائيًا. يمكنك بعد ذلك استعادة ملف نسخة احتياطية من الإعدادات.",
   "@startupResetLocalDataBody": {
     "description": "Confirmation dialog body for startup data reset."
+  },
+  "appLockUnavailableMessage": "تعذر الوصول إلى التخزين الآمن على الجهاز. حاول مرة أخرى.",
+  "@appLockUnavailableMessage": {
+    "description": "Shown on the lock screen when secure storage cannot be read."
+  },
+  "appLockPrivacyCoverLabel": "المحتوى مخفي لحماية خصوصيتك",
+  "@appLockPrivacyCoverLabel": {
+    "description": "Semantics label for the privacy cover shown in the app switcher."
   }
 }

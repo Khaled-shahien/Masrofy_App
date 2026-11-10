@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../core/branding/brand_assets.dart';
 import '../../core/security/app_lock_service.dart';
 import '../../core/security/biometric_authentication_service.dart';
 import '../../core/theme/app_design_tokens.dart';
@@ -21,6 +22,10 @@ class AppLockGate extends StatefulWidget {
 }
 
 class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
+  /// True while the app is not in the foreground; the content is covered so
+  /// the OS app-switcher snapshot does not reveal financial data.
+  bool _obscured = false;
+
   @override
   void initState() {
     super.initState();
@@ -41,10 +46,18 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
       case AppLifecycleState.inactive:
       case AppLifecycleState.hidden:
         cubit.markBackgrounded();
+        _setObscured(true);
       case AppLifecycleState.resumed:
         cubit.markResumed();
+        _setObscured(false);
       case AppLifecycleState.detached:
         break;
+    }
+  }
+
+  void _setObscured(bool value) {
+    if (_obscured != value && mounted) {
+      setState(() => _obscured = value);
     }
   }
 
@@ -57,7 +70,12 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
             body: Center(child: Icon(Icons.lock_outline, size: 48)),
           );
         }
-        return AnimatedSwitcher(
+        if (state.viewStatus == AppLockViewStatus.failure) {
+          return _AppLockUnavailableScreen(
+            onRetry: () => context.read<AppLockCubit>().load(),
+          );
+        }
+        final content = AnimatedSwitcher(
           duration: AppDurations.standard,
           switchInCurve: AppCurves.standard,
           switchOutCurve: AppCurves.standard,
@@ -68,7 +86,78 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
                   child: widget.child,
                 ),
         );
+        if (!_obscured || !state.isEnabled) {
+          return content;
+        }
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            ExcludeSemantics(child: content),
+            const _PrivacyCover(key: ValueKey('app-privacy-cover')),
+          ],
+        );
       },
+    );
+  }
+}
+
+class _PrivacyCover extends StatelessWidget {
+  const _PrivacyCover({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      label: l10n.appLockPrivacyCoverLabel,
+      child: ColoredBox(
+        color: Theme.of(context).colorScheme.surface,
+        child: Center(
+          child: Image.asset(
+            BrandAssets.primaryLogo,
+            height: 120,
+            fit: BoxFit.contain,
+            excludeFromSemantics: true,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AppLockUnavailableScreen extends StatelessWidget {
+  const _AppLockUnavailableScreen({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.lock_outline, size: 48),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  l10n.appLockUnavailableMessage,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                FilledButton(
+                  key: const ValueKey('app-lock-retry-button'),
+                  onPressed: onRetry,
+                  child: Text(l10n.commonRetry),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -163,6 +252,9 @@ class _AppLockScreenState extends State<_AppLockScreen> {
                               child: Text(
                                 isLockedOut
                                     ? l10n.appLockLockedOutMessage
+                                    : state.errorMessage ==
+                                          AppLockCubit.unavailableError
+                                    ? l10n.appLockUnavailableMessage
                                     : l10n.appLockIncorrectPin,
                                 style: TextStyle(color: colorScheme.error),
                                 textAlign: TextAlign.center,

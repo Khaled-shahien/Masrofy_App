@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 
 import '../core/security/app_lock_service.dart';
 import '../core/security/biometric_authentication_service.dart';
+import '../core/security/screen_privacy_service.dart';
 import '../core/security/secure_value_store.dart';
 import '../core/settings/app_settings_store.dart';
 import '../core/storage/local_storage_bootstrap.dart';
@@ -66,6 +67,9 @@ Future<void> configureDependencies({
   );
   _registerLazySingletonIfAbsent<BiometricAuthenticationService>(
     LocalAuthBiometricAuthenticationService.new,
+  );
+  _registerLazySingletonIfAbsent<ScreenPrivacyService>(
+    MethodChannelScreenPrivacyService.new,
   );
   _registerSingletonIfAbsent<AppSettingsStore>(
     _createAppSettingsStore(allowInMemoryStores: allowInMemoryStores),
@@ -223,6 +227,7 @@ Future<void> configureDependencies({
       appLockService: serviceLocator<AppLockService>(),
       biometricAuthenticationService:
           serviceLocator<BiometricAuthenticationService>(),
+      screenPrivacy: serviceLocator<ScreenPrivacyService>(),
     ),
   );
   _registerFactoryIfAbsent<WalletBalancesCubit>(

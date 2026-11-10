@@ -56,7 +56,15 @@ class AppLockStatus extends Equatable {
   ];
 }
 
-enum PinVerificationOutcome { success, invalidPin, lockedOut, disabled }
+enum PinVerificationOutcome {
+  success,
+  invalidPin,
+  lockedOut,
+  disabled,
+
+  /// Secure storage could not be read or written; the app stays locked.
+  unavailable,
+}
 
 class PinVerificationResult extends Equatable {
   const PinVerificationResult({
