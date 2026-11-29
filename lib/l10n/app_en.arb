@@ -570,5 +570,15 @@
   "transactionRefundHint": "Money back for something you bought. It lowers this category’s spending and isn’t counted as income.",
   "transactionTypeRefund": "Refund",
   "transactionDuplicate": "Duplicate",
-  "transactionRecordRefund": "Record a refund"
+  "transactionRecordRefund": "Record a refund",
+  "budgetCadenceMonthly": "Monthly",
+  "budgetCadenceWeekly": "Weekly",
+  "budgetCadenceCustom": "Dates",
+  "budgetCadenceMonthlyHint": "A limit for this month.",
+  "budgetCadenceWeeklyHint": "The same limit every week, starting this week.",
+  "budgetCadenceCustomHint": "One limit for the dates you choose, e.g. a trip or Ramadan.",
+  "budgetPickDates": "Choose dates",
+  "budgetDatesRequired": "Choose the dates",
+  "budgetWeeklyWindow": "Weekly · {range}",
+  "budgetCustomWindow": "Dates · {range}"
 }

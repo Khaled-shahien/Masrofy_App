@@ -6,7 +6,7 @@ import 'budget.dart';
 /// Classifies budget consumption for user-facing status presentation.
 enum BudgetStatus { safe, approaching, exceeded }
 
-/// Calculated monthly progress for one category budget.
+/// Calculated progress for one category budget over its current window.
 class BudgetProgress extends Equatable {
   const BudgetProgress({
     required this.budget,
@@ -14,6 +14,7 @@ class BudgetProgress extends Equatable {
     required this.remainingAmount,
     required this.progressRatio,
     required this.status,
+    required this.window,
   });
 
   final Budget budget;
@@ -21,6 +22,9 @@ class BudgetProgress extends Equatable {
   final Money remainingAmount;
   final double progressRatio;
   final BudgetStatus status;
+
+  /// The days whose spending was counted.
+  final BudgetWindow window;
 
   int get progressPercentage => (progressRatio * 100).round();
 
@@ -31,5 +35,6 @@ class BudgetProgress extends Equatable {
     remainingAmount,
     progressRatio,
     status,
+    window,
   ];
 }

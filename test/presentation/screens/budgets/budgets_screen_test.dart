@@ -73,6 +73,62 @@ void main() {
     expect(find.text('Delete budget'), findsOneWidget);
     expect(find.text('Delete the budget for Food?'), findsOneWidget);
   });
+
+  testWidgets('creates a weekly budget and shows its week', (tester) async {
+    final harness = _BudgetHarness(seedBudget: false);
+    addTearDown(harness.close);
+    final loaded = harness.cubit.stream.firstWhere(
+      (state) => state.status == BudgetsStatus.empty,
+    );
+    harness.cubit.load();
+    await loaded;
+    await _pumpScreen(tester, harness.cubit);
+
+    await tester.tap(find.byKey(const ValueKey('add-budget-empty-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Weekly'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('The same limit every week, starting this week.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const ValueKey('budget-category-field')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Food').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('budget-amount-field')),
+      '500',
+    );
+    await tester.tap(find.byKey(const ValueKey('budget-editor-save')));
+    await tester.pumpAndSettle();
+
+    final saved = (await harness.budgetDataSource.getBudgets()).single;
+    expect(saved.cadence, BudgetCadence.weekly);
+    // 11 Jul 2026 is a Saturday; English weeks start on Monday 6 Jul.
+    expect(saved.startDate, DateTime(2026, 7, 6));
+    expect(find.text('Weekly · Jul 6 – Jul 12'), findsOneWidget);
+  });
+
+  testWidgets('a custom budget needs dates', (tester) async {
+    final harness = _BudgetHarness(seedBudget: false);
+    addTearDown(harness.close);
+    final loaded = harness.cubit.stream.firstWhere(
+      (state) => state.status == BudgetsStatus.empty,
+    );
+    harness.cubit.load();
+    await loaded;
+    await _pumpScreen(tester, harness.cubit);
+
+    await tester.tap(find.byKey(const ValueKey('add-budget-empty-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dates'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('budget-editor-save')));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose the dates'), findsOneWidget);
+    expect(await harness.budgetDataSource.getBudgets(), isEmpty);
+  });
 }
 
 Future<void> _pumpScreen(

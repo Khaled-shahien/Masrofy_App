@@ -3523,6 +3523,66 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'سجّل مرتجع'**
   String get transactionRecordRefund;
+
+  /// Budget periods: budgetCadenceMonthly
+  ///
+  /// In ar, this message translates to:
+  /// **'شهرية'**
+  String get budgetCadenceMonthly;
+
+  /// Budget periods: budgetCadenceWeekly
+  ///
+  /// In ar, this message translates to:
+  /// **'أسبوعية'**
+  String get budgetCadenceWeekly;
+
+  /// Budget periods: budgetCadenceCustom
+  ///
+  /// In ar, this message translates to:
+  /// **'فترة'**
+  String get budgetCadenceCustom;
+
+  /// Budget periods: budgetCadenceMonthlyHint
+  ///
+  /// In ar, this message translates to:
+  /// **'حد للشهر ده.'**
+  String get budgetCadenceMonthlyHint;
+
+  /// Budget periods: budgetCadenceWeeklyHint
+  ///
+  /// In ar, this message translates to:
+  /// **'نفس الحد كل أسبوع، من الأسبوع ده.'**
+  String get budgetCadenceWeeklyHint;
+
+  /// Budget periods: budgetCadenceCustomHint
+  ///
+  /// In ar, this message translates to:
+  /// **'حد واحد للفترة اللي تختارها، زي سفرية أو رمضان.'**
+  String get budgetCadenceCustomHint;
+
+  /// Budget periods: budgetPickDates
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار التواريخ'**
+  String get budgetPickDates;
+
+  /// Budget periods: budgetDatesRequired
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار التواريخ'**
+  String get budgetDatesRequired;
+
+  /// Budget periods: budgetWeeklyWindow
+  ///
+  /// In ar, this message translates to:
+  /// **'أسبوعية · {range}'**
+  String budgetWeeklyWindow(String range);
+
+  /// Budget periods: budgetCustomWindow
+  ///
+  /// In ar, this message translates to:
+  /// **'فترة · {range}'**
+  String budgetCustomWindow(String range);
 }
 
 class _AppLocalizationsDelegate

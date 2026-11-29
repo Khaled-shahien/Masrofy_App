@@ -1307,5 +1307,55 @@
   "transactionRecordRefund": "سجّل مرتجع",
   "@transactionRecordRefund": {
     "description": "Refund/duplicate: transactionRecordRefund"
+  },
+  "budgetCadenceMonthly": "شهرية",
+  "@budgetCadenceMonthly": {
+    "description": "Budget periods: budgetCadenceMonthly"
+  },
+  "budgetCadenceWeekly": "أسبوعية",
+  "@budgetCadenceWeekly": {
+    "description": "Budget periods: budgetCadenceWeekly"
+  },
+  "budgetCadenceCustom": "فترة",
+  "@budgetCadenceCustom": {
+    "description": "Budget periods: budgetCadenceCustom"
+  },
+  "budgetCadenceMonthlyHint": "حد للشهر ده.",
+  "@budgetCadenceMonthlyHint": {
+    "description": "Budget periods: budgetCadenceMonthlyHint"
+  },
+  "budgetCadenceWeeklyHint": "نفس الحد كل أسبوع، من الأسبوع ده.",
+  "@budgetCadenceWeeklyHint": {
+    "description": "Budget periods: budgetCadenceWeeklyHint"
+  },
+  "budgetCadenceCustomHint": "حد واحد للفترة اللي تختارها، زي سفرية أو رمضان.",
+  "@budgetCadenceCustomHint": {
+    "description": "Budget periods: budgetCadenceCustomHint"
+  },
+  "budgetPickDates": "اختار التواريخ",
+  "@budgetPickDates": {
+    "description": "Budget periods: budgetPickDates"
+  },
+  "budgetDatesRequired": "اختار التواريخ",
+  "@budgetDatesRequired": {
+    "description": "Budget periods: budgetDatesRequired"
+  },
+  "budgetWeeklyWindow": "أسبوعية · {range}",
+  "@budgetWeeklyWindow": {
+    "description": "Budget periods: budgetWeeklyWindow",
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetCustomWindow": "فترة · {range}",
+  "@budgetCustomWindow": {
+    "description": "Budget periods: budgetCustomWindow",
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
   }
 }

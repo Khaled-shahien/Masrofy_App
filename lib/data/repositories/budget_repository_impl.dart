@@ -57,7 +57,7 @@ class BudgetRepositoryImpl implements BudgetRepository {
         .map((model) => model.toDomain())
         .where(
           (budget) =>
-              (period == null || budget.period == period) &&
+              (period == null || budget.appliesToMonth(period)) &&
               (includeArchived || !budget.isArchived),
         )
         .toList();

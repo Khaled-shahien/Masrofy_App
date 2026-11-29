@@ -152,8 +152,13 @@ class _BudgetSummaryCard extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final colors = Theme.of(context).extension<MasrofyThemeExtension>()!;
     final obscureAmounts = financialAmountsObscured(context);
-    final totalBudget = Money.sum(progress.map((item) => item.budget.amount));
-    final totalSpent = Money.sum(progress.map((item) => item.spentAmount));
+    // Weekly and custom limits cover other spans, so the month summary
+    // adds up monthly budgets only.
+    final monthly = progress.where(
+      (item) => item.budget.cadence == BudgetCadence.monthly,
+    );
+    final totalBudget = Money.sum(monthly.map((item) => item.budget.amount));
+    final totalSpent = Money.sum(monthly.map((item) => item.spentAmount));
     final totalRemaining = totalBudget - totalSpent;
     final ratio = totalBudget.isPositive
         ? totalSpent.ratioTo(totalBudget)
@@ -352,6 +357,13 @@ class _BudgetCard extends StatelessWidget {
                         categoryName,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
+                      if (progress.budget.cadence != BudgetCadence.monthly)
+                        Text(
+                          _windowLabel(localizations, progress),
+                          key: ValueKey('budget-window-${progress.budget.id}'),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: colorScheme.onSurfaceVariant),
+                        ),
                       if (category?.isHidden ?? false)
                         Text(
                           localizations.budgetHiddenCategory,
@@ -568,6 +580,17 @@ class _BudgetEditorSheetState extends State<_BudgetEditorSheet> {
   late final TextEditingController _amountController;
   late final TextEditingController _noteController;
   String? _categoryId;
+  late BudgetCadence _cadence = widget.budget?.cadence ?? BudgetCadence.monthly;
+  late DateTimeRange? _range = _initialRange();
+  var _rangeMissing = false;
+
+  DateTimeRange? _initialRange() {
+    final budget = widget.budget;
+    if (budget?.cadence == BudgetCadence.custom) {
+      return DateTimeRange(start: budget!.startDate!, end: budget.endDate!);
+    }
+    return null;
+  }
 
   @override
   void initState() {
@@ -611,6 +634,63 @@ class _BudgetEditorSheetState extends State<_BudgetEditorSheet> {
                     : localizations.editBudget,
                 style: Theme.of(context).textTheme.titleLarge,
               ),
+              const SizedBox(height: AppSpacing.md),
+              SegmentedButton<BudgetCadence>(
+                key: const ValueKey('budget-cadence-field'),
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(
+                    value: BudgetCadence.monthly,
+                    label: Text(localizations.budgetCadenceMonthly),
+                  ),
+                  ButtonSegment(
+                    value: BudgetCadence.weekly,
+                    label: Text(localizations.budgetCadenceWeekly),
+                  ),
+                  ButtonSegment(
+                    value: BudgetCadence.custom,
+                    label: Text(localizations.budgetCadenceCustom),
+                  ),
+                ],
+                selected: {_cadence},
+                // Editing keeps the budget's kind; its history depends on it.
+                onSelectionChanged: widget.budget != null
+                    ? null
+                    : (selection) => setState(() => _cadence = selection.first),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                switch (_cadence) {
+                  BudgetCadence.monthly =>
+                    localizations.budgetCadenceMonthlyHint,
+                  BudgetCadence.weekly => localizations.budgetCadenceWeeklyHint,
+                  BudgetCadence.custom => localizations.budgetCadenceCustomHint,
+                },
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              if (_cadence == BudgetCadence.custom) ...[
+                const SizedBox(height: AppSpacing.sm),
+                OutlinedButton.icon(
+                  key: const ValueKey('budget-dates-button'),
+                  onPressed: _pickRange,
+                  icon: const Icon(Icons.date_range_outlined),
+                  label: Text(
+                    _range == null
+                        ? localizations.budgetPickDates
+                        : _rangeText(localizations, _range!.start, _range!.end),
+                  ),
+                ),
+                if (_rangeMissing)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.xxs),
+                    child: Text(
+                      localizations.budgetDatesRequired,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ),
+              ],
               const SizedBox(height: AppSpacing.md),
               if (categories.isEmpty)
                 Text(localizations.budgetNoExpenseCategories)
@@ -695,8 +775,29 @@ class _BudgetEditorSheetState extends State<_BudgetEditorSheet> {
     );
   }
 
+  Future<void> _pickRange() async {
+    final now = DateTime.now();
+    final picked = await showDateRangePicker(
+      context: context,
+      initialDateRange: _range,
+      firstDate: DateTime(now.year - 1),
+      lastDate: DateTime(now.year + 2),
+    );
+    if (picked != null) {
+      setState(() {
+        _range = picked;
+        _rangeMissing = false;
+      });
+    }
+  }
+
   Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) {
+    final validForm = _formKey.currentState!.validate();
+    if (_cadence == BudgetCadence.custom && _range == null) {
+      setState(() => _rangeMissing = true);
+      return;
+    }
+    if (!validForm) {
       return;
     }
     final categoryId = _categoryId;
@@ -705,11 +806,19 @@ class _BudgetEditorSheetState extends State<_BudgetEditorSheet> {
       return;
     }
 
-    final saved = await context.read<BudgetsCubit>().save(
+    final cubit = context.read<BudgetsCubit>();
+    final saved = await cubit.save(
       id: widget.budget?.id,
       categoryId: categoryId,
       amount: amount,
       note: _noteController.text,
+      cadence: _cadence,
+      startDate: switch (_cadence) {
+        BudgetCadence.monthly => null,
+        BudgetCadence.weekly => widget.budget?.startDate ?? cubit.referenceDay,
+        BudgetCadence.custom => _range!.start,
+      },
+      endDate: _cadence == BudgetCadence.custom ? _range!.end : null,
     );
     if (!saved || !mounted) {
       return;
@@ -777,6 +886,26 @@ String _failureMessage(AppLocalizations localizations, BudgetsState state) {
     BudgetsFailure.storage => localizations.budgetsLoadError,
     null => localizations.budgetsLoadError,
   };
+}
+
+String _rangeText(AppLocalizations localizations, DateTime from, DateTime to) {
+  final format = DateFormat.MMMd(localizations.localeName);
+  final sameYear = from.year == to.year;
+  final last = sameYear
+      ? format.format(to)
+      : DateFormat.yMMMd(localizations.localeName).format(to);
+  return '${format.format(from)} – $last';
+}
+
+String _windowLabel(AppLocalizations localizations, BudgetProgress progress) {
+  final range = _rangeText(
+    localizations,
+    progress.window.start,
+    progress.window.lastDay,
+  );
+  return progress.budget.cadence == BudgetCadence.weekly
+      ? localizations.budgetWeeklyWindow(range)
+      : localizations.budgetCustomWindow(range);
 }
 
 String _statusLabel(AppLocalizations localizations, BudgetStatus status) {

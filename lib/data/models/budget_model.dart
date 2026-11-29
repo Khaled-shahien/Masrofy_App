@@ -15,6 +15,9 @@ class BudgetModel {
     required this.updatedAt,
     this.note,
     this.isArchived = false,
+    this.cadence = BudgetCadence.monthly,
+    this.startDate,
+    this.endDate,
   });
 
   final String id;
@@ -26,6 +29,9 @@ class BudgetModel {
   final DateTime updatedAt;
   final String? note;
   final bool isArchived;
+  final BudgetCadence cadence;
+  final DateTime? startDate;
+  final DateTime? endDate;
 
   factory BudgetModel.fromJson(Map<String, dynamic> json) {
     final month = _requiredInt(json, 'month');
@@ -33,7 +39,29 @@ class BudgetModel {
       throw const FormatException('Budget month must be between 1 and 12.');
     }
 
+    // Budgets written before weekly/custom periods have no cadence.
+    final cadenceName = json['cadence'];
+    final cadence = cadenceName == null
+        ? BudgetCadence.monthly
+        : BudgetCadence.values.firstWhere(
+            (value) => value.name == cadenceName,
+            orElse: () =>
+                throw const FormatException('Unknown budget cadence.'),
+          );
+    final startDate = _optionalDay(json['startDate'], 'startDate');
+    final endDate = _optionalDay(json['endDate'], 'endDate');
+    if (cadence != BudgetCadence.monthly && startDate == null) {
+      throw const FormatException('Budget start date is required.');
+    }
+    if (cadence == BudgetCadence.custom &&
+        (endDate == null || endDate.isBefore(startDate!))) {
+      throw const FormatException('Invalid custom budget range.');
+    }
+
     return BudgetModel(
+      cadence: cadence,
+      startDate: cadence == BudgetCadence.monthly ? null : startDate,
+      endDate: cadence == BudgetCadence.custom ? endDate : null,
       id: _requiredString(json, 'id'),
       categoryId: _requiredString(json, 'categoryId'),
       amount: readMoney(json, 'amount'),
@@ -55,6 +83,9 @@ class BudgetModel {
       year: budget.period.year,
       note: budget.note,
       isArchived: budget.isArchived,
+      cadence: budget.cadence,
+      startDate: budget.startDate,
+      endDate: budget.endDate,
       createdAt: budget.createdAt,
       updatedAt: budget.updatedAt,
     );
@@ -69,6 +100,10 @@ class BudgetModel {
       'year': year,
       'note': note,
       'isArchived': isArchived,
+      // Monthly records keep their original shape.
+      if (cadence != BudgetCadence.monthly) 'cadence': cadence.name,
+      if (startDate != null) 'startDate': _dayString(startDate!),
+      if (endDate != null) 'endDate': _dayString(endDate!),
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt.toIso8601String(),
     };
@@ -82,10 +117,33 @@ class BudgetModel {
       period: BudgetPeriod(year: year, month: month),
       note: note,
       isArchived: isArchived,
+      cadence: cadence,
+      startDate: startDate,
+      endDate: endDate,
       createdAt: createdAt,
       updatedAt: updatedAt,
     );
   }
+}
+
+String _dayString(DateTime day) =>
+    '${day.year.toString().padLeft(4, '0')}-'
+    '${day.month.toString().padLeft(2, '0')}-'
+    '${day.day.toString().padLeft(2, '0')}';
+
+/// Reads a `yyyy-mm-dd` calendar day as local midnight.
+DateTime? _optionalDay(Object? value, String fieldName) {
+  if (value == null) {
+    return null;
+  }
+  if (value is! String) {
+    throw FormatException('Invalid $fieldName.');
+  }
+  final parsed = DateTime.tryParse(value);
+  if (parsed == null) {
+    throw FormatException('Invalid $fieldName.');
+  }
+  return DateTime(parsed.year, parsed.month, parsed.day);
 }
 
 DateTime _requiredDate(Object? value, String fieldName) {

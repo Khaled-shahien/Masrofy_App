@@ -247,6 +247,7 @@ Future<void> configureDependencies({
       budgetRepository: serviceLocator<BudgetRepository>(),
       categoryRepository: serviceLocator<CategoryRepository>(),
       generateId: uuid.v4,
+      firstWeekday: appFirstWeekday,
     ),
   );
   _registerLazySingletonIfAbsent<DeleteBudget>(
@@ -255,15 +256,11 @@ Future<void> configureDependencies({
   _registerLazySingletonIfAbsent<CalculateBudgetProgress>(
     CalculateBudgetProgress.new,
   );
-  // Week boundaries follow the current app language (DECISIONS D-011).
-  int firstWeekday() => firstWeekdayForLanguage(
-    serviceLocator<AppSettingsStore>().localeCode,
-  );
   _registerLazySingletonIfAbsent<BuildDashboardSummary>(
-    () => BuildDashboardSummary(firstWeekday: firstWeekday),
+    () => const BuildDashboardSummary(firstWeekday: appFirstWeekday),
   );
   _registerLazySingletonIfAbsent<BuildReport>(
-    () => BuildReport(firstWeekday: firstWeekday),
+    () => const BuildReport(firstWeekday: appFirstWeekday),
   );
   _registerLazySingletonIfAbsent<DataExportService>(DataExportService.new);
   _registerLazySingletonIfAbsent<BackupFilePicker>(
@@ -374,6 +371,7 @@ Future<void> configureDependencies({
       saveBudget: serviceLocator<SaveBudget>(),
       deleteBudget: serviceLocator<DeleteBudget>(),
       calculateBudgetProgress: serviceLocator<CalculateBudgetProgress>(),
+      firstWeekday: appFirstWeekday,
     ),
   );
   _registerFactoryIfAbsent<ReportsCubit>(
@@ -573,3 +571,7 @@ AppSettingsStore _createAppSettingsStore({required bool allowInMemoryStores}) {
     'Persistent settings storage is not initialized. Startup cannot continue.',
   );
 }
+
+/// Week boundaries follow the current app language (DECISIONS D-011).
+int appFirstWeekday() =>
+    firstWeekdayForLanguage(serviceLocator<AppSettingsStore>().localeCode);

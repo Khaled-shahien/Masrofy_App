@@ -9,21 +9,28 @@ import 'budget_rules.dart';
 class CalculateBudgetProgress {
   const CalculateBudgetProgress();
 
+  /// [reference] picks the week of weekly budgets (usually today, or the
+  /// nearest day of the month being viewed); [firstWeekday] follows
+  /// DECISIONS D-011.
   List<BudgetProgress> call({
     required Iterable<Budget> budgets,
     required Iterable<FinancialTransaction> transactions,
+    DateTime? reference,
+    int firstWeekday = DateTime.monday,
   }) {
+    final day = reference ?? DateTime.now();
     final expenseTransactions = transactions.where(
       (transaction) => transaction.type == TransactionType.expense,
     );
 
     return budgets
         .map((budget) {
+          final window = budget.windowFor(day, firstWeekday: firstWeekday);
           var spent = expenseTransactions
               .where(
                 (transaction) =>
                     transaction.categoryId == budget.categoryId &&
-                    budget.period.contains(transaction.date),
+                    window.contains(transaction.date),
               )
               .fold<Money>(
                 Money.zero,
@@ -42,6 +49,7 @@ class CalculateBudgetProgress {
             remainingAmount: remaining,
             progressRatio: ratio,
             status: _statusFor(ratio),
+            window: window,
           );
         })
         .toList(growable: false);

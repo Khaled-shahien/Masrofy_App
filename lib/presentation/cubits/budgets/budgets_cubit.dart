@@ -27,8 +27,34 @@ class BudgetsCubit extends Cubit<BudgetsState> {
     required this._deleteBudget,
     required this._calculateBudgetProgress,
     DateTime Function()? now,
+    int Function()? firstWeekday,
   }) : _watchTransactions = watchTransactions,
+       _now = now ?? DateTime.now,
+       _firstWeekday = firstWeekday ?? (() => DateTime.monday),
        super(BudgetsState(selectedPeriod: _initialPeriod(now)));
+
+  final DateTime Function() _now;
+  final int Function() _firstWeekday;
+
+  /// First day of the week for weekly budgets (DECISIONS D-011).
+  int get firstWeekday => _firstWeekday();
+
+  /// The day whose week weekly budgets show: today in the current month,
+  /// otherwise the nearest day of the month being viewed.
+  DateTime get referenceDay {
+    final today = _now();
+    final period = state.selectedPeriod;
+    if (period.contains(today)) {
+      return DateTime(today.year, today.month, today.day);
+    }
+    return today.isBefore(period.start)
+        ? period.start
+        : DateTime(
+            period.endExclusive.year,
+            period.endExclusive.month,
+            period.endExclusive.day - 1,
+          );
+  }
 
   final WatchBudgets _watchBudgets;
   final WatchTransactions _watchTransactions;
@@ -88,6 +114,9 @@ class BudgetsCubit extends Cubit<BudgetsState> {
     required Money amount,
     String? id,
     String? note,
+    BudgetCadence cadence = BudgetCadence.monthly,
+    DateTime? startDate,
+    DateTime? endDate,
   }) async {
     emit(state.copyWith(isSaving: true, clearFailure: true));
     try {
@@ -98,6 +127,9 @@ class BudgetsCubit extends Cubit<BudgetsState> {
           amount: amount,
           period: state.selectedPeriod,
           note: note,
+          cadence: cadence,
+          startDate: startDate,
+          endDate: endDate,
         ),
       );
       emit(state.copyWith(isSaving: false, clearFailure: true));
@@ -195,11 +227,18 @@ class BudgetsCubit extends Cubit<BudgetsState> {
     final progress = _calculateBudgetProgress(
       budgets: state.budgets,
       transactions: state.transactions,
+      reference: referenceDay,
+      firstWeekday: _firstWeekday(),
     );
+    // Monthly first, then weekly, then custom; stable within each.
+    final ordered = [
+      for (final cadence in BudgetCadence.values)
+        ...progress.where((item) => item.budget.cadence == cadence),
+    ];
     emit(
       state.copyWith(
-        status: progress.isEmpty ? BudgetsStatus.empty : BudgetsStatus.loaded,
-        progress: progress,
+        status: ordered.isEmpty ? BudgetsStatus.empty : BudgetsStatus.loaded,
+        progress: ordered,
         clearFailure: true,
       ),
     );

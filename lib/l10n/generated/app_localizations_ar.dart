@@ -1940,4 +1940,39 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get transactionRecordRefund => 'سجّل مرتجع';
+
+  @override
+  String get budgetCadenceMonthly => 'شهرية';
+
+  @override
+  String get budgetCadenceWeekly => 'أسبوعية';
+
+  @override
+  String get budgetCadenceCustom => 'فترة';
+
+  @override
+  String get budgetCadenceMonthlyHint => 'حد للشهر ده.';
+
+  @override
+  String get budgetCadenceWeeklyHint => 'نفس الحد كل أسبوع، من الأسبوع ده.';
+
+  @override
+  String get budgetCadenceCustomHint =>
+      'حد واحد للفترة اللي تختارها، زي سفرية أو رمضان.';
+
+  @override
+  String get budgetPickDates => 'اختار التواريخ';
+
+  @override
+  String get budgetDatesRequired => 'اختار التواريخ';
+
+  @override
+  String budgetWeeklyWindow(String range) {
+    return 'أسبوعية · $range';
+  }
+
+  @override
+  String budgetCustomWindow(String range) {
+    return 'فترة · $range';
+  }
 }

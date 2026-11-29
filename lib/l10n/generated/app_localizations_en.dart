@@ -1941,4 +1941,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transactionRecordRefund => 'Record a refund';
+
+  @override
+  String get budgetCadenceMonthly => 'Monthly';
+
+  @override
+  String get budgetCadenceWeekly => 'Weekly';
+
+  @override
+  String get budgetCadenceCustom => 'Dates';
+
+  @override
+  String get budgetCadenceMonthlyHint => 'A limit for this month.';
+
+  @override
+  String get budgetCadenceWeeklyHint =>
+      'The same limit every week, starting this week.';
+
+  @override
+  String get budgetCadenceCustomHint =>
+      'One limit for the dates you choose, e.g. a trip or Ramadan.';
+
+  @override
+  String get budgetPickDates => 'Choose dates';
+
+  @override
+  String get budgetDatesRequired => 'Choose the dates';
+
+  @override
+  String budgetWeeklyWindow(String range) {
+    return 'Weekly · $range';
+  }
+
+  @override
+  String budgetCustomWindow(String range) {
+    return 'Dates · $range';
+  }
 }

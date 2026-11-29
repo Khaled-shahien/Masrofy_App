@@ -10,6 +10,7 @@ import '../../../domain/entities/financial_transaction.dart';
 import '../../../domain/entities/transaction_type.dart';
 import '../../../domain/usecases/calendar/month_calendar.dart';
 import '../../../domain/usecases/recurring/recurring_service.dart';
+import '../../../domain/value_objects/calendar_week.dart';
 import '../../../domain/value_objects/money.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../routing/app_routes.dart';
@@ -18,7 +19,8 @@ import '../../widgets/money_text.dart';
 import '../../widgets/transactions/transaction_list_tile.dart';
 
 /// Month grid of activity and bill due dates, with the chosen day's
-/// entries below it. Weeks start on Saturday, as in Egypt.
+/// entries below it. Weeks start on Saturday in Arabic and Monday in
+/// English (DECISIONS D-011).
 class ActivityCalendar extends StatefulWidget {
   const ActivityCalendar({
     required this.transactions,
@@ -77,6 +79,7 @@ class _ActivityCalendarState extends State<ActivityCalendar> {
       transactions: widget.transactions,
       rules: [for (final bill in rules) bill.rule],
       today: _today,
+      firstWeekday: firstWeekdayForLanguage(l10n.localeName),
     );
     final day = calendar.dayOf(_selected) ?? calendar.dayOf(_month)!;
     final monthLabel = intl.DateFormat.yMMMM(l10n.localeName).format(_month);
