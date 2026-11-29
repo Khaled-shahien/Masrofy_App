@@ -1667,4 +1667,48 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get billRemindersPrivacyNote =>
       'When app lock or hide amounts is on, reminders don’t show the bill name.';
+
+  @override
+  String get backupProtectTitle => 'Protect your backup';
+
+  @override
+  String get backupProtectBody =>
+      'The backup holds all your financial data and the names in Debts. With a password it is encrypted, so only you can open it.';
+
+  @override
+  String get backupPassphraseLabel => 'Password';
+
+  @override
+  String get backupPassphraseConfirmLabel => 'Repeat password';
+
+  @override
+  String get backupPassphraseTooShort => 'At least 8 characters';
+
+  @override
+  String get backupPassphraseMismatch => 'Passwords don’t match';
+
+  @override
+  String get backupPassphraseForgetWarning =>
+      'If you forget this password, the backup can’t be restored. Masroofy doesn’t keep it anywhere.';
+
+  @override
+  String get backupEncryptAndSave => 'Encrypt and save';
+
+  @override
+  String get backupSaveWithoutPassword => 'Save without a password';
+
+  @override
+  String get backupEnterPassphraseTitle => 'This backup is password-protected';
+
+  @override
+  String get backupWrongPassphrase => 'Wrong password, or the file was changed';
+
+  @override
+  String get backupShowPassphrase => 'Show password';
+
+  @override
+  String get backupHidePassphrase => 'Hide password';
+
+  @override
+  String get backupRestoreAction => 'Restore';
 }

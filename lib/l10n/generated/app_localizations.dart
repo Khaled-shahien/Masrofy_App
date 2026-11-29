@@ -3055,6 +3055,90 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لما يكون قفل التطبيق أو إخفاء المبالغ شغال، الإشعار مش بيظهر اسم الفاتورة.'**
   String get billRemindersPrivacyNote;
+
+  /// No description provided for @backupProtectTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'احمي النسخة الاحتياطية بكلمة سر'**
+  String get backupProtectTitle;
+
+  /// No description provided for @backupProtectBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسخة فيها كل بياناتك المالية وأسماء الناس اللي في الديون. لو حطيت كلمة سر هتتشفّر ومحدش يقدر يفتحها غيرك.'**
+  String get backupProtectBody;
+
+  /// No description provided for @backupPassphraseLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر'**
+  String get backupPassphraseLabel;
+
+  /// No description provided for @backupPassphraseConfirmLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب كلمة السر تاني'**
+  String get backupPassphraseConfirmLabel;
+
+  /// No description provided for @backupPassphraseTooShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'8 حروف على الأقل'**
+  String get backupPassphraseTooShort;
+
+  /// No description provided for @backupPassphraseMismatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمتين السر مش زي بعض'**
+  String get backupPassphraseMismatch;
+
+  /// No description provided for @backupPassphraseForgetWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو نسيت كلمة السر مش هتقدر ترجّع النسخة دي. مصروفي مش بيحتفظ بيها في أي مكان.'**
+  String get backupPassphraseForgetWarning;
+
+  /// No description provided for @backupEncryptAndSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'شفّر واحفظ'**
+  String get backupEncryptAndSave;
+
+  /// No description provided for @backupSaveWithoutPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ من غير كلمة سر'**
+  String get backupSaveWithoutPassword;
+
+  /// No description provided for @backupEnterPassphraseTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسخة دي محمية بكلمة سر'**
+  String get backupEnterPassphraseTitle;
+
+  /// No description provided for @backupWrongPassphrase.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر غلط أو الملف اتعدّل'**
+  String get backupWrongPassphrase;
+
+  /// No description provided for @backupShowPassphrase.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار كلمة السر'**
+  String get backupShowPassphrase;
+
+  /// No description provided for @backupHidePassphrase.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء كلمة السر'**
+  String get backupHidePassphrase;
+
+  /// No description provided for @backupRestoreAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'ترجيع'**
+  String get backupRestoreAction;
 }
 
 class _AppLocalizationsDelegate

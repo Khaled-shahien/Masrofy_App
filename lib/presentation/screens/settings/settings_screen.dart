@@ -25,6 +25,7 @@ import '../../data_management/data_management_controller.dart';
 import '../../data_management/export_labels_l10n.dart';
 import '../../security/pin_input.dart';
 import '../../widgets/blocking_progress.dart';
+import 'backup_passphrase_dialogs.dart';
 import 'bill_reminder_settings_card.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -376,33 +377,21 @@ class SettingsScreen extends StatelessWidget {
   }
 
   Future<void> _exportBackup(BuildContext context) async {
-    final l10n = AppLocalizations.of(context);
-    // Backups are plaintext JSON (DECISIONS D-009): make that explicit.
-    final proceed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        icon: const Icon(Icons.shield_outlined),
-        title: Text(l10n.backupExportWarningTitle),
-        content: Text(l10n.backupExportWarningBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.commonCancel),
-          ),
-          FilledButton(
-            key: const ValueKey('backup-export-continue'),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.commonContinue),
-          ),
-        ],
-      ),
-    );
-    if (proceed != true || !context.mounted) {
+    // Password protection is offered first and recommended (D-032); a
+    // plain export still shows the explicit "not encrypted" warning.
+    final choice = await showBackupProtectDialog(context);
+    if (choice == null || !context.mounted) {
       return;
     }
+    final controller = context.read<DataManagementController>();
     await _saveExport(
       context,
-      build: context.read<DataManagementController>().buildBackup,
+      build: () => controller.buildBackup(
+        passphrase: switch (choice) {
+          EncryptBackup(:final passphrase) => passphrase,
+          PlainBackup() => null,
+        },
+      ),
     );
   }
 
@@ -475,21 +464,49 @@ class SettingsScreen extends StatelessWidget {
     }
 
     final bytes = pickedFile.bytes;
-    try {
-      await runWithBlockingProgress(
-        context,
-        label: l10n.commonPleaseWait,
-        task: () => controller.restore(bytes, mode: mode),
-      );
-      if (!context.mounted) {
-        return;
+    final encrypted = controller.isEncryptedBackup(bytes);
+    var wrongPassphrase = false;
+    while (true) {
+      String? passphrase;
+      if (encrypted) {
+        passphrase = await showBackupPassphrasePrompt(
+          context,
+          previousAttemptFailed: wrongPassphrase,
+        );
+        if (passphrase == null || !context.mounted) {
+          return;
+        }
       }
-      context.read<AppSettingsCubit>().reload();
-      _showSnackBar(context, l10n.backupImportSuccess);
-    } on Object catch (error, stackTrace) {
-      AppLogger.instance.error('settings', error, stackTrace: stackTrace);
-      if (context.mounted) {
-        _showSnackBar(context, l10n.backupImportFailed);
+      try {
+        await runWithBlockingProgress(
+          context,
+          label: l10n.commonPleaseWait,
+          task: () =>
+              controller.restore(bytes, mode: mode, passphrase: passphrase),
+        );
+        if (!context.mounted) {
+          return;
+        }
+        context.read<AppSettingsCubit>().reload();
+        _showSnackBar(context, l10n.backupImportSuccess);
+        return;
+      } on BackupRestoreException catch (error) {
+        if (error.reason == BackupRestoreFailureReason.wrongPassphrase &&
+            context.mounted) {
+          wrongPassphrase = true;
+          continue; // ask again; nothing was written
+        }
+        AppLogger.instance.error('settings', error);
+        if (context.mounted) {
+          _showSnackBar(context, l10n.backupImportFailed);
+        }
+        return;
+      } on Object catch (error, stackTrace) {
+        AppLogger.instance.error('settings', error, stackTrace: stackTrace);
+        if (context.mounted) {
+          _showSnackBar(context, l10n.backupImportFailed);
+        }
+        return;
       }
     }
   }

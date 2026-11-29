@@ -40,7 +40,6 @@ Baseline (2026-11-29, before any change): `flutter analyze` 0 issues · `flutter
 | CSV import | Needs a mapping UI; P2. |
 | Receipts / attachments | Image storage policy + picker plugin; P2. |
 | Calendar view | P2, after bills. |
-| Encrypted backups | D-009 still open. |
 | Bank/wallet integrations | No official public API exists (market research). |
 
 ## Decisions log (new)
@@ -50,6 +49,7 @@ Baseline (2026-11-29, before any change): `flutter analyze` 0 issues · `flutter
 - D-029 Goals are virtual; contributions never change account balances.
 - D-030 Bills never auto-record; "Mark paid" creates a transaction with a deterministic ID (idempotent).
 - D-031 Bill reminders: `flutter_local_notifications` behind a `NotificationGateway` port (one importing file), inexact Doze-safe alarms only (no exact-alarm permissions), wall-clock times resolved in `tz.local`, ≤ 50 pending, one reconcile entrypoint (`BillReminderSync`) run on start, resume and debounced data/settings changes. Off by default; permission asked only when enabled. No amounts in notifications; bill names hidden when app lock or hide-amounts is on; Android lock-screen visibility private. Preferences are device-local (not in backups).
+- D-032 Encrypted backups (resolves D-009): optional but offered first on export. PBKDF2-HMAC-SHA256 (310,000 iterations, 16-byte salt) + AES-256-GCM (96-bit nonce); all header fields authenticated as AAD; iterations stored per file (bounded 1,000–5,000,000 on open). Libraries: `cryptography` + `cryptography_flutter` (native PBKDF2/AES on Android; iOS derives keys in a background isolate). Plain exports still show the unencrypted warning; old plain backups restore unchanged. The password is never stored — a forgotten password means the backup cannot be restored.
 
 ## Completed log
 - 2026-11-29 · T1–T7 · `flutter analyze` 0 issues · `flutter test` 208/208 passed (baseline 187).
@@ -71,5 +71,13 @@ Baseline (2026-11-29, before any change): `flutter analyze` 0 issues · `flutter
 
 - 2026-11-29 · N1 · analyze 0 issues · 237/237 passed.
 
+## Milestone N2 — Encrypted backups
+| # | Task | Status | Validation |
+|---|---|---|---|
+| N2.1 | Envelope: PBKDF2 + AES-256-GCM, authenticated header, bounds | [x] | `backup_encryption_test` (round-trip, wrong password, tampering, header downgrade, malformed) |
+| N2.2 | Service/controller: build with passphrase, detect, restore, typed failures | [x] | backup service test (required / wrong / correct, no writes on failure) |
+| N2.3 | UI: protect dialog on export (min 8, confirm, forget warning), plain path keeps warning, password prompt with retry on restore | [x] | dialog widget tests |
+| N2.4 | Key-derivation time on real phones (Android native, iOS isolate) | [!] | owner: real devices |
+
 ## Next task
-N2 encrypted backups → N3 CSV import → N4 calendar view (owner to confirm order).
+N3 CSV import → N4 calendar view (owner to confirm order).

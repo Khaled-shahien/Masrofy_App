@@ -56,7 +56,13 @@ class DataManagementController {
 
   AppLogger get _log => _logger ?? AppLogger.instance;
 
-  Future<ExportedFile> buildBackup() => _backup.buildBackupFile();
+  /// Encrypted when [passphrase] is given (recommended).
+  Future<ExportedFile> buildBackup({String? passphrase}) =>
+      _backup.buildBackupFile(passphrase: passphrase);
+
+  /// Whether a picked file needs a passphrase before it can be restored.
+  bool isEncryptedBackup(Uint8List bytes) =>
+      BackupRestoreService.isEncrypted(bytes);
 
   Future<ExportedFile> buildTransactionsExcel({
     required String localeName,
@@ -157,8 +163,13 @@ class DataManagementController {
   Future<BackupRestoreResult> restore(
     Uint8List bytes, {
     required BackupImportMode mode,
+    String? passphrase,
   }) async {
-    final result = await _backup.restoreBackupBytes(bytes, mode: mode);
+    final result = await _backup.restoreBackupBytes(
+      bytes,
+      mode: mode,
+      passphrase: passphrase,
+    );
     _log.info('backup', 'restore completed (${mode.name})');
     return result;
   }

@@ -1664,4 +1664,48 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get billRemindersPrivacyNote =>
       'لما يكون قفل التطبيق أو إخفاء المبالغ شغال، الإشعار مش بيظهر اسم الفاتورة.';
+
+  @override
+  String get backupProtectTitle => 'احمي النسخة الاحتياطية بكلمة سر';
+
+  @override
+  String get backupProtectBody =>
+      'النسخة فيها كل بياناتك المالية وأسماء الناس اللي في الديون. لو حطيت كلمة سر هتتشفّر ومحدش يقدر يفتحها غيرك.';
+
+  @override
+  String get backupPassphraseLabel => 'كلمة السر';
+
+  @override
+  String get backupPassphraseConfirmLabel => 'اكتب كلمة السر تاني';
+
+  @override
+  String get backupPassphraseTooShort => '8 حروف على الأقل';
+
+  @override
+  String get backupPassphraseMismatch => 'كلمتين السر مش زي بعض';
+
+  @override
+  String get backupPassphraseForgetWarning =>
+      'لو نسيت كلمة السر مش هتقدر ترجّع النسخة دي. مصروفي مش بيحتفظ بيها في أي مكان.';
+
+  @override
+  String get backupEncryptAndSave => 'شفّر واحفظ';
+
+  @override
+  String get backupSaveWithoutPassword => 'احفظ من غير كلمة سر';
+
+  @override
+  String get backupEnterPassphraseTitle => 'النسخة دي محمية بكلمة سر';
+
+  @override
+  String get backupWrongPassphrase => 'كلمة السر غلط أو الملف اتعدّل';
+
+  @override
+  String get backupShowPassphrase => 'إظهار كلمة السر';
+
+  @override
+  String get backupHidePassphrase => 'إخفاء كلمة السر';
+
+  @override
+  String get backupRestoreAction => 'ترجيع';
 }

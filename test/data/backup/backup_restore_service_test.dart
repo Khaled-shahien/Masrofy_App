@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masrofy/core/export/export_file_namer.dart';
 import 'package:masrofy/core/settings/app_settings_store.dart';
+import 'package:masrofy/data/backup/backup_encryption.dart';
 import 'package:masrofy/data/backup/backup_restore_service.dart';
 import 'package:masrofy/data/datasources/budgets/budget_local_data_source.dart';
 import 'package:masrofy/data/datasources/categories/category_local_data_source.dart';
@@ -202,6 +203,42 @@ void main() {
       expect((await target.recurring.getAll()).single.accountId, isNull);
     },
   );
+
+  test('encrypted backups restore only with the right passphrase', () async {
+    final file = await _Fixture().service().buildBackupFile(
+      passphrase: 'correct horse',
+    );
+    expect(BackupRestoreService.isEncrypted(file.bytes), isTrue);
+    expect(utf8.decode(file.bytes), isNot(contains('Internet')));
+
+    final target = _Fixture(transactions: [_transaction(id: 'existing')]);
+    final service = target.service();
+    await expectLater(
+      service.restoreBackupBytes(file.bytes, mode: BackupImportMode.replace),
+      throwsA(_reason(BackupRestoreFailureReason.passphraseRequired)),
+    );
+    await expectLater(
+      service.restoreBackupBytes(
+        file.bytes,
+        mode: BackupImportMode.replace,
+        passphrase: 'wrong horse',
+      ),
+      throwsA(_reason(BackupRestoreFailureReason.wrongPassphrase)),
+    );
+    expect(
+      (await target.transactions.getTransactions()).single.id,
+      'existing',
+      reason: 'failed attempts write nothing',
+    );
+
+    final result = await service.restoreBackupBytes(
+      file.bytes,
+      mode: BackupImportMode.replace,
+      passphrase: 'correct horse',
+    );
+    expect(result.recurringCount, 1);
+    expect((await target.transactions.getTransactions()).single.id, 'tx-1');
+  });
 
   test('rejects unsupported and corrupted backup files', () async {
     final service = _Fixture().service();
@@ -487,6 +524,7 @@ class _Fixture {
       ),
       resetCategories: resetCategories,
       resetAccounts: resetAccounts,
+      encryption: BackupEncryption(iterations: BackupEncryption.minIterations),
       now: () => DateTime(2026, 7, 12, 9, 5),
       namer: const _FixedBackupNamer(),
     );

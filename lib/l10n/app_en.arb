@@ -492,5 +492,19 @@
   "billReminderDaysOption": "{days, plural, =0{On the due day} =1{1 day before} other{{days} days before}}",
   "billReminderHourLabel": "Time",
   "billRemindersPermissionDenied": "Notifications are turned off in your phone settings. Turn them on to get reminders.",
-  "billRemindersPrivacyNote": "When app lock or hide amounts is on, reminders don’t show the bill name."
+  "billRemindersPrivacyNote": "When app lock or hide amounts is on, reminders don’t show the bill name.",
+  "backupProtectTitle": "Protect your backup",
+  "backupProtectBody": "The backup holds all your financial data and the names in Debts. With a password it is encrypted, so only you can open it.",
+  "backupPassphraseLabel": "Password",
+  "backupPassphraseConfirmLabel": "Repeat password",
+  "backupPassphraseTooShort": "At least 8 characters",
+  "backupPassphraseMismatch": "Passwords don’t match",
+  "backupPassphraseForgetWarning": "If you forget this password, the backup can’t be restored. Masroofy doesn’t keep it anywhere.",
+  "backupEncryptAndSave": "Encrypt and save",
+  "backupSaveWithoutPassword": "Save without a password",
+  "backupEnterPassphraseTitle": "This backup is password-protected",
+  "backupWrongPassphrase": "Wrong password, or the file was changed",
+  "backupShowPassphrase": "Show password",
+  "backupHidePassphrase": "Hide password",
+  "backupRestoreAction": "Restore"
 }

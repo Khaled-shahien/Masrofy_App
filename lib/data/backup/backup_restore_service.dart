@@ -23,6 +23,7 @@ import '../models/category_model.dart';
 import '../models/feature_record_codecs.dart';
 import '../models/financial_transaction_model.dart';
 import '../models/wallet_balance_model.dart';
+import 'backup_encryption.dart';
 
 /// Supported restore strategies for an imported backup.
 enum BackupImportMode {
@@ -39,6 +40,12 @@ enum BackupRestoreFailureReason {
   unsupportedVersion,
   validation,
   writeFailure,
+
+  /// The file is encrypted and no passphrase was given.
+  passphraseRequired,
+
+  /// The passphrase is wrong (or the encrypted file was modified).
+  wrongPassphrase,
 }
 
 /// Exception used for user-safe backup/restore failures.
@@ -99,7 +106,7 @@ class BackupFeatureStores {
 /// Creates and restores local Masrofy backups.
 class BackupRestoreService {
   /// Creates a backup service over the local data sources.
-  const BackupRestoreService({
+  BackupRestoreService({
     required this._transactionDataSource,
     required CategoryLocalDataSource categoryDataSource,
     required this._budgetDataSource,
@@ -111,7 +118,9 @@ class BackupRestoreService {
     ExportFileNamer? namer,
     this._now,
     this._appVersion,
-  }) : _categoryDataSource = categoryDataSource,
+    BackupEncryption? encryption,
+  }) : _encryption = encryption ?? BackupEncryption(),
+       _categoryDataSource = categoryDataSource,
        _namer = namer ?? const ExportFileNamer();
 
   /// v2 (2026-11): money stored as integer minor units. v1 files (amounts as
@@ -129,6 +138,7 @@ class BackupRestoreService {
   final WalletBalanceLocalDataSource _walletBalanceDataSource;
   final AppSettingsStore _settingsStore;
   final BackupFeatureStores _features;
+  final BackupEncryption _encryption;
   final Iterable<CategoryModel> _resetCategories;
 
   /// Accounts recreated by [deleteAllLocalData] (the default cash account).
@@ -138,7 +148,12 @@ class BackupRestoreService {
   final String? _appVersion;
 
   /// Builds a complete local backup as a JSON file.
-  Future<ExportedFile> buildBackupFile() async {
+  /// Whether [bytes] is a passphrase-protected backup.
+  static bool isEncrypted(Uint8List bytes) =>
+      BackupEncryption.isEncrypted(bytes);
+
+  /// Builds a complete local backup; encrypted when [passphrase] is given.
+  Future<ExportedFile> buildBackupFile({String? passphrase}) async {
     final snapshot = await _readSnapshot();
     final payload = <String, dynamic>{
       'backupFormatVersion': backupFormatVersion,
@@ -148,10 +163,13 @@ class BackupRestoreService {
       'data': snapshot.toJson(),
     };
     const encoder = JsonEncoder.withIndent('  ');
+    final plain = Uint8List.fromList(utf8.encode(encoder.convert(payload)));
     return ExportedFile(
       fileName: _namer.backupJson(),
       mimeType: 'application/json',
-      bytes: Uint8List.fromList(utf8.encode(encoder.convert(payload))),
+      bytes: passphrase == null
+          ? plain
+          : await _encryption.encrypt(plain, passphrase),
     );
   }
 
@@ -159,8 +177,9 @@ class BackupRestoreService {
   Future<BackupRestoreResult> restoreBackupBytes(
     Uint8List bytes, {
     required BackupImportMode mode,
+    String? passphrase,
   }) async {
-    final imported = _decodeBackup(bytes);
+    final imported = _decodeBackup(await _openBytes(bytes, passphrase));
     final target = switch (mode) {
       BackupImportMode.replace => imported,
       BackupImportMode.merge => await _mergeWithCurrent(imported),
@@ -180,6 +199,33 @@ class BackupRestoreService {
     }
 
     return target.toResult(mode);
+  }
+
+  Future<Uint8List> _openBytes(Uint8List bytes, String? passphrase) async {
+    if (!BackupEncryption.isEncrypted(bytes)) {
+      return bytes;
+    }
+    if (passphrase == null) {
+      throw const BackupRestoreException(
+        BackupRestoreFailureReason.passphraseRequired,
+        'Backup is encrypted.',
+      );
+    }
+    try {
+      return await _encryption.decrypt(bytes, passphrase);
+    } on BackupEncryptionException catch (error) {
+      throw switch (error.failure) {
+        BackupEncryptionFailure.wrongPassphraseOrTampered =>
+          const BackupRestoreException(
+            BackupRestoreFailureReason.wrongPassphrase,
+            'Wrong passphrase or modified file.',
+          ),
+        BackupEncryptionFailure.malformed => const BackupRestoreException(
+          BackupRestoreFailureReason.malformed,
+          'Encrypted backup is malformed.',
+        ),
+      };
+    }
   }
 
   /// Deletes local financial data and restores required default categories.

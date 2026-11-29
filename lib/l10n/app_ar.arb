@@ -968,5 +968,19 @@
   },
   "billReminderHourLabel": "الساعة",
   "billRemindersPermissionDenied": "الإشعارات مقفولة من إعدادات الموبايل. فعّلها عشان توصلك التذكيرات.",
-  "billRemindersPrivacyNote": "لما يكون قفل التطبيق أو إخفاء المبالغ شغال، الإشعار مش بيظهر اسم الفاتورة."
+  "billRemindersPrivacyNote": "لما يكون قفل التطبيق أو إخفاء المبالغ شغال، الإشعار مش بيظهر اسم الفاتورة.",
+  "backupProtectTitle": "احمي النسخة الاحتياطية بكلمة سر",
+  "backupProtectBody": "النسخة فيها كل بياناتك المالية وأسماء الناس اللي في الديون. لو حطيت كلمة سر هتتشفّر ومحدش يقدر يفتحها غيرك.",
+  "backupPassphraseLabel": "كلمة السر",
+  "backupPassphraseConfirmLabel": "اكتب كلمة السر تاني",
+  "backupPassphraseTooShort": "8 حروف على الأقل",
+  "backupPassphraseMismatch": "كلمتين السر مش زي بعض",
+  "backupPassphraseForgetWarning": "لو نسيت كلمة السر مش هتقدر ترجّع النسخة دي. مصروفي مش بيحتفظ بيها في أي مكان.",
+  "backupEncryptAndSave": "شفّر واحفظ",
+  "backupSaveWithoutPassword": "احفظ من غير كلمة سر",
+  "backupEnterPassphraseTitle": "النسخة دي محمية بكلمة سر",
+  "backupWrongPassphrase": "كلمة السر غلط أو الملف اتعدّل",
+  "backupShowPassphrase": "إظهار كلمة السر",
+  "backupHidePassphrase": "إخفاء كلمة السر",
+  "backupRestoreAction": "ترجيع"
 }

@@ -16,7 +16,7 @@ Masrofy is a personal expense tracker that works entirely on your device.
 
 ## Files you create
 
-When you export a backup, an Excel file or a PDF report, the file is saved or shared wherever **you** choose (for example your Downloads folder or a cloud drive). **Backup files are not encrypted** and contain all your financial records (including names you enter in Debts), so store them somewhere safe and only share them with people you trust.
+When you export a backup, an Excel file or a PDF report, the file is saved or shared wherever **you** choose (for example your Downloads folder or a cloud drive). You can protect a backup with a password: it is then encrypted (AES-256-GCM, key derived from your password with PBKDF2) and only that password can open it. Masroofy never stores the password, so a forgotten password cannot be recovered. **Backups saved without a password are not encrypted** and contain all your financial records (including names you enter in Debts), so store them somewhere safe and only share them with people you trust.
 
 ## Permissions
 
