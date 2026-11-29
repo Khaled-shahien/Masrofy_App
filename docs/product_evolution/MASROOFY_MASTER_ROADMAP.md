@@ -25,13 +25,13 @@ Baseline (2026-11-29, before any change): `flutter analyze` 0 issues · `flutter
 | T5 | P0 | Transfers & adjustments | [x] | invariant tests | `AccountService` tests: same/archived accounts rejected, reconcile signed diff, delete-in-use blocked |
 | T6 | P0 | Backup v3 | [x] | backup tests | v3 round-trip, v1/v2 → accounts, unknown-account validation, rollback |
 | T7 | P0 | Accounts UI (tab, editor, details, transfer, reconcile) | [x] | cubit/widget tests | `AccountsCubit` tests; Transfer mode in the add sheet |
-| T8 | P0 | Navigation restructure | [-] | shell tests | Tabs Home · Activity · Accounts · Budgets · Reports, Settings in app bar; Plan hub pending T10–T12 |
-| T9 | P1 | Dashboard balances | [ ] | widget test | |
-| T10 | P1 | Debts | [ ] | tests | |
-| T11 | P1 | Savings goals | [ ] | tests | |
-| T12 | P1 | Bills & recurring | [ ] | tests | |
+| T8 | P0 | Navigation restructure | [x] | shell tests | Home · Activity · Accounts · Plan · Reports; Settings in the app bar; a11y suite passes on every tab |
+| T9 | P1 | Dashboard balances | [x] | a11y + widget tests | Total balance card with account chips (wraps at 200 % text), card debt line |
+| T10 | P1 | Debts | [x] | service + widget tests | People-based debts, partial repayments, optional account, never income/expense |
+| T11 | P1 | Savings goals | [x] | service + widget tests | Virtual goals, contributions/withdrawals, monthly need |
+| T12 | P1 | Bills & recurring | [x] | schedule + service tests | Weekly/monthly/yearly, installments (count), skip, pause, idempotent mark-paid |
 | T13 | P1 | Transaction search | [ ] | tests | |
-| T14 | P1 | Dashboard upcoming bills & debts | [ ] | widget test | |
+| T14 | P1 | Dashboard upcoming bills & debts | [x] | a11y suite | Due-within-7-days bills and debt totals on Home |
 | T15 | — | Final audit & reports | [ ] | full suite | |
 
 ## Deferred (decision recorded)
@@ -54,5 +54,7 @@ Baseline (2026-11-29, before any change): `flutter analyze` 0 issues · `flutter
 ## Completed log
 - 2026-11-29 · T1–T7 · `flutter analyze` 0 issues · `flutter test` 208/208 passed (baseline 187).
 
+- 2026-11-29 · T8–T12, T14 · `flutter analyze` 0 issues · `flutter test` 220/220 passed.
+
 ## Next task
-T9 (dashboard balances), then T10–T12 and the Plan hub.
+T13 (search covers account names and amounts) → transfers in Activity → T15 final audit.

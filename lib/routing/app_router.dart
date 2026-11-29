@@ -9,14 +9,15 @@ import '../di/service_locator.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../presentation/cubits/budgets/budgets_cubit.dart';
 import '../presentation/cubits/categories/categories_cubit.dart';
+import '../presentation/cubits/plan/goals_cubit.dart';
 import '../presentation/cubits/reports/reports_cubit.dart';
 import '../presentation/screens/accounts/account_details_screen.dart';
 import '../presentation/screens/accounts/accounts_screen.dart';
-import '../presentation/screens/budgets/budgets_screen.dart';
 import '../presentation/screens/dashboard/dashboard_screen.dart';
 import '../presentation/screens/history/history_screen.dart';
 import '../presentation/screens/not_found_screen.dart';
 import '../presentation/screens/onboarding/onboarding_screen.dart';
+import '../presentation/screens/plan/plan_screen.dart';
 import '../presentation/screens/reports/reports_screen.dart';
 import '../presentation/screens/settings/categories/categories_screen.dart';
 import '../presentation/screens/settings/settings_screen.dart';
@@ -72,12 +73,27 @@ class AppRouter {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: AppRoutes.budgets,
+                path: AppRoutes.plan,
                 pageBuilder: (context, state) => _fadeThroughPage(
                   state: state,
-                  child: BlocProvider(
-                    create: (context) => serviceLocator<BudgetsCubit>()..load(),
-                    child: const BudgetsScreen(),
+                  child: MultiBlocProvider(
+                    providers: [
+                      BlocProvider(
+                        create: (context) =>
+                            serviceLocator<BudgetsCubit>()..load(),
+                      ),
+                      BlocProvider(
+                        create: (context) =>
+                            serviceLocator<GoalsCubit>()..load(),
+                      ),
+                    ],
+                    child: PlanScreen(
+                      initialIndex:
+                          int.tryParse(
+                            state.uri.queryParameters['tab'] ?? '',
+                          ) ??
+                          0,
+                    ),
                   ),
                 ),
               ),

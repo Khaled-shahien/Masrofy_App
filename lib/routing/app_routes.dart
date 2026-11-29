@@ -3,7 +3,7 @@ abstract final class AppRoutes {
   static const dashboard = '/dashboard';
   static const history = '/history';
   static const accounts = '/accounts';
-  static const budgets = '/budgets';
+  static const plan = '/plan';
   static const reports = '/reports';
   static const settings = '/settings';
   static const categories = '/settings/categories';

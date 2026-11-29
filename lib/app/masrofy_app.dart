@@ -8,6 +8,8 @@ import '../core/theme/app_theme.dart';
 import '../di/service_locator.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../presentation/cubits/accounts/accounts_cubit.dart';
+import '../presentation/cubits/plan/bills_cubit.dart';
+import '../presentation/cubits/plan/debts_cubit.dart';
 import '../presentation/cubits/security/app_lock_cubit.dart';
 import '../presentation/cubits/settings/app_settings_cubit.dart';
 import '../presentation/cubits/transactions/transactions_cubit.dart';
@@ -41,6 +43,13 @@ class MasrofyApp extends StatelessWidget {
         ),
         BlocProvider(
           create: (context) => serviceLocator<AccountsCubit>()..load(),
+        ),
+        // App-wide: Home shows upcoming bills and debt totals.
+        BlocProvider(
+          create: (context) => serviceLocator<BillsCubit>()..load(),
+        ),
+        BlocProvider(
+          create: (context) => serviceLocator<DebtsCubit>()..load(),
         ),
         BlocProvider(
           create: (context) => serviceLocator<TransactionsCubit>()..load(),

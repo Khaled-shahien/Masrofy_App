@@ -8,6 +8,7 @@ import '../../../domain/entities/dashboard_summary.dart';
 import '../../../domain/usecases/dashboard/build_dashboard_summary.dart';
 import '../../../domain/value_objects/money.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../cubits/accounts/accounts_cubit.dart';
 import '../../cubits/transactions/transactions_cubit.dart';
 import '../../cubits/transactions/transactions_state.dart';
 import '../../widgets/empty_state.dart';
@@ -17,6 +18,7 @@ import '../../widgets/privacy/financial_privacy.dart';
 import '../../widgets/transactions/add_transaction_sheet.dart';
 import '../../widgets/transactions/transaction_formatters.dart';
 import '../../widgets/transactions/transaction_list_tile.dart';
+import 'dashboard_money_sections.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
@@ -38,7 +40,10 @@ class DashboardScreen extends StatelessWidget {
             onRetry: context.read<TransactionsCubit>().load,
           );
         }
-        if (!state.hasTransactions) {
+        final hasBalance = context.select<AccountsCubit, bool>(
+          (cubit) => !cubit.state.overview.available.isZero,
+        );
+        if (!state.hasTransactions && !hasBalance) {
           return EmptyState(
             icon: Icons.account_balance_wallet_outlined,
             title: l10n.dashboardEmptyTitle,
@@ -68,6 +73,17 @@ class DashboardScreen extends StatelessWidget {
                     padding.left,
                     AppSpacing.md,
                     padding.right,
+                    0,
+                  ),
+                  sliver: const SliverToBoxAdapter(
+                    child: DashboardBalanceCard(),
+                  ),
+                ),
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(
+                    padding.left,
+                    AppSpacing.sm,
+                    padding.right,
                     AppSpacing.sm,
                   ),
                   sliver: SliverToBoxAdapter(
@@ -89,6 +105,23 @@ class DashboardScreen extends StatelessWidget {
                       week: summary.week,
                       month: summary.month,
                       obscureAmounts: obscureAmounts,
+                    ),
+                  ),
+                ),
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(
+                    padding.left,
+                    AppSpacing.md,
+                    padding.right,
+                    0,
+                  ),
+                  sliver: const SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        DashboardUpcomingSection(),
+                        DashboardDebtsCard(),
+                      ],
                     ),
                   ),
                 ),

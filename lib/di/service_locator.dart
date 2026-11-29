@@ -47,6 +47,9 @@ import '../domain/usecases/categories/set_category_default_wallet.dart';
 import '../domain/usecases/categories/set_category_visibility.dart';
 import '../domain/usecases/categories/watch_categories.dart';
 import '../domain/usecases/dashboard/build_dashboard_summary.dart';
+import '../domain/usecases/debts/debt_service.dart';
+import '../domain/usecases/goals/goal_service.dart';
+import '../domain/usecases/recurring/recurring_service.dart';
 import '../domain/usecases/reports/build_report.dart';
 import '../domain/usecases/transactions/delete_transaction.dart';
 import '../domain/usecases/transactions/restore_transaction.dart';
@@ -57,6 +60,9 @@ import '../domain/value_objects/money.dart';
 import '../presentation/cubits/accounts/accounts_cubit.dart';
 import '../presentation/cubits/budgets/budgets_cubit.dart';
 import '../presentation/cubits/categories/categories_cubit.dart';
+import '../presentation/cubits/plan/bills_cubit.dart';
+import '../presentation/cubits/plan/debts_cubit.dart';
+import '../presentation/cubits/plan/goals_cubit.dart';
 import '../presentation/cubits/reports/reports_cubit.dart';
 import '../presentation/cubits/security/app_lock_cubit.dart';
 import '../presentation/cubits/settings/app_settings_cubit.dart';
@@ -195,6 +201,29 @@ Future<void> configureDependencies({
       generateId: uuid.v4,
     ),
   );
+  _registerLazySingletonIfAbsent<DebtService>(
+    () => DebtService(
+      debts: serviceLocator<RecordStore<Debt>>(),
+      accounts: serviceLocator<RecordStore<Account>>(),
+      generateId: uuid.v4,
+    ),
+  );
+  _registerLazySingletonIfAbsent<GoalService>(
+    () => GoalService(
+      goals: serviceLocator<RecordStore<SavingsGoal>>(),
+      accounts: serviceLocator<RecordStore<Account>>(),
+      generateId: uuid.v4,
+    ),
+  );
+  _registerLazySingletonIfAbsent<RecurringService>(
+    () => RecurringService(
+      rules: serviceLocator<RecordStore<RecurringPayment>>(),
+      accounts: serviceLocator<RecordStore<Account>>(),
+      categories: serviceLocator<CategoryRepository>(),
+      saveTransaction: serviceLocator<SaveTransaction>(),
+      generateId: uuid.v4,
+    ),
+  );
   _registerLazySingletonIfAbsent<DeleteTransaction>(
     () => DeleteTransaction(serviceLocator<TransactionRepository>()),
   );
@@ -288,6 +317,25 @@ Future<void> configureDependencies({
       debts: serviceLocator<RecordStore<Debt>>(),
       watchTransactions: serviceLocator<WatchTransactions>().call,
       service: serviceLocator<AccountService>(),
+    ),
+  );
+  _registerFactoryIfAbsent<DebtsCubit>(
+    () => DebtsCubit(
+      debts: serviceLocator<RecordStore<Debt>>(),
+      service: serviceLocator<DebtService>(),
+    ),
+  );
+  _registerFactoryIfAbsent<GoalsCubit>(
+    () => GoalsCubit(
+      goals: serviceLocator<RecordStore<SavingsGoal>>(),
+      service: serviceLocator<GoalService>(),
+    ),
+  );
+  _registerFactoryIfAbsent<BillsCubit>(
+    () => BillsCubit(
+      rules: serviceLocator<RecordStore<RecurringPayment>>(),
+      watchTransactions: serviceLocator<WatchTransactions>().call,
+      service: serviceLocator<RecurringService>(),
     ),
   );
   _registerLazySingletonIfAbsent<AppSettingsCubit>(
