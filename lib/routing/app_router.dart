@@ -6,10 +6,12 @@ import 'package:go_router/go_router.dart';
 
 import '../core/theme/app_design_tokens.dart';
 import '../di/service_locator.dart';
+import '../l10n/generated/app_localizations.dart';
 import '../presentation/cubits/budgets/budgets_cubit.dart';
 import '../presentation/cubits/categories/categories_cubit.dart';
 import '../presentation/cubits/reports/reports_cubit.dart';
-import '../presentation/cubits/wallets/wallet_balances_cubit.dart';
+import '../presentation/screens/accounts/account_details_screen.dart';
+import '../presentation/screens/accounts/accounts_screen.dart';
 import '../presentation/screens/budgets/budgets_screen.dart';
 import '../presentation/screens/dashboard/dashboard_screen.dart';
 import '../presentation/screens/history/history_screen.dart';
@@ -18,21 +20,10 @@ import '../presentation/screens/onboarding/onboarding_screen.dart';
 import '../presentation/screens/reports/reports_screen.dart';
 import '../presentation/screens/settings/categories/categories_screen.dart';
 import '../presentation/screens/settings/settings_screen.dart';
-import '../presentation/screens/settings/wallets/wallet_balances_screen.dart';
 import '../presentation/shell/main_shell.dart';
+import 'app_routes.dart';
 
-class AppRoutes {
-  const AppRoutes._();
-
-  static const dashboard = '/dashboard';
-  static const history = '/history';
-  static const reports = '/reports';
-  static const budgets = '/budgets';
-  static const settings = '/settings';
-  static const categories = '/settings/categories';
-  static const walletBalances = '/settings/wallet-balances';
-  static const onboardingPreview = '/settings/onboarding';
-}
+export 'app_routes.dart';
 
 class AppRouter {
   AppRouter();
@@ -70,13 +61,10 @@ class AppRouter {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: AppRoutes.reports,
+                path: AppRoutes.accounts,
                 pageBuilder: (context, state) => _fadeThroughPage(
                   state: state,
-                  child: BlocProvider(
-                    create: (context) => serviceLocator<ReportsCubit>()..load(),
-                    child: const ReportsScreen(),
-                  ),
+                  child: const AccountsScreen(),
                 ),
               ),
             ],
@@ -98,15 +86,39 @@ class AppRouter {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: AppRoutes.settings,
+                path: AppRoutes.reports,
                 pageBuilder: (context, state) => _fadeThroughPage(
                   state: state,
-                  child: const SettingsScreen(),
+                  child: BlocProvider(
+                    create: (context) => serviceLocator<ReportsCubit>()..load(),
+                    child: const ReportsScreen(),
+                  ),
                 ),
               ),
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: AppRoutes.settings,
+        pageBuilder: (context, state) => _fadeThroughPage(
+          state: state,
+          child: Scaffold(
+            appBar: AppBar(
+              title: Text(AppLocalizations.of(context).settingsTitle),
+            ),
+            body: const SettingsScreen(),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: '${AppRoutes.accounts}/:id',
+        pageBuilder: (context, state) => _fadeThroughPage(
+          state: state,
+          child: AccountDetailsScreen(
+            accountId: state.pathParameters['id'] ?? '',
+          ),
+        ),
       ),
       GoRoute(
         path: AppRoutes.categories,
@@ -119,16 +131,6 @@ class AppRouter {
               return cubit;
             },
             child: const CategoriesScreen(),
-          ),
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.walletBalances,
-        pageBuilder: (context, state) => _fadeThroughPage(
-          state: state,
-          child: BlocProvider(
-            create: (context) => serviceLocator<WalletBalancesCubit>()..load(),
-            child: const WalletBalancesScreen(),
           ),
         ),
       ),

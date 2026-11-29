@@ -3,8 +3,8 @@ import 'package:masrofy/data/catalog/default_category_catalog.dart';
 import 'package:masrofy/data/datasources/categories/category_local_data_source.dart';
 import 'package:masrofy/data/models/category_model.dart';
 import 'package:masrofy/data/repositories/category_repository_impl.dart';
+import 'package:masrofy/domain/entities/account.dart';
 import 'package:masrofy/domain/entities/transaction_type.dart';
-import 'package:masrofy/domain/entities/wallet_type.dart';
 import 'package:masrofy/domain/usecases/categories/category_usecase_exception.dart';
 import 'package:masrofy/domain/usecases/categories/initialize_default_categories.dart';
 import 'package:masrofy/domain/usecases/categories/save_custom_category.dart';
@@ -38,7 +38,7 @@ void main() {
           defaultCategories.first.copyWith(
             name: 'Stale metadata',
             isHidden: true,
-            defaultWallet: WalletType.instaPay,
+            defaultAccountId: LegacyAccountIds.instaPay,
           ),
         );
         await dataSource.saveCategories([custom, stale]);
@@ -57,7 +57,7 @@ void main() {
         expect(categories, hasLength(defaultCategories.length + 1));
         expect(refreshed.name, defaultCategories.first.name);
         expect(refreshed.isHidden, isTrue);
-        expect(refreshed.defaultWallet, WalletType.instaPay);
+        expect(refreshed.defaultAccountId, LegacyAccountIds.instaPay);
         expect(
           categories.any((category) => category.id == custom.id),
           isTrue,
@@ -163,15 +163,15 @@ void main() {
 
     final assigned = await setWallet(
       categoryId: defaultCategories.first.id,
-      defaultWallet: WalletType.vodafoneCash,
+      defaultAccountId: LegacyAccountIds.vodafoneCash,
     );
     final cleared = await setWallet(
       categoryId: defaultCategories.first.id,
-      defaultWallet: null,
+      defaultAccountId: null,
     );
 
-    expect(assigned.defaultWallet, WalletType.vodafoneCash);
-    expect(cleared.defaultWallet, isNull);
+    expect(assigned.defaultAccountId, LegacyAccountIds.vodafoneCash);
+    expect(cleared.defaultAccountId, isNull);
   });
 
   test('preference use cases report a missing category', () async {

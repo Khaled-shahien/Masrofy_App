@@ -2,7 +2,6 @@ import 'package:equatable/equatable.dart';
 
 import '../value_objects/money.dart';
 import 'transaction_type.dart';
-import 'wallet_type.dart';
 
 /// A locally stored income or expense entry.
 class FinancialTransaction extends Equatable {
@@ -15,8 +14,9 @@ class FinancialTransaction extends Equatable {
     required this.createdAt,
     required this.updatedAt,
     this.note,
-    this.wallet,
+    this.accountId,
     this.personName,
+    this.recurringId,
   });
 
   final String id;
@@ -25,8 +25,13 @@ class FinancialTransaction extends Equatable {
   final String categoryId;
   final DateTime date;
   final String? note;
-  final WalletType? wallet;
+
+  /// The account the money came from or went to; `null` when unassigned.
+  final String? accountId;
   final String? personName;
+
+  /// The recurring payment this transaction pays, if any.
+  final String? recurringId;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -37,8 +42,10 @@ class FinancialTransaction extends Equatable {
     String? categoryId,
     DateTime? date,
     String? note,
-    WalletType? wallet,
+    String? accountId,
+    bool clearAccountId = false,
     String? personName,
+    String? recurringId,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -49,8 +56,9 @@ class FinancialTransaction extends Equatable {
       categoryId: categoryId ?? this.categoryId,
       date: date ?? this.date,
       note: note ?? this.note,
-      wallet: wallet ?? this.wallet,
+      accountId: clearAccountId ? null : accountId ?? this.accountId,
       personName: personName ?? this.personName,
+      recurringId: recurringId ?? this.recurringId,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -64,8 +72,9 @@ class FinancialTransaction extends Equatable {
     categoryId,
     date,
     note,
-    wallet,
+    accountId,
     personName,
+    recurringId,
     createdAt,
     updatedAt,
   ];

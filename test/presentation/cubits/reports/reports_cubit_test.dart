@@ -5,11 +5,11 @@ import 'package:masrofy/data/models/category_model.dart';
 import 'package:masrofy/data/models/financial_transaction_model.dart';
 import 'package:masrofy/data/repositories/category_repository_impl.dart';
 import 'package:masrofy/data/repositories/transaction_repository_impl.dart';
+import 'package:masrofy/domain/entities/account.dart';
 import 'package:masrofy/domain/entities/category.dart';
 import 'package:masrofy/domain/entities/financial_transaction.dart';
 import 'package:masrofy/domain/entities/report_filter.dart';
 import 'package:masrofy/domain/entities/transaction_type.dart';
-import 'package:masrofy/domain/entities/wallet_type.dart';
 import 'package:masrofy/domain/usecases/categories/watch_categories.dart';
 import 'package:masrofy/domain/usecases/reports/build_report.dart';
 import 'package:masrofy/domain/usecases/transactions/watch_transactions.dart';
@@ -34,7 +34,7 @@ void main() {
           type: TransactionType.expense,
           amount: Money.fromMajor(250),
           categoryId: 'food',
-          wallet: WalletType.cash,
+          accountId: LegacyAccountIds.cash,
         ),
       ),
       FinancialTransactionModel.fromDomain(
@@ -43,7 +43,7 @@ void main() {
           type: TransactionType.income,
           amount: Money.fromMajor(900),
           categoryId: 'salary',
-          wallet: WalletType.instaPay,
+          accountId: LegacyAccountIds.instaPay,
         ),
       ),
     ]);
@@ -86,9 +86,9 @@ void main() {
     cubit.load();
     await loaded;
 
-    cubit.setWallet(WalletType.cash);
+    cubit.setAccount(LegacyAccountIds.cash);
 
-    expect(cubit.state.filter.wallet, WalletType.cash);
+    expect(cubit.state.filter.accountId, LegacyAccountIds.cash);
     expect(cubit.state.report?.summary.totalExpense, Money.fromMajor(250));
     expect(cubit.state.report?.summary.totalIncome, Money.fromMajor(0));
 
@@ -118,14 +118,14 @@ FinancialTransaction _transaction({
   required TransactionType type,
   required Money amount,
   required String categoryId,
-  required WalletType wallet,
+  required String accountId,
 }) {
   return FinancialTransaction(
     id: id,
     type: type,
     amount: amount,
     categoryId: categoryId,
-    wallet: wallet,
+    accountId: accountId,
     date: DateTime(2026, 7, 10),
     createdAt: DateTime(2026, 7, 10),
     updatedAt: DateTime(2026, 7, 10),

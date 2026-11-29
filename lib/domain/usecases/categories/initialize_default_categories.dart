@@ -12,7 +12,7 @@ class InitializeDefaultCategories {
   final CategoryRepository _repository;
   final List<Category> _defaults;
 
-  /// Upserts catalog metadata while preserving visibility and wallet choices.
+  /// Upserts catalog metadata while preserving visibility and account choices.
   Future<void> call() async {
     final stored = await _repository.getCategories(includeHidden: true);
     final storedById = {for (final category in stored) category.id: category};
@@ -22,7 +22,7 @@ class InitializeDefaultCategories {
           ? category
           : category.copyWith(
               isHidden: existing.isHidden,
-              defaultWallet: existing.defaultWallet,
+              defaultAccountId: existing.defaultAccountId,
             );
     });
 

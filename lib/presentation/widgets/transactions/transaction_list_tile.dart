@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../core/theme/masrofy_theme_extension.dart';
@@ -6,6 +7,7 @@ import '../../../domain/entities/category.dart';
 import '../../../domain/entities/financial_transaction.dart';
 import '../../../domain/entities/transaction_type.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../cubits/accounts/accounts_cubit.dart';
 import '../categories/category_localization.dart';
 import '../categories/category_visual_registry.dart';
 import '../privacy/financial_privacy.dart';
@@ -30,6 +32,13 @@ class TransactionListTile extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final colors = Theme.of(context).extension<MasrofyThemeExtension>()!;
     final localizations = AppLocalizations.of(context);
+    final accountId = transaction.accountId;
+    final accountName = context.select<AccountsCubit, String?>(
+      (cubit) => accountId == null
+          ? null
+          : cubit.state.accountById(accountId)?.name ??
+                localizations.unknownAccount,
+    );
     final obscureAmount = financialAmountsObscured(context);
     final category = this.category;
     final categoryName = category == null
@@ -81,7 +90,11 @@ class TransactionListTile extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(top: AppSpacing.xxs),
                       child: Text(
-                        _transactionSubtitle(transaction, localizations),
+                        _transactionSubtitle(
+                          transaction,
+                          localizations,
+                          accountName,
+                        ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -221,12 +234,13 @@ class _TransactionTypeBadge extends StatelessWidget {
 String _transactionSubtitle(
   FinancialTransaction transaction,
   AppLocalizations localizations,
+  String? accountName,
 ) {
   final details = <String>[
     formatShortDate(transaction.date, localeName: localizations.localeName),
   ];
-  if (transaction.wallet case final wallet?) {
-    details.add(localizedWalletName(localizations, wallet));
+  if (accountName != null) {
+    details.add(accountName);
   }
   if (transaction.note case final note? when note.isNotEmpty) {
     details.add(note);

@@ -8,115 +8,122 @@ import 'package:masrofy/core/settings/app_settings_store.dart';
 import 'package:masrofy/data/backup/backup_restore_service.dart';
 import 'package:masrofy/data/datasources/budgets/budget_local_data_source.dart';
 import 'package:masrofy/data/datasources/categories/category_local_data_source.dart';
+import 'package:masrofy/data/datasources/record_store/hive_record_store.dart';
 import 'package:masrofy/data/datasources/transactions/transaction_local_data_source.dart';
 import 'package:masrofy/data/datasources/wallets/wallet_balance_local_data_source.dart';
 import 'package:masrofy/data/models/budget_model.dart';
 import 'package:masrofy/data/models/category_model.dart';
 import 'package:masrofy/data/models/financial_transaction_model.dart';
 import 'package:masrofy/data/models/wallet_balance_model.dart';
+import 'package:masrofy/domain/entities/account.dart';
+import 'package:masrofy/domain/entities/account_movement.dart';
 import 'package:masrofy/domain/entities/category.dart';
+import 'package:masrofy/domain/entities/debt.dart';
+import 'package:masrofy/domain/entities/recurring_payment.dart';
+import 'package:masrofy/domain/entities/savings_goal.dart';
 import 'package:masrofy/domain/entities/transaction_type.dart';
 import 'package:masrofy/domain/entities/wallet_type.dart';
+import 'package:masrofy/domain/repositories/record_store.dart';
 import 'package:masrofy/domain/value_objects/money.dart';
 
 void main() {
-  test('builds a complete versioned backup with safe settings', () async {
+  test('builds a complete v3 backup with safe settings', () async {
     final store = InMemoryAppSettingsStore();
     await store.saveLocaleCode('en');
     await store.saveThemeMode(ThemeMode.dark);
-    final service = _service(settingsStore: store);
+    final service = _Fixture().service(settingsStore: store);
 
     final file = await service.buildBackupFile();
     final backup = _decode(file.bytes);
 
     expect(file.fileName, 'masrofy_backup_20260712_0905.json');
-    expect(backup['backupFormatVersion'], 2);
-    expect(backup['schemaVersion'], 4);
+    expect(backup['backupFormatVersion'], 3);
+    expect(backup['schemaVersion'], 5);
     expect(backup['createdAt'], '2026-07-12T09:05:00.000');
-    expect(_data(backup)['transactions'], hasLength(1));
-    expect(_data(backup)['categories'], hasLength(1));
-    expect(_data(backup)['budgets'], hasLength(1));
-    expect(_data(backup)['walletBalances'], hasLength(1));
-    expect(
-      _data(backup)['settings'],
-      {
-        'localeCode': 'en',
-        'themeMode': 'dark',
-        'hideFinancialAmounts': false,
-        'onboardingCompleted': false,
-      },
-    );
+    final data = _data(backup);
+    expect(data['transactions'], hasLength(1));
+    expect(data['categories'], hasLength(1));
+    expect(data['budgets'], hasLength(1));
+    expect(data['accounts'], hasLength(2));
+    expect(data['movements'], hasLength(1));
+    expect(data['debts'], hasLength(1));
+    expect(data['goals'], hasLength(1));
+    expect(data['recurring'], hasLength(1));
+    expect(data.containsKey('walletBalances'), isFalse);
+    expect(data['settings'], {
+      'localeCode': 'en',
+      'themeMode': 'dark',
+      'hideFinancialAmounts': false,
+      'onboardingCompleted': false,
+    });
     expect(jsonEncode(backup), isNot(contains('pin')));
     expect(jsonEncode(backup), isNot(contains('encryption')));
   });
 
-  test(
-    'replace restore swaps data and restores settings and budgets',
-    () async {
-      final sourceStore = InMemoryAppSettingsStore();
-      await sourceStore.saveLocaleCode('en');
-      await sourceStore.saveThemeMode(ThemeMode.dark);
-      final backup = await _service(
-        settingsStore: sourceStore,
-      ).buildBackupFile();
-      final store = InMemoryAppSettingsStore();
-      await store.saveLocaleCode('ar');
-      final targetTransactions = InMemoryTransactionLocalDataSource([
-        _transaction(id: 'old-tx', categoryId: 'old-category'),
-      ]);
-      final targetCategories = InMemoryCategoryLocalDataSource([
-        _category(id: 'old-category', name: 'Old'),
-      ]);
-      final targetBudgets = InMemoryBudgetLocalDataSource();
-      final targetWallets = InMemoryWalletBalanceLocalDataSource();
-      final target = _service(
-        transactions: targetTransactions,
-        categories: targetCategories,
-        budgets: targetBudgets,
-        wallets: targetWallets,
-        settingsStore: store,
-      );
+  test('replace restore swaps every collection and settings', () async {
+    final sourceStore = InMemoryAppSettingsStore();
+    await sourceStore.saveLocaleCode('en');
+    await sourceStore.saveThemeMode(ThemeMode.dark);
+    final backup = await _Fixture()
+        .service(
+          settingsStore: sourceStore,
+        )
+        .buildBackupFile();
 
-      final result = await target.restoreBackupBytes(
-        backup.bytes,
-        mode: BackupImportMode.replace,
-      );
+    final target = _Fixture(
+      transactions: [_transaction(id: 'old-tx', categoryId: 'old-category')],
+      categories: [_category(id: 'old-category', name: 'Old')],
+      budgets: const [],
+      accounts: [_account(id: 'old-account')],
+      movements: const [],
+      debts: const [],
+      goals: const [],
+      recurring: const [],
+    );
+    final store = InMemoryAppSettingsStore();
+    await store.saveLocaleCode('ar');
 
-      expect(result.mode, BackupImportMode.replace);
-      expect(await targetTransactions.getTransactions(), hasLength(1));
-      expect((await targetTransactions.getTransactions()).single.id, 'tx-1');
-      expect((await targetCategories.getCategories()).single.id, 'food');
-      expect((await targetBudgets.getBudgets()).single.id, 'budget-1');
-      expect(
-        (await targetWallets.getWalletBalances()).single.walletType,
-        WalletType.cash,
-      );
-      expect(store.localeCode, 'en');
-      expect(store.themeMode, ThemeMode.dark);
-    },
-  );
+    final result = await target
+        .service(settingsStore: store)
+        .restoreBackupBytes(backup.bytes, mode: BackupImportMode.replace);
+
+    expect(result.mode, BackupImportMode.replace);
+    expect(result.accountCount, 2);
+    expect((await target.transactions.getTransactions()).single.id, 'tx-1');
+    expect((await target.categories.getCategories()).single.id, 'food');
+    expect((await target.budgets.getBudgets()).single.id, 'budget-1');
+    expect((await target.accounts.getAll()).map((a) => a.id), {
+      LegacyAccountIds.cash,
+      'bank',
+    });
+    expect((await target.movements.getAll()).single.id, 'move-1');
+    expect((await target.debts.getAll()).single.entries, hasLength(2));
+    expect((await target.goals.getAll()).single.saved, Money.fromMajor(300));
+    expect((await target.recurring.getAll()).single.title, 'Internet');
+    expect(store.localeCode, 'en');
+    expect(store.themeMode, ThemeMode.dark);
+  });
 
   test('merge restore deduplicates by ID and imported records win', () async {
-    final importedService = _service(
-      transactions: InMemoryTransactionLocalDataSource([
+    final backup = await _Fixture(
+      transactions: [
         _transaction(amount: Money.fromMajor(99)),
         _transaction(id: 'tx-2'),
-      ]),
-      categories: InMemoryCategoryLocalDataSource([_category()]),
+      ],
+    ).service().buildBackupFile();
+    final target = _Fixture(
+      transactions: [
+        _transaction(amount: Money.fromMajor(10)),
+        _transaction(id: 'local-only'),
+      ],
     );
-    final backup = await importedService.buildBackupFile();
-    final targetTransactions = InMemoryTransactionLocalDataSource([
-      _transaction(amount: Money.fromMajor(10)),
-      _transaction(id: 'local-only'),
-    ]);
-    final target = _service(transactions: targetTransactions);
 
-    final result = await target.restoreBackupBytes(
+    final result = await target.service().restoreBackupBytes(
       backup.bytes,
       mode: BackupImportMode.merge,
     );
 
-    final transactions = await targetTransactions.getTransactions();
+    final transactions = await target.transactions.getTransactions();
     expect(result.transactionCount, 3);
     expect(transactions.map((transaction) => transaction.id), {
       'tx-1',
@@ -132,203 +139,205 @@ void main() {
   });
 
   test('rejects duplicate IDs without changing existing data', () async {
-    final targetTransactions = InMemoryTransactionLocalDataSource([
-      _transaction(id: 'existing'),
-    ]);
-    final target = _service(transactions: targetTransactions);
-    final backup = _decode((await _service().buildBackupFile()).bytes);
+    final target = _Fixture(transactions: [_transaction(id: 'existing')]);
+    final backup = _decode(
+      (await _Fixture().service().buildBackupFile()).bytes,
+    );
     final records = _data(backup)['transactions'] as List<dynamic>;
     records.add(records.first);
 
     await expectLater(
-      target.restoreBackupBytes(
+      target.service().restoreBackupBytes(
         _encode(backup),
         mode: BackupImportMode.merge,
       ),
-      throwsA(
-        isA<BackupRestoreException>().having(
-          (error) => error.reason,
-          'reason',
-          BackupRestoreFailureReason.validation,
-        ),
-      ),
+      throwsA(_reason(BackupRestoreFailureReason.validation)),
     );
-    expect((await targetTransactions.getTransactions()).single.id, 'existing');
+    expect(
+      (await target.transactions.getTransactions()).single.id,
+      'existing',
+    );
+  });
+
+  test('rejects references to unknown accounts', () async {
+    final backup = _decode(
+      (await _Fixture().service().buildBackupFile()).bytes,
+    );
+    final movement =
+        (_data(backup)['movements'] as List<dynamic>).single
+            as Map<String, dynamic>;
+    movement['toAccountId'] = 'ghost';
+
+    await expectLater(
+      _Fixture().service().restoreBackupBytes(
+        _encode(backup),
+        mode: BackupImportMode.replace,
+      ),
+      throwsA(_reason(BackupRestoreFailureReason.validation)),
+    );
   });
 
   test('rejects unsupported and corrupted backup files', () async {
-    final service = _service();
+    final service = _Fixture().service();
     final backup = _decode((await service.buildBackupFile()).bytes)
       ..['backupFormatVersion'] = 999;
 
     await expectLater(
       service.restoreBackupBytes(_encode(backup), mode: BackupImportMode.merge),
-      throwsA(
-        isA<BackupRestoreException>().having(
-          (error) => error.reason,
-          'reason',
-          BackupRestoreFailureReason.unsupportedVersion,
-        ),
-      ),
+      throwsA(_reason(BackupRestoreFailureReason.unsupportedVersion)),
     );
     await expectLater(
       service.restoreBackupBytes(
         Uint8List.fromList(utf8.encode('{broken')),
         mode: BackupImportMode.merge,
       ),
-      throwsA(
-        isA<BackupRestoreException>().having(
-          (error) => error.reason,
-          'reason',
-          BackupRestoreFailureReason.malformed,
-        ),
-      ),
+      throwsA(_reason(BackupRestoreFailureReason.malformed)),
     );
   });
 
   test('rejects backups written by a newer storage schema', () async {
-    final service = _service();
+    final service = _Fixture().service();
     final backup = _decode((await service.buildBackupFile()).bytes)
       ..['schemaVersion'] = 99;
 
     await expectLater(
       service.restoreBackupBytes(_encode(backup), mode: BackupImportMode.merge),
-      throwsA(
-        isA<BackupRestoreException>().having(
-          (error) => error.reason,
-          'reason',
-          BackupRestoreFailureReason.unsupportedVersion,
-        ),
-      ),
+      throwsA(_reason(BackupRestoreFailureReason.unsupportedVersion)),
     );
   });
 
-  test('restores v1 backups that stored amounts as doubles', () async {
-    final target = InMemoryTransactionLocalDataSource();
-    final wallets = InMemoryWalletBalanceLocalDataSource();
-    final service = _service(transactions: target, wallets: wallets);
-    final backup = _decode((await _service().buildBackupFile()).bytes);
-    backup['backupFormatVersion'] = 1;
-    backup['schemaVersion'] = 3;
-    final data = backup['data'] as Map<String, dynamic>;
-    for (final record in [
-      ...(data['transactions'] as List),
-      ...(data['budgets'] as List),
-    ]) {
-      final json = record as Map<String, dynamic>;
-      json.remove('amountMinor');
-      json['amount'] = 12.35;
-    }
-    for (final record in data['walletBalances'] as List) {
-      final json = record as Map<String, dynamic>;
-      json.remove('baseBalanceMinor');
-      json['baseBalance'] = 100.1;
-    }
+  test(
+    'restores v1 backups: double amounts and wallet balances become accounts',
+    () async {
+      final target = _Fixture();
+      final backup = _legacyBackup(formatVersion: 1, schemaVersion: 3)
+        ..update('data', (data) {
+          final map = data as Map<String, dynamic>;
+          final tx = (map['transactions'] as List).single as Map;
+          tx
+            ..remove('amountMinor')
+            ..['amount'] = 12.35;
+          final wallet = (map['walletBalances'] as List).single as Map;
+          wallet
+            ..remove('baseBalanceMinor')
+            ..['baseBalance'] = 100.1;
+          return map;
+        });
 
-    await service.restoreBackupBytes(
+      await target.service().restoreBackupBytes(
+        _encode(backup),
+        mode: BackupImportMode.replace,
+      );
+
+      final transaction = (await target.transactions.getTransactions()).single;
+      expect(transaction.amount, const Money.minor(1235));
+      expect(transaction.accountId, LegacyAccountIds.vodafoneCash);
+      final accounts = await target.accounts.getAll();
+      expect(accounts.single.id, LegacyAccountIds.vodafoneCash);
+      expect(accounts.single.openingBalance, const Money.minor(10010));
+      expect(accounts.single.name, 'فودافون كاش');
+      expect(await target.movements.getAll(), isEmpty);
+    },
+  );
+
+  test('restores v2 backups with accounts for referenced wallets', () async {
+    final target = _Fixture();
+    final backup = _legacyBackup(formatVersion: 2, schemaVersion: 4);
+
+    await target.service().restoreBackupBytes(
       _encode(backup),
       mode: BackupImportMode.replace,
     );
 
-    expect(
-      (await target.getTransactions()).single.amount,
-      const Money.minor(1235),
-    );
-    expect(
-      (await wallets.getWalletBalances()).single.baseBalance,
-      const Money.minor(10010),
-    );
+    final accounts = await target.accounts.getAll();
+    expect(accounts.single.id, LegacyAccountIds.vodafoneCash);
+    expect(accounts.single.openingBalance, Money.fromMajor(500));
   });
 
   test('rejects partial records before touching existing data', () async {
-    final targetTransactions = InMemoryTransactionLocalDataSource([
-      _transaction(id: 'existing'),
-    ]);
-    final service = _service(transactions: targetTransactions);
-    final backup = _decode((await _service().buildBackupFile()).bytes);
+    final target = _Fixture(transactions: [_transaction(id: 'existing')]);
+    final backup = _decode(
+      (await _Fixture().service().buildBackupFile()).bytes,
+    );
     ((_data(backup)['budgets'] as List<dynamic>).first as Map<String, dynamic>)
         .remove('createdAt');
 
     await expectLater(
-      service.restoreBackupBytes(_encode(backup), mode: BackupImportMode.merge),
+      target.service().restoreBackupBytes(
+        _encode(backup),
+        mode: BackupImportMode.merge,
+      ),
       throwsA(isA<BackupRestoreException>()),
     );
-    expect((await targetTransactions.getTransactions()).single.id, 'existing');
+    expect(
+      (await target.transactions.getTransactions()).single.id,
+      'existing',
+    );
   });
 
   test('rolls back previous state when a write fails during restore', () async {
-    final transactions = InMemoryTransactionLocalDataSource([
-      _transaction(id: 'existing'),
-    ]);
-    final categories = InMemoryCategoryLocalDataSource([
-      _category(id: 'existing-category'),
-    ]);
-    final budgets = InMemoryBudgetLocalDataSource([
-      _budget(id: 'existing-budget', categoryId: 'existing-category'),
-    ]);
-    final wallets = _FailingWalletBalanceLocalDataSource(
-      InMemoryWalletBalanceLocalDataSource([
-        _wallet(WalletType.instaPay, baseBalance: Money.fromMajor(42)),
-      ]),
+    final target = _Fixture(
+      transactions: [_transaction(id: 'existing', categoryId: 'existing-c')],
+      categories: [_category(id: 'existing-c')],
+      budgets: [_budget(id: 'existing-budget', categoryId: 'existing-c')],
+      accounts: [_account(id: 'existing-account')],
     );
+    final failingGoals = _FailingGoalStore();
     final store = InMemoryAppSettingsStore();
     await store.saveLocaleCode('en');
-    final target = _service(
-      transactions: transactions,
-      categories: categories,
-      budgets: budgets,
-      wallets: wallets,
-      settingsStore: store,
-    );
-    final backup = await _service().buildBackupFile();
+    final backup = await _Fixture().service().buildBackupFile();
 
     await expectLater(
-      target.restoreBackupBytes(backup.bytes, mode: BackupImportMode.replace),
-      throwsA(
-        isA<BackupRestoreException>().having(
-          (error) => error.reason,
-          'reason',
-          BackupRestoreFailureReason.writeFailure,
-        ),
-      ),
+      target
+          .service(settingsStore: store, goals: failingGoals)
+          .restoreBackupBytes(backup.bytes, mode: BackupImportMode.replace),
+      throwsA(_reason(BackupRestoreFailureReason.writeFailure)),
     );
 
-    expect((await transactions.getTransactions()).single.id, 'existing');
-    expect((await categories.getCategories()).single.id, 'existing-category');
-    expect((await budgets.getBudgets()).single.id, 'existing-budget');
+    expect((await target.transactions.getTransactions()).single.id, 'existing');
+    expect((await target.categories.getCategories()).single.id, 'existing-c');
+    expect((await target.budgets.getBudgets()).single.id, 'existing-budget');
     expect(
-      (await wallets.getWalletBalances()).single.walletType,
-      WalletType.instaPay,
+      (await target.accounts.getAll()).single.id,
+      'existing-account',
     );
     expect(store.localeCode, 'en');
   });
 
   test(
-    'deleteAllLocalData restores defaults and clears financial data',
+    'deleteAllLocalData clears everything and restores defaults',
     () async {
-      final transactions = InMemoryTransactionLocalDataSource([_transaction()]);
-      final categories = InMemoryCategoryLocalDataSource([_category()]);
-      final budgets = InMemoryBudgetLocalDataSource([_budget()]);
+      final fixture = _Fixture();
       final wallets = InMemoryWalletBalanceLocalDataSource([
-        _wallet(WalletType.cash),
+        WalletBalanceModel(
+          walletType: WalletType.cash,
+          baseBalance: Money.fromMajor(1),
+          updatedAt: DateTime(2026),
+        ),
       ]);
       final store = InMemoryAppSettingsStore();
       await store.saveLocaleCode('en');
       await store.saveThemeMode(ThemeMode.dark);
-      final service = _service(
-        transactions: transactions,
-        categories: categories,
-        budgets: budgets,
-        wallets: wallets,
+      final service = fixture.service(
         settingsStore: store,
+        wallets: wallets,
         resetCategories: [_category(id: 'default', name: 'Default')],
+        resetAccounts: [_account(id: LegacyAccountIds.cash)],
       );
 
       await service.deleteAllLocalData();
 
-      expect(await transactions.getTransactions(), isEmpty);
-      expect((await categories.getCategories()).single.id, 'default');
-      expect(await budgets.getBudgets(), isEmpty);
+      expect(await fixture.transactions.getTransactions(), isEmpty);
+      expect((await fixture.categories.getCategories()).single.id, 'default');
+      expect(await fixture.budgets.getBudgets(), isEmpty);
+      expect(
+        (await fixture.accounts.getAll()).single.id,
+        LegacyAccountIds.cash,
+      );
+      expect(await fixture.movements.getAll(), isEmpty);
+      expect(await fixture.debts.getAll(), isEmpty);
+      expect(await fixture.goals.getAll(), isEmpty);
+      expect(await fixture.recurring.getAll(), isEmpty);
       expect(await wallets.getWalletBalances(), isEmpty);
       expect(store.localeCode, 'ar');
       expect(store.themeMode, ThemeMode.system);
@@ -336,31 +345,142 @@ void main() {
   );
 }
 
-BackupRestoreService _service({
-  TransactionLocalDataSource? transactions,
-  CategoryLocalDataSource? categories,
-  BudgetLocalDataSource? budgets,
-  WalletBalanceLocalDataSource? wallets,
-  AppSettingsStore? settingsStore,
-  Iterable<CategoryModel> resetCategories = const [],
+Matcher _reason(BackupRestoreFailureReason reason) =>
+    isA<BackupRestoreException>().having(
+      (error) => error.reason,
+      'reason',
+      reason,
+    );
+
+/// A v1/v2 style backup: one Vodafone Cash transaction and its wallet.
+Map<String, dynamic> _legacyBackup({
+  required int formatVersion,
+  required int schemaVersion,
 }) {
-  return BackupRestoreService(
-    transactionDataSource:
-        transactions ?? InMemoryTransactionLocalDataSource([_transaction()]),
-    categoryDataSource:
-        categories ??
-        InMemoryCategoryLocalDataSource([
-          _category(),
-        ]),
-    budgetDataSource: budgets ?? InMemoryBudgetLocalDataSource([_budget()]),
-    walletBalanceDataSource:
-        wallets ??
-        InMemoryWalletBalanceLocalDataSource([_wallet(WalletType.cash)]),
-    settingsStore: settingsStore ?? InMemoryAppSettingsStore(),
-    resetCategories: resetCategories,
-    now: () => DateTime(2026, 7, 12, 9, 5),
-    namer: const _FixedBackupNamer(),
-  );
+  return <String, dynamic>{
+    'backupFormatVersion': formatVersion,
+    'schemaVersion': schemaVersion,
+    'createdAt': '2026-07-12T09:05:00.000',
+    'data': <String, dynamic>{
+      'transactions': [
+        <String, dynamic>{
+          'id': 'tx-1',
+          'type': 'expense',
+          'amountMinor': 2500,
+          'categoryId': 'food',
+          'date': '2026-07-10T00:00:00.000',
+          'wallet': 'vodafoneCash',
+          'createdAt': '2026-07-10T00:00:00.000',
+          'updatedAt': '2026-07-10T00:00:00.000',
+        },
+      ],
+      'categories': [_category().toJson()],
+      'budgets': <Object>[],
+      'walletBalances': [
+        <String, dynamic>{
+          'walletType': 'vodafoneCash',
+          'baseBalanceMinor': 50000,
+          'updatedAt': '2026-07-01T00:00:00.000',
+        },
+      ],
+      'settings': <String, dynamic>{
+        'localeCode': 'ar',
+        'themeMode': 'system',
+        'hideFinancialAmounts': false,
+        'onboardingCompleted': true,
+      },
+    },
+  };
+}
+
+class _Fixture {
+  _Fixture({
+    List<FinancialTransactionModel>? transactions,
+    List<CategoryModel>? categories,
+    List<BudgetModel>? budgets,
+    List<Account>? accounts,
+    List<AccountMovement>? movements,
+    List<Debt>? debts,
+    List<SavingsGoal>? goals,
+    List<RecurringPayment>? recurring,
+  }) : transactions = InMemoryTransactionLocalDataSource(
+         transactions ?? [_transaction()],
+       ),
+       categories = InMemoryCategoryLocalDataSource(
+         categories ?? [_category()],
+       ),
+       budgets = InMemoryBudgetLocalDataSource(budgets ?? [_budget()]),
+       accounts = InMemoryRecordStore<Account>(
+         (a) => a.id,
+         accounts ??
+             [_account(id: LegacyAccountIds.cash), _account(id: 'bank')],
+       ),
+       movements = InMemoryRecordStore<AccountMovement>(
+         (m) => m.id,
+         movements ?? [_movement()],
+       ),
+       debts = InMemoryRecordStore<Debt>((d) => d.id, debts ?? [_debt()]),
+       goals = InMemoryRecordStore<SavingsGoal>(
+         (g) => g.id,
+         goals ?? [_goal()],
+       ),
+       recurring = InMemoryRecordStore<RecurringPayment>(
+         (r) => r.id,
+         recurring ?? [_recurring()],
+       );
+
+  final InMemoryTransactionLocalDataSource transactions;
+  final InMemoryCategoryLocalDataSource categories;
+  final InMemoryBudgetLocalDataSource budgets;
+  final InMemoryRecordStore<Account> accounts;
+  final InMemoryRecordStore<AccountMovement> movements;
+  final InMemoryRecordStore<Debt> debts;
+  final InMemoryRecordStore<SavingsGoal> goals;
+  final InMemoryRecordStore<RecurringPayment> recurring;
+
+  BackupRestoreService service({
+    AppSettingsStore? settingsStore,
+    WalletBalanceLocalDataSource? wallets,
+    RecordStore<SavingsGoal>? goals,
+    Iterable<CategoryModel> resetCategories = const [],
+    Iterable<Account> resetAccounts = const [],
+  }) {
+    return BackupRestoreService(
+      transactionDataSource: transactions,
+      categoryDataSource: categories,
+      budgetDataSource: budgets,
+      walletBalanceDataSource:
+          wallets ?? InMemoryWalletBalanceLocalDataSource(),
+      settingsStore: settingsStore ?? InMemoryAppSettingsStore(),
+      features: BackupFeatureStores(
+        accounts: accounts,
+        movements: movements,
+        debts: debts,
+        goals: goals ?? this.goals,
+        recurring: recurring,
+      ),
+      resetCategories: resetCategories,
+      resetAccounts: resetAccounts,
+      now: () => DateTime(2026, 7, 12, 9, 5),
+      namer: const _FixedBackupNamer(),
+    );
+  }
+}
+
+/// Fails the first replace (during restore) and works afterwards (rollback).
+class _FailingGoalStore extends InMemoryRecordStore<SavingsGoal> {
+  _FailingGoalStore() : super((g) => g.id);
+
+  bool _failNext = true;
+
+  @override
+  Future<void> replaceAll(Iterable<SavingsGoal> records) {
+    if (_failNext) {
+      _failNext = false;
+      throw StateError('disk full');
+    }
+    return super.replaceAll(records);
+  }
 }
 
 Map<String, dynamic> _decode(Uint8List bytes) {
@@ -371,10 +491,13 @@ Uint8List _encode(Map<String, dynamic> json) {
   return Uint8List.fromList(utf8.encode(jsonEncode(json)));
 }
 
-CategoryModel _category({
-  String id = 'food',
-  String name = 'Food',
-}) {
+Map<String, dynamic> _data(Map<String, dynamic> backup) {
+  return backup['data'] as Map<String, dynamic>;
+}
+
+final _date = DateTime(2026, 7, 10);
+
+CategoryModel _category({String id = 'food', String name = 'Food'}) {
   return CategoryModel.fromDomain(
     Category(
       id: id,
@@ -398,16 +521,13 @@ FinancialTransactionModel _transaction({
     type: TransactionType.expense,
     amount: amount,
     categoryId: categoryId,
-    date: DateTime(2026, 7, 10),
-    createdAt: DateTime(2026, 7, 10),
-    updatedAt: DateTime(2026, 7, 10),
+    date: _date,
+    createdAt: _date,
+    updatedAt: _date,
   );
 }
 
-BudgetModel _budget({
-  String id = 'budget-1',
-  String categoryId = 'food',
-}) {
+BudgetModel _budget({String id = 'budget-1', String categoryId = 'food'}) {
   return BudgetModel(
     id: id,
     categoryId: categoryId,
@@ -419,14 +539,82 @@ BudgetModel _budget({
   );
 }
 
-WalletBalanceModel _wallet(
-  WalletType walletType, {
-  Money baseBalance = const Money.minor(10000),
-}) {
-  return WalletBalanceModel(
-    walletType: walletType,
-    baseBalance: baseBalance,
-    updatedAt: DateTime(2026, 7),
+Account _account({required String id}) {
+  return Account(
+    id: id,
+    name: id,
+    kind: AccountKind.cash,
+    openingBalance: Money.fromMajor(100),
+    colorValue: 0xFF2A9D8F,
+    iconKey: 'payments',
+    createdAt: _date,
+    updatedAt: _date,
+  );
+}
+
+AccountMovement _movement() {
+  return AccountMovement(
+    id: 'move-1',
+    kind: MovementKind.transfer,
+    amount: Money.fromMajor(50),
+    fromAccountId: LegacyAccountIds.cash,
+    toAccountId: 'bank',
+    date: _date,
+    createdAt: _date,
+    updatedAt: _date,
+  );
+}
+
+Debt _debt() {
+  return Debt(
+    id: 'debt-1',
+    personName: 'Ahmed',
+    direction: DebtDirection.owedToMe,
+    entries: [
+      DebtEntry(
+        id: 'e1',
+        kind: DebtEntryKind.principal,
+        amount: Money.fromMajor(200),
+        date: _date,
+        accountId: LegacyAccountIds.cash,
+      ),
+      DebtEntry(
+        id: 'e2',
+        kind: DebtEntryKind.repayment,
+        amount: Money.fromMajor(50),
+        date: _date,
+      ),
+    ],
+    createdAt: _date,
+    updatedAt: _date,
+  );
+}
+
+SavingsGoal _goal() {
+  return SavingsGoal(
+    id: 'goal-1',
+    name: 'Phone',
+    target: Money.fromMajor(1000),
+    iconKey: 'phone',
+    colorValue: 0xFF1565C0,
+    entries: [GoalEntry(id: 'g1', amount: Money.fromMajor(300), date: _date)],
+    createdAt: _date,
+    updatedAt: _date,
+  );
+}
+
+RecurringPayment _recurring() {
+  return RecurringPayment(
+    id: 'rec-1',
+    title: 'Internet',
+    type: TransactionType.expense,
+    amount: Money.fromMajor(250),
+    categoryId: 'food',
+    accountId: 'bank',
+    frequency: RecurrenceFrequency.monthly,
+    startDate: DateTime(2026, 7),
+    createdAt: _date,
+    updatedAt: _date,
   );
 }
 
@@ -436,45 +624,3 @@ class _FixedBackupNamer extends ExportFileNamer {
   @override
   String backupJson() => 'masrofy_backup_20260712_0905.json';
 }
-
-class _FailingWalletBalanceLocalDataSource
-    implements WalletBalanceLocalDataSource {
-  _FailingWalletBalanceLocalDataSource(this._inner);
-
-  final InMemoryWalletBalanceLocalDataSource _inner;
-  bool _failNextReplace = true;
-
-  @override
-  Future<WalletBalanceModel?> getWalletBalance(WalletType walletType) {
-    return _inner.getWalletBalance(walletType);
-  }
-
-  @override
-  Future<List<WalletBalanceModel>> getWalletBalances() {
-    return _inner.getWalletBalances();
-  }
-
-  @override
-  Future<void> replaceWalletBalances(
-    Iterable<WalletBalanceModel> balances,
-  ) async {
-    if (_failNextReplace) {
-      _failNextReplace = false;
-      throw StateError('simulated write failure');
-    }
-    await _inner.replaceWalletBalances(balances);
-  }
-
-  @override
-  Future<void> saveWalletBalance(WalletBalanceModel balance) {
-    return _inner.saveWalletBalance(balance);
-  }
-
-  @override
-  Stream<List<WalletBalanceModel>> watchWalletBalances() {
-    return _inner.watchWalletBalances();
-  }
-}
-
-Map<String, dynamic> _data(Map<String, dynamic> backup) =>
-    backup['data'] as Map<String, dynamic>;

@@ -1,6 +1,5 @@
 import '../../../domain/entities/category.dart';
 import '../../../domain/entities/transaction_type.dart';
-import '../../../domain/entities/wallet_type.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
 /// Resolves stable built-in keys while preserving user-entered custom names.
@@ -40,17 +39,5 @@ String localizedTransactionType(
   return switch (type) {
     TransactionType.expense => localizations.transactionTypeExpense,
     TransactionType.income => localizations.transactionTypeIncome,
-  };
-}
-
-/// Returns a localized wallet display name.
-String localizedWalletName(
-  AppLocalizations localizations,
-  WalletType wallet,
-) {
-  return switch (wallet) {
-    WalletType.cash => localizations.walletCash,
-    WalletType.instaPay => localizations.walletInstaPay,
-    WalletType.vodafoneCash => localizations.walletVodafoneCash,
   };
 }

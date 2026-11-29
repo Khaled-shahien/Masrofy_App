@@ -2,7 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/category.dart';
 import '../../domain/entities/transaction_type.dart';
-import '../../domain/entities/wallet_type.dart';
+import 'legacy_wallet_mapping.dart';
 
 part 'category_model.freezed.dart';
 part 'category_model.g.dart';
@@ -26,8 +26,7 @@ abstract class CategoryModel with _$CategoryModel {
     @Default(0) int sortOrder,
     @Default(false) bool isDefault,
     @Default(false) bool isHidden,
-    @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)
-    WalletType? defaultWallet,
+    String? defaultAccountId,
     @JsonKey(unknownEnumValue: CategoryBehavior.standard)
     @Default(CategoryBehavior.standard)
     CategoryBehavior behavior,
@@ -44,11 +43,10 @@ abstract class CategoryModel with _$CategoryModel {
       throw const FormatException('Invalid or missing category identity.');
     }
     _validateEnumValue(normalized['type'], TransactionType.values, 'type');
-    _validateNullableEnumValue(
-      normalized['defaultWallet'],
-      WalletType.values,
-      'defaultWallet',
-    );
+    if (normalized['defaultAccountId'] case final Object value
+        when value is! String) {
+      throw const FormatException('Invalid defaultAccountId.');
+    }
     _validateEnumValue(
       normalized['behavior'],
       CategoryBehavior.values,
@@ -69,7 +67,7 @@ abstract class CategoryModel with _$CategoryModel {
       sortOrder: category.sortOrder,
       isDefault: category.isDefault,
       isHidden: category.isHidden,
-      defaultWallet: category.defaultWallet,
+      defaultAccountId: category.defaultAccountId,
       behavior: category.behavior,
     );
   }
@@ -86,7 +84,7 @@ abstract class CategoryModel with _$CategoryModel {
       sortOrder: sortOrder,
       isDefault: isDefault,
       isHidden: isHidden,
-      defaultWallet: defaultWallet,
+      defaultAccountId: defaultAccountId,
       behavior: behavior,
     );
   }
@@ -94,32 +92,20 @@ abstract class CategoryModel with _$CategoryModel {
 
 Map<String, dynamic> _normalizeLegacyJson(Map<String, dynamic> json) {
   return <String, dynamic>{
-    ...json,
-    'isHidden': json['isHidden'] ?? json['is_hidden'] ?? false,
-    'defaultWallet': json['defaultWallet'] ?? json['default_wallet'],
-  };
+      ...json,
+      'isHidden': json['isHidden'] ?? json['is_hidden'] ?? false,
+      // Schema ≤ 4 stored a wallet enum name (DECISIONS D-026).
+      'defaultAccountId':
+          json['defaultAccountId'] ??
+          legacyWalletAccountId(
+            json['defaultWallet'] ?? json['default_wallet'],
+          ),
+    }
+    ..remove('defaultWallet')
+    ..remove('default_wallet');
 }
 
 void _validateEnumValue<T extends Enum>(
-  Object? value,
-  List<T> values,
-  String fieldName,
-) {
-  if (value == null) {
-    return;
-  }
-
-  if (value is! String) {
-    throw FormatException('Invalid enum value for $fieldName.');
-  }
-
-  final valid = values.any((enumValue) => enumValue.name == value);
-  if (!valid) {
-    throw FormatException('Invalid enum value for $fieldName.');
-  }
-}
-
-void _validateNullableEnumValue<T extends Enum>(
   Object? value,
   List<T> values,
   String fieldName,

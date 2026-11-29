@@ -6,7 +6,6 @@ import '../../../domain/entities/category.dart';
 import '../../../domain/entities/financial_transaction.dart';
 import '../../../domain/entities/report_filter.dart';
 import '../../../domain/entities/transaction_type.dart';
-import '../../../domain/entities/wallet_type.dart';
 import '../../../domain/usecases/categories/watch_categories.dart';
 import '../../../domain/usecases/reports/build_report.dart';
 import '../../../domain/usecases/transactions/watch_transactions.dart';
@@ -85,12 +84,12 @@ class ReportsCubit extends Cubit<ReportsState> {
     _emitReport();
   }
 
-  void setWallet(WalletType? wallet) {
+  void setAccount(String? accountId) {
     emit(
       state.copyWith(
         filter: state.filter.copyWith(
-          wallet: wallet,
-          clearWallet: wallet == null,
+          accountId: accountId,
+          clearAccountId: accountId == null,
         ),
       ),
     );

@@ -5,7 +5,6 @@ import '../value_objects/money.dart';
 import 'category.dart';
 import 'financial_transaction.dart';
 import 'transaction_type.dart';
-import 'wallet_type.dart';
 
 /// Immutable local filter used for transaction search and history views.
 class TransactionFilter extends Equatable {
@@ -13,7 +12,7 @@ class TransactionFilter extends Equatable {
     this.query = '',
     this.type,
     this.categoryId,
-    this.wallet,
+    this.accountId,
     this.startDate,
     this.endDate,
     this.minAmount,
@@ -25,7 +24,7 @@ class TransactionFilter extends Equatable {
   final String query;
   final TransactionType? type;
   final String? categoryId;
-  final WalletType? wallet;
+  final String? accountId;
   final DateTime? startDate;
   final DateTime? endDate;
   final Money? minAmount;
@@ -37,7 +36,7 @@ class TransactionFilter extends Equatable {
       query.trim().isNotEmpty ||
       type != null ||
       categoryId != null ||
-      wallet != null ||
+      accountId != null ||
       startDate != null ||
       endDate != null ||
       minAmount != null ||
@@ -55,7 +54,7 @@ class TransactionFilter extends Equatable {
     if (categoryId != null && transaction.categoryId != categoryId) {
       return false;
     }
-    if (wallet != null && transaction.wallet != wallet) {
+    if (accountId != null && transaction.accountId != accountId) {
       return false;
     }
     if (startDate != null && transaction.date.isBefore(_day(startDate!))) {
@@ -103,7 +102,7 @@ class TransactionFilter extends Equatable {
     String? query,
     TransactionType? type,
     String? categoryId,
-    WalletType? wallet,
+    String? accountId,
     DateTime? startDate,
     DateTime? endDate,
     Money? minAmount,
@@ -112,7 +111,7 @@ class TransactionFilter extends Equatable {
     bool? hasNote,
     bool clearType = false,
     bool clearCategory = false,
-    bool clearWallet = false,
+    bool clearAccountId = false,
     bool clearStartDate = false,
     bool clearEndDate = false,
     bool clearMinAmount = false,
@@ -124,7 +123,7 @@ class TransactionFilter extends Equatable {
       query: query ?? this.query,
       type: clearType ? null : type ?? this.type,
       categoryId: clearCategory ? null : categoryId ?? this.categoryId,
-      wallet: clearWallet ? null : wallet ?? this.wallet,
+      accountId: clearAccountId ? null : accountId ?? this.accountId,
       startDate: clearStartDate ? null : startDate ?? this.startDate,
       endDate: clearEndDate ? null : endDate ?? this.endDate,
       minAmount: clearMinAmount ? null : minAmount ?? this.minAmount,
@@ -141,7 +140,7 @@ class TransactionFilter extends Equatable {
     query,
     type,
     categoryId,
-    wallet,
+    accountId,
     startDate,
     endDate,
     minAmount,

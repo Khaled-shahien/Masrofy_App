@@ -9,6 +9,7 @@ import 'package:masrofy/domain/entities/financial_transaction.dart';
 import 'package:masrofy/domain/entities/transaction_type.dart';
 import 'package:masrofy/domain/repositories/transaction_repository.dart';
 import 'package:masrofy/domain/value_objects/money.dart';
+import '../support/accounts_test_support.dart';
 
 /// Accessibility floor for every main screen: tap targets, labels and
 /// contrast in both languages and themes, and no overflow at 200% text.
@@ -83,7 +84,7 @@ void main() {
         await setUpApp(locale: locale, theme: theme);
         final handle = tester.ensureSemantics();
         _useViewSize(tester, const Size(412, 915));
-        await tester.pumpWidget(const MasrofyApp());
+        await tester.pumpWidget(withTestAccounts(const MasrofyApp()));
         await tester.pumpAndSettle();
 
         await visitTabs(tester, (index) async {
@@ -102,7 +103,7 @@ void main() {
       _useViewSize(tester, const Size(360, 780));
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await tester.pumpWidget(const MasrofyApp());
+      await tester.pumpWidget(withTestAccounts(const MasrofyApp()));
       await tester.pumpAndSettle();
 
       await visitTabs(tester, (index) async {

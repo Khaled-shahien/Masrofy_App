@@ -4,15 +4,16 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masrofy/core/theme/app_theme.dart';
+import 'package:masrofy/domain/entities/account.dart';
 import 'package:masrofy/domain/entities/category.dart';
 import 'package:masrofy/domain/entities/financial_transaction.dart';
 import 'package:masrofy/domain/entities/transaction_type.dart';
-import 'package:masrofy/domain/entities/wallet_type.dart';
 import 'package:masrofy/domain/value_objects/money.dart';
 import 'package:masrofy/l10n/generated/app_localizations.dart';
 import 'package:masrofy/presentation/widgets/empty_state.dart';
 import 'package:masrofy/presentation/widgets/load_error_view.dart';
 import 'package:masrofy/presentation/widgets/transactions/transaction_list_tile.dart';
+import '../support/accounts_test_support.dart';
 
 /// Visual regression for core reusable widgets in both languages (RTL/LTR)
 /// and both themes. Regenerate deliberately on Windows with
@@ -36,7 +37,7 @@ void main() {
     date: day,
     createdAt: day,
     updatedAt: day,
-    wallet: WalletType.vodafoneCash,
+    accountId: LegacyAccountIds.vodafoneCash,
     note: 'Groceries',
   );
   final income = expense.copyWith(
@@ -56,47 +57,54 @@ void main() {
         addTearDown(tester.view.reset);
 
         await tester.pumpWidget(
-          MaterialApp(
-            debugShowCheckedModeBanner: false,
-            locale: Locale(locale),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            theme: _withGoldenFonts(dark ? AppTheme.dark() : AppTheme.light()),
-            home: Scaffold(
-              body: Builder(
-                builder: (context) => ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [
-                    Card(
-                      child: Column(
-                        children: [
-                          TransactionListTile(
-                            transaction: expense,
-                            category: category,
-                            onDelete: () {},
-                          ),
-                          TransactionListTile(
-                            transaction: income,
-                            category: null,
-                          ),
-                        ],
+          withTestAccounts(
+            MaterialApp(
+              debugShowCheckedModeBanner: false,
+              locale: Locale(locale),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              theme: _withGoldenFonts(
+                dark ? AppTheme.dark() : AppTheme.light(),
+              ),
+              home: Scaffold(
+                body: Builder(
+                  builder: (context) => ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      Card(
+                        child: Column(
+                          children: [
+                            TransactionListTile(
+                              transaction: expense,
+                              category: category,
+                              onDelete: () {},
+                            ),
+                            TransactionListTile(
+                              transaction: income,
+                              category: null,
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                    EmptyState(
-                      icon: Icons.receipt_long_outlined,
-                      title: AppLocalizations.of(context).historyEmptyTitle,
-                      body: AppLocalizations.of(context).historyEmptyBody,
-                    ),
-                    LoadErrorView(
-                      title: AppLocalizations.of(
-                        context,
-                      ).transactionsLoadError,
-                      onRetry: () {},
-                    ),
-                  ],
+                      const SizedBox(height: 16),
+                      EmptyState(
+                        icon: Icons.receipt_long_outlined,
+                        title: AppLocalizations.of(context).historyEmptyTitle,
+                        body: AppLocalizations.of(context).historyEmptyBody,
+                      ),
+                      LoadErrorView(
+                        title: AppLocalizations.of(
+                          context,
+                        ).transactionsLoadError,
+                        onRetry: () {},
+                      ),
+                    ],
+                  ),
                 ),
               ),
+            ),
+            cubit: testAccountsCubit(
+              accounts: locale == 'en' ? englishTestAccounts : null,
             ),
           ),
         );

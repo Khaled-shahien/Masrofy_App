@@ -138,9 +138,9 @@ class _WalletPicker extends StatelessWidget {
     required this.onSelected,
   });
 
-  final WalletType? selectedWallet;
+  final String? selectedWallet;
   final bool enabled;
-  final ValueChanged<WalletType?> onSelected;
+  final ValueChanged<String?> onSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -155,12 +155,12 @@ class _WalletPicker extends StatelessWidget {
           onSelected: enabled ? (_) => onSelected(null) : null,
           label: Text(localizations.categoryNoDefaultWallet),
         ),
-        for (final wallet in WalletType.values)
+        for (final account in watchActiveAccounts(context))
           ChoiceChip(
-            key: ValueKey('category-wallet-${wallet.name}'),
-            selected: selectedWallet == wallet,
-            onSelected: enabled ? (_) => onSelected(wallet) : null,
-            label: Text(localizedWalletName(localizations, wallet)),
+            key: ValueKey('category-wallet-${account.id}'),
+            selected: selectedWallet == account.id,
+            onSelected: enabled ? (_) => onSelected(account.id) : null,
+            label: Text(account.name),
           ),
       ],
     );

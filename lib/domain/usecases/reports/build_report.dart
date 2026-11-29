@@ -93,7 +93,8 @@ class BuildReport {
               range.contains(transaction.date) &&
               (filter.categoryId == null ||
                   transaction.categoryId == filter.categoryId) &&
-              (filter.wallet == null || transaction.wallet == filter.wallet) &&
+              (filter.accountId == null ||
+                  transaction.accountId == filter.accountId) &&
               (filter.transactionType == null ||
                   transaction.type == filter.transactionType),
         )

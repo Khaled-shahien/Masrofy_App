@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:masrofy/data/datasources/categories/category_local_data_source.dart';
 import 'package:masrofy/data/models/category_model.dart';
-import 'package:masrofy/domain/entities/wallet_type.dart';
+import 'package:masrofy/domain/entities/account.dart';
 
 void main() {
   late Directory temporaryDirectory;
@@ -34,7 +34,7 @@ void main() {
       colorValue: 0xFF123456,
       sortOrder: 12,
       isHidden: true,
-      defaultWallet: WalletType.instaPay,
+      defaultAccountId: LegacyAccountIds.instaPay,
     );
 
     await dataSource.saveCategory(model);
@@ -45,7 +45,8 @@ void main() {
     }
     final json = jsonDecode(stored) as Map<String, dynamic>;
     expect(json['isHidden'], isTrue);
-    expect(json['defaultWallet'], 'instaPay');
+    expect(json['defaultAccountId'], LegacyAccountIds.instaPay);
+    expect(json, isNot(contains('defaultWallet')));
     expect(await dataSource.getCategories(), [model]);
   });
 

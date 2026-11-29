@@ -216,12 +216,12 @@ class _CategoryGridItem extends StatelessWidget {
       icon: categoryIconFor(category.iconKey),
       color: Color(category.colorValue),
       isHidden: category.isHidden,
-      defaultWallet: category.defaultWallet,
+      defaultAccountId: category.defaultAccountId,
       isSaving: state.isSaving,
       onVisibilityChanged: (isVisible) =>
           cubit.setVisibility(category.id, isVisible),
-      onDefaultWalletChanged: (wallet) =>
-          cubit.setDefaultWallet(category.id, wallet),
+      onDefaultAccountChanged: (accountId) =>
+          cubit.setDefaultAccount(category.id, accountId),
       onEdit: category.isDefault
           ? null
           : () => CategoriesScreen._openEditor(

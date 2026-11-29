@@ -16,7 +16,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsAboutDescription =>
-      'تطبيق محلي أولًا لمتابعة الدخل والمصاريف والميزانيات والتقارير والمحافظ والنسخ الاحتياطية.';
+      'متتبع فلوس محلي وخاص: حسابات، مصاريف، ميزانيات، فواتير، أهداف، ديون وتقارير.';
 
   @override
   String get dashboardTab => 'الرئيسية';
@@ -242,7 +242,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transactionPersonLabel => 'اسم الشخص';
 
   @override
-  String get transactionWalletLabel => 'المحفظة';
+  String get transactionWalletLabel => 'الحساب';
 
   @override
   String get transactionNoteLabel => 'ملاحظة';
@@ -272,7 +272,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transactionAllCategories => 'كل التصنيفات';
 
   @override
-  String get transactionAllWallets => 'كل المحافظ';
+  String get transactionAllWallets => 'كل الحسابات';
 
   @override
   String get transactionClearFilters => 'مسح الفلاتر';
@@ -430,7 +430,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reportsCategoryFilter => 'التصنيف';
 
   @override
-  String get reportsWalletFilter => 'المحفظة';
+  String get reportsWalletFilter => 'الحساب';
 
   @override
   String get reportsTypeFilter => 'النوع';
@@ -439,7 +439,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reportsAllCategories => 'كل التصنيفات';
 
   @override
-  String get reportsAllWallets => 'كل المحافظ';
+  String get reportsAllWallets => 'كل الحسابات';
 
   @override
   String get reportsAllTypes => 'الدخل والمصروفات';
@@ -515,7 +515,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsDeleteAllDataSubtitle =>
-      'مسح المعاملات والميزانيات والمحافظ وإعادة ضبط الإعدادات';
+      'مسح المعاملات والحسابات والميزانيات والأهداف والديون وإعادة ضبط الإعدادات';
 
   @override
   String get settingsStoragePrivacyNote =>
@@ -665,7 +665,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deleteAllDataDialogBody =>
-      'سيتم مسح المعاملات والميزانيات وأرصدة المحافظ والإعدادات المحلية. ستتم استعادة التصنيفات الافتراضية المطلوبة.';
+      'هيتم مسح المعاملات والحسابات والتحويلات والميزانيات والفواتير والأهداف والديون والإعدادات. التصنيفات الأساسية وحساب الكاش هيرجعوا.';
 
   @override
   String get deleteAllDataConfirmHint => 'اكتب DELETE للتأكيد';
@@ -681,45 +681,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get currencySymbol => 'ج.م';
-
-  @override
-  String get settingsWalletBalancesTitle => 'أرصدة المحافظ';
-
-  @override
-  String get settingsWalletBalancesSubtitle =>
-      'متابعة رصيد إنستاباي وفودافون كاش';
-
-  @override
-  String get walletBalancesTitle => 'أرصدة المحافظ';
-
-  @override
-  String get walletBalancesIntro =>
-      'سجل رصيدك الحالي مرة واحدة. أي دخل أو مصروف لاحق على نفس المحفظة سيحدث الرصيد تلقائيًا.';
-
-  @override
-  String get walletBalanceEditAction => 'تعديل';
-
-  @override
-  String walletTransactionNet(Object amount) {
-    return 'صافي المعاملات: $amount';
-  }
-
-  @override
-  String walletBalanceDialogTitle(Object walletName) {
-    return 'رصيد $walletName';
-  }
-
-  @override
-  String get walletCurrentBalanceLabel => 'الرصيد الحالي';
-
-  @override
-  String get walletCurrentBalanceRequired => 'أدخل رصيدًا صحيحًا';
-
-  @override
-  String get walletBalanceSavedMessage => 'تم حفظ رصيد المحفظة';
-
-  @override
-  String get walletBalancesLoadError => 'تعذر تحميل أرصدة المحافظ';
 
   @override
   String get settingsCategoriesTitle => 'تصنيفات المعاملات';
@@ -740,7 +701,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get categoriesIntro =>
-      'تحكّم في التصنيفات الظاهرة وحدد المحفظة الافتراضية لكل تصنيف.';
+      'تحكّم في التصنيفات الظاهرة وحدد الحساب الافتراضي لكل تصنيف.';
 
   @override
   String get transactionTypeExpense => 'صادر';
@@ -770,18 +731,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get categoryColorLabel => 'اللون';
 
   @override
-  String get categoryDefaultWalletLabel => 'المحفظة الافتراضية';
+  String get categoryDefaultWalletLabel => 'الحساب الافتراضي';
 
   @override
   String categoryDefaultWalletValue(String walletName) {
-    return 'المحفظة الافتراضية: $walletName';
+    return 'الحساب الافتراضي: $walletName';
   }
 
   @override
-  String get categoryNoDefaultWallet => 'بدون محفظة افتراضية';
+  String get categoryNoDefaultWallet => 'بدون حساب افتراضي';
 
   @override
-  String get changeDefaultWallet => 'تغيير المحفظة الافتراضية';
+  String get changeDefaultWallet => 'تغيير الحساب الافتراضي';
 
   @override
   String get categoryHidden => 'مخفي';
@@ -853,15 +814,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get commonRetry => 'إعادة المحاولة';
-
-  @override
-  String get walletCash => 'الكاش';
-
-  @override
-  String get walletInstaPay => 'إنستاباي';
-
-  @override
-  String get walletVodafoneCash => 'فودافون كاش';
 
   @override
   String get categoryExpenseFoodAndDrink => 'أكل وشرب';
@@ -1003,9 +955,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transactionDeleteFailed => 'تعذر حذف المعاملة';
 
   @override
-  String get walletBalanceSaveFailed => 'تعذر حفظ رصيد المحفظة';
-
-  @override
   String get commonLoadErrorBody =>
       'تعذر تحميل بياناتك المحلية. حاول مرة أخرى.';
 
@@ -1039,4 +988,599 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get commonUndo => 'تراجع';
+
+  @override
+  String get accountsTab => 'الحسابات';
+
+  @override
+  String get planTab => 'الخطة';
+
+  @override
+  String get settingsTooltip => 'الإعدادات';
+
+  @override
+  String get accountsTitle => 'حساباتك';
+
+  @override
+  String get accountsAvailableLabel => 'الفلوس المتاحة';
+
+  @override
+  String get accountsCardDebtLabel => 'مستحق على الكروت';
+
+  @override
+  String get accountsNetLabel => 'الصافي بعد الكروت';
+
+  @override
+  String get accountsManualNote =>
+      'الأرصدة بتتحسب من اللي بتسجله بنفسك. مصروفي مش بيتصل بالبنك أو المحافظ.';
+
+  @override
+  String get accountsEmptyTitle => 'مفيش حسابات لسه';
+
+  @override
+  String get accountsEmptyBody =>
+      'ضيف الكاش أو المحفظة أو الحساب البنكي عشان تعرف فلوسك فين.';
+
+  @override
+  String get accountsLoadError => 'تعذر تحميل الحسابات';
+
+  @override
+  String get accountsArchivedSection => 'حسابات مؤرشفة';
+
+  @override
+  String get addAccount => 'إضافة حساب';
+
+  @override
+  String get editAccount => 'تعديل الحساب';
+
+  @override
+  String get accountPresetsTitle => 'ابدأ من';
+
+  @override
+  String get accountPresetCustom => 'حساب آخر';
+
+  @override
+  String get accountNameLabel => 'اسم الحساب';
+
+  @override
+  String get accountNameRequired => 'اكتب اسم لحد 40 حرف';
+
+  @override
+  String get accountKindFieldLabel => 'نوع الحساب';
+
+  @override
+  String get accountOpeningBalanceLabel => 'الرصيد الافتتاحي';
+
+  @override
+  String get accountOpeningBalanceHelp => 'الرصيد قبل أول عملية هتسجلها هنا';
+
+  @override
+  String get accountCardOpeningHelp =>
+      'اكتب المبلغ المستحق بالسالب، مثلاً ‎-2500';
+
+  @override
+  String get accountCreditLimitLabel => 'الحد الائتماني';
+
+  @override
+  String get accountIncludeInTotal => 'احسبه في إجمالي رصيدك';
+
+  @override
+  String get accountIconLabel => 'الأيقونة';
+
+  @override
+  String get accountColorLabel => 'اللون';
+
+  @override
+  String get accountNoteLabel => 'ملاحظة (اختياري)';
+
+  @override
+  String get accountSecurityHint =>
+      'متكتبش أرقام كروت أو باسوردات أو أكواد PIN.';
+
+  @override
+  String get accountSavedMessage => 'تم حفظ الحساب';
+
+  @override
+  String get accountArchiveAction => 'أرشفة';
+
+  @override
+  String get accountUnarchiveAction => 'إلغاء الأرشفة';
+
+  @override
+  String get accountArchivedMessage => 'تمت أرشفة الحساب. سجله لسه موجود.';
+
+  @override
+  String get accountDeleteAction => 'حذف الحساب';
+
+  @override
+  String accountDeleteConfirmTitle(String name) {
+    return 'حذف $name؟';
+  }
+
+  @override
+  String get accountDeleteConfirmBody =>
+      'الحذف متاح بس للحسابات اللي ملهاش أي حركة.';
+
+  @override
+  String get accountDeletedMessage => 'تم حذف الحساب';
+
+  @override
+  String get accountKindCash => 'كاش';
+
+  @override
+  String get accountKindMobileWallet => 'محفظة موبايل';
+
+  @override
+  String get accountKindBank => 'حساب بنكي';
+
+  @override
+  String get accountKindDebitCard => 'كارت خصم';
+
+  @override
+  String get accountKindCreditCard => 'كريدت كارد';
+
+  @override
+  String get accountKindSavings => 'توفير';
+
+  @override
+  String get accountKindOther => 'أخرى';
+
+  @override
+  String accountAvailableCredit(String amount) {
+    return 'متاح للصرف: $amount';
+  }
+
+  @override
+  String accountOwedLabel(String amount) {
+    return 'مستحق: $amount';
+  }
+
+  @override
+  String get accountExcludedFromTotal => 'مش محسوب في الإجمالي';
+
+  @override
+  String get accountActivityTitle => 'الحركة';
+
+  @override
+  String get accountActivityEmpty => 'مفيش حركة على الحساب ده لسه';
+
+  @override
+  String get accountOpeningEntry => 'الرصيد الافتتاحي';
+
+  @override
+  String get reconcileAction => 'تحديث الرصيد';
+
+  @override
+  String reconcileTitle(String name) {
+    return 'رصيد $name الحقيقي';
+  }
+
+  @override
+  String get reconcileActualLabel => 'الرصيد الفعلي دلوقتي';
+
+  @override
+  String get reconcileReasonLabel => 'السبب (اختياري)';
+
+  @override
+  String get reconcileExplanation =>
+      'هنسجل تسوية بالفرق عشان سجلك يفضل واضح. التسوية مش بتتحسب دخل أو مصروف.';
+
+  @override
+  String get reconcileNoChange => 'الرصيد مظبوط بالفعل';
+
+  @override
+  String get reconcileSavedMessage => 'تم تحديث الرصيد';
+
+  @override
+  String get transferModeLabel => 'تحويل';
+
+  @override
+  String get transferFromLabel => 'من حساب';
+
+  @override
+  String get transferToLabel => 'إلى حساب';
+
+  @override
+  String get transferAccountsRequired => 'اختار الحسابين';
+
+  @override
+  String get transferSavedMessage => 'تم حفظ التحويل';
+
+  @override
+  String get transferAction => 'تحويل بين حساباتك';
+
+  @override
+  String movementTransferTo(String name) {
+    return 'تحويل إلى $name';
+  }
+
+  @override
+  String movementTransferFrom(String name) {
+    return 'تحويل من $name';
+  }
+
+  @override
+  String get movementAdjustment => 'تسوية رصيد';
+
+  @override
+  String get movementDeletedMessage => 'تم الحذف';
+
+  @override
+  String get unknownAccount => 'حساب غير معروف';
+
+  @override
+  String get accountFailureSameAccount => 'اختار حسابين مختلفين';
+
+  @override
+  String get accountFailureArchived => 'الحساب ده مؤرشف';
+
+  @override
+  String get accountFailureInUse => 'الحساب ده عليه حركة. أرشفه بدل الحذف.';
+
+  @override
+  String get accountFailureSave => 'تعذر الحفظ. حاول تاني.';
+
+  @override
+  String get dashboardTotalBalance => 'إجمالي رصيدك';
+
+  @override
+  String get dashboardAccountsTitle => 'حساباتك';
+
+  @override
+  String get dashboardSeeAll => 'عرض الكل';
+
+  @override
+  String get dashboardUpcomingTitle => 'مدفوعات جاية';
+
+  @override
+  String get dashboardNoUpcoming => 'مفيش مدفوعات خلال الأسبوع الجاي';
+
+  @override
+  String get dashboardDebtsTitle => 'الديون';
+
+  @override
+  String get debtsTitle => 'الديون والسلف';
+
+  @override
+  String get debtsOwedToMeTotal => 'ليك عند الناس';
+
+  @override
+  String get debtsIOweTotal => 'عليك للناس';
+
+  @override
+  String get debtsExplanation =>
+      'السلف مش بتتحسب مصروف، والسداد مش بيتحسب دخل.';
+
+  @override
+  String get debtsEmptyTitle => 'مفيش ديون';
+
+  @override
+  String get debtsEmptyBody =>
+      'سجل الفلوس اللي سلفتها أو استلفتها وتابع السداد.';
+
+  @override
+  String get debtsSettledSection => 'اتسددت';
+
+  @override
+  String get debtsLoadError => 'تعذر تحميل الديون';
+
+  @override
+  String get addDebt => 'إضافة دين';
+
+  @override
+  String get debtDirectionOwedToMe => 'سلّفت حد';
+
+  @override
+  String get debtDirectionIOwe => 'استلفت من حد';
+
+  @override
+  String get debtPersonLabel => 'الشخص';
+
+  @override
+  String get debtPersonRequired => 'اكتب اسم الشخص';
+
+  @override
+  String get debtAmountLabel => 'المبلغ';
+
+  @override
+  String get debtAccountLabel => 'الفلوس اتحركت من/إلى';
+
+  @override
+  String get debtNoAccount => 'بدون حساب (تسجيل بس)';
+
+  @override
+  String get debtDueDateLabel => 'ميعاد السداد (اختياري)';
+
+  @override
+  String get debtNoDueDate => 'بدون ميعاد';
+
+  @override
+  String get debtNoteLabel => 'ملاحظة (اختياري)';
+
+  @override
+  String debtRemaining(String amount) {
+    return 'باقي $amount';
+  }
+
+  @override
+  String get debtSettled => 'اتسدد بالكامل';
+
+  @override
+  String debtDueOn(String date) {
+    return 'السداد $date';
+  }
+
+  @override
+  String get debtOverdue => 'متأخر';
+
+  @override
+  String get debtRecordRepayment => 'تسجيل سداد';
+
+  @override
+  String get debtAddMore => 'إضافة مبلغ';
+
+  @override
+  String debtRepaymentTooHigh(String amount) {
+    return 'أكبر من الباقي ($amount)';
+  }
+
+  @override
+  String get debtHistoryTitle => 'السجل';
+
+  @override
+  String get debtEntryLent => 'سلفة';
+
+  @override
+  String get debtEntryBorrowed => 'استلاف';
+
+  @override
+  String get debtEntryRepayment => 'سداد';
+
+  @override
+  String get debtDeleteConfirmBody =>
+      'هيتشال الدين وسجله وأي تأثير له على أرصدة حساباتك.';
+
+  @override
+  String get debtSavedMessage => 'تم الحفظ';
+
+  @override
+  String get debtDeletedMessage => 'تم حذف الدين';
+
+  @override
+  String get goalsTitle => 'أهداف الادخار';
+
+  @override
+  String get goalsVirtualNote =>
+      'الأهداف افتراضية: الإضافة للهدف مش بتنقل فلوس بين حساباتك.';
+
+  @override
+  String get goalsEmptyTitle => 'مفيش أهداف لسه';
+
+  @override
+  String get goalsEmptyBody =>
+      'موبايل جديد، سفرية، أو احتياطي للطوارئ — حدد هدفك وتابع تقدمك.';
+
+  @override
+  String get goalsLoadError => 'تعذر تحميل الأهداف';
+
+  @override
+  String get goalsReachedSection => 'أهداف اتحققت';
+
+  @override
+  String get addGoal => 'إضافة هدف';
+
+  @override
+  String get editGoal => 'تعديل الهدف';
+
+  @override
+  String get goalNameLabel => 'اسم الهدف';
+
+  @override
+  String get goalNameRequired => 'اكتب اسم الهدف';
+
+  @override
+  String get goalTargetLabel => 'المبلغ المطلوب';
+
+  @override
+  String get goalDeadlineLabel => 'التاريخ المستهدف (اختياري)';
+
+  @override
+  String get goalNoDeadline => 'بدون تاريخ';
+
+  @override
+  String get goalLinkedAccountLabel => 'الفلوس محطوطة في (اختياري)';
+
+  @override
+  String goalSavedOf(String saved, String target) {
+    return '$saved من $target';
+  }
+
+  @override
+  String get goalReached => 'الهدف اتحقق';
+
+  @override
+  String goalMonthlyNeeded(String amount) {
+    return 'محتاج توفر $amount في الشهر';
+  }
+
+  @override
+  String get goalContribute => 'إضافة فلوس';
+
+  @override
+  String get goalWithdraw => 'سحب';
+
+  @override
+  String goalWithdrawTooHigh(String amount) {
+    return 'تقدر تسحب لحد $amount';
+  }
+
+  @override
+  String get goalDeleteConfirmBody =>
+      'هيتشال الهدف وسجله. أرصدة حساباتك مش هتتأثر.';
+
+  @override
+  String get goalSavedMessage => 'تم حفظ الهدف';
+
+  @override
+  String get goalDeletedMessage => 'تم حذف الهدف';
+
+  @override
+  String get billsTitle => 'الفواتير والمدفوعات الدورية';
+
+  @override
+  String get billsExplanation =>
+      'التذكير مش بيسجل حاجة. لما تدفع، دوس «تم الدفع» وهتتسجل كمعاملة.';
+
+  @override
+  String get billsEmptyTitle => 'مفيش فواتير';
+
+  @override
+  String get billsEmptyBody => 'ضيف الإيجار، النت، الكهربا، الأقساط أو المرتب.';
+
+  @override
+  String get billsLoadError => 'تعذر تحميل الفواتير';
+
+  @override
+  String get billsInactiveSection => 'متوقفة أو منتهية';
+
+  @override
+  String get addBill => 'إضافة فاتورة';
+
+  @override
+  String get editBill => 'تعديل الفاتورة';
+
+  @override
+  String get billTitleLabel => 'الاسم';
+
+  @override
+  String get billTitleRequired => 'اكتب اسم';
+
+  @override
+  String get billAmountLabel => 'المبلغ المتوقع';
+
+  @override
+  String get billVariableAmount => 'المبلغ بيتغير كل مرة';
+
+  @override
+  String get billFrequencyLabel => 'بيتكرر';
+
+  @override
+  String get billFrequencyWeekly => 'كل أسبوع';
+
+  @override
+  String get billFrequencyMonthly => 'كل شهر';
+
+  @override
+  String get billFrequencyYearly => 'كل سنة';
+
+  @override
+  String get billFirstDueLabel => 'أول ميعاد';
+
+  @override
+  String get billOccurrenceLimitLabel => 'عدد الدفعات (للأقساط، اختياري)';
+
+  @override
+  String get billOccurrenceLimitInvalid => 'اكتب رقم من 1 لـ 600';
+
+  @override
+  String get billDueToday => 'النهارده';
+
+  @override
+  String billDueIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'بعد $days يوم',
+      few: 'بعد $days أيام',
+      two: 'بعد يومين',
+      one: 'بكرة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String billOverdueBy(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'متأخرة $days يوم',
+      few: 'متأخرة $days أيام',
+      two: 'متأخرة يومين',
+      one: 'متأخرة يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get billMarkPaid => 'تم الدفع';
+
+  @override
+  String get billMarkReceived => 'تم الاستلام';
+
+  @override
+  String get billSkip => 'تخطي المرة دي';
+
+  @override
+  String get billPause => 'إيقاف مؤقت';
+
+  @override
+  String get billResume => 'استئناف';
+
+  @override
+  String get billPaused => 'متوقفة';
+
+  @override
+  String get billFinished => 'خلصت';
+
+  @override
+  String get billPaidMessage => 'اتسجلت كمعاملة';
+
+  @override
+  String get billSkippedMessage => 'تم التخطي';
+
+  @override
+  String billPayTitle(String name) {
+    return 'دفع $name';
+  }
+
+  @override
+  String billPaidCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'اتدفعت $count مرة',
+      few: 'اتدفعت $count مرات',
+      two: 'اتدفعت مرتين',
+      one: 'اتدفعت مرة',
+      zero: 'لسه متدفعتش',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get billDeleteConfirmBody => 'المدفوعات اللي اتسجلت هتفضل في سجلك.';
+
+  @override
+  String get billSavedMessage => 'تم حفظ الفاتورة';
+
+  @override
+  String get billDeletedMessage => 'تم حذف الفاتورة';
+
+  @override
+  String get planBudgets => 'الميزانيات';
+
+  @override
+  String get planBills => 'الفواتير';
+
+  @override
+  String get planGoals => 'الأهداف';
+
+  @override
+  String get planDebts => 'الديون';
+
+  @override
+  String get commonEdit => 'تعديل';
+
+  @override
+  String get commonDateLabel => 'التاريخ';
 }

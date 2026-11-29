@@ -15,6 +15,7 @@ import 'package:masrofy/presentation/cubits/transactions/transactions_cubit.dart
 import 'package:masrofy/presentation/widgets/empty_state.dart';
 import 'package:masrofy/presentation/widgets/transactions/add_transaction_sheet.dart';
 import 'package:masrofy/presentation/widgets/transactions/transaction_formatters.dart';
+import 'support/accounts_test_support.dart';
 
 void main() {
   setUp(() async {
@@ -38,8 +39,9 @@ void main() {
   testWidgets('shows the Arabic dashboard shell', (tester) async {
     await _pumpApp(tester);
 
-    expect(find.byIcon(Icons.dashboard), findsOneWidget);
-    expect(find.byIcon(Icons.account_balance_wallet_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.home), findsOneWidget);
+    expect(find.byIcon(Icons.account_balance_wallet_outlined), findsWidgets);
+    expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
   });
 
   testWidgets('adds a daily expense from the floating action button', (
@@ -103,14 +105,16 @@ void main() {
     );
 
     await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: BlocProvider.value(
-            value: cubit,
-            child: AddTransactionSheet(initialTransaction: transaction),
+      withTestAccounts(
+        MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: BlocProvider.value(
+              value: cubit,
+              child: AddTransactionSheet(initialTransaction: transaction),
+            ),
           ),
         ),
       ),

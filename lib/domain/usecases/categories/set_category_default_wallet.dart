@@ -1,5 +1,4 @@
 import '../../entities/category.dart';
-import '../../entities/wallet_type.dart';
 import '../../repositories/category_repository.dart';
 import 'category_usecase_exception.dart';
 
@@ -13,11 +12,11 @@ class SetCategoryDefaultWallet {
   /// Updates [categoryId] and returns the persisted category.
   Future<Category> call({
     required String categoryId,
-    required WalletType? defaultWallet,
+    required String? defaultAccountId,
   }) async {
     final categories = await _repository.getCategories(includeHidden: true);
     final category = _find(categories, categoryId);
-    final updated = category.copyWith(defaultWallet: defaultWallet);
+    final updated = category.copyWith(defaultAccountId: defaultAccountId);
     await _repository.saveCategory(updated);
     return updated;
   }

@@ -2,10 +2,14 @@ import 'dart:convert';
 
 import 'package:hive_ce/hive.dart';
 
+import '../../../data/catalog/account_presets.dart';
 import '../../../data/models/budget_model.dart';
 import '../../../data/models/category_model.dart';
+import '../../../data/models/feature_record_codecs.dart';
 import '../../../data/models/financial_transaction_model.dart';
 import '../../../data/models/wallet_balance_model.dart';
+import '../../../domain/entities/account.dart';
+import '../../../domain/value_objects/money.dart';
 import '../storage_key_store.dart';
 import '../storage_quarantine_store.dart';
 import '../storage_schema.dart';
@@ -75,6 +79,12 @@ class StorageMigrationManager {
         await _metadataBox.put(_schemaVersionKey, '4');
       }
 
+      if (storedVersion < 5) {
+        await _migrateWalletsToAccounts(currentBoxes);
+        appliedMigrations.add('accounts-v5');
+        await _metadataBox.put(_schemaVersionKey, '5');
+      }
+
       quarantinedCount += await _validateCurrentData(currentBoxes);
       return StorageMigrationResult(
         success: true,
@@ -126,7 +136,13 @@ class StorageMigrationManager {
       encryptionCipher: cipher,
     );
 
+    final featureBoxes = <String, Box<String>>{
+      for (final name in StorageSchema.featureBoxNames)
+        name: await Hive.openBox<String>(name, encryptionCipher: cipher),
+    };
+
     return <String, Box<String>>{
+      ...featureBoxes,
       StorageSchema.categoriesBoxName: currentCategories,
       StorageSchema.transactionsBoxName: currentTransactions,
       StorageSchema.settingsBoxName: currentSettings,
@@ -191,7 +207,133 @@ class StorageMigrationManager {
       box: currentBoxes[StorageSchema.budgetsBoxName]!,
       parser: BudgetModel.fromJson,
     );
+    final featureParsers = <String, Object Function(Map<String, dynamic>)>{
+      StorageSchema.accountsBoxName: FeatureRecordCodecs.account.fromJson,
+      StorageSchema.movementsBoxName: FeatureRecordCodecs.movement.fromJson,
+      StorageSchema.debtsBoxName: FeatureRecordCodecs.debt.fromJson,
+      StorageSchema.goalsBoxName: FeatureRecordCodecs.goal.fromJson,
+      StorageSchema.recurringBoxName: FeatureRecordCodecs.recurring.fromJson,
+    };
+    for (final MapEntry(key: boxName, value: parser)
+        in featureParsers.entries) {
+      quarantinedCount += await _scanBox(
+        boxName: boxName,
+        box: currentBoxes[boxName]!,
+        parser: parser,
+      );
+    }
     return quarantinedCount;
+  }
+
+  /// Replaces the fixed wallet enum with account records (DECISIONS D-026).
+  ///
+  /// Creates an account for every legacy wallet that has data (a calibrated
+  /// balance or a referencing transaction/category). The opening balance is
+  /// the old calibrated base balance, so every balance reads exactly as
+  /// before. Transactions and categories are then re-encoded with
+  /// `accountId`. Idempotent: accounts are only created into an empty box
+  /// and models read both encodings. The old wallet box is left untouched.
+  Future<void> _migrateWalletsToAccounts(
+    Map<String, Box<String>> currentBoxes,
+  ) async {
+    final accountsBox = currentBoxes[StorageSchema.accountsBoxName]!;
+    if (accountsBox.isEmpty) {
+      final baseBalances = <String, Money>{};
+      for (final raw
+          in currentBoxes[StorageSchema.walletBalancesBoxName]!.values) {
+        try {
+          final balance = WalletBalanceModel.fromJson(
+            Map<String, dynamic>.from(jsonDecode(raw) as Map),
+          );
+          baseBalances[balance.walletType.name] = balance.baseBalance;
+        } on Object {
+          // Unreadable records are quarantined by validation.
+        }
+      }
+      final referenced = <String>{...baseBalances.keys};
+      for (final boxName in [
+        StorageSchema.transactionsBoxName,
+        StorageSchema.categoriesBoxName,
+      ]) {
+        for (final raw in currentBoxes[boxName]!.values) {
+          try {
+            final json = jsonDecode(raw);
+            if (json is Map) {
+              for (final field in ['wallet', 'defaultWallet']) {
+                if (json[field] case final String wallet) {
+                  referenced.add(wallet);
+                }
+              }
+            }
+          } on Object {
+            // Left for validation/quarantine.
+          }
+        }
+      }
+
+      final localeCode =
+          currentBoxes[StorageSchema.settingsBoxName]!.get('locale') ?? 'ar';
+      final now = DateTime.now();
+      const legacy = <String, String>{
+        'cash': LegacyAccountIds.cash,
+        'instaPay': LegacyAccountIds.instaPay,
+        'vodafoneCash': LegacyAccountIds.vodafoneCash,
+      };
+      var sortOrder = 0;
+      final accounts = <String, String>{};
+      for (final MapEntry(key: walletName, value: accountId)
+          in legacy.entries) {
+        if (!referenced.contains(walletName)) {
+          continue;
+        }
+        final preset = accountPresetById(legacyWalletPresets[accountId])!;
+        accounts[accountId] = jsonEncode(
+          FeatureRecordCodecs.account.toJson(
+            Account(
+              id: accountId,
+              name: preset.nameFor(localeCode),
+              kind: preset.kind,
+              presetId: preset.id,
+              openingBalance: baseBalances[walletName] ?? Money.zero,
+              colorValue: preset.colorValue,
+              iconKey: preset.iconKey,
+              sortOrder: sortOrder++,
+              createdAt: now,
+              updatedAt: now,
+            ),
+          ),
+        );
+      }
+      await accountsBox.putAll(accounts);
+    }
+
+    Future<void> rewrite(
+      String boxName,
+      Map<String, dynamic> Function(Map<String, dynamic> json) reencode,
+    ) async {
+      final box = currentBoxes[boxName]!;
+      final updates = <String, String>{};
+      for (final entry in box.toMap().entries) {
+        try {
+          final json = Map<String, dynamic>.from(
+            jsonDecode(entry.value) as Map,
+          );
+          updates[entry.key.toString()] = jsonEncode(reencode(json));
+        } on Object {
+          // Left for validation/quarantine.
+        }
+      }
+      await box.putAll(updates);
+    }
+
+    await rewrite(
+      StorageSchema.transactionsBoxName,
+      (json) => FinancialTransactionModel.fromJson(json).toJson(),
+    );
+    await rewrite(
+      StorageSchema.categoriesBoxName,
+      (json) => CategoryModel.fromJson(json).toJson(),
+    );
   }
 
   /// Re-encodes money records so amounts are stored as integer piasters

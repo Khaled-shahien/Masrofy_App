@@ -62,7 +62,7 @@ void main() {
         type: 'النوع',
         category: 'التصنيف',
         amount: 'المبلغ',
-        wallet: 'المحفظة',
+        account: 'المحفظة',
         person: 'الشخص',
         note: 'ملاحظة',
         metric: 'المؤشر',
@@ -74,7 +74,7 @@ void main() {
         dailyAverage: 'المتوسط',
         categories: 'التصنيفات',
         typeName: (type) => type == TransactionType.expense ? 'مصروف' : 'دخل',
-        walletName: (wallet) => 'محفظة',
+        accountName: (accountId) => 'محفظة',
         categoryName: (category, id) => 'أكل',
       ),
     );

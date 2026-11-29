@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:masrofy/domain/entities/account.dart';
 import 'package:masrofy/domain/entities/category.dart';
 import 'package:masrofy/domain/entities/financial_transaction.dart';
 import 'package:masrofy/domain/entities/transaction_filter.dart';
 import 'package:masrofy/domain/entities/transaction_type.dart';
-import 'package:masrofy/domain/entities/wallet_type.dart';
 import 'package:masrofy/domain/value_objects/money.dart';
 
 void main() {
@@ -61,7 +61,7 @@ void main() {
     final filter = TransactionFilter(
       type: TransactionType.expense,
       categoryId: 'food',
-      wallet: WalletType.cash,
+      accountId: LegacyAccountIds.cash,
       startDate: DateTime(2026, 7),
       endDate: DateTime(2026, 7, 31),
       minAmount: Money.fromMajor(100),
@@ -89,7 +89,7 @@ FinancialTransaction _transaction({
     type: TransactionType.expense,
     amount: Money.fromMajor(125),
     categoryId: 'food',
-    wallet: WalletType.cash,
+    accountId: LegacyAccountIds.cash,
     date: DateTime(2026, 7, 10),
     note: note,
     personName: personName,

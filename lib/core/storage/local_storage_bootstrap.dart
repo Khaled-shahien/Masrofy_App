@@ -103,6 +103,7 @@ class LocalStorageBootstrap {
     StorageSchema.settingsBoxName,
     StorageSchema.walletBalancesBoxName,
     StorageSchema.budgetsBoxName,
+    ...StorageSchema.featureBoxNames,
     StorageSchema.legacyCategoriesBoxName,
     StorageSchema.legacyTransactionsBoxName,
     StorageSchema.legacySettingsBoxName,
@@ -130,6 +131,7 @@ class LocalStorageBootstrap {
       StorageSchema.settingsBoxName,
       StorageSchema.walletBalancesBoxName,
       StorageSchema.budgetsBoxName,
+      ...StorageSchema.featureBoxNames,
       StorageSchema.quarantineBoxName,
     ]) {
       if (Hive.isBoxOpen(boxName) || await Hive.boxExists(boxName)) {

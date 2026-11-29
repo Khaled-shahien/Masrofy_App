@@ -8,10 +8,10 @@ import 'package:masrofy/data/models/category_model.dart';
 import 'package:masrofy/data/models/financial_transaction_model.dart';
 import 'package:masrofy/data/repositories/category_repository_impl.dart';
 import 'package:masrofy/data/repositories/transaction_repository_impl.dart';
+import 'package:masrofy/domain/entities/account.dart';
 import 'package:masrofy/domain/entities/category.dart';
 import 'package:masrofy/domain/entities/financial_transaction.dart';
 import 'package:masrofy/domain/entities/transaction_type.dart';
-import 'package:masrofy/domain/entities/wallet_type.dart';
 import 'package:masrofy/domain/usecases/categories/watch_categories.dart';
 import 'package:masrofy/domain/usecases/reports/build_report.dart';
 import 'package:masrofy/domain/usecases/transactions/watch_transactions.dart';
@@ -20,6 +20,7 @@ import 'package:masrofy/l10n/generated/app_localizations.dart';
 import 'package:masrofy/presentation/cubits/reports/reports_cubit.dart';
 import 'package:masrofy/presentation/cubits/reports/reports_state.dart';
 import 'package:masrofy/presentation/screens/reports/reports_screen.dart';
+import '../../../support/accounts_test_support.dart';
 
 void main() {
   testWidgets('renders report metrics, charts, and filters', (tester) async {
@@ -73,14 +74,16 @@ Future<void> _pumpScreen(
   ReportsCubit cubit,
 ) async {
   await tester.pumpWidget(
-    BlocProvider.value(
-      value: cubit,
-      child: MaterialApp(
-        locale: const Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        theme: AppTheme.light(),
-        home: const Scaffold(body: ReportsScreen()),
+    withTestAccounts(
+      BlocProvider.value(
+        value: cubit,
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: AppTheme.light(),
+          home: const Scaffold(body: ReportsScreen()),
+        ),
       ),
     ),
   );
@@ -101,7 +104,7 @@ class _ReportHarness {
             type: TransactionType.expense,
             amount: Money.fromMajor(250),
             categoryId: 'food',
-            wallet: WalletType.cash,
+            accountId: LegacyAccountIds.cash,
           ),
         ),
         FinancialTransactionModel.fromDomain(
@@ -110,7 +113,7 @@ class _ReportHarness {
             type: TransactionType.income,
             amount: Money.fromMajor(900),
             categoryId: 'salary',
-            wallet: WalletType.instaPay,
+            accountId: LegacyAccountIds.instaPay,
           ),
         ),
       ],
@@ -156,14 +159,14 @@ FinancialTransaction _transaction({
   required TransactionType type,
   required Money amount,
   required String categoryId,
-  required WalletType wallet,
+  required String accountId,
 }) {
   return FinancialTransaction(
     id: id,
     type: type,
     amount: amount,
     categoryId: categoryId,
-    wallet: wallet,
+    accountId: accountId,
     date: DateTime(2026, 7, 10),
     createdAt: DateTime(2026, 7, 10),
     updatedAt: DateTime(2026, 7, 10),

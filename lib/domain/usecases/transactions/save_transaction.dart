@@ -1,9 +1,10 @@
 import 'package:uuid/uuid.dart';
 
+import '../../entities/account.dart';
 import '../../entities/financial_transaction.dart';
 import '../../entities/transaction_type.dart';
-import '../../entities/wallet_type.dart';
 import '../../repositories/category_repository.dart';
+import '../../repositories/record_store.dart';
 import '../../repositories/transaction_repository.dart';
 import '../../value_objects/money.dart';
 
@@ -12,6 +13,7 @@ enum TransactionValidationFailureReason {
   missingCategory,
   unknownCategory,
   categoryTypeMismatch,
+  unknownAccount,
 }
 
 class SaveTransactionInput {
@@ -23,8 +25,9 @@ class SaveTransactionInput {
     this.id,
     this.createdAt,
     this.note,
-    this.wallet,
+    this.accountId,
     this.personName,
+    this.recurringId,
   });
 
   final String? id;
@@ -34,8 +37,9 @@ class SaveTransactionInput {
   final DateTime date;
   final DateTime? createdAt;
   final String? note;
-  final WalletType? wallet;
+  final String? accountId;
   final String? personName;
+  final String? recurringId;
 }
 
 class TransactionValidationException implements Exception {
@@ -49,6 +53,7 @@ class SaveTransaction {
   SaveTransaction({
     required this._repository,
     required CategoryRepository categoryRepository,
+    this._accounts,
     String Function()? generateId,
     DateTime Function()? now,
   }) : _categoryRepository = categoryRepository,
@@ -57,6 +62,9 @@ class SaveTransaction {
 
   final TransactionRepository _repository;
   final CategoryRepository _categoryRepository;
+
+  /// When provided, the chosen account must exist.
+  final RecordStore<Account>? _accounts;
   final String Function() _generateId;
   final DateTime Function() _now;
 
@@ -94,6 +102,18 @@ class SaveTransaction {
       );
     }
 
+    final accountId = input.accountId;
+    final accounts = _accounts;
+    if (accountId != null && accounts != null) {
+      final known = await accounts.getAll();
+      if (!known.any((account) => account.id == accountId)) {
+        throw const TransactionValidationException(
+          TransactionValidationFailureReason.unknownAccount,
+          'Transaction account does not exist.',
+        );
+      }
+    }
+
     final now = _now();
     return _repository.saveTransaction(
       FinancialTransaction(
@@ -103,8 +123,9 @@ class SaveTransaction {
         categoryId: input.categoryId,
         date: input.date,
         note: _blankToNull(input.note),
-        wallet: input.wallet,
+        accountId: input.accountId,
         personName: _blankToNull(input.personName),
+        recurringId: input.recurringId,
         createdAt: input.createdAt ?? now,
         updatedAt: now,
       ),

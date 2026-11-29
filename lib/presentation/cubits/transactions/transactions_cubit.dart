@@ -7,7 +7,6 @@ import '../../../domain/entities/category.dart';
 import '../../../domain/entities/financial_transaction.dart';
 import '../../../domain/entities/transaction_filter.dart';
 import '../../../domain/entities/transaction_type.dart';
-import '../../../domain/entities/wallet_type.dart';
 import '../../../domain/usecases/categories/watch_categories.dart';
 import '../../../domain/usecases/transactions/delete_transaction.dart';
 import '../../../domain/usecases/transactions/restore_transaction.dart';
@@ -75,6 +74,8 @@ class TransactionsCubit extends Cubit<TransactionsState> {
               TransactionsFailure.unknownCategory,
             TransactionValidationFailureReason.categoryTypeMismatch =>
               TransactionsFailure.categoryTypeMismatch,
+            TransactionValidationFailureReason.unknownAccount =>
+              TransactionsFailure.unknownAccount,
           },
         ),
       );
@@ -145,9 +146,12 @@ class TransactionsCubit extends Cubit<TransactionsState> {
     );
   }
 
-  void setWalletFilter(WalletType? wallet) {
+  void setAccountFilter(String? accountId) {
     _setFilter(
-      state.filter.copyWith(wallet: wallet, clearWallet: wallet == null),
+      state.filter.copyWith(
+        accountId: accountId,
+        clearAccountId: accountId == null,
+      ),
     );
   }
 

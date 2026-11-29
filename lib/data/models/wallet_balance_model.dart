@@ -1,9 +1,9 @@
-import '../../domain/entities/wallet_balance.dart';
 import '../../domain/entities/wallet_type.dart';
 import '../../domain/value_objects/money.dart';
 import 'money_json.dart';
 
-/// Serializable local storage representation of a wallet balance.
+/// Storage schema ≤ 4 calibrated wallet balance. Read only to migrate to
+/// accounts (schema v5) and to restore v1/v2 backups.
 class WalletBalanceModel {
   const WalletBalanceModel({
     required this.walletType,
@@ -32,28 +32,12 @@ class WalletBalanceModel {
     );
   }
 
-  factory WalletBalanceModel.fromDomain(WalletBalance balance) {
-    return WalletBalanceModel(
-      walletType: balance.walletType,
-      baseBalance: balance.baseBalance,
-      updatedAt: balance.updatedAt,
-    );
-  }
-
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
       'walletType': walletType.name,
       'baseBalanceMinor': baseBalance.minorUnits,
       'updatedAt': updatedAt.toIso8601String(),
     };
-  }
-
-  WalletBalance toDomain() {
-    return WalletBalance(
-      walletType: walletType,
-      baseBalance: baseBalance,
-      updatedAt: updatedAt,
-    );
   }
 }
 

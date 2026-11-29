@@ -1,6 +1,5 @@
 import 'category.dart';
 import 'transaction_type.dart';
-import 'wallet_type.dart';
 
 /// Human-readable labels for Excel/PDF exports, supplied by the UI layer
 /// from the active localization (AUDIT L-5). Exports are reports for people,
@@ -11,7 +10,7 @@ class ExportLabels {
     required this.type,
     required this.category,
     required this.amount,
-    required this.wallet,
+    required this.account,
     required this.person,
     required this.note,
     required this.metric,
@@ -23,7 +22,7 @@ class ExportLabels {
     required this.dailyAverage,
     required this.categories,
     required this.typeName,
-    required this.walletName,
+    required this.accountName,
     required this.categoryName,
   });
 
@@ -34,7 +33,7 @@ class ExportLabels {
       type: 'Type',
       category: 'Category',
       amount: 'Amount',
-      wallet: 'Wallet',
+      account: 'Account',
       person: 'Person',
       note: 'Note',
       metric: 'Metric',
@@ -49,7 +48,7 @@ class ExportLabels {
         TransactionType.income => 'Income',
         TransactionType.expense => 'Expense',
       },
-      walletName: (wallet) => wallet.name,
+      accountName: (accountId) => accountId,
       categoryName: (category, id) => category?.name ?? id,
     );
   }
@@ -58,7 +57,7 @@ class ExportLabels {
   final String type;
   final String category;
   final String amount;
-  final String wallet;
+  final String account;
   final String person;
   final String note;
   final String metric;
@@ -70,7 +69,9 @@ class ExportLabels {
   final String dailyAverage;
   final String categories;
   final String Function(TransactionType type) typeName;
-  final String Function(WalletType wallet) walletName;
+
+  /// Display name for an account ID.
+  final String Function(String accountId) accountName;
 
   /// Display name for a category; [id] is used when it no longer exists.
   final String Function(Category? category, String id) categoryName;

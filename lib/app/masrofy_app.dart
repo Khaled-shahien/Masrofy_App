@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../core/theme/app_theme.dart';
 import '../di/service_locator.dart';
 import '../l10n/generated/app_localizations.dart';
+import '../presentation/cubits/accounts/accounts_cubit.dart';
 import '../presentation/cubits/security/app_lock_cubit.dart';
 import '../presentation/cubits/settings/app_settings_cubit.dart';
 import '../presentation/cubits/transactions/transactions_cubit.dart';
@@ -37,6 +38,9 @@ class MasrofyApp extends StatelessWidget {
             unawaited(cubit.load());
             return cubit;
           },
+        ),
+        BlocProvider(
+          create: (context) => serviceLocator<AccountsCubit>()..load(),
         ),
         BlocProvider(
           create: (context) => serviceLocator<TransactionsCubit>()..load(),

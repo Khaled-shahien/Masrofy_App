@@ -18,14 +18,14 @@ Baseline (2026-11-29, before any change): `flutter analyze` 0 issues · `flutter
 
 | # | Pri | Task | Status | Validation | Result |
 |---|---|---|---|---|---|
-| T1 | P0 | Generic RecordStore | [ ] | data tests | |
-| T2 | P0 | Account domain, presets, balance calculator | [ ] | unit tests | |
-| T3 | P0 | wallet → accountId refactor | [ ] | model tests | |
-| T4 | P0 | Schema v5 migration + seeding | [ ] | migration tests | |
-| T5 | P0 | Transfers & adjustments | [ ] | invariant tests | |
-| T6 | P0 | Backup v3 | [ ] | backup tests | |
-| T7 | P0 | Accounts UI (tab, editor, details, transfer, reconcile) | [ ] | cubit/widget tests | |
-| T8 | P0 | Navigation restructure | [ ] | shell tests | |
+| T1 | P0 | Generic RecordStore | [x] | data tests | `RecordStore<T>` + Hive/in-memory impls; covered via backup and cubit tests |
+| T2 | P0 | Account domain, presets, balance calculator | [x] | unit tests | `account_balances_test` (balances, card debt, archived, exclusion) |
+| T3 | P0 | wallet → accountId refactor | [x] | model tests | Legacy `wallet`/`defaultWallet` decoded to account IDs; unknown values still quarantined |
+| T4 | P0 | Schema v5 migration + seeding | [x] | migration tests | `accounts-v5` migration test: identical balances, idempotent rerun, legacy box kept |
+| T5 | P0 | Transfers & adjustments | [x] | invariant tests | `AccountService` tests: same/archived accounts rejected, reconcile signed diff, delete-in-use blocked |
+| T6 | P0 | Backup v3 | [x] | backup tests | v3 round-trip, v1/v2 → accounts, unknown-account validation, rollback |
+| T7 | P0 | Accounts UI (tab, editor, details, transfer, reconcile) | [x] | cubit/widget tests | `AccountsCubit` tests; Transfer mode in the add sheet |
+| T8 | P0 | Navigation restructure | [-] | shell tests | Tabs Home · Activity · Accounts · Budgets · Reports, Settings in app bar; Plan hub pending T10–T12 |
 | T9 | P1 | Dashboard balances | [ ] | widget test | |
 | T10 | P1 | Debts | [ ] | tests | |
 | T11 | P1 | Savings goals | [ ] | tests | |
@@ -51,5 +51,8 @@ Baseline (2026-11-29, before any change): `flutter analyze` 0 issues · `flutter
 - D-029 Goals are virtual; contributions never change account balances.
 - D-030 Bills never auto-record; "Mark paid" creates a transaction with a deterministic ID (idempotent).
 
+## Completed log
+- 2026-11-29 · T1–T7 · `flutter analyze` 0 issues · `flutter test` 208/208 passed (baseline 187).
+
 ## Next task
-T1.
+T9 (dashboard balances), then T10–T12 and the Plan hub.

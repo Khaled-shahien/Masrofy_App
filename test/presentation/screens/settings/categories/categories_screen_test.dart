@@ -14,6 +14,7 @@ import 'package:masrofy/domain/usecases/categories/watch_categories.dart';
 import 'package:masrofy/l10n/generated/app_localizations.dart';
 import 'package:masrofy/presentation/cubits/categories/categories_cubit.dart';
 import 'package:masrofy/presentation/screens/settings/categories/categories_screen.dart';
+import '../../../../support/accounts_test_support.dart';
 
 void main() {
   late InMemoryCategoryLocalDataSource dataSource;
@@ -107,7 +108,7 @@ void main() {
       'الجيم',
     );
     final wallet = find.byKey(
-      const ValueKey('category-wallet-instaPay'),
+      const ValueKey('category-wallet-acc_instapay'),
     );
     await tester.ensureVisible(wallet);
     await tester.tap(wallet);
@@ -126,14 +127,16 @@ Future<void> _pumpScreen(
   CategoriesCubit cubit,
 ) async {
   await tester.pumpWidget(
-    BlocProvider.value(
-      value: cubit,
-      child: MaterialApp(
-        locale: const Locale('ar'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        theme: AppTheme.light(),
-        home: const CategoriesScreen(),
+    withTestAccounts(
+      BlocProvider.value(
+        value: cubit,
+        child: MaterialApp(
+          locale: const Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: AppTheme.light(),
+          home: const CategoriesScreen(),
+        ),
       ),
     ),
   );

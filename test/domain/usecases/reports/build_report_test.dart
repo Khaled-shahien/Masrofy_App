@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:masrofy/domain/entities/account.dart';
 import 'package:masrofy/domain/entities/financial_transaction.dart';
 import 'package:masrofy/domain/entities/report_filter.dart';
 import 'package:masrofy/domain/entities/transaction_type.dart';
-import 'package:masrofy/domain/entities/wallet_type.dart';
 import 'package:masrofy/domain/usecases/reports/build_report.dart';
 import 'package:masrofy/domain/value_objects/money.dart';
 
@@ -73,7 +73,7 @@ void main() {
         customStart: DateTime(2026, 7, 10),
         customEnd: DateTime(2026, 7, 11),
         categoryId: 'food',
-        wallet: WalletType.cash,
+        accountId: LegacyAccountIds.cash,
         transactionType: TransactionType.expense,
       ),
       transactions: [
@@ -82,7 +82,7 @@ void main() {
           amount: Money.fromMajor(300),
           type: TransactionType.expense,
           categoryId: 'food',
-          wallet: WalletType.cash,
+          accountId: LegacyAccountIds.cash,
           date: DateTime(2026, 7, 10),
         ),
         _transaction(
@@ -90,7 +90,7 @@ void main() {
           amount: Money.fromMajor(100),
           type: TransactionType.expense,
           categoryId: 'food',
-          wallet: WalletType.instaPay,
+          accountId: LegacyAccountIds.instaPay,
           date: DateTime(2026, 7, 10),
         ),
         _transaction(
@@ -98,7 +98,7 @@ void main() {
           amount: Money.fromMajor(100),
           type: TransactionType.income,
           categoryId: 'food',
-          wallet: WalletType.cash,
+          accountId: LegacyAccountIds.cash,
           date: DateTime(2026, 7, 10),
         ),
       ],
@@ -159,14 +159,14 @@ FinancialTransaction _transaction({
   required TransactionType type,
   required String categoryId,
   required DateTime date,
-  WalletType? wallet,
+  String? accountId,
 }) {
   return FinancialTransaction(
     id: id,
     type: type,
     amount: amount,
     categoryId: categoryId,
-    wallet: wallet,
+    accountId: accountId,
     date: date,
     createdAt: date,
     updatedAt: date,

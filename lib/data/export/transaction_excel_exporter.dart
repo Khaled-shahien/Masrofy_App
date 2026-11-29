@@ -29,7 +29,7 @@ class TransactionExcelExporter {
       TextCellValue(text.type),
       TextCellValue(text.category),
       TextCellValue(text.amount),
-      TextCellValue(text.wallet),
+      TextCellValue(text.account),
       TextCellValue(text.person),
       TextCellValue(text.note),
     ]);
@@ -46,9 +46,9 @@ class TransactionExcelExporter {
         ),
         DoubleCellValue(transaction.amount.major),
         TextCellValue(
-          transaction.wallet == null
+          transaction.accountId == null
               ? ''
-              : text.walletName(transaction.wallet!),
+              : text.accountName(transaction.accountId!),
         ),
         TextCellValue(transaction.personName ?? ''),
         TextCellValue(transaction.note ?? ''),

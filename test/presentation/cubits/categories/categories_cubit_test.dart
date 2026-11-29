@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:masrofy/domain/entities/account.dart';
 import 'package:masrofy/domain/entities/category.dart';
 import 'package:masrofy/domain/entities/transaction_type.dart';
-import 'package:masrofy/domain/entities/wallet_type.dart';
 import 'package:masrofy/domain/repositories/category_repository.dart';
 import 'package:masrofy/domain/usecases/categories/save_custom_category.dart';
 import 'package:masrofy/domain/usecases/categories/set_category_default_wallet.dart';
@@ -172,7 +172,7 @@ void main() {
       name: '  Coffee  ',
       iconKey: 'coffee',
       colorValue: 0xFF795548,
-      defaultWallet: WalletType.instaPay,
+      defaultAccountId: LegacyAccountIds.instaPay,
     ),
     expect: () => const [
       CategoriesState(status: CategoriesStatus.empty, isSaving: true),
@@ -182,7 +182,10 @@ void main() {
       expect(repository.savedCategory?.id, 'custom-id');
       expect(repository.savedCategory?.name, 'Coffee');
       expect(repository.savedCategory?.type, TransactionType.expense);
-      expect(repository.savedCategory?.defaultWallet, WalletType.instaPay);
+      expect(
+        repository.savedCategory?.defaultAccountId,
+        LegacyAccountIds.instaPay,
+      );
     },
   );
 
@@ -219,9 +222,9 @@ void main() {
       status: CategoriesStatus.success,
       categories: [expenseCategory],
     ),
-    act: (cubit) => cubit.setDefaultWallet(
+    act: (cubit) => cubit.setDefaultAccount(
       expenseCategory.id,
-      WalletType.vodafoneCash,
+      LegacyAccountIds.vodafoneCash,
     ),
     expect: () => const [
       CategoriesState(

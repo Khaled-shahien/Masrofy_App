@@ -2,26 +2,43 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/theme/app_design_tokens.dart';
+import '../../../domain/entities/account.dart';
+import '../../../domain/entities/account_movement.dart';
 import '../../../domain/entities/category.dart';
 import '../../../domain/entities/financial_transaction.dart';
 import '../../../domain/entities/transaction_type.dart';
-import '../../../domain/entities/wallet_type.dart';
 import '../../../domain/usecases/transactions/save_transaction.dart';
 import '../../../domain/value_objects/money.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../cubits/accounts/accounts_cubit.dart';
 import '../../cubits/transactions/transactions_cubit.dart';
 import '../../cubits/transactions/transactions_state.dart';
+import '../accounts/account_failure_text.dart';
+import '../accounts/account_visuals.dart';
 import '../categories/category_localization.dart';
 import '../categories/category_visual_registry.dart';
 import 'transaction_formatters.dart';
 
+/// What the sheet records.
+enum TransactionEntryMode { expense, income, transfer }
+
 class AddTransactionSheet extends StatefulWidget {
   const AddTransactionSheet({
     this.initialTransaction,
+    this.initialMovement,
+    this.initialMode = TransactionEntryMode.expense,
+    this.initialAccountId,
     super.key,
   });
 
   final FinancialTransaction? initialTransaction;
+
+  /// A transfer to edit.
+  final AccountMovement? initialMovement;
+  final TransactionEntryMode initialMode;
+
+  /// Preselected account (e.g. when opened from an account's page).
+  final String? initialAccountId;
 
   @override
   State<AddTransactionSheet> createState() => _AddTransactionSheetState();
@@ -33,16 +50,35 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
   final _noteController = TextEditingController();
   final _personController = TextEditingController();
 
-  TransactionType _type = TransactionType.expense;
+  late TransactionEntryMode _mode = widget.initialMode;
   String? _categoryId;
-  WalletType? _wallet = WalletType.cash;
+  late String? _accountId = widget.initialAccountId;
+  String? _toAccountId;
   DateTime _date = DateTime.now();
+  var _isTransferSaving = false;
 
-  bool get _isEditing => widget.initialTransaction != null;
+  TransactionType get _type => _mode == TransactionEntryMode.income
+      ? TransactionType.income
+      : TransactionType.expense;
+
+  bool get _isTransfer => _mode == TransactionEntryMode.transfer;
+
+  bool get _isEditing =>
+      widget.initialTransaction != null || widget.initialMovement != null;
 
   @override
   void initState() {
     super.initState();
+    final movement = widget.initialMovement;
+    if (movement != null) {
+      _mode = TransactionEntryMode.transfer;
+      _amountController.text = movement.amount.toInputString();
+      _noteController.text = movement.note ?? '';
+      _accountId = movement.fromAccountId;
+      _toAccountId = movement.toAccountId;
+      _date = movement.date;
+      return;
+    }
     final transaction = widget.initialTransaction;
     if (transaction == null) {
       return;
@@ -51,9 +87,11 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
     _amountController.text = transaction.amount.toInputString();
     _noteController.text = transaction.note ?? '';
     _personController.text = transaction.personName ?? '';
-    _type = transaction.type;
+    _mode = transaction.type == TransactionType.income
+        ? TransactionEntryMode.income
+        : TransactionEntryMode.expense;
     _categoryId = transaction.categoryId;
-    _wallet = transaction.wallet ?? WalletType.cash;
+    _accountId = transaction.accountId;
     _date = transaction.date;
   }
 
@@ -94,6 +132,11 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
           _categoryId = categories.first.id;
         }
         final selectedCategory = _selectedCategory(categories);
+        final accounts = watchActiveAccounts(context);
+        if (_accountId == null && accounts.isNotEmpty && !_isEditing) {
+          _accountId = selectedCategory?.defaultAccountId ?? accounts.first.id;
+        }
+        final isSaving = state.isSaving || _isTransferSaving;
 
         return SafeArea(
           child: AnimatedPadding(
@@ -142,28 +185,37 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            SegmentedButton<TransactionType>(
+                            SegmentedButton<TransactionEntryMode>(
+                              showSelectedIcon: false,
                               segments: [
                                 ButtonSegment(
-                                  value: TransactionType.expense,
+                                  value: TransactionEntryMode.expense,
                                   icon: const Icon(Icons.arrow_downward),
                                   label: Text(
                                     l10n.transactionTypeExpenseForm,
                                   ),
                                 ),
                                 ButtonSegment(
-                                  value: TransactionType.income,
+                                  value: TransactionEntryMode.income,
                                   icon: const Icon(Icons.arrow_upward),
                                   label: Text(l10n.transactionTypeIncomeForm),
                                 ),
+                                ButtonSegment(
+                                  value: TransactionEntryMode.transfer,
+                                  icon: const Icon(Icons.swap_horiz),
+                                  label: Text(l10n.transferModeLabel),
+                                ),
                               ],
-                              selected: {_type},
-                              onSelectionChanged: (selection) {
-                                setState(() {
-                                  _type = selection.first;
-                                  _categoryId = null;
-                                });
-                              },
+                              selected: {_mode},
+                              // Editing keeps the record's kind.
+                              onSelectionChanged: _isEditing
+                                  ? null
+                                  : (selection) {
+                                      setState(() {
+                                        _mode = selection.first;
+                                        _categoryId = null;
+                                      });
+                                    },
                             ),
                             const SizedBox(height: AppSpacing.md),
                             TextFormField(
@@ -190,39 +242,52 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                                 return null;
                               },
                             ),
-                            const SizedBox(height: AppSpacing.md),
-                            DropdownButtonFormField<String>(
-                              key: const ValueKey(
-                                'transaction_category_field',
-                              ),
-                              isExpanded: true,
-                              initialValue:
-                                  categories.any(
-                                    (category) => category.id == _categoryId,
-                                  )
-                                  ? _categoryId
-                                  : null,
-                              decoration: InputDecoration(
-                                prefixIcon: const Icon(
-                                  Icons.category_outlined,
+                            if (!_isTransfer) ...[
+                              const SizedBox(height: AppSpacing.md),
+                              DropdownButtonFormField<String>(
+                                key: const ValueKey(
+                                  'transaction_category_field',
                                 ),
-                                labelText: l10n.transactionCategoryLabel,
-                              ),
-                              items: [
-                                for (final category in categories)
-                                  DropdownMenuItem(
-                                    value: category.id,
-                                    child: _CategoryOption(category: category),
+                                isExpanded: true,
+                                initialValue:
+                                    categories.any(
+                                      (category) => category.id == _categoryId,
+                                    )
+                                    ? _categoryId
+                                    : null,
+                                decoration: InputDecoration(
+                                  prefixIcon: const Icon(
+                                    Icons.category_outlined,
                                   ),
-                              ],
-                              onChanged: (value) =>
-                                  setState(() => _categoryId = value),
-                              validator: (value) => value == null
-                                  ? l10n.transactionCategoryRequired
-                                  : null,
-                            ),
-                            if (selectedCategory?.behavior ==
-                                CategoryBehavior.personTransfer) ...[
+                                  labelText: l10n.transactionCategoryLabel,
+                                ),
+                                items: [
+                                  for (final category in categories)
+                                    DropdownMenuItem(
+                                      value: category.id,
+                                      child: _CategoryOption(
+                                        category: category,
+                                      ),
+                                    ),
+                                ],
+                                onChanged: (value) => setState(() {
+                                  _categoryId = value;
+                                  final suggested = _selectedCategory(
+                                    categories,
+                                  )?.defaultAccountId;
+                                  if (suggested != null &&
+                                      accounts.any((a) => a.id == suggested)) {
+                                    _accountId = suggested;
+                                  }
+                                }),
+                                validator: (value) => value == null
+                                    ? l10n.transactionCategoryRequired
+                                    : null,
+                              ),
+                            ],
+                            if (!_isTransfer &&
+                                selectedCategory?.behavior ==
+                                    CategoryBehavior.personTransfer) ...[
                               const SizedBox(height: AppSpacing.md),
                               AnimatedSwitcher(
                                 duration: AppDurations.standard,
@@ -241,11 +306,32 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                               ),
                             ],
                             const SizedBox(height: AppSpacing.md),
-                            _WalletChoiceGroup(
-                              selectedWallet: _wallet ?? WalletType.cash,
+                            _AccountChoiceGroup(
+                              fieldKey: const ValueKey(
+                                'transaction-account-field',
+                              ),
+                              label: _isTransfer
+                                  ? l10n.transferFromLabel
+                                  : l10n.transactionWalletLabel,
+                              accounts: accounts,
+                              selectedId: _accountId,
                               onChanged: (value) =>
-                                  setState(() => _wallet = value),
+                                  setState(() => _accountId = value),
                             ),
+                            if (_isTransfer) ...[
+                              const SizedBox(height: AppSpacing.md),
+                              _AccountChoiceGroup(
+                                fieldKey: const ValueKey(
+                                  'transfer-to-account-field',
+                                ),
+                                label: l10n.transferToLabel,
+                                accounts: accounts,
+                                selectedId: _toAccountId,
+                                disabledId: _accountId,
+                                onChanged: (value) =>
+                                    setState(() => _toAccountId = value),
+                              ),
+                            ],
                             const SizedBox(height: AppSpacing.md),
                             TextFormField(
                               controller: _noteController,
@@ -273,10 +359,10 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                     const SizedBox(height: AppSpacing.sm),
                     FilledButton.icon(
                       key: const ValueKey('save_transaction_button'),
-                      onPressed: state.isSaving ? null : _save,
+                      onPressed: isSaving ? null : _save,
                       icon: AnimatedSwitcher(
                         duration: AppDurations.fast,
-                        child: state.isSaving
+                        child: isSaving
                             ? const SizedBox.square(
                                 key: ValueKey('saving'),
                                 dimension: 18,
@@ -329,6 +415,9 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
     if (!_formKey.currentState!.validate()) {
       return;
     }
+    if (_isTransfer) {
+      return _saveTransfer();
+    }
     final saved = await context.read<TransactionsCubit>().save(
       SaveTransactionInput(
         id: widget.initialTransaction?.id,
@@ -338,7 +427,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
         date: _date,
         createdAt: widget.initialTransaction?.createdAt,
         note: _noteController.text,
-        wallet: _wallet,
+        accountId: _accountId,
         personName: _personController.text,
       ),
     );
@@ -355,6 +444,42 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
         ),
       );
     }
+  }
+
+  Future<void> _saveTransfer() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final from = _accountId;
+    final to = _toAccountId;
+    if (from == null || to == null) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.transferAccountsRequired)),
+      );
+      return;
+    }
+    final cubit = context.read<AccountsCubit>();
+    setState(() => _isTransferSaving = true);
+    final saved = await cubit.transfer(
+      id: widget.initialMovement?.id,
+      fromAccountId: from,
+      toAccountId: to,
+      amount: Money.tryParse(_amountController.text)!,
+      date: _date,
+      note: _noteController.text,
+    );
+    if (!mounted) {
+      return;
+    }
+    setState(() => _isTransferSaving = false);
+    if (!saved) {
+      final failure = cubit.state.failure ?? AccountsFailure.save;
+      messenger.showSnackBar(
+        SnackBar(content: Text(localizedAccountFailure(l10n, failure))),
+      );
+      return;
+    }
+    Navigator.of(context).pop();
+    messenger.showSnackBar(SnackBar(content: Text(l10n.transferSavedMessage)));
   }
 }
 
@@ -373,6 +498,7 @@ String localizedTransactionFailure(
       l10n.transactionUnknownCategoryValidation,
     TransactionsFailure.categoryTypeMismatch =>
       l10n.transactionCategoryTypeValidation,
+    TransactionsFailure.unknownAccount => l10n.unknownAccount,
   };
 }
 
@@ -403,34 +529,47 @@ class _CategoryOption extends StatelessWidget {
   }
 }
 
-class _WalletChoiceGroup extends StatelessWidget {
-  const _WalletChoiceGroup({
-    required this.selectedWallet,
+class _AccountChoiceGroup extends StatelessWidget {
+  const _AccountChoiceGroup({
+    required this.fieldKey,
+    required this.label,
+    required this.accounts,
+    required this.selectedId,
     required this.onChanged,
+    this.disabledId,
   });
 
-  final WalletType selectedWallet;
-  final ValueChanged<WalletType> onChanged;
+  final Key fieldKey;
+  final String label;
+  final List<Account> accounts;
+  final String? selectedId;
+  final String? disabledId;
+  final ValueChanged<String> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context);
-    const wallets = WalletType.values;
-
     return InputDecorator(
+      key: fieldKey,
       decoration: InputDecoration(
-        labelText: localizations.transactionWalletLabel,
+        labelText: label,
         prefixIcon: const Icon(Icons.account_balance_wallet_outlined),
       ),
       child: Wrap(
         spacing: AppSpacing.xs,
         runSpacing: AppSpacing.xs,
         children: [
-          for (final wallet in wallets)
+          for (final account in accounts)
             ChoiceChip(
-              label: Text(localizedWalletName(localizations, wallet)),
-              selected: selectedWallet == wallet,
-              onSelected: (_) => onChanged(wallet),
+              avatar: Icon(
+                accountIcon(account.iconKey),
+                size: AppIconSizes.sm,
+                color: Color(account.colorValue),
+              ),
+              label: Text(account.name),
+              selected: selectedId == account.id,
+              onSelected: account.id == disabledId
+                  ? null
+                  : (_) => onChanged(account.id),
             ),
         ],
       ),

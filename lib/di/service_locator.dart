@@ -9,23 +9,33 @@ import '../core/security/screen_privacy_service.dart';
 import '../core/security/secure_value_store.dart';
 import '../core/settings/app_settings_store.dart';
 import '../core/storage/local_storage_bootstrap.dart';
+import '../core/storage/storage_schema.dart';
 import '../data/backup/backup_file_picker.dart';
 import '../data/backup/backup_restore_service.dart';
+import '../data/catalog/account_presets.dart';
 import '../data/catalog/default_category_catalog.dart';
 import '../data/datasources/budgets/budget_local_data_source.dart';
 import '../data/datasources/categories/category_local_data_source.dart';
+import '../data/datasources/record_store/hive_record_store.dart';
+import '../data/datasources/record_store/record_codec.dart';
 import '../data/datasources/transactions/transaction_local_data_source.dart';
 import '../data/datasources/wallets/wallet_balance_local_data_source.dart';
 import '../data/export/data_export_service.dart';
 import '../data/models/category_model.dart';
+import '../data/models/feature_record_codecs.dart';
 import '../data/repositories/budget_repository_impl.dart';
 import '../data/repositories/category_repository_impl.dart';
 import '../data/repositories/transaction_repository_impl.dart';
-import '../data/repositories/wallet_balance_repository_impl.dart';
+import '../domain/entities/account.dart';
+import '../domain/entities/account_movement.dart';
+import '../domain/entities/debt.dart';
+import '../domain/entities/recurring_payment.dart';
+import '../domain/entities/savings_goal.dart';
 import '../domain/repositories/budget_repository.dart';
 import '../domain/repositories/category_repository.dart';
+import '../domain/repositories/record_store.dart';
 import '../domain/repositories/transaction_repository.dart';
-import '../domain/repositories/wallet_balance_repository.dart';
+import '../domain/usecases/accounts/account_usecases.dart';
 import '../domain/usecases/budgets/calculate_budget_progress.dart';
 import '../domain/usecases/budgets/delete_budget.dart';
 import '../domain/usecases/budgets/get_budgets_for_month.dart';
@@ -42,15 +52,15 @@ import '../domain/usecases/transactions/delete_transaction.dart';
 import '../domain/usecases/transactions/restore_transaction.dart';
 import '../domain/usecases/transactions/save_transaction.dart';
 import '../domain/usecases/transactions/watch_transactions.dart';
-import '../domain/usecases/wallets/set_wallet_current_balance.dart';
 import '../domain/value_objects/calendar_week.dart';
+import '../domain/value_objects/money.dart';
+import '../presentation/cubits/accounts/accounts_cubit.dart';
 import '../presentation/cubits/budgets/budgets_cubit.dart';
 import '../presentation/cubits/categories/categories_cubit.dart';
 import '../presentation/cubits/reports/reports_cubit.dart';
 import '../presentation/cubits/security/app_lock_cubit.dart';
 import '../presentation/cubits/settings/app_settings_cubit.dart';
 import '../presentation/cubits/transactions/transactions_cubit.dart';
-import '../presentation/cubits/wallets/wallet_balances_cubit.dart';
 import '../presentation/data_management/data_management_controller.dart';
 import '../routing/app_router.dart';
 
@@ -109,6 +119,26 @@ Future<void> configureDependencies({
       }
     },
   );
+  _registerFeatureStore<Account>(
+    StorageSchema.accountsBoxName,
+    FeatureRecordCodecs.account,
+  );
+  _registerFeatureStore<AccountMovement>(
+    StorageSchema.movementsBoxName,
+    FeatureRecordCodecs.movement,
+  );
+  _registerFeatureStore<Debt>(
+    StorageSchema.debtsBoxName,
+    FeatureRecordCodecs.debt,
+  );
+  _registerFeatureStore<SavingsGoal>(
+    StorageSchema.goalsBoxName,
+    FeatureRecordCodecs.goal,
+  );
+  _registerFeatureStore<RecurringPayment>(
+    StorageSchema.recurringBoxName,
+    FeatureRecordCodecs.recurring,
+  );
   _registerLazySingletonIfAbsent<CategoryRepository>(
     () => CategoryRepositoryImpl(
       localDataSource: serviceLocator<CategoryLocalDataSource>(),
@@ -117,11 +147,6 @@ Future<void> configureDependencies({
   _registerLazySingletonIfAbsent<TransactionRepository>(
     () => TransactionRepositoryImpl(
       localDataSource: serviceLocator<TransactionLocalDataSource>(),
-    ),
-  );
-  _registerLazySingletonIfAbsent<WalletBalanceRepository>(
-    () => WalletBalanceRepositoryImpl(
-      localDataSource: serviceLocator<WalletBalanceLocalDataSource>(),
     ),
   );
   _registerLazySingletonIfAbsent<BudgetRepository>(
@@ -157,17 +182,21 @@ Future<void> configureDependencies({
     () => SaveTransaction(
       repository: serviceLocator<TransactionRepository>(),
       categoryRepository: serviceLocator<CategoryRepository>(),
+      accounts: serviceLocator<RecordStore<Account>>(),
+      generateId: uuid.v4,
+    ),
+  );
+  _registerLazySingletonIfAbsent<AccountService>(
+    () => AccountService(
+      accounts: serviceLocator<RecordStore<Account>>(),
+      movements: serviceLocator<RecordStore<AccountMovement>>(),
+      transactions: serviceLocator<TransactionRepository>().getTransactions,
+      debts: serviceLocator<RecordStore<Debt>>().getAll,
       generateId: uuid.v4,
     ),
   );
   _registerLazySingletonIfAbsent<DeleteTransaction>(
     () => DeleteTransaction(serviceLocator<TransactionRepository>()),
-  );
-  _registerLazySingletonIfAbsent<SetWalletCurrentBalance>(
-    () => SetWalletCurrentBalance(
-      walletBalanceRepository: serviceLocator<WalletBalanceRepository>(),
-      transactionRepository: serviceLocator<TransactionRepository>(),
-    ),
   );
   _registerLazySingletonIfAbsent<WatchBudgets>(
     () => WatchBudgets(serviceLocator<BudgetRepository>()),
@@ -209,7 +238,17 @@ Future<void> configureDependencies({
       budgetDataSource: serviceLocator<BudgetLocalDataSource>(),
       walletBalanceDataSource: serviceLocator<WalletBalanceLocalDataSource>(),
       settingsStore: serviceLocator<AppSettingsStore>(),
+      features: BackupFeatureStores(
+        accounts: serviceLocator<RecordStore<Account>>(),
+        movements: serviceLocator<RecordStore<AccountMovement>>(),
+        debts: serviceLocator<RecordStore<Debt>>(),
+        goals: serviceLocator<RecordStore<SavingsGoal>>(),
+        recurring: serviceLocator<RecordStore<RecurringPayment>>(),
+      ),
       resetCategories: defaultCategories.map(CategoryModel.fromDomain),
+      resetAccounts: [
+        _defaultCashAccount(serviceLocator<AppSettingsStore>().localeCode),
+      ],
     ),
   );
   _registerLazySingletonIfAbsent<DataManagementController>(
@@ -241,6 +280,16 @@ Future<void> configureDependencies({
       ),
     ),
   );
+  // Provided app-wide (MasrofyApp): Home, Activity and Accounts read it.
+  _registerFactoryIfAbsent<AccountsCubit>(
+    () => AccountsCubit(
+      accounts: serviceLocator<RecordStore<Account>>(),
+      movements: serviceLocator<RecordStore<AccountMovement>>(),
+      debts: serviceLocator<RecordStore<Debt>>(),
+      watchTransactions: serviceLocator<WatchTransactions>().call,
+      service: serviceLocator<AccountService>(),
+    ),
+  );
   _registerLazySingletonIfAbsent<AppSettingsCubit>(
     () => AppSettingsCubit(store: serviceLocator<AppSettingsStore>()),
   );
@@ -250,13 +299,6 @@ Future<void> configureDependencies({
       biometricAuthenticationService:
           serviceLocator<BiometricAuthenticationService>(),
       screenPrivacy: serviceLocator<ScreenPrivacyService>(),
-    ),
-  );
-  _registerFactoryIfAbsent<WalletBalancesCubit>(
-    () => WalletBalancesCubit(
-      walletBalanceRepository: serviceLocator<WalletBalanceRepository>(),
-      transactionRepository: serviceLocator<TransactionRepository>(),
-      setWalletCurrentBalance: serviceLocator<SetWalletCurrentBalance>(),
     ),
   );
   _registerFactoryIfAbsent<BudgetsCubit>(
@@ -287,6 +329,43 @@ Future<void> configureDependencies({
     );
   }
   await serviceLocator<InitializeDefaultCategories>()();
+  await serviceLocator<AccountService>().ensureDefaultAccount(
+    cashName: accountPresetById('cash')!.nameFor(
+      serviceLocator<AppSettingsStore>().localeCode,
+    ),
+  );
+}
+
+/// The account recreated after "delete all data".
+Account _defaultCashAccount(String localeCode) {
+  final preset = accountPresetById('cash')!;
+  final now = DateTime.now();
+  return Account(
+    id: LegacyAccountIds.cash,
+    name: preset.nameFor(localeCode),
+    kind: preset.kind,
+    presetId: preset.id,
+    openingBalance: Money.zero,
+    colorValue: preset.colorValue,
+    iconKey: preset.iconKey,
+    createdAt: now,
+    updatedAt: now,
+  );
+}
+
+/// Registers an encrypted Hive store when its box is open (normal startup),
+/// otherwise an in-memory one (tests, previews).
+void _registerFeatureStore<T>(String boxName, RecordCodec<T> codec) {
+  _registerSingletonIfAbsent<RecordStore<T>>(
+    Hive.isBoxOpen(boxName)
+        ? HiveRecordStore<T>(Hive.box<String>(boxName), codec)
+        : InMemoryRecordStore<T>(codec.idOf),
+    dispose: (store) async {
+      if (store case final InMemoryRecordStore<T> memory) {
+        await memory.close();
+      }
+    },
+  );
 }
 
 void _registerSingletonIfAbsent<T extends Object>(

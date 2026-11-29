@@ -208,14 +208,6 @@ class SettingsScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       _SettingsTile(
-                        key: const ValueKey('settings-wallet-balances-tile'),
-                        icon: Icons.account_balance_wallet_outlined,
-                        title: l10n.settingsWalletBalancesTitle,
-                        subtitle: l10n.settingsWalletBalancesSubtitle,
-                        onTap: () => context.push(AppRoutes.walletBalances),
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      _SettingsTile(
                         key: const ValueKey('settings-categories-tile'),
                         icon: Icons.category_outlined,
                         title: l10n.settingsCategoriesTitle,
@@ -494,7 +486,7 @@ class SettingsScreen extends StatelessWidget {
       context,
       build: () => controller.buildTransactionsExcel(
         localeName: localeName,
-        labels: exportLabelsFor(AppLocalizations.of(context)),
+        labels: exportLabelsOf(context),
       ),
     );
   }
@@ -509,7 +501,7 @@ class SettingsScreen extends StatelessWidget {
         context,
         label: l10n.commonPleaseWait,
         task: () => controller.buildMonthReportPdf(
-          labels: exportLabelsFor(l10n),
+          labels: exportLabelsOf(context),
           title: l10n.reportsTitle,
           rangeLabel: (start, end) => l10n.reportsDateRange(
             dateFormat.format(start),

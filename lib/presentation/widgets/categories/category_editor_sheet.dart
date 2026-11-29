@@ -3,9 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../domain/entities/category.dart';
 import '../../../domain/entities/transaction_type.dart';
-import '../../../domain/entities/wallet_type.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import 'category_localization.dart';
+import '../accounts/account_visuals.dart';
 import 'category_visual_registry.dart';
 
 part 'category_editor_pickers.dart';
@@ -16,7 +15,7 @@ typedef CategoryEditorSubmit =
       required String name,
       required String iconKey,
       required int colorValue,
-      required WalletType? defaultWallet,
+      required String? defaultWallet,
     });
 
 /// Form used to create or edit a custom category.
@@ -43,7 +42,7 @@ class _CategoryEditorSheetState extends State<CategoryEditorSheet> {
   late final TextEditingController _nameController;
   late String _iconKey;
   late int _colorValue;
-  late WalletType? _defaultWallet;
+  late String? _defaultWallet;
   var _isSubmitting = false;
 
   @override
@@ -52,7 +51,7 @@ class _CategoryEditorSheetState extends State<CategoryEditorSheet> {
     _nameController = TextEditingController(text: widget.category?.name);
     _iconKey = widget.category?.iconKey ?? _initialIconKey(widget.type);
     _colorValue = widget.category?.colorValue ?? categoryColorValues.first;
-    _defaultWallet = widget.category?.defaultWallet;
+    _defaultWallet = widget.category?.defaultAccountId;
   }
 
   @override

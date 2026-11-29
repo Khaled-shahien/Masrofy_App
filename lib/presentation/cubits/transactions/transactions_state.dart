@@ -16,6 +16,7 @@ enum TransactionsFailure {
   missingCategory,
   unknownCategory,
   categoryTypeMismatch,
+  unknownAccount,
 }
 
 class TransactionsState extends Equatable {

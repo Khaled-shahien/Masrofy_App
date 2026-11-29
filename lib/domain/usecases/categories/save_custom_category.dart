@@ -1,6 +1,5 @@
 import '../../entities/category.dart';
 import '../../entities/transaction_type.dart';
-import '../../entities/wallet_type.dart';
 import '../../repositories/category_repository.dart';
 import 'category_usecase_exception.dart';
 
@@ -26,7 +25,7 @@ class SaveCustomCategory {
     required String iconKey,
     required int colorValue,
     int? sortOrder,
-    WalletType? defaultWallet,
+    String? defaultAccountId,
     CategoryBehavior behavior = CategoryBehavior.standard,
   }) async {
     final normalizedName = name.trim();
@@ -65,7 +64,7 @@ class SaveCustomCategory {
       sortOrder:
           sortOrder ?? existing?.sortOrder ?? _nextOrder(categories, type),
       isHidden: existing?.isHidden ?? false,
-      defaultWallet: defaultWallet,
+      defaultAccountId: defaultAccountId,
       behavior: behavior,
     );
     await _repository.saveCategory(category);

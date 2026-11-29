@@ -98,7 +98,7 @@ class CategoriesScreen extends StatelessWidget {
                 name: name,
                 iconKey: iconKey,
                 colorValue: colorValue,
-                defaultWallet: defaultWallet,
+                defaultAccountId: defaultWallet,
               );
               return cubit.state.error == null;
             },

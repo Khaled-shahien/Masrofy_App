@@ -23,11 +23,7 @@ _CategoryModel _$CategoryModelFromJson(Map<String, dynamic> json) =>
       sortOrder: (json['sortOrder'] as num?)?.toInt() ?? 0,
       isDefault: json['isDefault'] as bool? ?? false,
       isHidden: json['isHidden'] as bool? ?? false,
-      defaultWallet: $enumDecodeNullable(
-        _$WalletTypeEnumMap,
-        json['defaultWallet'],
-        unknownValue: JsonKey.nullForUndefinedEnumValue,
-      ),
+      defaultAccountId: json['defaultAccountId'] as String?,
       behavior:
           $enumDecodeNullable(
             _$CategoryBehaviorEnumMap,
@@ -48,19 +44,13 @@ Map<String, dynamic> _$CategoryModelToJson(_CategoryModel instance) =>
       'sortOrder': instance.sortOrder,
       'isDefault': instance.isDefault,
       'isHidden': instance.isHidden,
-      'defaultWallet': _$WalletTypeEnumMap[instance.defaultWallet],
+      'defaultAccountId': instance.defaultAccountId,
       'behavior': _$CategoryBehaviorEnumMap[instance.behavior]!,
     };
 
 const _$TransactionTypeEnumMap = {
   TransactionType.income: 'income',
   TransactionType.expense: 'expense',
-};
-
-const _$WalletTypeEnumMap = {
-  WalletType.cash: 'cash',
-  WalletType.instaPay: 'instaPay',
-  WalletType.vodafoneCash: 'vodafoneCash',
 };
 
 const _$CategoryBehaviorEnumMap = {

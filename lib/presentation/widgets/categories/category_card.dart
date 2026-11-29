@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/theme/app_design_tokens.dart';
-import '../../../domain/entities/wallet_type.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import 'category_localization.dart';
+import '../../cubits/accounts/accounts_cubit.dart';
+import '../accounts/account_visuals.dart';
 
 /// Displays one category and its day-to-day management controls.
 class CategoryCard extends StatelessWidget {
@@ -13,9 +14,9 @@ class CategoryCard extends StatelessWidget {
     required this.icon,
     required this.color,
     required this.isHidden,
-    required this.defaultWallet,
+    required this.defaultAccountId,
     required this.onVisibilityChanged,
-    required this.onDefaultWalletChanged,
+    required this.onDefaultAccountChanged,
     this.onEdit,
     this.isSaving = false,
     super.key,
@@ -26,9 +27,9 @@ class CategoryCard extends StatelessWidget {
   final IconData icon;
   final Color color;
   final bool isHidden;
-  final WalletType? defaultWallet;
+  final String? defaultAccountId;
   final ValueChanged<bool> onVisibilityChanged;
-  final ValueChanged<WalletType?> onDefaultWalletChanged;
+  final ValueChanged<String?> onDefaultAccountChanged;
   final VoidCallback? onEdit;
   final bool isSaving;
 
@@ -80,9 +81,9 @@ class CategoryCard extends StatelessWidget {
               const Spacer(),
               _WalletMenu(
                 categoryId: id,
-                wallet: defaultWallet,
+                accountId: defaultAccountId,
                 enabled: !isSaving,
-                onChanged: onDefaultWalletChanged,
+                onChanged: onDefaultAccountChanged,
                 colorScheme: colorScheme,
               ),
             ],
@@ -150,47 +151,44 @@ class _CategoryTitle extends StatelessWidget {
   }
 }
 
-enum _WalletMenuValue { none, cash, instaPay, vodafoneCash }
-
 class _WalletMenu extends StatelessWidget {
   const _WalletMenu({
     required this.categoryId,
-    required this.wallet,
+    required this.accountId,
     required this.enabled,
     required this.onChanged,
     required this.colorScheme,
   });
 
   final String categoryId;
-  final WalletType? wallet;
+  final String? accountId;
   final bool enabled;
-  final ValueChanged<WalletType?> onChanged;
+  final ValueChanged<String?> onChanged;
   final ColorScheme colorScheme;
 
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
-    final walletName = wallet == null
+    final accounts = watchActiveAccounts(context);
+    final accountsState = context.watch<AccountsCubit>().state;
+    final walletName = accountId == null
         ? localizations.categoryNoDefaultWallet
         : localizations.categoryDefaultWalletValue(
-            localizedWalletName(localizations, wallet!),
+            accountNameFor(localizations, accountsState, accountId!),
           );
 
-    return PopupMenuButton<_WalletMenuValue>(
+    return PopupMenuButton<String>(
       key: ValueKey('category-wallet-$categoryId'),
       enabled: enabled,
       tooltip: localizations.changeDefaultWallet,
-      onSelected: (value) => onChanged(_walletFromMenuValue(value)),
+      onSelected: (value) => onChanged(value.isEmpty ? null : value),
       itemBuilder: (context) => [
         PopupMenuItem(
-          value: _WalletMenuValue.none,
+          value: '',
           child: Text(localizations.categoryNoDefaultWallet),
         ),
-        for (final walletType in WalletType.values)
-          PopupMenuItem(
-            value: _menuValueFromWallet(walletType),
-            child: Text(localizedWalletName(localizations, walletType)),
-          ),
+        for (final account in accounts)
+          PopupMenuItem(value: account.id, child: Text(account.name)),
       ],
       child: DecoratedBox(
         decoration: BoxDecoration(
@@ -224,16 +222,3 @@ class _WalletMenu extends StatelessWidget {
     );
   }
 }
-
-_WalletMenuValue _menuValueFromWallet(WalletType wallet) => switch (wallet) {
-  WalletType.cash => _WalletMenuValue.cash,
-  WalletType.instaPay => _WalletMenuValue.instaPay,
-  WalletType.vodafoneCash => _WalletMenuValue.vodafoneCash,
-};
-
-WalletType? _walletFromMenuValue(_WalletMenuValue value) => switch (value) {
-  _WalletMenuValue.none => null,
-  _WalletMenuValue.cash => WalletType.cash,
-  _WalletMenuValue.instaPay => WalletType.instaPay,
-  _WalletMenuValue.vodafoneCash => WalletType.vodafoneCash,
-};

@@ -10,6 +10,7 @@ import 'package:masrofy/l10n/generated/app_localizations.dart';
 import 'package:masrofy/presentation/cubits/security/app_lock_cubit.dart';
 import 'package:masrofy/presentation/cubits/settings/app_settings_cubit.dart';
 import 'package:masrofy/presentation/screens/settings/settings_screen.dart';
+import '../../../support/accounts_test_support.dart';
 
 void main() {
   testWidgets('renders data management backup and reset actions', (
@@ -28,17 +29,19 @@ void main() {
     addTearDown(appLockCubit.close);
 
     await tester.pumpWidget(
-      MultiBlocProvider(
-        providers: [
-          BlocProvider.value(value: cubit),
-          BlocProvider.value(value: appLockCubit),
-        ],
-        child: MaterialApp(
-          locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          theme: AppTheme.light(),
-          home: const Scaffold(body: SettingsScreen()),
+      withTestAccounts(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider.value(value: cubit),
+            BlocProvider.value(value: appLockCubit),
+          ],
+          child: MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            theme: AppTheme.light(),
+            home: const Scaffold(body: SettingsScreen()),
+          ),
         ),
       ),
     );

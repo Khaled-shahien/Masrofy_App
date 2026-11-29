@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../domain/entities/category.dart';
 import '../../../domain/entities/transaction_type.dart';
-import '../../../domain/entities/wallet_type.dart';
 import '../../../domain/usecases/categories/category_usecase_exception.dart';
 import '../../../domain/usecases/categories/save_custom_category.dart';
 import '../../../domain/usecases/categories/set_category_default_wallet.dart';
@@ -64,7 +63,7 @@ class CategoriesCubit extends Cubit<CategoriesState> {
     required String iconKey,
     required int colorValue,
     int? sortOrder,
-    WalletType? defaultWallet,
+    String? defaultAccountId,
     CategoryBehavior behavior = CategoryBehavior.standard,
   }) {
     return _mutate(
@@ -75,21 +74,21 @@ class CategoriesCubit extends Cubit<CategoriesState> {
         iconKey: iconKey,
         colorValue: colorValue,
         sortOrder: sortOrder,
-        defaultWallet: defaultWallet,
+        defaultAccountId: defaultAccountId,
         behavior: behavior,
       ),
     );
   }
 
-  /// Assigns or clears the wallet suggested for a category.
-  Future<void> setDefaultWallet(
+  /// Assigns or clears the account suggested for a category.
+  Future<void> setDefaultAccount(
     String categoryId,
-    WalletType? defaultWallet,
+    String? defaultAccountId,
   ) {
     return _mutate(
       () => _setCategoryDefaultWallet(
         categoryId: categoryId,
-        defaultWallet: defaultWallet,
+        defaultAccountId: defaultAccountId,
       ),
     );
   }

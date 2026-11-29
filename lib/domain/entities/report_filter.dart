@@ -2,7 +2,6 @@ import 'package:equatable/equatable.dart';
 
 import '../value_objects/calendar_week.dart';
 import 'transaction_type.dart';
-import 'wallet_type.dart';
 
 enum ReportPeriodType { today, thisWeek, thisMonth, previousMonth, custom }
 
@@ -55,7 +54,7 @@ class ReportFilter extends Equatable {
     this.customStart,
     this.customEnd,
     this.categoryId,
-    this.wallet,
+    this.accountId,
     this.transactionType,
   });
 
@@ -63,7 +62,7 @@ class ReportFilter extends Equatable {
   final DateTime? customStart;
   final DateTime? customEnd;
   final String? categoryId;
-  final WalletType? wallet;
+  final String? accountId;
   final TransactionType? transactionType;
 
   /// [firstWeekday] is a [DateTime.monday]..[DateTime.sunday] constant.
@@ -95,11 +94,11 @@ class ReportFilter extends Equatable {
     DateTime? customStart,
     DateTime? customEnd,
     String? categoryId,
-    WalletType? wallet,
+    String? accountId,
     TransactionType? transactionType,
     bool clearCustomRange = false,
     bool clearCategory = false,
-    bool clearWallet = false,
+    bool clearAccountId = false,
     bool clearTransactionType = false,
   }) {
     return ReportFilter(
@@ -107,7 +106,7 @@ class ReportFilter extends Equatable {
       customStart: clearCustomRange ? null : customStart ?? this.customStart,
       customEnd: clearCustomRange ? null : customEnd ?? this.customEnd,
       categoryId: clearCategory ? null : categoryId ?? this.categoryId,
-      wallet: clearWallet ? null : wallet ?? this.wallet,
+      accountId: clearAccountId ? null : accountId ?? this.accountId,
       transactionType: clearTransactionType
           ? null
           : transactionType ?? this.transactionType,
@@ -120,7 +119,7 @@ class ReportFilter extends Equatable {
     customStart,
     customEnd,
     categoryId,
-    wallet,
+    accountId,
     transactionType,
   ];
 }

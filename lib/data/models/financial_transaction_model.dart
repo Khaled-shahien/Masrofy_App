@@ -1,7 +1,7 @@
 import '../../domain/entities/financial_transaction.dart';
 import '../../domain/entities/transaction_type.dart';
-import '../../domain/entities/wallet_type.dart';
 import '../../domain/value_objects/money.dart';
+import 'legacy_wallet_mapping.dart';
 import 'money_json.dart';
 
 /// Serializable local storage representation of a financial transaction.
@@ -15,8 +15,9 @@ class FinancialTransactionModel {
     required this.createdAt,
     required this.updatedAt,
     this.note,
-    this.wallet,
+    this.accountId,
     this.personName,
+    this.recurringId,
   });
 
   final String id;
@@ -25,20 +26,21 @@ class FinancialTransactionModel {
   final String categoryId;
   final DateTime date;
   final String? note;
-  final WalletType? wallet;
+  final String? accountId;
   final String? personName;
+  final String? recurringId;
   final DateTime createdAt;
   final DateTime updatedAt;
 
   factory FinancialTransactionModel.fromJson(Map<String, dynamic> json) {
     final typeValue = json['type'];
-    final walletValue = json['wallet'];
     final date = _requiredDate(json['date'], 'date');
     final createdAt = _optionalDate(json['createdAt']) ?? date;
     final updatedAt = _optionalDate(json['updatedAt']) ?? createdAt;
 
     _validateNullableString(typeValue, 'type');
-    _validateNullableString(walletValue, 'wallet');
+    _validateNullableString(json['accountId'], 'accountId');
+    _validateNullableString(json['recurringId'], 'recurringId');
 
     return FinancialTransactionModel(
       id: _requiredString(json, 'id'),
@@ -51,8 +53,11 @@ class FinancialTransactionModel {
       categoryId: _requiredString(json, 'categoryId'),
       date: date,
       note: json['note'] as String?,
-      wallet: _nullableEnumFromName(WalletType.values, walletValue as String?),
+      // Schema ≤ 4 stored a wallet enum name (DECISIONS D-026).
+      accountId:
+          json['accountId'] as String? ?? legacyWalletAccountId(json['wallet']),
       personName: json['personName'] as String?,
+      recurringId: json['recurringId'] as String?,
       createdAt: createdAt,
       updatedAt: updatedAt,
     );
@@ -68,8 +73,9 @@ class FinancialTransactionModel {
       categoryId: transaction.categoryId,
       date: transaction.date,
       note: transaction.note,
-      wallet: transaction.wallet,
+      accountId: transaction.accountId,
       personName: transaction.personName,
+      recurringId: transaction.recurringId,
       createdAt: transaction.createdAt,
       updatedAt: transaction.updatedAt,
     );
@@ -83,8 +89,9 @@ class FinancialTransactionModel {
       'categoryId': categoryId,
       'date': date.toIso8601String(),
       'note': note,
-      'wallet': wallet?.name,
+      'accountId': accountId,
       'personName': personName,
+      'recurringId': ?recurringId,
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt.toIso8601String(),
     };
@@ -98,8 +105,9 @@ class FinancialTransactionModel {
       categoryId: categoryId,
       date: date,
       note: note,
-      wallet: wallet,
+      accountId: accountId,
       personName: personName,
+      recurringId: recurringId,
       createdAt: createdAt,
       updatedAt: updatedAt,
     );
@@ -136,20 +144,6 @@ T _enumFromName<T extends Enum>(
 ) {
   if (name == null) {
     return fallback;
-  }
-
-  for (final value in values) {
-    if (value.name == name) {
-      return value;
-    }
-  }
-
-  throw const FormatException('Invalid enum value for storage record.');
-}
-
-T? _nullableEnumFromName<T extends Enum>(List<T> values, String? name) {
-  if (name == null) {
-    return null;
   }
 
   for (final value in values) {

@@ -10,12 +10,13 @@ import '../../../domain/entities/category.dart';
 import '../../../domain/entities/financial_transaction.dart';
 import '../../../domain/entities/transaction_filter.dart';
 import '../../../domain/entities/transaction_type.dart';
-import '../../../domain/entities/wallet_type.dart';
 import '../../../domain/value_objects/money.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../cubits/accounts/accounts_cubit.dart';
 import '../../cubits/transactions/transactions_cubit.dart';
 import '../../cubits/transactions/transactions_state.dart';
 import '../../models/transaction_day_group.dart';
+import '../../widgets/accounts/account_visuals.dart';
 import '../../widgets/categories/category_localization.dart';
 import '../../widgets/categories/category_visual_registry.dart';
 import '../../widgets/empty_state.dart';
@@ -434,21 +435,18 @@ class _WalletFilter extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return DropdownButtonFormField<String>(
       key: ValueKey(
-        'transaction-wallet-filter-${filter.wallet?.name ?? 'all'}',
+        'transaction-wallet-filter-${filter.accountId ?? 'all'}',
       ),
-      initialValue: filter.wallet?.name ?? '',
+      initialValue: filter.accountId ?? '',
       isExpanded: true,
       decoration: InputDecoration(labelText: l10n.transactionWalletLabel),
       items: [
         DropdownMenuItem(value: '', child: Text(l10n.transactionAllWallets)),
-        for (final wallet in WalletType.values)
-          DropdownMenuItem(
-            value: wallet.name,
-            child: Text(localizedWalletName(l10n, wallet)),
-          ),
+        for (final account in watchActiveAccounts(context))
+          DropdownMenuItem(value: account.id, child: Text(account.name)),
       ],
-      onChanged: (value) => context.read<TransactionsCubit>().setWalletFilter(
-        _walletFromName(value),
+      onChanged: (value) => context.read<TransactionsCubit>().setAccountFilter(
+        value == null || value.isEmpty ? null : value,
       ),
     );
   }
@@ -615,10 +613,14 @@ class _TransactionDetailsSheet extends StatelessWidget {
                         localeName: l10n.localeName,
                       ),
                     ),
-                    if (transaction.wallet != null)
+                    if (transaction.accountId case final accountId?)
                       _DetailRow(
                         label: l10n.transactionWalletLabel,
-                        value: localizedWalletName(l10n, transaction.wallet!),
+                        value: accountNameFor(
+                          l10n,
+                          context.watch<AccountsCubit>().state,
+                          accountId,
+                        ),
                       ),
                     if (transaction.personName?.trim().isNotEmpty ?? false)
                       _DetailRow(
@@ -788,18 +790,6 @@ TransactionType? _transactionTypeFromName(String? value) {
   for (final type in TransactionType.values) {
     if (type.name == value) {
       return type;
-    }
-  }
-  return null;
-}
-
-WalletType? _walletFromName(String? value) {
-  if (value == null || value.isEmpty) {
-    return null;
-  }
-  for (final wallet in WalletType.values) {
-    if (wallet.name == value) {
-      return wallet;
     }
   }
   return null;

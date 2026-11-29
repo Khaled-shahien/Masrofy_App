@@ -2,7 +2,7 @@
   "@@locale": "ar",
   "appName": "Masrofy",
   "settingsAboutTitle": "حول Masrofy",
-  "settingsAboutDescription": "تطبيق محلي أولًا لمتابعة الدخل والمصاريف والميزانيات والتقارير والمحافظ والنسخ الاحتياطية.",
+  "settingsAboutDescription": "متتبع فلوس محلي وخاص: حسابات، مصاريف، ميزانيات، فواتير، أهداف، ديون وتقارير.",
   "@appName": {
     "description": "Application name."
   },
@@ -137,7 +137,7 @@
   "transactionUnknownCategoryValidation": "اختر تصنيفًا متاحًا",
   "transactionCategoryTypeValidation": "اختر تصنيفًا مناسبًا لنوع المعاملة",
   "transactionPersonLabel": "اسم الشخص",
-  "transactionWalletLabel": "المحفظة",
+  "transactionWalletLabel": "الحساب",
   "transactionNoteLabel": "ملاحظة",
   "transactionDeleteTooltip": "حذف المعاملة",
   "transactionDeleteConfirmation": "هل تريد حذف هذه المعاملة؟",
@@ -147,7 +147,7 @@
   "transactionFiltersTitle": "الفلاتر",
   "transactionAllTypes": "كل الأنواع",
   "transactionAllCategories": "كل التصنيفات",
-  "transactionAllWallets": "كل المحافظ",
+  "transactionAllWallets": "كل الحسابات",
   "transactionClearFilters": "مسح الفلاتر",
   "transactionDateRange": "نطاق التاريخ",
   "transactionMinAmount": "أقل مبلغ",
@@ -192,10 +192,10 @@
   "reportsDateRange": "{startDate} - {endDate}",
   "reportsFiltersTitle": "الفلاتر",
   "reportsCategoryFilter": "التصنيف",
-  "reportsWalletFilter": "المحفظة",
+  "reportsWalletFilter": "الحساب",
   "reportsTypeFilter": "النوع",
   "reportsAllCategories": "كل التصنيفات",
-  "reportsAllWallets": "كل المحافظ",
+  "reportsAllWallets": "كل الحسابات",
   "reportsAllTypes": "الدخل والمصروفات",
   "reportsClearFilters": "مسح الفلاتر",
   "reportsCustomRangeAction": "اختيار الفترة",
@@ -219,7 +219,7 @@
   "settingsExportCurrentReportTitle": "تصدير تقرير الشهر الحالي",
   "settingsExportCurrentReportSubtitle": "شارك ملخص PDF لهذا الشهر",
   "settingsDeleteAllDataTitle": "حذف كل البيانات المحلية",
-  "settingsDeleteAllDataSubtitle": "مسح المعاملات والميزانيات والمحافظ وإعادة ضبط الإعدادات",
+  "settingsDeleteAllDataSubtitle": "مسح المعاملات والحسابات والميزانيات والأهداف والديون وإعادة ضبط الإعدادات",
   "settingsStoragePrivacyNote": "النسخ الاحتياطية تحت تحكمك. لا تتضمن مفاتيح التشفير أو PIN أو البيانات الحيوية أو سجلات التشخيص أو معرفات الجهاز.",
   "privacySecuritySectionTitle": "الخصوصية والأمان",
   "hideFinancialAmountsTitle": "إخفاء المبالغ المالية",
@@ -265,23 +265,12 @@
   "backupImportSuccess": "تم استيراد النسخة الاحتياطية",
   "backupImportFailed": "تعذر استيراد النسخة الاحتياطية",
   "deleteAllDataDialogTitle": "حذف البيانات المحلية؟",
-  "deleteAllDataDialogBody": "سيتم مسح المعاملات والميزانيات وأرصدة المحافظ والإعدادات المحلية. ستتم استعادة التصنيفات الافتراضية المطلوبة.",
+  "deleteAllDataDialogBody": "هيتم مسح المعاملات والحسابات والتحويلات والميزانيات والفواتير والأهداف والديون والإعدادات. التصنيفات الأساسية وحساب الكاش هيرجعوا.",
   "deleteAllDataConfirmHint": "اكتب DELETE للتأكيد",
   "deleteAllDataFailed": "تعذر حذف البيانات المحلية",
   "deleteAllDataSuccess": "تم حذف البيانات المحلية",
   "commonConfirm": "تأكيد",
   "currencySymbol": "ج.م",
-  "settingsWalletBalancesTitle": "أرصدة المحافظ",
-  "settingsWalletBalancesSubtitle": "متابعة رصيد إنستاباي وفودافون كاش",
-  "walletBalancesTitle": "أرصدة المحافظ",
-  "walletBalancesIntro": "سجل رصيدك الحالي مرة واحدة. أي دخل أو مصروف لاحق على نفس المحفظة سيحدث الرصيد تلقائيًا.",
-  "walletBalanceEditAction": "تعديل",
-  "walletTransactionNet": "صافي المعاملات: {amount}",
-  "walletBalanceDialogTitle": "رصيد {walletName}",
-  "walletCurrentBalanceLabel": "الرصيد الحالي",
-  "walletCurrentBalanceRequired": "أدخل رصيدًا صحيحًا",
-  "walletBalanceSavedMessage": "تم حفظ رصيد المحفظة",
-  "walletBalancesLoadError": "تعذر تحميل أرصدة المحافظ",
   "settingsCategoriesTitle": "تصنيفات المعاملات",
   "@settingsCategoriesTitle": {
     "description": "Settings entry title for category management."
@@ -296,7 +285,7 @@
   "@categoriesTitle": {
     "description": "Category management screen title."
   },
-  "categoriesIntro": "تحكّم في التصنيفات الظاهرة وحدد المحفظة الافتراضية لكل تصنيف.",
+  "categoriesIntro": "تحكّم في التصنيفات الظاهرة وحدد الحساب الافتراضي لكل تصنيف.",
   "@categoriesIntro": {
     "description": "Category management screen introduction."
   },
@@ -336,11 +325,11 @@
   "@categoryColorLabel": {
     "description": "Category color picker label."
   },
-  "categoryDefaultWalletLabel": "المحفظة الافتراضية",
+  "categoryDefaultWalletLabel": "الحساب الافتراضي",
   "@categoryDefaultWalletLabel": {
     "description": "Default wallet field label."
   },
-  "categoryDefaultWalletValue": "المحفظة الافتراضية: {walletName}",
+  "categoryDefaultWalletValue": "الحساب الافتراضي: {walletName}",
   "@categoryDefaultWalletValue": {
     "description": "Displays a category's selected default wallet.",
     "placeholders": {
@@ -350,11 +339,11 @@
       }
     }
   },
-  "categoryNoDefaultWallet": "بدون محفظة افتراضية",
+  "categoryNoDefaultWallet": "بدون حساب افتراضي",
   "@categoryNoDefaultWallet": {
     "description": "No default wallet option."
   },
-  "changeDefaultWallet": "تغيير المحفظة الافتراضية",
+  "changeDefaultWallet": "تغيير الحساب الافتراضي",
   "@changeDefaultWallet": {
     "description": "Tooltip for changing a category's default wallet."
   },
@@ -464,18 +453,6 @@
   "commonRetry": "إعادة المحاولة",
   "@commonRetry": {
     "description": "Generic retry action."
-  },
-  "walletCash": "الكاش",
-  "@walletCash": {
-    "description": "Cash wallet label."
-  },
-  "walletInstaPay": "إنستاباي",
-  "@walletInstaPay": {
-    "description": "InstaPay wallet label."
-  },
-  "walletVodafoneCash": "فودافون كاش",
-  "@walletVodafoneCash": {
-    "description": "Vodafone Cash wallet label."
   },
   "categoryExpenseFoodAndDrink": "أكل وشرب",
   "@categoryExpenseFoodAndDrink": {
@@ -610,10 +587,6 @@
   "@transactionDeleteFailed": {
     "description": "Shown when deleting a transaction fails."
   },
-  "walletBalanceSaveFailed": "تعذر حفظ رصيد المحفظة",
-  "@walletBalanceSaveFailed": {
-    "description": "Shown when saving a wallet balance fails."
-  },
   "commonLoadErrorBody": "تعذر تحميل بياناتك المحلية. حاول مرة أخرى.",
   "@commonLoadErrorBody": {
     "description": "Generic body text for a screen whose data failed to load."
@@ -657,5 +630,295 @@
   "commonUndo": "تراجع",
   "@commonUndo": {
     "description": "Undo action label."
-  }
+  },
+  "accountsTab": "الحسابات",
+  "planTab": "الخطة",
+  "settingsTooltip": "الإعدادات",
+  "accountsTitle": "حساباتك",
+  "accountsAvailableLabel": "الفلوس المتاحة",
+  "accountsCardDebtLabel": "مستحق على الكروت",
+  "accountsNetLabel": "الصافي بعد الكروت",
+  "accountsManualNote": "الأرصدة بتتحسب من اللي بتسجله بنفسك. مصروفي مش بيتصل بالبنك أو المحافظ.",
+  "accountsEmptyTitle": "مفيش حسابات لسه",
+  "accountsEmptyBody": "ضيف الكاش أو المحفظة أو الحساب البنكي عشان تعرف فلوسك فين.",
+  "accountsLoadError": "تعذر تحميل الحسابات",
+  "accountsArchivedSection": "حسابات مؤرشفة",
+  "addAccount": "إضافة حساب",
+  "editAccount": "تعديل الحساب",
+  "accountPresetsTitle": "ابدأ من",
+  "accountPresetCustom": "حساب آخر",
+  "accountNameLabel": "اسم الحساب",
+  "accountNameRequired": "اكتب اسم لحد 40 حرف",
+  "accountKindFieldLabel": "نوع الحساب",
+  "accountOpeningBalanceLabel": "الرصيد الافتتاحي",
+  "accountOpeningBalanceHelp": "الرصيد قبل أول عملية هتسجلها هنا",
+  "accountCardOpeningHelp": "اكتب المبلغ المستحق بالسالب، مثلاً ‎-2500",
+  "accountCreditLimitLabel": "الحد الائتماني",
+  "accountIncludeInTotal": "احسبه في إجمالي رصيدك",
+  "accountIconLabel": "الأيقونة",
+  "accountColorLabel": "اللون",
+  "accountNoteLabel": "ملاحظة (اختياري)",
+  "accountSecurityHint": "متكتبش أرقام كروت أو باسوردات أو أكواد PIN.",
+  "accountSavedMessage": "تم حفظ الحساب",
+  "accountArchiveAction": "أرشفة",
+  "accountUnarchiveAction": "إلغاء الأرشفة",
+  "accountArchivedMessage": "تمت أرشفة الحساب. سجله لسه موجود.",
+  "accountDeleteAction": "حذف الحساب",
+  "accountDeleteConfirmTitle": "حذف {name}؟",
+  "@accountDeleteConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountDeleteConfirmBody": "الحذف متاح بس للحسابات اللي ملهاش أي حركة.",
+  "accountDeletedMessage": "تم حذف الحساب",
+  "accountKindCash": "كاش",
+  "accountKindMobileWallet": "محفظة موبايل",
+  "accountKindBank": "حساب بنكي",
+  "accountKindDebitCard": "كارت خصم",
+  "accountKindCreditCard": "كريدت كارد",
+  "accountKindSavings": "توفير",
+  "accountKindOther": "أخرى",
+  "accountAvailableCredit": "متاح للصرف: {amount}",
+  "@accountAvailableCredit": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "accountOwedLabel": "مستحق: {amount}",
+  "@accountOwedLabel": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "accountExcludedFromTotal": "مش محسوب في الإجمالي",
+  "accountActivityTitle": "الحركة",
+  "accountActivityEmpty": "مفيش حركة على الحساب ده لسه",
+  "accountOpeningEntry": "الرصيد الافتتاحي",
+  "reconcileAction": "تحديث الرصيد",
+  "reconcileTitle": "رصيد {name} الحقيقي",
+  "@reconcileTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reconcileActualLabel": "الرصيد الفعلي دلوقتي",
+  "reconcileReasonLabel": "السبب (اختياري)",
+  "reconcileExplanation": "هنسجل تسوية بالفرق عشان سجلك يفضل واضح. التسوية مش بتتحسب دخل أو مصروف.",
+  "reconcileNoChange": "الرصيد مظبوط بالفعل",
+  "reconcileSavedMessage": "تم تحديث الرصيد",
+  "transferModeLabel": "تحويل",
+  "transferFromLabel": "من حساب",
+  "transferToLabel": "إلى حساب",
+  "transferAccountsRequired": "اختار الحسابين",
+  "transferSavedMessage": "تم حفظ التحويل",
+  "transferAction": "تحويل بين حساباتك",
+  "movementTransferTo": "تحويل إلى {name}",
+  "@movementTransferTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "movementTransferFrom": "تحويل من {name}",
+  "@movementTransferFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "movementAdjustment": "تسوية رصيد",
+  "movementDeletedMessage": "تم الحذف",
+  "unknownAccount": "حساب غير معروف",
+  "accountFailureSameAccount": "اختار حسابين مختلفين",
+  "accountFailureArchived": "الحساب ده مؤرشف",
+  "accountFailureInUse": "الحساب ده عليه حركة. أرشفه بدل الحذف.",
+  "accountFailureSave": "تعذر الحفظ. حاول تاني.",
+  "dashboardTotalBalance": "إجمالي رصيدك",
+  "dashboardAccountsTitle": "حساباتك",
+  "dashboardSeeAll": "عرض الكل",
+  "dashboardUpcomingTitle": "مدفوعات جاية",
+  "dashboardNoUpcoming": "مفيش مدفوعات خلال الأسبوع الجاي",
+  "dashboardDebtsTitle": "الديون",
+  "debtsTitle": "الديون والسلف",
+  "debtsOwedToMeTotal": "ليك عند الناس",
+  "debtsIOweTotal": "عليك للناس",
+  "debtsExplanation": "السلف مش بتتحسب مصروف، والسداد مش بيتحسب دخل.",
+  "debtsEmptyTitle": "مفيش ديون",
+  "debtsEmptyBody": "سجل الفلوس اللي سلفتها أو استلفتها وتابع السداد.",
+  "debtsSettledSection": "اتسددت",
+  "debtsLoadError": "تعذر تحميل الديون",
+  "addDebt": "إضافة دين",
+  "debtDirectionOwedToMe": "سلّفت حد",
+  "debtDirectionIOwe": "استلفت من حد",
+  "debtPersonLabel": "الشخص",
+  "debtPersonRequired": "اكتب اسم الشخص",
+  "debtAmountLabel": "المبلغ",
+  "debtAccountLabel": "الفلوس اتحركت من/إلى",
+  "debtNoAccount": "بدون حساب (تسجيل بس)",
+  "debtDueDateLabel": "ميعاد السداد (اختياري)",
+  "debtNoDueDate": "بدون ميعاد",
+  "debtNoteLabel": "ملاحظة (اختياري)",
+  "debtRemaining": "باقي {amount}",
+  "@debtRemaining": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "debtSettled": "اتسدد بالكامل",
+  "debtDueOn": "السداد {date}",
+  "@debtDueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "debtOverdue": "متأخر",
+  "debtRecordRepayment": "تسجيل سداد",
+  "debtAddMore": "إضافة مبلغ",
+  "debtRepaymentTooHigh": "أكبر من الباقي ({amount})",
+  "@debtRepaymentTooHigh": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "debtHistoryTitle": "السجل",
+  "debtEntryLent": "سلفة",
+  "debtEntryBorrowed": "استلاف",
+  "debtEntryRepayment": "سداد",
+  "debtDeleteConfirmBody": "هيتشال الدين وسجله وأي تأثير له على أرصدة حساباتك.",
+  "debtSavedMessage": "تم الحفظ",
+  "debtDeletedMessage": "تم حذف الدين",
+  "goalsTitle": "أهداف الادخار",
+  "goalsVirtualNote": "الأهداف افتراضية: الإضافة للهدف مش بتنقل فلوس بين حساباتك.",
+  "goalsEmptyTitle": "مفيش أهداف لسه",
+  "goalsEmptyBody": "موبايل جديد، سفرية، أو احتياطي للطوارئ — حدد هدفك وتابع تقدمك.",
+  "goalsLoadError": "تعذر تحميل الأهداف",
+  "goalsReachedSection": "أهداف اتحققت",
+  "addGoal": "إضافة هدف",
+  "editGoal": "تعديل الهدف",
+  "goalNameLabel": "اسم الهدف",
+  "goalNameRequired": "اكتب اسم الهدف",
+  "goalTargetLabel": "المبلغ المطلوب",
+  "goalDeadlineLabel": "التاريخ المستهدف (اختياري)",
+  "goalNoDeadline": "بدون تاريخ",
+  "goalLinkedAccountLabel": "الفلوس محطوطة في (اختياري)",
+  "goalSavedOf": "{saved} من {target}",
+  "@goalSavedOf": {
+    "placeholders": {
+      "saved": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "goalReached": "الهدف اتحقق",
+  "goalMonthlyNeeded": "محتاج توفر {amount} في الشهر",
+  "@goalMonthlyNeeded": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "goalContribute": "إضافة فلوس",
+  "goalWithdraw": "سحب",
+  "goalWithdrawTooHigh": "تقدر تسحب لحد {amount}",
+  "@goalWithdrawTooHigh": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "goalDeleteConfirmBody": "هيتشال الهدف وسجله. أرصدة حساباتك مش هتتأثر.",
+  "goalSavedMessage": "تم حفظ الهدف",
+  "goalDeletedMessage": "تم حذف الهدف",
+  "billsTitle": "الفواتير والمدفوعات الدورية",
+  "billsExplanation": "التذكير مش بيسجل حاجة. لما تدفع، دوس «تم الدفع» وهتتسجل كمعاملة.",
+  "billsEmptyTitle": "مفيش فواتير",
+  "billsEmptyBody": "ضيف الإيجار، النت، الكهربا، الأقساط أو المرتب.",
+  "billsLoadError": "تعذر تحميل الفواتير",
+  "billsInactiveSection": "متوقفة أو منتهية",
+  "addBill": "إضافة فاتورة",
+  "editBill": "تعديل الفاتورة",
+  "billTitleLabel": "الاسم",
+  "billTitleRequired": "اكتب اسم",
+  "billAmountLabel": "المبلغ المتوقع",
+  "billVariableAmount": "المبلغ بيتغير كل مرة",
+  "billFrequencyLabel": "بيتكرر",
+  "billFrequencyWeekly": "كل أسبوع",
+  "billFrequencyMonthly": "كل شهر",
+  "billFrequencyYearly": "كل سنة",
+  "billFirstDueLabel": "أول ميعاد",
+  "billOccurrenceLimitLabel": "عدد الدفعات (للأقساط، اختياري)",
+  "billOccurrenceLimitInvalid": "اكتب رقم من 1 لـ 600",
+  "billDueToday": "النهارده",
+  "billDueIn": "{days, plural, =1{بكرة} =2{بعد يومين} few{بعد {days} أيام} other{بعد {days} يوم}}",
+  "@billDueIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "billOverdueBy": "{days, plural, =1{متأخرة يوم} =2{متأخرة يومين} few{متأخرة {days} أيام} other{متأخرة {days} يوم}}",
+  "@billOverdueBy": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "billMarkPaid": "تم الدفع",
+  "billMarkReceived": "تم الاستلام",
+  "billSkip": "تخطي المرة دي",
+  "billPause": "إيقاف مؤقت",
+  "billResume": "استئناف",
+  "billPaused": "متوقفة",
+  "billFinished": "خلصت",
+  "billPaidMessage": "اتسجلت كمعاملة",
+  "billSkippedMessage": "تم التخطي",
+  "billPayTitle": "دفع {name}",
+  "@billPayTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "billPaidCount": "{count, plural, =0{لسه متدفعتش} =1{اتدفعت مرة} =2{اتدفعت مرتين} few{اتدفعت {count} مرات} other{اتدفعت {count} مرة}}",
+  "@billPaidCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "billDeleteConfirmBody": "المدفوعات اللي اتسجلت هتفضل في سجلك.",
+  "billSavedMessage": "تم حفظ الفاتورة",
+  "billDeletedMessage": "تم حذف الفاتورة",
+  "planBudgets": "الميزانيات",
+  "planBills": "الفواتير",
+  "planGoals": "الأهداف",
+  "planDebts": "الديون",
+  "commonEdit": "تعديل",
+  "commonDateLabel": "التاريخ"
 }

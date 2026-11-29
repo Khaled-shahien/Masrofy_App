@@ -8,10 +8,10 @@ import 'package:masrofy/data/models/category_model.dart';
 import 'package:masrofy/data/models/financial_transaction_model.dart';
 import 'package:masrofy/data/repositories/category_repository_impl.dart';
 import 'package:masrofy/data/repositories/transaction_repository_impl.dart';
+import 'package:masrofy/domain/entities/account.dart';
 import 'package:masrofy/domain/entities/category.dart';
 import 'package:masrofy/domain/entities/financial_transaction.dart';
 import 'package:masrofy/domain/entities/transaction_type.dart';
-import 'package:masrofy/domain/entities/wallet_type.dart';
 import 'package:masrofy/domain/usecases/categories/watch_categories.dart';
 import 'package:masrofy/domain/usecases/transactions/delete_transaction.dart';
 import 'package:masrofy/domain/usecases/transactions/restore_transaction.dart';
@@ -22,6 +22,7 @@ import 'package:masrofy/l10n/generated/app_localizations.dart';
 import 'package:masrofy/presentation/cubits/transactions/transactions_cubit.dart';
 import 'package:masrofy/presentation/cubits/transactions/transactions_state.dart';
 import 'package:masrofy/presentation/screens/history/history_screen.dart';
+import '../../../support/accounts_test_support.dart';
 
 void main() {
   testWidgets('filters history with debounced search', (tester) async {
@@ -81,14 +82,16 @@ Future<void> _pumpScreen(
   TransactionsCubit cubit,
 ) async {
   await tester.pumpWidget(
-    BlocProvider.value(
-      value: cubit,
-      child: MaterialApp(
-        locale: const Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        theme: AppTheme.light(),
-        home: const Scaffold(body: HistoryScreen()),
+    withTestAccounts(
+      BlocProvider.value(
+        value: cubit,
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: AppTheme.light(),
+          home: const Scaffold(body: HistoryScreen()),
+        ),
       ),
     ),
   );
@@ -112,7 +115,7 @@ class _HistoryHarness {
           type: TransactionType.expense,
           categoryId: 'food',
           note: 'Groceries',
-          wallet: WalletType.cash,
+          accountId: LegacyAccountIds.cash,
         ),
       ),
       FinancialTransactionModel.fromDomain(
@@ -121,7 +124,7 @@ class _HistoryHarness {
           type: TransactionType.income,
           categoryId: 'salary',
           note: 'July salary',
-          wallet: WalletType.instaPay,
+          accountId: LegacyAccountIds.instaPay,
         ),
       ),
     ]);
@@ -172,14 +175,14 @@ FinancialTransaction _transaction({
   required TransactionType type,
   required String categoryId,
   required String note,
-  required WalletType wallet,
+  required String accountId,
 }) {
   return FinancialTransaction(
     id: id,
     type: type,
     amount: Money.fromMajor(type == TransactionType.expense ? 120 : 1000),
     categoryId: categoryId,
-    wallet: wallet,
+    accountId: accountId,
     note: note,
     date: DateTime(2026, 7, 10),
     createdAt: DateTime(2026, 7, 10),

@@ -16,7 +16,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAboutDescription =>
-      'A local-first expense tracker for income, spending, budgets, reports, wallets, and backups.';
+      'A private, local-first money tracker: accounts, spending, budgets, bills, goals, debts and reports.';
 
   @override
   String get dashboardTab => 'Home';
@@ -247,7 +247,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactionPersonLabel => 'Person name';
 
   @override
-  String get transactionWalletLabel => 'Wallet';
+  String get transactionWalletLabel => 'Account';
 
   @override
   String get transactionNoteLabel => 'Note';
@@ -277,7 +277,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactionAllCategories => 'All categories';
 
   @override
-  String get transactionAllWallets => 'All wallets';
+  String get transactionAllWallets => 'All accounts';
 
   @override
   String get transactionClearFilters => 'Clear filters';
@@ -435,7 +435,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportsCategoryFilter => 'Category';
 
   @override
-  String get reportsWalletFilter => 'Wallet';
+  String get reportsWalletFilter => 'Account';
 
   @override
   String get reportsTypeFilter => 'Type';
@@ -444,7 +444,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportsAllCategories => 'All categories';
 
   @override
-  String get reportsAllWallets => 'All wallets';
+  String get reportsAllWallets => 'All accounts';
 
   @override
   String get reportsAllTypes => 'Income and expenses';
@@ -522,7 +522,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDeleteAllDataSubtitle =>
-      'Clear transactions, budgets, wallets, and reset settings';
+      'Clear transactions, accounts, budgets, goals, debts and reset settings';
 
   @override
   String get settingsStoragePrivacyNote =>
@@ -671,7 +671,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAllDataDialogBody =>
-      'This clears local transactions, budgets, wallet balances, and settings. Required default categories will be restored.';
+      'This clears transactions, accounts, transfers, budgets, bills, goals, debts and settings. The default categories and a cash account are restored.';
 
   @override
   String get deleteAllDataConfirmHint => 'Type DELETE to confirm';
@@ -687,45 +687,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get currencySymbol => 'EGP';
-
-  @override
-  String get settingsWalletBalancesTitle => 'Wallet balances';
-
-  @override
-  String get settingsWalletBalancesSubtitle =>
-      'Track InstaPay and Vodafone Cash balances';
-
-  @override
-  String get walletBalancesTitle => 'Wallet balances';
-
-  @override
-  String get walletBalancesIntro =>
-      'Set your current balance once. Future income and expenses recorded on each wallet will update it automatically.';
-
-  @override
-  String get walletBalanceEditAction => 'Edit';
-
-  @override
-  String walletTransactionNet(Object amount) {
-    return 'Transactions net: $amount';
-  }
-
-  @override
-  String walletBalanceDialogTitle(Object walletName) {
-    return '$walletName balance';
-  }
-
-  @override
-  String get walletCurrentBalanceLabel => 'Current balance';
-
-  @override
-  String get walletCurrentBalanceRequired => 'Enter a valid balance';
-
-  @override
-  String get walletBalanceSavedMessage => 'Wallet balance saved';
-
-  @override
-  String get walletBalancesLoadError => 'Wallet balances could not be loaded';
 
   @override
   String get settingsCategoriesTitle => 'Transaction categories';
@@ -746,7 +707,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoriesIntro =>
-      'Choose which categories are visible and set a default wallet for each one.';
+      'Choose which categories are visible and set a default account for each one.';
 
   @override
   String get transactionTypeExpense => 'Expense';
@@ -776,18 +737,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoryColorLabel => 'Color';
 
   @override
-  String get categoryDefaultWalletLabel => 'Default wallet';
+  String get categoryDefaultWalletLabel => 'Default account';
 
   @override
   String categoryDefaultWalletValue(String walletName) {
-    return 'Default wallet: $walletName';
+    return 'Default account: $walletName';
   }
 
   @override
-  String get categoryNoDefaultWallet => 'No default wallet';
+  String get categoryNoDefaultWallet => 'No default account';
 
   @override
-  String get changeDefaultWallet => 'Change default wallet';
+  String get changeDefaultWallet => 'Change default account';
 
   @override
   String get categoryHidden => 'Hidden';
@@ -860,15 +821,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonRetry => 'Try again';
-
-  @override
-  String get walletCash => 'Cash';
-
-  @override
-  String get walletInstaPay => 'InstaPay';
-
-  @override
-  String get walletVodafoneCash => 'Vodafone Cash';
 
   @override
   String get categoryExpenseFoodAndDrink => 'Food & drink';
@@ -1011,9 +963,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactionDeleteFailed => 'Could not delete the transaction';
 
   @override
-  String get walletBalanceSaveFailed => 'Could not save the wallet balance';
-
-  @override
   String get commonLoadErrorBody =>
       'Your local data could not be loaded. Try again.';
 
@@ -1047,4 +996,598 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonUndo => 'Undo';
+
+  @override
+  String get accountsTab => 'Accounts';
+
+  @override
+  String get planTab => 'Plan';
+
+  @override
+  String get settingsTooltip => 'Settings';
+
+  @override
+  String get accountsTitle => 'Your accounts';
+
+  @override
+  String get accountsAvailableLabel => 'Available money';
+
+  @override
+  String get accountsCardDebtLabel => 'Owed on cards';
+
+  @override
+  String get accountsNetLabel => 'Net after cards';
+
+  @override
+  String get accountsManualNote =>
+      'Balances come from what you record. Masroofy never connects to your bank or wallets.';
+
+  @override
+  String get accountsEmptyTitle => 'No accounts yet';
+
+  @override
+  String get accountsEmptyBody =>
+      'Add cash, a wallet or a bank account to see where your money is.';
+
+  @override
+  String get accountsLoadError => 'Accounts could not be loaded';
+
+  @override
+  String get accountsArchivedSection => 'Archived accounts';
+
+  @override
+  String get addAccount => 'Add account';
+
+  @override
+  String get editAccount => 'Edit account';
+
+  @override
+  String get accountPresetsTitle => 'Start from';
+
+  @override
+  String get accountPresetCustom => 'Other account';
+
+  @override
+  String get accountNameLabel => 'Account name';
+
+  @override
+  String get accountNameRequired => 'Enter a name up to 40 characters';
+
+  @override
+  String get accountKindFieldLabel => 'Account type';
+
+  @override
+  String get accountOpeningBalanceLabel => 'Opening balance';
+
+  @override
+  String get accountOpeningBalanceHelp =>
+      'Balance before the first activity you record here';
+
+  @override
+  String get accountCardOpeningHelp =>
+      'Enter what you owe as a negative number, e.g. -2500';
+
+  @override
+  String get accountCreditLimitLabel => 'Credit limit';
+
+  @override
+  String get accountIncludeInTotal => 'Include in total balance';
+
+  @override
+  String get accountIconLabel => 'Icon';
+
+  @override
+  String get accountColorLabel => 'Color';
+
+  @override
+  String get accountNoteLabel => 'Note (optional)';
+
+  @override
+  String get accountSecurityHint =>
+      'Never enter card numbers, passwords or PINs.';
+
+  @override
+  String get accountSavedMessage => 'Account saved';
+
+  @override
+  String get accountArchiveAction => 'Archive';
+
+  @override
+  String get accountUnarchiveAction => 'Unarchive';
+
+  @override
+  String get accountArchivedMessage => 'Account archived. Its history is kept.';
+
+  @override
+  String get accountDeleteAction => 'Delete account';
+
+  @override
+  String accountDeleteConfirmTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get accountDeleteConfirmBody =>
+      'Only accounts without any activity can be deleted.';
+
+  @override
+  String get accountDeletedMessage => 'Account deleted';
+
+  @override
+  String get accountKindCash => 'Cash';
+
+  @override
+  String get accountKindMobileWallet => 'Mobile wallet';
+
+  @override
+  String get accountKindBank => 'Bank account';
+
+  @override
+  String get accountKindDebitCard => 'Debit card';
+
+  @override
+  String get accountKindCreditCard => 'Credit card';
+
+  @override
+  String get accountKindSavings => 'Savings';
+
+  @override
+  String get accountKindOther => 'Other';
+
+  @override
+  String accountAvailableCredit(String amount) {
+    return 'Available credit: $amount';
+  }
+
+  @override
+  String accountOwedLabel(String amount) {
+    return 'Owed: $amount';
+  }
+
+  @override
+  String get accountExcludedFromTotal => 'Not in total';
+
+  @override
+  String get accountActivityTitle => 'Activity';
+
+  @override
+  String get accountActivityEmpty => 'No activity on this account yet';
+
+  @override
+  String get accountOpeningEntry => 'Opening balance';
+
+  @override
+  String get reconcileAction => 'Update balance';
+
+  @override
+  String reconcileTitle(String name) {
+    return 'Real $name balance';
+  }
+
+  @override
+  String get reconcileActualLabel => 'Actual balance now';
+
+  @override
+  String get reconcileReasonLabel => 'Reason (optional)';
+
+  @override
+  String get reconcileExplanation =>
+      'We’ll record an adjustment for the difference so your history stays clear. It never counts as income or spending.';
+
+  @override
+  String get reconcileNoChange => 'The balance already matches';
+
+  @override
+  String get reconcileSavedMessage => 'Balance updated';
+
+  @override
+  String get transferModeLabel => 'Transfer';
+
+  @override
+  String get transferFromLabel => 'From account';
+
+  @override
+  String get transferToLabel => 'To account';
+
+  @override
+  String get transferAccountsRequired => 'Choose both accounts';
+
+  @override
+  String get transferSavedMessage => 'Transfer saved';
+
+  @override
+  String get transferAction => 'Transfer between accounts';
+
+  @override
+  String movementTransferTo(String name) {
+    return 'Transfer to $name';
+  }
+
+  @override
+  String movementTransferFrom(String name) {
+    return 'Transfer from $name';
+  }
+
+  @override
+  String get movementAdjustment => 'Balance adjustment';
+
+  @override
+  String get movementDeletedMessage => 'Entry deleted';
+
+  @override
+  String get unknownAccount => 'Unknown account';
+
+  @override
+  String get accountFailureSameAccount => 'Choose two different accounts';
+
+  @override
+  String get accountFailureArchived => 'This account is archived';
+
+  @override
+  String get accountFailureInUse =>
+      'This account has activity. Archive it instead.';
+
+  @override
+  String get accountFailureSave => 'Could not save. Please try again.';
+
+  @override
+  String get dashboardTotalBalance => 'Total balance';
+
+  @override
+  String get dashboardAccountsTitle => 'Your accounts';
+
+  @override
+  String get dashboardSeeAll => 'See all';
+
+  @override
+  String get dashboardUpcomingTitle => 'Coming up';
+
+  @override
+  String get dashboardNoUpcoming => 'Nothing due in the next 7 days';
+
+  @override
+  String get dashboardDebtsTitle => 'Debts';
+
+  @override
+  String get debtsTitle => 'Debts & loans';
+
+  @override
+  String get debtsOwedToMeTotal => 'Owed to you';
+
+  @override
+  String get debtsIOweTotal => 'You owe';
+
+  @override
+  String get debtsExplanation =>
+      'Lending isn’t spending, and repayments aren’t income.';
+
+  @override
+  String get debtsEmptyTitle => 'No debts';
+
+  @override
+  String get debtsEmptyBody =>
+      'Record money you lent or borrowed and track repayments.';
+
+  @override
+  String get debtsSettledSection => 'Settled';
+
+  @override
+  String get debtsLoadError => 'Debts could not be loaded';
+
+  @override
+  String get addDebt => 'Add debt';
+
+  @override
+  String get debtDirectionOwedToMe => 'I lent';
+
+  @override
+  String get debtDirectionIOwe => 'I borrowed';
+
+  @override
+  String get debtPersonLabel => 'Person';
+
+  @override
+  String get debtPersonRequired => 'Enter the person’s name';
+
+  @override
+  String get debtAmountLabel => 'Amount';
+
+  @override
+  String get debtAccountLabel => 'Money moved through';
+
+  @override
+  String get debtNoAccount => 'No account (record only)';
+
+  @override
+  String get debtDueDateLabel => 'Due date (optional)';
+
+  @override
+  String get debtNoDueDate => 'No due date';
+
+  @override
+  String get debtNoteLabel => 'Note (optional)';
+
+  @override
+  String debtRemaining(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String get debtSettled => 'Fully repaid';
+
+  @override
+  String debtDueOn(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String get debtOverdue => 'Overdue';
+
+  @override
+  String get debtRecordRepayment => 'Record repayment';
+
+  @override
+  String get debtAddMore => 'Add amount';
+
+  @override
+  String debtRepaymentTooHigh(String amount) {
+    return 'More than what is left ($amount)';
+  }
+
+  @override
+  String get debtHistoryTitle => 'History';
+
+  @override
+  String get debtEntryLent => 'Lent';
+
+  @override
+  String get debtEntryBorrowed => 'Borrowed';
+
+  @override
+  String get debtEntryRepayment => 'Repayment';
+
+  @override
+  String get debtDeleteConfirmBody =>
+      'This removes the debt, its history and its effect on your account balances.';
+
+  @override
+  String get debtSavedMessage => 'Saved';
+
+  @override
+  String get debtDeletedMessage => 'Debt deleted';
+
+  @override
+  String get goalsTitle => 'Savings goals';
+
+  @override
+  String get goalsVirtualNote =>
+      'Goals are virtual: adding to a goal doesn’t move money between your accounts.';
+
+  @override
+  String get goalsEmptyTitle => 'No goals yet';
+
+  @override
+  String get goalsEmptyBody =>
+      'A new phone, a trip or an emergency fund — set a goal and follow your progress.';
+
+  @override
+  String get goalsLoadError => 'Goals could not be loaded';
+
+  @override
+  String get goalsReachedSection => 'Reached goals';
+
+  @override
+  String get addGoal => 'Add goal';
+
+  @override
+  String get editGoal => 'Edit goal';
+
+  @override
+  String get goalNameLabel => 'Goal name';
+
+  @override
+  String get goalNameRequired => 'Enter a goal name';
+
+  @override
+  String get goalTargetLabel => 'Target amount';
+
+  @override
+  String get goalDeadlineLabel => 'Target date (optional)';
+
+  @override
+  String get goalNoDeadline => 'No target date';
+
+  @override
+  String get goalLinkedAccountLabel => 'Money is kept in (optional)';
+
+  @override
+  String goalSavedOf(String saved, String target) {
+    return '$saved of $target';
+  }
+
+  @override
+  String get goalReached => 'Goal reached';
+
+  @override
+  String goalMonthlyNeeded(String amount) {
+    return 'Save $amount a month to get there';
+  }
+
+  @override
+  String get goalContribute => 'Add money';
+
+  @override
+  String get goalWithdraw => 'Withdraw';
+
+  @override
+  String goalWithdrawTooHigh(String amount) {
+    return 'You can withdraw up to $amount';
+  }
+
+  @override
+  String get goalDeleteConfirmBody =>
+      'This removes the goal and its history. Account balances are not affected.';
+
+  @override
+  String get goalSavedMessage => 'Goal saved';
+
+  @override
+  String get goalDeletedMessage => 'Goal deleted';
+
+  @override
+  String get billsTitle => 'Bills & recurring';
+
+  @override
+  String get billsExplanation =>
+      'Reminders record nothing. When you pay, tap “Mark paid” and it’s saved as a transaction.';
+
+  @override
+  String get billsEmptyTitle => 'No bills yet';
+
+  @override
+  String get billsEmptyBody =>
+      'Add rent, internet, electricity, installments or your salary.';
+
+  @override
+  String get billsLoadError => 'Bills could not be loaded';
+
+  @override
+  String get billsInactiveSection => 'Paused or finished';
+
+  @override
+  String get addBill => 'Add bill';
+
+  @override
+  String get editBill => 'Edit bill';
+
+  @override
+  String get billTitleLabel => 'Name';
+
+  @override
+  String get billTitleRequired => 'Enter a name';
+
+  @override
+  String get billAmountLabel => 'Expected amount';
+
+  @override
+  String get billVariableAmount => 'Amount changes each time';
+
+  @override
+  String get billFrequencyLabel => 'Repeats';
+
+  @override
+  String get billFrequencyWeekly => 'Weekly';
+
+  @override
+  String get billFrequencyMonthly => 'Monthly';
+
+  @override
+  String get billFrequencyYearly => 'Yearly';
+
+  @override
+  String get billFirstDueLabel => 'First due date';
+
+  @override
+  String get billOccurrenceLimitLabel =>
+      'Number of payments (installments, optional)';
+
+  @override
+  String get billOccurrenceLimitInvalid => 'Enter a number from 1 to 600';
+
+  @override
+  String get billDueToday => 'Due today';
+
+  @override
+  String billDueIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'In $days days',
+      one: 'Tomorrow',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String billOverdueBy(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days overdue',
+      one: '1 day overdue',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get billMarkPaid => 'Mark paid';
+
+  @override
+  String get billMarkReceived => 'Mark received';
+
+  @override
+  String get billSkip => 'Skip this one';
+
+  @override
+  String get billPause => 'Pause';
+
+  @override
+  String get billResume => 'Resume';
+
+  @override
+  String get billPaused => 'Paused';
+
+  @override
+  String get billFinished => 'Finished';
+
+  @override
+  String get billPaidMessage => 'Saved as a transaction';
+
+  @override
+  String get billSkippedMessage => 'Skipped';
+
+  @override
+  String billPayTitle(String name) {
+    return 'Pay $name';
+  }
+
+  @override
+  String billPaidCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Paid $count times',
+      one: 'Paid once',
+      zero: 'Not paid yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get billDeleteConfirmBody =>
+      'Payments already recorded stay in your history.';
+
+  @override
+  String get billSavedMessage => 'Bill saved';
+
+  @override
+  String get billDeletedMessage => 'Bill deleted';
+
+  @override
+  String get planBudgets => 'Budgets';
+
+  @override
+  String get planBills => 'Bills';
+
+  @override
+  String get planGoals => 'Goals';
+
+  @override
+  String get planDebts => 'Debts';
+
+  @override
+  String get commonEdit => 'Edit';
+
+  @override
+  String get commonDateLabel => 'Date';
 }

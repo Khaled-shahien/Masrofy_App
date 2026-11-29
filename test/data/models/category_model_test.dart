@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masrofy/data/models/category_model.dart';
+import 'package:masrofy/domain/entities/account.dart';
 import 'package:masrofy/domain/entities/category.dart';
 import 'package:masrofy/domain/entities/transaction_type.dart';
-import 'package:masrofy/domain/entities/wallet_type.dart';
 
 void main() {
   const category = Category(
@@ -14,7 +14,7 @@ void main() {
     colorValue: 0xFF123456,
     sortOrder: 15,
     isHidden: true,
-    defaultWallet: WalletType.instaPay,
+    defaultAccountId: LegacyAccountIds.instaPay,
   );
 
   group('CategoryModel', () {
@@ -25,7 +25,8 @@ void main() {
 
       expect(decoded.toDomain(), category);
       expect(json['isHidden'], isTrue);
-      expect(json['defaultWallet'], 'instaPay');
+      expect(json['defaultAccountId'], LegacyAccountIds.instaPay);
+      expect(json, isNot(contains('defaultWallet')));
       expect(json, isNot(contains('is_hidden')));
       expect(json, isNot(contains('default_wallet')));
     });
@@ -43,7 +44,7 @@ void main() {
       expect(decoded.iconKey, 'category');
       expect(decoded.sortOrder, 0);
       expect(decoded.isHidden, isTrue);
-      expect(decoded.defaultWallet, WalletType.cash);
+      expect(decoded.defaultAccountId, LegacyAccountIds.cash);
       expect(decoded.behavior, CategoryBehavior.standard);
     });
 

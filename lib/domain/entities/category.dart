@@ -1,7 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'transaction_type.dart';
-import 'wallet_type.dart';
 
 part 'category.freezed.dart';
 
@@ -28,7 +27,7 @@ abstract class Category with _$Category {
     required int sortOrder,
     @Default(false) bool isDefault,
     @Default(false) bool isHidden,
-    WalletType? defaultWallet,
+    String? defaultAccountId,
     @Default(CategoryBehavior.standard) CategoryBehavior behavior,
   }) = _Category;
 }

@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masrofy/data/models/financial_transaction_model.dart';
+import 'package:masrofy/domain/entities/account.dart';
 import 'package:masrofy/domain/entities/financial_transaction.dart';
 import 'package:masrofy/domain/entities/transaction_type.dart';
-import 'package:masrofy/domain/entities/wallet_type.dart';
 import 'package:masrofy/domain/value_objects/money.dart';
 
 void main() {
@@ -14,7 +14,7 @@ void main() {
       categoryId: 'expense_food_drink',
       date: DateTime(2026, 7, 11),
       note: 'Lunch',
-      wallet: WalletType.cash,
+      accountId: LegacyAccountIds.cash,
       personName: 'Mona',
       createdAt: DateTime(2026, 7, 11, 10),
       updatedAt: DateTime(2026, 7, 11, 10, 5),
@@ -39,7 +39,7 @@ void main() {
 
       expect(model.type, TransactionType.expense);
       expect(model.amount, Money.fromMajor(20));
-      expect(model.wallet, isNull);
+      expect(model.accountId, isNull);
       expect(model.createdAt, DateTime.parse('2026-07-11T00:00:00.000'));
       expect(model.updatedAt, DateTime.parse('2026-07-11T00:00:00.000'));
     },

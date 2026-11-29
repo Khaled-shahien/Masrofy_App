@@ -5,13 +5,22 @@ import '../../core/diagnostics/app_logger.dart';
 import '../../core/export/export_file_namer.dart';
 import '../../core/settings/app_settings_store.dart';
 import '../../core/storage/storage_schema.dart';
+import '../../domain/entities/account.dart';
+import '../../domain/entities/account_movement.dart';
+import '../../domain/entities/debt.dart';
 import '../../domain/entities/exported_file.dart';
+import '../../domain/entities/recurring_payment.dart';
+import '../../domain/entities/savings_goal.dart';
+import '../../domain/repositories/record_store.dart';
+import '../../domain/value_objects/money.dart';
+import '../catalog/account_presets.dart';
 import '../datasources/budgets/budget_local_data_source.dart';
 import '../datasources/categories/category_local_data_source.dart';
 import '../datasources/transactions/transaction_local_data_source.dart';
 import '../datasources/wallets/wallet_balance_local_data_source.dart';
 import '../models/budget_model.dart';
 import '../models/category_model.dart';
+import '../models/feature_record_codecs.dart';
 import '../models/financial_transaction_model.dart';
 import '../models/wallet_balance_model.dart';
 
@@ -54,14 +63,37 @@ class BackupRestoreResult {
     required this.transactionCount,
     required this.categoryCount,
     required this.budgetCount,
-    required this.walletBalanceCount,
+    required this.accountCount,
+    this.debtCount = 0,
+    this.goalCount = 0,
+    this.recurringCount = 0,
   });
 
   final BackupImportMode mode;
   final int transactionCount;
   final int categoryCount;
   final int budgetCount;
-  final int walletBalanceCount;
+  final int accountCount;
+  final int debtCount;
+  final int goalCount;
+  final int recurringCount;
+}
+
+/// The schema v5 feature stores included in backups.
+class BackupFeatureStores {
+  const BackupFeatureStores({
+    required this.accounts,
+    required this.movements,
+    required this.debts,
+    required this.goals,
+    required this.recurring,
+  });
+
+  final RecordStore<Account> accounts;
+  final RecordStore<AccountMovement> movements;
+  final RecordStore<Debt> debts;
+  final RecordStore<SavingsGoal> goals;
+  final RecordStore<RecurringPayment> recurring;
 }
 
 /// Creates and restores local Masrofy backups.
@@ -73,7 +105,9 @@ class BackupRestoreService {
     required this._budgetDataSource,
     required this._walletBalanceDataSource,
     required this._settingsStore,
+    required this._features,
     this._resetCategories = const [],
+    this._resetAccounts = const [],
     ExportFileNamer? namer,
     this._now,
     this._appVersion,
@@ -82,7 +116,9 @@ class BackupRestoreService {
 
   /// v2 (2026-11): money stored as integer minor units. v1 files (amounts as
   /// floating-point pounds) are still accepted and converted on restore.
-  static const int backupFormatVersion = 2;
+  /// v3 (2026-11): accounts, movements, debts, goals and recurring payments;
+  /// v1/v2 wallet balances are converted to accounts on restore.
+  static const int backupFormatVersion = 3;
 
   /// Oldest backup format this version can restore.
   static const int minimumSupportedBackupFormatVersion = 1;
@@ -92,7 +128,11 @@ class BackupRestoreService {
   final BudgetLocalDataSource _budgetDataSource;
   final WalletBalanceLocalDataSource _walletBalanceDataSource;
   final AppSettingsStore _settingsStore;
+  final BackupFeatureStores _features;
   final Iterable<CategoryModel> _resetCategories;
+
+  /// Accounts recreated by [deleteAllLocalData] (the default cash account).
+  final Iterable<Account> _resetAccounts;
   final ExportFileNamer _namer;
   final DateTime Function()? _now;
   final String? _appVersion;
@@ -149,7 +189,11 @@ class BackupRestoreService {
       transactions: const [],
       categories: _sortById(_resetCategories),
       budgets: const [],
-      walletBalances: const [],
+      accounts: List.unmodifiable(_resetAccounts),
+      movements: const [],
+      debts: const [],
+      goals: const [],
+      recurring: const [],
       settings: const AppSettingsSnapshot.defaults(),
     );
 
@@ -171,9 +215,11 @@ class BackupRestoreService {
       transactions: _sortById(await _transactionDataSource.getTransactions()),
       categories: _sortById(await _categoryDataSource.getCategories()),
       budgets: _sortById(await _budgetDataSource.getBudgets()),
-      walletBalances: _sortByWallet(
-        await _walletBalanceDataSource.getWalletBalances(),
-      ),
+      accounts: _sortById(await _features.accounts.getAll()),
+      movements: _sortById(await _features.movements.getAll()),
+      debts: _sortById(await _features.debts.getAll()),
+      goals: _sortById(await _features.goals.getAll()),
+      recurring: _sortById(await _features.recurring.getAll()),
       settings: _settingsStore.safeSnapshot,
     );
   }
@@ -212,7 +258,7 @@ class BackupRestoreService {
       if (data is! Map<String, dynamic>) {
         throw const FormatException('Backup data must be a map.');
       }
-      return _BackupSnapshot.fromJson(data);
+      return _BackupSnapshot.fromJson(data, formatVersion: formatVersion);
     } on BackupRestoreException {
       rethrow;
     } on Object catch (error, stackTrace) {
@@ -230,10 +276,11 @@ class BackupRestoreService {
       transactions: _mergeById(current.transactions, imported.transactions),
       categories: _mergeById(current.categories, imported.categories),
       budgets: _mergeById(current.budgets, imported.budgets),
-      walletBalances: _mergeByWallet(
-        current.walletBalances,
-        imported.walletBalances,
-      ),
+      accounts: _mergeById(current.accounts, imported.accounts),
+      movements: _mergeById(current.movements, imported.movements),
+      debts: _mergeById(current.debts, imported.debts),
+      goals: _mergeById(current.goals, imported.goals),
+      recurring: _mergeById(current.recurring, imported.recurring),
       settings: imported.settings,
     );
   }
@@ -242,9 +289,13 @@ class BackupRestoreService {
     await _categoryDataSource.replaceCategories(snapshot.categories);
     await _transactionDataSource.replaceTransactions(snapshot.transactions);
     await _budgetDataSource.replaceBudgets(snapshot.budgets);
-    await _walletBalanceDataSource.replaceWalletBalances(
-      snapshot.walletBalances,
-    );
+    await _features.accounts.replaceAll(snapshot.accounts);
+    await _features.movements.replaceAll(snapshot.movements);
+    await _features.debts.replaceAll(snapshot.debts);
+    await _features.goals.replaceAll(snapshot.goals);
+    await _features.recurring.replaceAll(snapshot.recurring);
+    // Legacy calibration records are superseded by accounts (schema v5).
+    await _walletBalanceDataSource.replaceWalletBalances(const []);
     await _settingsStore.restoreSafeSnapshot(snapshot.settings);
   }
 
@@ -276,29 +327,68 @@ class _BackupSnapshot {
     required this.transactions,
     required this.categories,
     required this.budgets,
-    required this.walletBalances,
+    required this.accounts,
+    required this.movements,
+    required this.debts,
+    required this.goals,
+    required this.recurring,
     required this.settings,
   });
 
   final List<FinancialTransactionModel> transactions;
   final List<CategoryModel> categories;
   final List<BudgetModel> budgets;
-  final List<WalletBalanceModel> walletBalances;
+  final List<Account> accounts;
+  final List<AccountMovement> movements;
+  final List<Debt> debts;
+  final List<SavingsGoal> goals;
+  final List<RecurringPayment> recurring;
   final AppSettingsSnapshot settings;
 
-  factory _BackupSnapshot.fromJson(Map<String, dynamic> json) {
+  factory _BackupSnapshot.fromJson(
+    Map<String, dynamic> json, {
+    required int formatVersion,
+  }) {
+    final transactions = _sortById(
+      _records(json, 'transactions').map(FinancialTransactionModel.fromJson),
+    );
+    final categories = _sortById(
+      _records(json, 'categories').map(CategoryModel.fromJson),
+    );
+    final settings = AppSettingsSnapshot.fromJson(_record(json, 'settings'));
+    List<T> features<T extends Object>(
+      String field,
+      T Function(Map<String, dynamic>) decode,
+    ) => _sortById(_records(json, field).map(decode));
+
     final snapshot = _BackupSnapshot(
-      transactions: _sortById(
-        _records(json, 'transactions').map(FinancialTransactionModel.fromJson),
-      ),
-      categories: _sortById(
-        _records(json, 'categories').map(CategoryModel.fromJson),
-      ),
+      transactions: transactions,
+      categories: categories,
       budgets: _sortById(_records(json, 'budgets').map(BudgetModel.fromJson)),
-      walletBalances: _sortByWallet(
-        _records(json, 'walletBalances').map(WalletBalanceModel.fromJson),
-      ),
-      settings: AppSettingsSnapshot.fromJson(_record(json, 'settings')),
+      accounts: formatVersion >= 3
+          ? features('accounts', FeatureRecordCodecs.account.fromJson)
+          : _legacyAccounts(
+              walletBalances: _records(
+                json,
+                'walletBalances',
+              ).map(WalletBalanceModel.fromJson),
+              transactions: transactions,
+              categories: categories,
+              localeCode: settings.localeCode,
+            ),
+      movements: formatVersion >= 3
+          ? features('movements', FeatureRecordCodecs.movement.fromJson)
+          : const [],
+      debts: formatVersion >= 3
+          ? features('debts', FeatureRecordCodecs.debt.fromJson)
+          : const [],
+      goals: formatVersion >= 3
+          ? features('goals', FeatureRecordCodecs.goal.fromJson)
+          : const [],
+      recurring: formatVersion >= 3
+          ? features('recurring', FeatureRecordCodecs.recurring.fromJson)
+          : const [],
+      settings: settings,
     );
     snapshot._validate();
     return snapshot;
@@ -311,9 +401,11 @@ class _BackupSnapshot {
       ],
       'categories': [for (final category in categories) category.toJson()],
       'budgets': [for (final budget in budgets) budget.toJson()],
-      'walletBalances': [
-        for (final walletBalance in walletBalances) walletBalance.toJson(),
-      ],
+      'accounts': accounts.map(FeatureRecordCodecs.account.toJson).toList(),
+      'movements': movements.map(FeatureRecordCodecs.movement.toJson).toList(),
+      'debts': debts.map(FeatureRecordCodecs.debt.toJson).toList(),
+      'goals': goals.map(FeatureRecordCodecs.goal.toJson).toList(),
+      'recurring': recurring.map(FeatureRecordCodecs.recurring.toJson).toList(),
       'settings': settings.toJson(),
     };
   }
@@ -324,46 +416,116 @@ class _BackupSnapshot {
       transactionCount: transactions.length,
       categoryCount: categories.length,
       budgetCount: budgets.length,
-      walletBalanceCount: walletBalances.length,
+      accountCount: accounts.length,
+      debtCount: debts.length,
+      goalCount: goals.length,
+      recurringCount: recurring.length,
     );
   }
 
   void _validate() {
-    _assertUnique(
-      values: transactions.map((transaction) => transaction.id),
-      collection: 'transactions',
-    );
-    _assertUnique(
-      values: categories.map((category) => category.id),
-      collection: 'categories',
-    );
-    _assertUnique(
-      values: budgets.map((budget) => budget.id),
-      collection: 'budgets',
-    );
-    _assertUnique(
-      values: walletBalances.map((balance) => balance.walletType.name),
-      collection: 'walletBalances',
-    );
+    for (final (values, collection) in [
+      (transactions.map(_idOf), 'transactions'),
+      (categories.map(_idOf), 'categories'),
+      (budgets.map(_idOf), 'budgets'),
+      (accounts.map(_idOf), 'accounts'),
+      (movements.map(_idOf), 'movements'),
+      (debts.map(_idOf), 'debts'),
+      (goals.map(_idOf), 'goals'),
+      (recurring.map(_idOf), 'recurring'),
+    ]) {
+      _assertUnique(values: values, collection: collection);
+    }
 
     final categoryIds = categories.map((category) => category.id).toSet();
-    for (final transaction in transactions) {
-      if (!categoryIds.contains(transaction.categoryId)) {
-        throw const BackupRestoreException(
+    final accountIds = accounts.map((account) => account.id).toSet();
+    void requireCategory(String id, String what) {
+      if (!categoryIds.contains(id)) {
+        throw BackupRestoreException(
           BackupRestoreFailureReason.validation,
-          'Backup contains a transaction with an unknown category.',
+          'Backup contains $what with an unknown category.',
         );
       }
+    }
+
+    void requireAccount(String? id, String what) {
+      if (id != null && !accountIds.contains(id)) {
+        throw BackupRestoreException(
+          BackupRestoreFailureReason.validation,
+          'Backup contains $what with an unknown account.',
+        );
+      }
+    }
+
+    for (final transaction in transactions) {
+      requireCategory(transaction.categoryId, 'a transaction');
+      requireAccount(transaction.accountId, 'a transaction');
     }
     for (final budget in budgets) {
-      if (!categoryIds.contains(budget.categoryId)) {
-        throw const BackupRestoreException(
-          BackupRestoreFailureReason.validation,
-          'Backup contains a budget with an unknown category.',
-        );
+      requireCategory(budget.categoryId, 'a budget');
+    }
+    for (final category in categories) {
+      requireAccount(category.defaultAccountId, 'a category');
+    }
+    for (final movement in movements) {
+      requireAccount(movement.fromAccountId, 'a movement');
+      requireAccount(movement.toAccountId, 'a movement');
+    }
+    for (final debt in debts) {
+      for (final entry in debt.entries) {
+        requireAccount(entry.accountId, 'a debt entry');
       }
     }
+    for (final rule in recurring) {
+      requireCategory(rule.categoryId, 'a recurring payment');
+      requireAccount(rule.accountId, 'a recurring payment');
+    }
   }
+}
+
+/// Builds accounts for a v1/v2 backup: one per legacy wallet that has a
+/// calibrated balance or is referenced, with the calibrated base balance as
+/// opening balance (same rule as the v5 storage migration).
+List<Account> _legacyAccounts({
+  required Iterable<WalletBalanceModel> walletBalances,
+  required Iterable<FinancialTransactionModel> transactions,
+  required Iterable<CategoryModel> categories,
+  required String localeCode,
+}) {
+  final base = <String, Money>{};
+  for (final balance in walletBalances) {
+    final id = switch (balance.walletType.name) {
+      'cash' => LegacyAccountIds.cash,
+      'instaPay' => LegacyAccountIds.instaPay,
+      _ => LegacyAccountIds.vodafoneCash,
+    };
+    base[id] = balance.baseBalance;
+  }
+  final referenced = <String>{
+    ...base.keys,
+    for (final transaction in transactions) ?transaction.accountId,
+    for (final category in categories) ?category.defaultAccountId,
+  };
+  final now = DateTime.now();
+  var order = 0;
+  return _sortById([
+    for (final MapEntry(key: id, value: presetId)
+        in legacyWalletPresets.entries)
+      if (referenced.contains(id))
+        if (accountPresetById(presetId) case final preset?)
+          Account(
+            id: id,
+            name: preset.nameFor(localeCode),
+            kind: preset.kind,
+            presetId: preset.id,
+            openingBalance: base[id] ?? Money.zero,
+            colorValue: preset.colorValue,
+            iconKey: preset.iconKey,
+            sortOrder: order++,
+            createdAt: now,
+            updatedAt: now,
+          ),
+  ]);
 }
 
 List<Map<String, dynamic>> _records(
@@ -412,19 +574,16 @@ List<T> _sortById<T extends Object>(Iterable<T> records) {
   return List<T>.unmodifiable(sorted);
 }
 
-List<WalletBalanceModel> _sortByWallet(Iterable<WalletBalanceModel> records) {
-  final sorted = records.toList();
-  sorted.sort(
-    (left, right) => left.walletType.name.compareTo(right.walletType.name),
-  );
-  return List<WalletBalanceModel>.unmodifiable(sorted);
-}
-
 String _idOf(Object record) {
   return switch (record) {
     FinancialTransactionModel(:final id) => id,
     CategoryModel(:final id) => id,
     BudgetModel(:final id) => id,
+    Account(:final id) => id,
+    AccountMovement(:final id) => id,
+    Debt(:final id) => id,
+    SavingsGoal(:final id) => id,
+    RecurringPayment(:final id) => id,
     _ => throw ArgumentError('Unsupported backup record type.'),
   };
 }
@@ -440,17 +599,4 @@ List<T> _mergeById<T extends Object>(
     records[_idOf(record)] = record;
   }
   return _sortById(records.values);
-}
-
-List<WalletBalanceModel> _mergeByWallet(
-  Iterable<WalletBalanceModel> current,
-  Iterable<WalletBalanceModel> imported,
-) {
-  final records = <String, WalletBalanceModel>{
-    for (final record in current) record.walletType.name: record,
-  };
-  for (final record in imported) {
-    records[record.walletType.name] = record;
-  }
-  return _sortByWallet(records.values);
 }

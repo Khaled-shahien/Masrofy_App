@@ -6,10 +6,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_design_tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../routing/app_routes.dart';
 import '../cubits/settings/app_settings_cubit.dart';
 import '../cubits/transactions/transactions_cubit.dart';
 import '../cubits/transactions/transactions_state.dart';
-import '../widgets/transactions/add_transaction_sheet.dart';
+import '../widgets/transactions/show_add_transaction_sheet.dart';
 
 class MainShell extends StatelessWidget {
   const MainShell({required this.navigationShell, super.key});
@@ -53,7 +54,15 @@ class MainShell extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.appName),
-        actions: const [_PrivacyRevealButton()],
+        actions: [
+          const _PrivacyRevealButton(),
+          IconButton(
+            key: const ValueKey('shell-settings-button'),
+            tooltip: l10n.settingsTooltip,
+            onPressed: () => context.push(AppRoutes.settings),
+            icon: const Icon(Icons.settings_outlined),
+          ),
+        ],
       ),
       body: showNavigationRail
           ? Row(
@@ -167,19 +176,7 @@ class _AddTransactionFabState extends State<_AddTransactionFab> {
   }
 
   void _openAddTransaction(BuildContext context) {
-    final transactionsCubit = context.read<TransactionsCubit>();
-    unawaited(
-      showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        useSafeArea: true,
-        showDragHandle: true,
-        builder: (context) => BlocProvider.value(
-          value: transactionsCubit,
-          child: const AddTransactionSheet(),
-        ),
-      ),
-    );
+    unawaited(showAddTransactionSheet(context));
   }
 }
 
@@ -208,31 +205,12 @@ class _AdaptiveNavigationRail extends StatelessWidget {
       minWidth: 76,
       minExtendedWidth: 196,
       destinations: [
-        NavigationRailDestination(
-          icon: const Icon(Icons.dashboard_outlined),
-          selectedIcon: const Icon(Icons.dashboard),
-          label: Text(l10n.dashboardTab),
-        ),
-        NavigationRailDestination(
-          icon: const Icon(Icons.receipt_long_outlined),
-          selectedIcon: const Icon(Icons.receipt_long),
-          label: Text(l10n.historyTab),
-        ),
-        NavigationRailDestination(
-          icon: const Icon(Icons.pie_chart_outline),
-          selectedIcon: const Icon(Icons.pie_chart),
-          label: Text(l10n.reportsTab),
-        ),
-        NavigationRailDestination(
-          icon: const Icon(Icons.savings_outlined),
-          selectedIcon: const Icon(Icons.savings),
-          label: Text(l10n.budgetsTab),
-        ),
-        NavigationRailDestination(
-          icon: const Icon(Icons.settings_outlined),
-          selectedIcon: const Icon(Icons.settings),
-          label: Text(l10n.settingsTab),
-        ),
+        for (final destination in _destinations(l10n))
+          NavigationRailDestination(
+            icon: Icon(destination.icon),
+            selectedIcon: Icon(destination.selectedIcon),
+            label: Text(destination.label),
+          ),
       ],
     );
   }
@@ -240,30 +218,44 @@ class _AdaptiveNavigationRail extends StatelessWidget {
 
 List<NavigationDestination> _navigationDestinations(AppLocalizations l10n) {
   return [
-    NavigationDestination(
-      icon: const Icon(Icons.dashboard_outlined),
-      selectedIcon: const Icon(Icons.dashboard),
+    for (final destination in _destinations(l10n))
+      NavigationDestination(
+        icon: Icon(destination.icon),
+        selectedIcon: Icon(destination.selectedIcon),
+        label: destination.label,
+      ),
+  ];
+}
+
+/// Tab order must match the branches in `AppRouter`.
+List<({IconData icon, IconData selectedIcon, String label})> _destinations(
+  AppLocalizations l10n,
+) {
+  return [
+    (
+      icon: Icons.home_outlined,
+      selectedIcon: Icons.home,
       label: l10n.dashboardTab,
     ),
-    NavigationDestination(
-      icon: const Icon(Icons.receipt_long_outlined),
-      selectedIcon: const Icon(Icons.receipt_long),
+    (
+      icon: Icons.receipt_long_outlined,
+      selectedIcon: Icons.receipt_long,
       label: l10n.historyTab,
     ),
-    NavigationDestination(
-      icon: const Icon(Icons.pie_chart_outline),
-      selectedIcon: const Icon(Icons.pie_chart),
+    (
+      icon: Icons.account_balance_wallet_outlined,
+      selectedIcon: Icons.account_balance_wallet,
+      label: l10n.accountsTab,
+    ),
+    (
+      icon: Icons.event_note_outlined,
+      selectedIcon: Icons.event_note,
+      label: l10n.planTab,
+    ),
+    (
+      icon: Icons.pie_chart_outline,
+      selectedIcon: Icons.pie_chart,
       label: l10n.reportsTab,
-    ),
-    NavigationDestination(
-      icon: const Icon(Icons.savings_outlined),
-      selectedIcon: const Icon(Icons.savings),
-      label: l10n.budgetsTab,
-    ),
-    NavigationDestination(
-      icon: const Icon(Icons.settings_outlined),
-      selectedIcon: const Icon(Icons.settings),
-      label: l10n.settingsTab,
     ),
   ];
 }

@@ -10,13 +10,13 @@ import '../../../domain/entities/category.dart';
 import '../../../domain/entities/report_filter.dart';
 import '../../../domain/entities/report_summary.dart';
 import '../../../domain/entities/transaction_type.dart';
-import '../../../domain/entities/wallet_type.dart';
 import '../../../domain/value_objects/money.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../cubits/reports/reports_cubit.dart';
 import '../../cubits/reports/reports_state.dart';
 import '../../data_management/data_management_controller.dart';
 import '../../data_management/export_labels_l10n.dart';
+import '../../widgets/accounts/account_visuals.dart';
 import '../../widgets/categories/category_localization.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/loading_skeleton.dart';
@@ -253,7 +253,7 @@ class _ReportHero extends StatelessWidget {
       switch (action) {
         case _ReportExportAction.excel:
           final file = service.buildExcelFrom(
-            labels: exportLabelsFor(localizations),
+            labels: exportLabelsOf(context),
             transactions: report.transactions,
             categoriesById: categoriesById,
             localeName: localizations.localeName,
@@ -269,7 +269,7 @@ class _ReportHero extends StatelessWidget {
           );
         case _ReportExportAction.pdf:
           final file = await service.buildPdfFrom(
-            labels: exportLabelsFor(localizations),
+            labels: exportLabelsOf(context),
             report: report,
             categoriesById: categoriesById,
             title: localizations.reportsTitle,
@@ -444,7 +444,7 @@ class _WalletFilter extends StatelessWidget {
     final localizations = AppLocalizations.of(context);
     return DropdownButtonFormField<String>(
       key: const ValueKey('reports-wallet-filter'),
-      initialValue: filter.wallet?.name ?? '',
+      initialValue: filter.accountId ?? '',
       isExpanded: true,
       decoration: InputDecoration(labelText: localizations.reportsWalletFilter),
       items: [
@@ -452,14 +452,11 @@ class _WalletFilter extends StatelessWidget {
           value: '',
           child: Text(localizations.reportsAllWallets),
         ),
-        for (final wallet in WalletType.values)
-          DropdownMenuItem(
-            value: wallet.name,
-            child: Text(localizedWalletName(localizations, wallet)),
-          ),
+        for (final account in watchActiveAccounts(context))
+          DropdownMenuItem(value: account.id, child: Text(account.name)),
       ],
-      onChanged: (value) => context.read<ReportsCubit>().setWallet(
-        _walletFromName(value),
+      onChanged: (value) => context.read<ReportsCubit>().setAccount(
+        value == null || value.isEmpty ? null : value,
       ),
     );
   }
@@ -1028,18 +1025,6 @@ Color _categoryColor(BuildContext context, Category? category) {
   return category == null
       ? Theme.of(context).colorScheme.primary
       : Color(category.colorValue);
-}
-
-WalletType? _walletFromName(String? value) {
-  if (value == null || value.isEmpty) {
-    return null;
-  }
-  for (final wallet in WalletType.values) {
-    if (wallet.name == value) {
-      return wallet;
-    }
-  }
-  return null;
 }
 
 TransactionType? _transactionTypeFromName(String? value) {

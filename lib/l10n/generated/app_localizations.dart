@@ -113,7 +113,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAboutDescription.
   ///
   /// In ar, this message translates to:
-  /// **'تطبيق محلي أولًا لمتابعة الدخل والمصاريف والميزانيات والتقارير والمحافظ والنسخ الاحتياطية.'**
+  /// **'متتبع فلوس محلي وخاص: حسابات، مصاريف، ميزانيات، فواتير، أهداف، ديون وتقارير.'**
   String get settingsAboutDescription;
 
   /// Dashboard navigation tab label.
@@ -545,7 +545,7 @@ abstract class AppLocalizations {
   /// No description provided for @transactionWalletLabel.
   ///
   /// In ar, this message translates to:
-  /// **'المحفظة'**
+  /// **'الحساب'**
   String get transactionWalletLabel;
 
   /// No description provided for @transactionNoteLabel.
@@ -605,7 +605,7 @@ abstract class AppLocalizations {
   /// No description provided for @transactionAllWallets.
   ///
   /// In ar, this message translates to:
-  /// **'كل المحافظ'**
+  /// **'كل الحسابات'**
   String get transactionAllWallets;
 
   /// No description provided for @transactionClearFilters.
@@ -875,7 +875,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportsWalletFilter.
   ///
   /// In ar, this message translates to:
-  /// **'المحفظة'**
+  /// **'الحساب'**
   String get reportsWalletFilter;
 
   /// No description provided for @reportsTypeFilter.
@@ -893,7 +893,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportsAllWallets.
   ///
   /// In ar, this message translates to:
-  /// **'كل المحافظ'**
+  /// **'كل الحسابات'**
   String get reportsAllWallets;
 
   /// No description provided for @reportsAllTypes.
@@ -1037,7 +1037,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsDeleteAllDataSubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'مسح المعاملات والميزانيات والمحافظ وإعادة ضبط الإعدادات'**
+  /// **'مسح المعاملات والحسابات والميزانيات والأهداف والديون وإعادة ضبط الإعدادات'**
   String get settingsDeleteAllDataSubtitle;
 
   /// No description provided for @settingsStoragePrivacyNote.
@@ -1313,7 +1313,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAllDataDialogBody.
   ///
   /// In ar, this message translates to:
-  /// **'سيتم مسح المعاملات والميزانيات وأرصدة المحافظ والإعدادات المحلية. ستتم استعادة التصنيفات الافتراضية المطلوبة.'**
+  /// **'هيتم مسح المعاملات والحسابات والتحويلات والميزانيات والفواتير والأهداف والديون والإعدادات. التصنيفات الأساسية وحساب الكاش هيرجعوا.'**
   String get deleteAllDataDialogBody;
 
   /// No description provided for @deleteAllDataConfirmHint.
@@ -1345,72 +1345,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ج.م'**
   String get currencySymbol;
-
-  /// No description provided for @settingsWalletBalancesTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'أرصدة المحافظ'**
-  String get settingsWalletBalancesTitle;
-
-  /// No description provided for @settingsWalletBalancesSubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'متابعة رصيد إنستاباي وفودافون كاش'**
-  String get settingsWalletBalancesSubtitle;
-
-  /// No description provided for @walletBalancesTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'أرصدة المحافظ'**
-  String get walletBalancesTitle;
-
-  /// No description provided for @walletBalancesIntro.
-  ///
-  /// In ar, this message translates to:
-  /// **'سجل رصيدك الحالي مرة واحدة. أي دخل أو مصروف لاحق على نفس المحفظة سيحدث الرصيد تلقائيًا.'**
-  String get walletBalancesIntro;
-
-  /// No description provided for @walletBalanceEditAction.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعديل'**
-  String get walletBalanceEditAction;
-
-  /// No description provided for @walletTransactionNet.
-  ///
-  /// In ar, this message translates to:
-  /// **'صافي المعاملات: {amount}'**
-  String walletTransactionNet(Object amount);
-
-  /// No description provided for @walletBalanceDialogTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'رصيد {walletName}'**
-  String walletBalanceDialogTitle(Object walletName);
-
-  /// No description provided for @walletCurrentBalanceLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'الرصيد الحالي'**
-  String get walletCurrentBalanceLabel;
-
-  /// No description provided for @walletCurrentBalanceRequired.
-  ///
-  /// In ar, this message translates to:
-  /// **'أدخل رصيدًا صحيحًا'**
-  String get walletCurrentBalanceRequired;
-
-  /// No description provided for @walletBalanceSavedMessage.
-  ///
-  /// In ar, this message translates to:
-  /// **'تم حفظ رصيد المحفظة'**
-  String get walletBalanceSavedMessage;
-
-  /// No description provided for @walletBalancesLoadError.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذر تحميل أرصدة المحافظ'**
-  String get walletBalancesLoadError;
 
   /// Settings entry title for category management.
   ///
@@ -1445,7 +1379,7 @@ abstract class AppLocalizations {
   /// Category management screen introduction.
   ///
   /// In ar, this message translates to:
-  /// **'تحكّم في التصنيفات الظاهرة وحدد المحفظة الافتراضية لكل تصنيف.'**
+  /// **'تحكّم في التصنيفات الظاهرة وحدد الحساب الافتراضي لكل تصنيف.'**
   String get categoriesIntro;
 
   /// Expense transaction type label.
@@ -1505,25 +1439,25 @@ abstract class AppLocalizations {
   /// Default wallet field label.
   ///
   /// In ar, this message translates to:
-  /// **'المحفظة الافتراضية'**
+  /// **'الحساب الافتراضي'**
   String get categoryDefaultWalletLabel;
 
   /// Displays a category's selected default wallet.
   ///
   /// In ar, this message translates to:
-  /// **'المحفظة الافتراضية: {walletName}'**
+  /// **'الحساب الافتراضي: {walletName}'**
   String categoryDefaultWalletValue(String walletName);
 
   /// No default wallet option.
   ///
   /// In ar, this message translates to:
-  /// **'بدون محفظة افتراضية'**
+  /// **'بدون حساب افتراضي'**
   String get categoryNoDefaultWallet;
 
   /// Tooltip for changing a category's default wallet.
   ///
   /// In ar, this message translates to:
-  /// **'تغيير المحفظة الافتراضية'**
+  /// **'تغيير الحساب الافتراضي'**
   String get changeDefaultWallet;
 
   /// Badge shown on a hidden category.
@@ -1645,24 +1579,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إعادة المحاولة'**
   String get commonRetry;
-
-  /// Cash wallet label.
-  ///
-  /// In ar, this message translates to:
-  /// **'الكاش'**
-  String get walletCash;
-
-  /// InstaPay wallet label.
-  ///
-  /// In ar, this message translates to:
-  /// **'إنستاباي'**
-  String get walletInstaPay;
-
-  /// Vodafone Cash wallet label.
-  ///
-  /// In ar, this message translates to:
-  /// **'فودافون كاش'**
-  String get walletVodafoneCash;
 
   /// Built-in food and drink expense category.
   ///
@@ -1922,12 +1838,6 @@ abstract class AppLocalizations {
   /// **'تعذر حذف المعاملة'**
   String get transactionDeleteFailed;
 
-  /// Shown when saving a wallet balance fails.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذر حفظ رصيد المحفظة'**
-  String get walletBalanceSaveFailed;
-
   /// Generic body text for a screen whose data failed to load.
   ///
   /// In ar, this message translates to:
@@ -1993,6 +1903,1056 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تراجع'**
   String get commonUndo;
+
+  /// No description provided for @accountsTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحسابات'**
+  String get accountsTab;
+
+  /// No description provided for @planTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطة'**
+  String get planTab;
+
+  /// No description provided for @settingsTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get settingsTooltip;
+
+  /// No description provided for @accountsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساباتك'**
+  String get accountsTitle;
+
+  /// No description provided for @accountsAvailableLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفلوس المتاحة'**
+  String get accountsAvailableLabel;
+
+  /// No description provided for @accountsCardDebtLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستحق على الكروت'**
+  String get accountsCardDebtLabel;
+
+  /// No description provided for @accountsNetLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصافي بعد الكروت'**
+  String get accountsNetLabel;
+
+  /// No description provided for @accountsManualNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأرصدة بتتحسب من اللي بتسجله بنفسك. مصروفي مش بيتصل بالبنك أو المحافظ.'**
+  String get accountsManualNote;
+
+  /// No description provided for @accountsEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش حسابات لسه'**
+  String get accountsEmptyTitle;
+
+  /// No description provided for @accountsEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف الكاش أو المحفظة أو الحساب البنكي عشان تعرف فلوسك فين.'**
+  String get accountsEmptyBody;
+
+  /// No description provided for @accountsLoadError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل الحسابات'**
+  String get accountsLoadError;
+
+  /// No description provided for @accountsArchivedSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابات مؤرشفة'**
+  String get accountsArchivedSection;
+
+  /// No description provided for @addAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة حساب'**
+  String get addAccount;
+
+  /// No description provided for @editAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الحساب'**
+  String get editAccount;
+
+  /// No description provided for @accountPresetsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ من'**
+  String get accountPresetsTitle;
+
+  /// No description provided for @accountPresetCustom.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساب آخر'**
+  String get accountPresetCustom;
+
+  /// No description provided for @accountNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الحساب'**
+  String get accountNameLabel;
+
+  /// No description provided for @accountNameRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسم لحد 40 حرف'**
+  String get accountNameRequired;
+
+  /// No description provided for @accountKindFieldLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع الحساب'**
+  String get accountKindFieldLabel;
+
+  /// No description provided for @accountOpeningBalanceLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد الافتتاحي'**
+  String get accountOpeningBalanceLabel;
+
+  /// No description provided for @accountOpeningBalanceHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد قبل أول عملية هتسجلها هنا'**
+  String get accountOpeningBalanceHelp;
+
+  /// No description provided for @accountCardOpeningHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب المبلغ المستحق بالسالب، مثلاً ‎-2500'**
+  String get accountCardOpeningHelp;
+
+  /// No description provided for @accountCreditLimitLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحد الائتماني'**
+  String get accountCreditLimitLabel;
+
+  /// No description provided for @accountIncludeInTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'احسبه في إجمالي رصيدك'**
+  String get accountIncludeInTotal;
+
+  /// No description provided for @accountIconLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأيقونة'**
+  String get accountIconLabel;
+
+  /// No description provided for @accountColorLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللون'**
+  String get accountColorLabel;
+
+  /// No description provided for @accountNoteLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة (اختياري)'**
+  String get accountNoteLabel;
+
+  /// No description provided for @accountSecurityHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'متكتبش أرقام كروت أو باسوردات أو أكواد PIN.'**
+  String get accountSecurityHint;
+
+  /// No description provided for @accountSavedMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ الحساب'**
+  String get accountSavedMessage;
+
+  /// No description provided for @accountArchiveAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرشفة'**
+  String get accountArchiveAction;
+
+  /// No description provided for @accountUnarchiveAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الأرشفة'**
+  String get accountUnarchiveAction;
+
+  /// No description provided for @accountArchivedMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت أرشفة الحساب. سجله لسه موجود.'**
+  String get accountArchivedMessage;
+
+  /// No description provided for @accountDeleteAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الحساب'**
+  String get accountDeleteAction;
+
+  /// No description provided for @accountDeleteConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف {name}؟'**
+  String accountDeleteConfirmTitle(String name);
+
+  /// No description provided for @accountDeleteConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحذف متاح بس للحسابات اللي ملهاش أي حركة.'**
+  String get accountDeleteConfirmBody;
+
+  /// No description provided for @accountDeletedMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حذف الحساب'**
+  String get accountDeletedMessage;
+
+  /// No description provided for @accountKindCash.
+  ///
+  /// In ar, this message translates to:
+  /// **'كاش'**
+  String get accountKindCash;
+
+  /// No description provided for @accountKindMobileWallet.
+  ///
+  /// In ar, this message translates to:
+  /// **'محفظة موبايل'**
+  String get accountKindMobileWallet;
+
+  /// No description provided for @accountKindBank.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساب بنكي'**
+  String get accountKindBank;
+
+  /// No description provided for @accountKindDebitCard.
+  ///
+  /// In ar, this message translates to:
+  /// **'كارت خصم'**
+  String get accountKindDebitCard;
+
+  /// No description provided for @accountKindCreditCard.
+  ///
+  /// In ar, this message translates to:
+  /// **'كريدت كارد'**
+  String get accountKindCreditCard;
+
+  /// No description provided for @accountKindSavings.
+  ///
+  /// In ar, this message translates to:
+  /// **'توفير'**
+  String get accountKindSavings;
+
+  /// No description provided for @accountKindOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخرى'**
+  String get accountKindOther;
+
+  /// No description provided for @accountAvailableCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'متاح للصرف: {amount}'**
+  String accountAvailableCredit(String amount);
+
+  /// No description provided for @accountOwedLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستحق: {amount}'**
+  String accountOwedLabel(String amount);
+
+  /// No description provided for @accountExcludedFromTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش محسوب في الإجمالي'**
+  String get accountExcludedFromTotal;
+
+  /// No description provided for @accountActivityTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحركة'**
+  String get accountActivityTitle;
+
+  /// No description provided for @accountActivityEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش حركة على الحساب ده لسه'**
+  String get accountActivityEmpty;
+
+  /// No description provided for @accountOpeningEntry.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد الافتتاحي'**
+  String get accountOpeningEntry;
+
+  /// No description provided for @reconcileAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث الرصيد'**
+  String get reconcileAction;
+
+  /// No description provided for @reconcileTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيد {name} الحقيقي'**
+  String reconcileTitle(String name);
+
+  /// No description provided for @reconcileActualLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد الفعلي دلوقتي'**
+  String get reconcileActualLabel;
+
+  /// No description provided for @reconcileReasonLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبب (اختياري)'**
+  String get reconcileReasonLabel;
+
+  /// No description provided for @reconcileExplanation.
+  ///
+  /// In ar, this message translates to:
+  /// **'هنسجل تسوية بالفرق عشان سجلك يفضل واضح. التسوية مش بتتحسب دخل أو مصروف.'**
+  String get reconcileExplanation;
+
+  /// No description provided for @reconcileNoChange.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد مظبوط بالفعل'**
+  String get reconcileNoChange;
+
+  /// No description provided for @reconcileSavedMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديث الرصيد'**
+  String get reconcileSavedMessage;
+
+  /// No description provided for @transferModeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحويل'**
+  String get transferModeLabel;
+
+  /// No description provided for @transferFromLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'من حساب'**
+  String get transferFromLabel;
+
+  /// No description provided for @transferToLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى حساب'**
+  String get transferToLabel;
+
+  /// No description provided for @transferAccountsRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار الحسابين'**
+  String get transferAccountsRequired;
+
+  /// No description provided for @transferSavedMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ التحويل'**
+  String get transferSavedMessage;
+
+  /// No description provided for @transferAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحويل بين حساباتك'**
+  String get transferAction;
+
+  /// No description provided for @movementTransferTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحويل إلى {name}'**
+  String movementTransferTo(String name);
+
+  /// No description provided for @movementTransferFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحويل من {name}'**
+  String movementTransferFrom(String name);
+
+  /// No description provided for @movementAdjustment.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسوية رصيد'**
+  String get movementAdjustment;
+
+  /// No description provided for @movementDeletedMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الحذف'**
+  String get movementDeletedMessage;
+
+  /// No description provided for @unknownAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساب غير معروف'**
+  String get unknownAccount;
+
+  /// No description provided for @accountFailureSameAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار حسابين مختلفين'**
+  String get accountFailureSameAccount;
+
+  /// No description provided for @accountFailureArchived.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب ده مؤرشف'**
+  String get accountFailureArchived;
+
+  /// No description provided for @accountFailureInUse.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب ده عليه حركة. أرشفه بدل الحذف.'**
+  String get accountFailureInUse;
+
+  /// No description provided for @accountFailureSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر الحفظ. حاول تاني.'**
+  String get accountFailureSave;
+
+  /// No description provided for @dashboardTotalBalance.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي رصيدك'**
+  String get dashboardTotalBalance;
+
+  /// No description provided for @dashboardAccountsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساباتك'**
+  String get dashboardAccountsTitle;
+
+  /// No description provided for @dashboardSeeAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الكل'**
+  String get dashboardSeeAll;
+
+  /// No description provided for @dashboardUpcomingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدفوعات جاية'**
+  String get dashboardUpcomingTitle;
+
+  /// No description provided for @dashboardNoUpcoming.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش مدفوعات خلال الأسبوع الجاي'**
+  String get dashboardNoUpcoming;
+
+  /// No description provided for @dashboardDebtsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الديون'**
+  String get dashboardDebtsTitle;
+
+  /// No description provided for @debtsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الديون والسلف'**
+  String get debtsTitle;
+
+  /// No description provided for @debtsOwedToMeTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليك عند الناس'**
+  String get debtsOwedToMeTotal;
+
+  /// No description provided for @debtsIOweTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليك للناس'**
+  String get debtsIOweTotal;
+
+  /// No description provided for @debtsExplanation.
+  ///
+  /// In ar, this message translates to:
+  /// **'السلف مش بتتحسب مصروف، والسداد مش بيتحسب دخل.'**
+  String get debtsExplanation;
+
+  /// No description provided for @debtsEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش ديون'**
+  String get debtsEmptyTitle;
+
+  /// No description provided for @debtsEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل الفلوس اللي سلفتها أو استلفتها وتابع السداد.'**
+  String get debtsEmptyBody;
+
+  /// No description provided for @debtsSettledSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسددت'**
+  String get debtsSettledSection;
+
+  /// No description provided for @debtsLoadError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل الديون'**
+  String get debtsLoadError;
+
+  /// No description provided for @addDebt.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة دين'**
+  String get addDebt;
+
+  /// No description provided for @debtDirectionOwedToMe.
+  ///
+  /// In ar, this message translates to:
+  /// **'سلّفت حد'**
+  String get debtDirectionOwedToMe;
+
+  /// No description provided for @debtDirectionIOwe.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلفت من حد'**
+  String get debtDirectionIOwe;
+
+  /// No description provided for @debtPersonLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشخص'**
+  String get debtPersonLabel;
+
+  /// No description provided for @debtPersonRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسم الشخص'**
+  String get debtPersonRequired;
+
+  /// No description provided for @debtAmountLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get debtAmountLabel;
+
+  /// No description provided for @debtAccountLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفلوس اتحركت من/إلى'**
+  String get debtAccountLabel;
+
+  /// No description provided for @debtNoAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون حساب (تسجيل بس)'**
+  String get debtNoAccount;
+
+  /// No description provided for @debtDueDateLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'ميعاد السداد (اختياري)'**
+  String get debtDueDateLabel;
+
+  /// No description provided for @debtNoDueDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون ميعاد'**
+  String get debtNoDueDate;
+
+  /// No description provided for @debtNoteLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة (اختياري)'**
+  String get debtNoteLabel;
+
+  /// No description provided for @debtRemaining.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي {amount}'**
+  String debtRemaining(String amount);
+
+  /// No description provided for @debtSettled.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسدد بالكامل'**
+  String get debtSettled;
+
+  /// No description provided for @debtDueOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'السداد {date}'**
+  String debtDueOn(String date);
+
+  /// No description provided for @debtOverdue.
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخر'**
+  String get debtOverdue;
+
+  /// No description provided for @debtRecordRepayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل سداد'**
+  String get debtRecordRepayment;
+
+  /// No description provided for @debtAddMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة مبلغ'**
+  String get debtAddMore;
+
+  /// No description provided for @debtRepaymentTooHigh.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكبر من الباقي ({amount})'**
+  String debtRepaymentTooHigh(String amount);
+
+  /// No description provided for @debtHistoryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'السجل'**
+  String get debtHistoryTitle;
+
+  /// No description provided for @debtEntryLent.
+  ///
+  /// In ar, this message translates to:
+  /// **'سلفة'**
+  String get debtEntryLent;
+
+  /// No description provided for @debtEntryBorrowed.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلاف'**
+  String get debtEntryBorrowed;
+
+  /// No description provided for @debtEntryRepayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'سداد'**
+  String get debtEntryRepayment;
+
+  /// No description provided for @debtDeleteConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هيتشال الدين وسجله وأي تأثير له على أرصدة حساباتك.'**
+  String get debtDeleteConfirmBody;
+
+  /// No description provided for @debtSavedMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الحفظ'**
+  String get debtSavedMessage;
+
+  /// No description provided for @debtDeletedMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حذف الدين'**
+  String get debtDeletedMessage;
+
+  /// No description provided for @goalsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهداف الادخار'**
+  String get goalsTitle;
+
+  /// No description provided for @goalsVirtualNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأهداف افتراضية: الإضافة للهدف مش بتنقل فلوس بين حساباتك.'**
+  String get goalsVirtualNote;
+
+  /// No description provided for @goalsEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش أهداف لسه'**
+  String get goalsEmptyTitle;
+
+  /// No description provided for @goalsEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'موبايل جديد، سفرية، أو احتياطي للطوارئ — حدد هدفك وتابع تقدمك.'**
+  String get goalsEmptyBody;
+
+  /// No description provided for @goalsLoadError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل الأهداف'**
+  String get goalsLoadError;
+
+  /// No description provided for @goalsReachedSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهداف اتحققت'**
+  String get goalsReachedSection;
+
+  /// No description provided for @addGoal.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة هدف'**
+  String get addGoal;
+
+  /// No description provided for @editGoal.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الهدف'**
+  String get editGoal;
+
+  /// No description provided for @goalNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الهدف'**
+  String get goalNameLabel;
+
+  /// No description provided for @goalNameRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسم الهدف'**
+  String get goalNameRequired;
+
+  /// No description provided for @goalTargetLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ المطلوب'**
+  String get goalTargetLabel;
+
+  /// No description provided for @goalDeadlineLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ المستهدف (اختياري)'**
+  String get goalDeadlineLabel;
+
+  /// No description provided for @goalNoDeadline.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون تاريخ'**
+  String get goalNoDeadline;
+
+  /// No description provided for @goalLinkedAccountLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفلوس محطوطة في (اختياري)'**
+  String get goalLinkedAccountLabel;
+
+  /// No description provided for @goalSavedOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'{saved} من {target}'**
+  String goalSavedOf(String saved, String target);
+
+  /// No description provided for @goalReached.
+  ///
+  /// In ar, this message translates to:
+  /// **'الهدف اتحقق'**
+  String get goalReached;
+
+  /// No description provided for @goalMonthlyNeeded.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتاج توفر {amount} في الشهر'**
+  String goalMonthlyNeeded(String amount);
+
+  /// No description provided for @goalContribute.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة فلوس'**
+  String get goalContribute;
+
+  /// No description provided for @goalWithdraw.
+  ///
+  /// In ar, this message translates to:
+  /// **'سحب'**
+  String get goalWithdraw;
+
+  /// No description provided for @goalWithdrawTooHigh.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدر تسحب لحد {amount}'**
+  String goalWithdrawTooHigh(String amount);
+
+  /// No description provided for @goalDeleteConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هيتشال الهدف وسجله. أرصدة حساباتك مش هتتأثر.'**
+  String get goalDeleteConfirmBody;
+
+  /// No description provided for @goalSavedMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ الهدف'**
+  String get goalSavedMessage;
+
+  /// No description provided for @goalDeletedMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حذف الهدف'**
+  String get goalDeletedMessage;
+
+  /// No description provided for @billsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفواتير والمدفوعات الدورية'**
+  String get billsTitle;
+
+  /// No description provided for @billsExplanation.
+  ///
+  /// In ar, this message translates to:
+  /// **'التذكير مش بيسجل حاجة. لما تدفع، دوس «تم الدفع» وهتتسجل كمعاملة.'**
+  String get billsExplanation;
+
+  /// No description provided for @billsEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش فواتير'**
+  String get billsEmptyTitle;
+
+  /// No description provided for @billsEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف الإيجار، النت، الكهربا، الأقساط أو المرتب.'**
+  String get billsEmptyBody;
+
+  /// No description provided for @billsLoadError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل الفواتير'**
+  String get billsLoadError;
+
+  /// No description provided for @billsInactiveSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوقفة أو منتهية'**
+  String get billsInactiveSection;
+
+  /// No description provided for @addBill.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة فاتورة'**
+  String get addBill;
+
+  /// No description provided for @editBill.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الفاتورة'**
+  String get editBill;
+
+  /// No description provided for @billTitleLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get billTitleLabel;
+
+  /// No description provided for @billTitleRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسم'**
+  String get billTitleRequired;
+
+  /// No description provided for @billAmountLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ المتوقع'**
+  String get billAmountLabel;
+
+  /// No description provided for @billVariableAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ بيتغير كل مرة'**
+  String get billVariableAmount;
+
+  /// No description provided for @billFrequencyLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيتكرر'**
+  String get billFrequencyLabel;
+
+  /// No description provided for @billFrequencyWeekly.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل أسبوع'**
+  String get billFrequencyWeekly;
+
+  /// No description provided for @billFrequencyMonthly.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل شهر'**
+  String get billFrequencyMonthly;
+
+  /// No description provided for @billFrequencyYearly.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل سنة'**
+  String get billFrequencyYearly;
+
+  /// No description provided for @billFirstDueLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول ميعاد'**
+  String get billFirstDueLabel;
+
+  /// No description provided for @billOccurrenceLimitLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الدفعات (للأقساط، اختياري)'**
+  String get billOccurrenceLimitLabel;
+
+  /// No description provided for @billOccurrenceLimitInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رقم من 1 لـ 600'**
+  String get billOccurrenceLimitInvalid;
+
+  /// No description provided for @billDueToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'النهارده'**
+  String get billDueToday;
+
+  /// No description provided for @billDueIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'{days, plural, =1{بكرة} =2{بعد يومين} few{بعد {days} أيام} other{بعد {days} يوم}}'**
+  String billDueIn(int days);
+
+  /// No description provided for @billOverdueBy.
+  ///
+  /// In ar, this message translates to:
+  /// **'{days, plural, =1{متأخرة يوم} =2{متأخرة يومين} few{متأخرة {days} أيام} other{متأخرة {days} يوم}}'**
+  String billOverdueBy(int days);
+
+  /// No description provided for @billMarkPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الدفع'**
+  String get billMarkPaid;
+
+  /// No description provided for @billMarkReceived.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الاستلام'**
+  String get billMarkReceived;
+
+  /// No description provided for @billSkip.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخطي المرة دي'**
+  String get billSkip;
+
+  /// No description provided for @billPause.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف مؤقت'**
+  String get billPause;
+
+  /// No description provided for @billResume.
+  ///
+  /// In ar, this message translates to:
+  /// **'استئناف'**
+  String get billResume;
+
+  /// No description provided for @billPaused.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوقفة'**
+  String get billPaused;
+
+  /// No description provided for @billFinished.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلصت'**
+  String get billFinished;
+
+  /// No description provided for @billPaidMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسجلت كمعاملة'**
+  String get billPaidMessage;
+
+  /// No description provided for @billSkippedMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التخطي'**
+  String get billSkippedMessage;
+
+  /// No description provided for @billPayTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفع {name}'**
+  String billPayTitle(String name);
+
+  /// No description provided for @billPaidCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لسه متدفعتش} =1{اتدفعت مرة} =2{اتدفعت مرتين} few{اتدفعت {count} مرات} other{اتدفعت {count} مرة}}'**
+  String billPaidCount(int count);
+
+  /// No description provided for @billDeleteConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدفوعات اللي اتسجلت هتفضل في سجلك.'**
+  String get billDeleteConfirmBody;
+
+  /// No description provided for @billSavedMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ الفاتورة'**
+  String get billSavedMessage;
+
+  /// No description provided for @billDeletedMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حذف الفاتورة'**
+  String get billDeletedMessage;
+
+  /// No description provided for @planBudgets.
+  ///
+  /// In ar, this message translates to:
+  /// **'الميزانيات'**
+  String get planBudgets;
+
+  /// No description provided for @planBills.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفواتير'**
+  String get planBills;
+
+  /// No description provided for @planGoals.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأهداف'**
+  String get planGoals;
+
+  /// No description provided for @planDebts.
+  ///
+  /// In ar, this message translates to:
+  /// **'الديون'**
+  String get planDebts;
+
+  /// No description provided for @commonEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get commonEdit;
+
+  /// No description provided for @commonDateLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ'**
+  String get commonDateLabel;
 }
 
 class _AppLocalizationsDelegate

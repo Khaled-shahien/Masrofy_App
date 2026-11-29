@@ -10,6 +10,7 @@ import 'package:masrofy/core/storage/storage_schema.dart';
 import 'package:masrofy/data/models/category_model.dart';
 import 'package:masrofy/data/models/financial_transaction_model.dart';
 import 'package:masrofy/data/models/wallet_balance_model.dart';
+import 'package:masrofy/domain/entities/account.dart';
 import 'package:masrofy/domain/entities/category.dart';
 import 'package:masrofy/domain/entities/transaction_type.dart';
 import 'package:masrofy/domain/entities/wallet_type.dart';
@@ -217,8 +218,8 @@ void main() {
       final result = await manager.migrate();
 
       expect(result.success, isTrue);
-      expect(result.appliedMigrations, ['money-minor-units-v4']);
-      expect(result.storedSchemaVersion, 4);
+      expect(result.appliedMigrations, ['money-minor-units-v4', 'accounts-v5']);
+      expect(result.storedSchemaVersion, 5);
       Map<String, dynamic> raw(Box<String> box, String key) =>
           jsonDecode(box.get(key)!) as Map<String, dynamic>;
       expect(raw(transactions, 'tx-1'), containsPair('amountMinor', 30));
@@ -226,6 +227,124 @@ void main() {
       expect(raw(budgets, 'b-1'), containsPair('amountMinor', 150050));
       expect(raw(wallets, 'cash'), containsPair('baseBalanceMinor', -2025));
     });
+
+    test(
+      'v5 turns wallets into accounts with identical balances',
+      () async {
+        final encryptionService = StorageEncryptionService(
+          InMemoryStorageKeyStore(),
+        );
+        final cipher = HiveAesCipher(
+          await encryptionService.readOrCreateKeyBytes(),
+        );
+        await Hive.box<String>(
+          StorageSchema.metadataBoxName,
+        ).put('schemaVersion', '4');
+        Future<Box<String>> open(String name) =>
+            Hive.openBox<String>(name, encryptionCipher: cipher);
+        final transactions = await open(StorageSchema.transactionsBoxName);
+        final categories = await open(StorageSchema.categoriesBoxName);
+        final wallets = await open(StorageSchema.walletBalancesBoxName);
+        final settings = await open(StorageSchema.settingsBoxName);
+        await settings.put('locale', 'en');
+        await transactions.put(
+          'tx-cash',
+          jsonEncode({
+            'id': 'tx-cash',
+            'type': 'expense',
+            'amountMinor': 1500,
+            'categoryId': 'expense_other',
+            'date': '2026-07-11T00:00:00.000',
+            'wallet': 'cash',
+          }),
+        );
+        await transactions.put(
+          'tx-none',
+          jsonEncode({
+            'id': 'tx-none',
+            'type': 'income',
+            'amountMinor': 900,
+            'categoryId': 'income_other',
+            'date': '2026-07-11T00:00:00.000',
+            'wallet': null,
+          }),
+        );
+        await categories.put(
+          'expense_other',
+          jsonEncode({
+            'id': 'expense_other',
+            'type': 'expense',
+            'name': 'Other',
+            'defaultWallet': 'vodafoneCash',
+          }),
+        );
+        await wallets.put(
+          'instaPay',
+          jsonEncode({
+            'walletType': 'instaPay',
+            'baseBalanceMinor': 125075,
+            'updatedAt': '2026-07-01T00:00:00.000',
+          }),
+        );
+
+        final manager = StorageMigrationManager(
+          encryptionService: encryptionService,
+          quarantineStore: StorageQuarantineStore(
+            await open(StorageSchema.quarantineBoxName),
+          ),
+          metadataBox: Hive.box<String>(StorageSchema.metadataBoxName),
+          legacyQuarantineBox: Hive.box<String>(
+            StorageSchema.legacyQuarantineBoxName,
+          ),
+          encryptedDataExists: true,
+        );
+
+        final result = await manager.migrate();
+
+        expect(result.success, isTrue);
+        expect(result.appliedMigrations, ['accounts-v5']);
+        expect(result.storedSchemaVersion, 5);
+        expect(result.quarantinedRecordCount, 0);
+        Map<String, dynamic> raw(Box<String> box, String key) =>
+            jsonDecode(box.get(key)!) as Map<String, dynamic>;
+        final accounts = Hive.box<String>(StorageSchema.accountsBoxName);
+        expect(accounts.keys.toSet(), {
+          LegacyAccountIds.cash,
+          LegacyAccountIds.instaPay,
+          LegacyAccountIds.vodafoneCash,
+        });
+        expect(raw(accounts, LegacyAccountIds.instaPay), {
+          ...raw(accounts, LegacyAccountIds.instaPay),
+          'name': 'InstaPay',
+          'kind': 'bank',
+          'openingBalanceMinor': 125075,
+        });
+        expect(
+          raw(accounts, LegacyAccountIds.cash)['openingBalanceMinor'],
+          0,
+        );
+        expect(
+          raw(transactions, 'tx-cash'),
+          containsPair('accountId', LegacyAccountIds.cash),
+        );
+        expect(raw(transactions, 'tx-cash'), isNot(contains('wallet')));
+        expect(raw(transactions, 'tx-none')['accountId'], isNull);
+        expect(
+          raw(categories, 'expense_other'),
+          containsPair('defaultAccountId', LegacyAccountIds.vodafoneCash),
+        );
+        // The legacy box is kept untouched for rollback.
+        expect(wallets.length, 1);
+
+        // Re-running is a no-op and does not duplicate accounts.
+        await Hive.box<String>(
+          StorageSchema.metadataBoxName,
+        ).put('schemaVersion', '4');
+        final rerun = await manager.migrate();
+        expect(rerun.success, isTrue);
+        expect(accounts.length, 3);
+      },
+    );
 
     test('is idempotent when migration is rerun', () async {
       final encryptionService = StorageEncryptionService(
