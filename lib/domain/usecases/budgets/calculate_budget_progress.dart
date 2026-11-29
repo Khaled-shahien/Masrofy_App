@@ -19,7 +19,7 @@ class CalculateBudgetProgress {
 
     return budgets
         .map((budget) {
-          final spent = expenseTransactions
+          var spent = expenseTransactions
               .where(
                 (transaction) =>
                     transaction.categoryId == budget.categoryId &&
@@ -27,8 +27,13 @@ class CalculateBudgetProgress {
               )
               .fold<Money>(
                 Money.zero,
-                (total, transaction) => total + transaction.amount,
+                (total, transaction) => total + transaction.expenseEffect,
               );
+          // A refund larger than this period's spending does not make the
+          // budget "more than empty".
+          if (spent.isNegative) {
+            spent = Money.zero;
+          }
           final ratio = spent.ratioTo(budget.amount);
           final remaining = budget.amount - spent;
           return BudgetProgress(

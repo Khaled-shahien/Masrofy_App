@@ -18,6 +18,7 @@ class FinancialTransactionModel {
     this.accountId,
     this.personName,
     this.recurringId,
+    this.isRefund = false,
   });
 
   final String id;
@@ -29,6 +30,7 @@ class FinancialTransactionModel {
   final String? accountId;
   final String? personName;
   final String? recurringId;
+  final bool isRefund;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -41,14 +43,22 @@ class FinancialTransactionModel {
     _validateNullableString(typeValue, 'type');
     _validateNullableString(json['accountId'], 'accountId');
     _validateNullableString(json['recurringId'], 'recurringId');
+    final refund = json['isRefund'];
+    if (refund != null && refund is! bool) {
+      throw const FormatException('Invalid isRefund.');
+    }
+    final type = _enumFromName(
+      TransactionType.values,
+      typeValue as String?,
+      TransactionType.expense,
+    );
+    if (refund == true && type != TransactionType.expense) {
+      throw const FormatException('Only expenses can be refunded.');
+    }
 
     return FinancialTransactionModel(
       id: _requiredString(json, 'id'),
-      type: _enumFromName(
-        TransactionType.values,
-        typeValue as String?,
-        TransactionType.expense,
-      ),
+      type: type,
       amount: readMoney(json, 'amount'),
       categoryId: _requiredString(json, 'categoryId'),
       date: date,
@@ -58,6 +68,7 @@ class FinancialTransactionModel {
           json['accountId'] as String? ?? legacyWalletAccountId(json['wallet']),
       personName: json['personName'] as String?,
       recurringId: json['recurringId'] as String?,
+      isRefund: refund == true,
       createdAt: createdAt,
       updatedAt: updatedAt,
     );
@@ -76,6 +87,7 @@ class FinancialTransactionModel {
       accountId: transaction.accountId,
       personName: transaction.personName,
       recurringId: transaction.recurringId,
+      isRefund: transaction.isRefund,
       createdAt: transaction.createdAt,
       updatedAt: transaction.updatedAt,
     );
@@ -92,6 +104,7 @@ class FinancialTransactionModel {
       'accountId': accountId,
       'personName': personName,
       'recurringId': ?recurringId,
+      if (isRefund) 'isRefund': true,
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt.toIso8601String(),
     };
@@ -108,6 +121,7 @@ class FinancialTransactionModel {
       accountId: accountId,
       personName: personName,
       recurringId: recurringId,
+      isRefund: isRefund,
       createdAt: createdAt,
       updatedAt: updatedAt,
     );

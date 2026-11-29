@@ -111,16 +111,10 @@ class BuildReport {
       final current =
           byCategory[transaction.categoryId] ??
           (income: Money.zero, expense: Money.zero);
-      byCategory[transaction.categoryId] = switch (transaction.type) {
-        TransactionType.income => (
-          income: current.income + transaction.amount,
-          expense: current.expense,
-        ),
-        TransactionType.expense => (
-          income: current.income,
-          expense: current.expense + transaction.amount,
-        ),
-      };
+      byCategory[transaction.categoryId] = (
+        income: current.income + transaction.incomeEffect,
+        expense: current.expense + transaction.expenseEffect,
+      );
     }
 
     final summaries =
@@ -157,16 +151,10 @@ class BuildReport {
       );
       final current =
           totalsByDay[day] ?? (income: Money.zero, expense: Money.zero);
-      totalsByDay[day] = switch (transaction.type) {
-        TransactionType.income => (
-          income: current.income + transaction.amount,
-          expense: current.expense,
-        ),
-        TransactionType.expense => (
-          income: current.income,
-          expense: current.expense + transaction.amount,
-        ),
-      };
+      totalsByDay[day] = (
+        income: current.income + transaction.incomeEffect,
+        expense: current.expense + transaction.expenseEffect,
+      );
     }
 
     return List<TimeSeriesPoint>.generate(range.dayCount, (index) {
@@ -185,12 +173,15 @@ class BuildReport {
     Iterable<FinancialTransaction> transactions,
     TransactionType type,
   ) {
-    return transactions
-        .where((transaction) => transaction.type == type)
-        .fold<Money>(
-          Money.zero,
-          (sum, transaction) => sum + transaction.amount,
-        );
+    // Refunds lower spending; they are never counted as income.
+    return transactions.fold<Money>(
+      Money.zero,
+      (sum, transaction) =>
+          sum +
+          (type == TransactionType.income
+              ? transaction.incomeEffect
+              : transaction.expenseEffect),
+    );
   }
 
   FinancialTransaction? _highestExpense(
@@ -198,7 +189,7 @@ class BuildReport {
   ) {
     FinancialTransaction? highest;
     for (final transaction in transactions) {
-      if (transaction.type != TransactionType.expense) {
+      if (transaction.type != TransactionType.expense || transaction.isRefund) {
         continue;
       }
       if (highest == null || transaction.amount > highest.amount) {

@@ -73,7 +73,8 @@ class TransactionsCubit extends Cubit<TransactionsState> {
               TransactionsFailure.missingCategory,
             TransactionValidationFailureReason.unknownCategory =>
               TransactionsFailure.unknownCategory,
-            TransactionValidationFailureReason.categoryTypeMismatch =>
+            TransactionValidationFailureReason.categoryTypeMismatch ||
+            TransactionValidationFailureReason.refundNotExpense =>
               TransactionsFailure.categoryTypeMismatch,
             TransactionValidationFailureReason.unknownAccount =>
               TransactionsFailure.unknownAccount,

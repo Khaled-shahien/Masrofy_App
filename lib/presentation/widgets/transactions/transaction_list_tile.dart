@@ -47,7 +47,7 @@ class TransactionListTile extends StatelessWidget {
     final color = category == null
         ? colorScheme.outline
         : Color(category.colorValue);
-    final amountColor = transaction.type == TransactionType.expense
+    final amountColor = transaction.balanceEffect.isNegative
         ? colors.expense
         : colors.income;
     final amountText = formatTransactionAmount(
@@ -122,7 +122,7 @@ class TransactionListTile extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.xxs),
                     _TransactionTypeBadge(
-                      type: transaction.type,
+                      transaction: transaction,
                       color: amountColor,
                     ),
                   ],
@@ -185,18 +185,23 @@ class TransactionListTile extends StatelessWidget {
 }
 
 class _TransactionTypeBadge extends StatelessWidget {
-  const _TransactionTypeBadge({required this.type, required this.color});
+  const _TransactionTypeBadge({required this.transaction, required this.color});
 
-  final TransactionType type;
+  final FinancialTransaction transaction;
   final Color color;
 
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
-    final icon = type == TransactionType.expense
+    final type = transaction.type;
+    final icon = transaction.isRefund
+        ? Icons.undo
+        : type == TransactionType.expense
         ? Icons.south_west
         : Icons.north_east;
-    final label = type == TransactionType.expense
+    final label = transaction.isRefund
+        ? localizations.transactionTypeRefund
+        : type == TransactionType.expense
         ? localizations.transactionTypeExpenseForm
         : localizations.transactionTypeIncomeForm;
 

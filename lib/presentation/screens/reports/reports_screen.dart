@@ -793,7 +793,11 @@ class _TrendChart extends StatelessWidget {
                   _line(
                     report.timeSeries,
                     color: colors.expense,
-                    value: (point) => point.expenseAmount.major,
+                    // Refunds can make a day's spending negative; the
+                    // chart starts at zero, so it shows "no spending".
+                    value: (point) => point.expenseAmount.isNegative
+                        ? 0
+                        : point.expenseAmount.major,
                   ),
                   _line(
                     report.timeSeries,
@@ -864,7 +868,9 @@ class _IncomeExpenseChart extends StatelessWidget {
                     x: 1,
                     barRods: [
                       BarChartRodData(
-                        toY: report.summary.totalExpense.major,
+                        toY: report.summary.totalExpense.isNegative
+                            ? 0
+                            : report.summary.totalExpense.major,
                         color: colors.expense,
                         width: 28,
                         borderRadius: BorderRadius.circular(AppRadii.sm),

@@ -17,7 +17,11 @@ class FinancialTransaction extends Equatable {
     this.accountId,
     this.personName,
     this.recurringId,
-  });
+    this.isRefund = false,
+  }) : assert(
+         !isRefund || type == TransactionType.expense,
+         'Only expenses can be refunded.',
+       );
 
   final String id;
   final TransactionType type;
@@ -32,8 +36,29 @@ class FinancialTransaction extends Equatable {
 
   /// The recurring payment this transaction pays, if any.
   final String? recurringId;
+
+  /// Money given back for an expense (DECISIONS D-035): it stays in the
+  /// expense category, lowers that category's spending and adds to the
+  /// account. It is never income.
+  final bool isRefund;
   final DateTime createdAt;
   final DateTime updatedAt;
+
+  /// Change to the account balance: + for income and refunds.
+  Money get balanceEffect => switch (type) {
+    TransactionType.income => amount,
+    TransactionType.expense => isRefund ? amount : -amount,
+  };
+
+  /// Contribution to spending totals: negative for refunds, zero for income.
+  Money get expenseEffect => switch (type) {
+    TransactionType.income => Money.zero,
+    TransactionType.expense => isRefund ? -amount : amount,
+  };
+
+  /// Contribution to income totals (refunds are not income).
+  Money get incomeEffect =>
+      type == TransactionType.income ? amount : Money.zero;
 
   FinancialTransaction copyWith({
     String? id,
@@ -46,6 +71,8 @@ class FinancialTransaction extends Equatable {
     bool clearAccountId = false,
     String? personName,
     String? recurringId,
+    bool clearRecurringId = false,
+    bool? isRefund,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -58,7 +85,8 @@ class FinancialTransaction extends Equatable {
       note: note ?? this.note,
       accountId: clearAccountId ? null : accountId ?? this.accountId,
       personName: personName ?? this.personName,
-      recurringId: recurringId ?? this.recurringId,
+      recurringId: clearRecurringId ? null : recurringId ?? this.recurringId,
+      isRefund: isRefund ?? this.isRefund,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -75,6 +103,7 @@ class FinancialTransaction extends Equatable {
     accountId,
     personName,
     recurringId,
+    isRefund,
     createdAt,
     updatedAt,
   ];

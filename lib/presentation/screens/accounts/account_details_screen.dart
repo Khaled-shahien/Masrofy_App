@@ -202,12 +202,12 @@ class AccountDetailsScreen extends StatelessWidget {
                     categories[transaction.categoryId]!,
                   ),
             subtitle: transaction.note,
-            icon: transaction.type == TransactionType.income
+            icon: transaction.isRefund
+                ? Icons.undo
+                : transaction.type == TransactionType.income
                 ? Icons.arrow_upward
                 : Icons.arrow_downward,
-            amount: transaction.type == TransactionType.income
-                ? transaction.amount
-                : -transaction.amount,
+            amount: transaction.balanceEffect,
             transaction: transaction,
           ),
       for (final movement in accounts.movements)

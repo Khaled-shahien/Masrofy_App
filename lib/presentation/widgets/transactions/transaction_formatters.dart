@@ -1,7 +1,6 @@
 import 'package:intl/intl.dart';
 
 import '../../../domain/entities/financial_transaction.dart';
-import '../../../domain/entities/transaction_type.dart';
 import '../../../domain/value_objects/money.dart';
 
 const maskedAmountText = '••••';
@@ -47,7 +46,7 @@ String formatTransactionAmount(
   String currencySymbol = 'ج.م',
   bool obscure = false,
 }) {
-  final sign = transaction.type == TransactionType.expense ? '-' : '+';
+  final sign = transaction.balanceEffect.isNegative ? '-' : '+';
   final amount = formatMoney(
     transaction.amount,
     localeName: localeName,

@@ -565,5 +565,10 @@
   "calendarNothingThisDay": "Nothing on this day",
   "calendarSemanticsExpense": "spent {amount}",
   "calendarSemanticsIncome": "received {amount}",
-  "calendarSemanticsBills": "{count, plural, =1{1 bill due} other{{count} bills due}}"
+  "calendarSemanticsBills": "{count, plural, =1{1 bill due} other{{count} bills due}}",
+  "transactionRefundToggle": "This is a refund",
+  "transactionRefundHint": "Money back for something you bought. It lowers this category’s spending and isn’t counted as income.",
+  "transactionTypeRefund": "Refund",
+  "transactionDuplicate": "Duplicate",
+  "transactionRecordRefund": "Record a refund"
 }

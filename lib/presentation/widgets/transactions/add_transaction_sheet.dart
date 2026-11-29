@@ -28,10 +28,15 @@ class AddTransactionSheet extends StatefulWidget {
     this.initialMovement,
     this.initialMode = TransactionEntryMode.expense,
     this.initialAccountId,
+    this.template,
     super.key,
   });
 
   final FinancialTransaction? initialTransaction;
+
+  /// Pre-fills a new transaction from an existing one (duplicate, or a
+  /// refund of an expense). Saved under a new ID, dated today.
+  final FinancialTransaction? template;
 
   /// A transfer to edit.
   final AccountMovement? initialMovement;
@@ -56,6 +61,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
   String? _toAccountId;
   DateTime _date = DateTime.now();
   var _isTransferSaving = false;
+  var _isRefund = false;
 
   TransactionType get _type => _mode == TransactionEntryMode.income
       ? TransactionType.income
@@ -79,10 +85,11 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
       _date = movement.date;
       return;
     }
-    final transaction = widget.initialTransaction;
+    final transaction = widget.initialTransaction ?? widget.template;
     if (transaction == null) {
       return;
     }
+    _isRefund = transaction.isRefund;
     // Exact value: rounding here silently changed amounts on edit (AUDIT H-2).
     _amountController.text = transaction.amount.toInputString();
     _noteController.text = transaction.note ?? '';
@@ -92,7 +99,13 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
         : TransactionEntryMode.expense;
     _categoryId = transaction.categoryId;
     _accountId = transaction.accountId;
-    _date = transaction.date;
+    // A copy is a new event: it happens today, not on the original's date.
+    _date = widget.initialTransaction != null ? transaction.date : _today();
+  }
+
+  static DateTime _today() {
+    final now = DateTime.now();
+    return DateTime(now.year, now.month, now.day);
   }
 
   @override
@@ -214,9 +227,23 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                                       setState(() {
                                         _mode = selection.first;
                                         _categoryId = null;
+                                        _isRefund = false;
                                       });
                                     },
                             ),
+                            if (_mode == TransactionEntryMode.expense)
+                              SwitchListTile(
+                                key: const ValueKey(
+                                  'transaction-refund-switch',
+                                ),
+                                contentPadding: EdgeInsets.zero,
+                                secondary: const Icon(Icons.undo),
+                                title: Text(l10n.transactionRefundToggle),
+                                subtitle: Text(l10n.transactionRefundHint),
+                                value: _isRefund,
+                                onChanged: (value) =>
+                                    setState(() => _isRefund = value),
+                              ),
                             const SizedBox(height: AppSpacing.md),
                             TextFormField(
                               key: const ValueKey('transaction_amount_field'),
@@ -429,6 +456,9 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
         note: _noteController.text,
         accountId: _accountId,
         personName: _personController.text,
+        // Editing keeps the bill link; a copy is a new, unlinked entry.
+        recurringId: widget.initialTransaction?.recurringId,
+        isRefund: _type == TransactionType.expense && _isRefund,
       ),
     );
     if (saved && mounted) {

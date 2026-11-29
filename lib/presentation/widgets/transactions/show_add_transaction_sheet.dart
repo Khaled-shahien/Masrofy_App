@@ -11,6 +11,7 @@ Future<void> showAddTransactionSheet(
   String? accountId,
   FinancialTransaction? transaction,
   AccountMovement? movement,
+  FinancialTransaction? template,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -22,6 +23,7 @@ Future<void> showAddTransactionSheet(
       initialAccountId: accountId,
       initialTransaction: transaction,
       initialMovement: movement,
+      template: template,
     ),
   );
 }

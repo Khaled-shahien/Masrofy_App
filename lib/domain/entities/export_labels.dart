@@ -24,6 +24,7 @@ class ExportLabels {
     required this.typeName,
     required this.accountName,
     required this.categoryName,
+    this.refund = 'Refund',
   });
 
   /// English labels, used when no localization is available (tests, tools).
@@ -69,6 +70,9 @@ class ExportLabels {
   final String dailyAverage;
   final String categories;
   final String Function(TransactionType type) typeName;
+
+  /// Type label for refunds (expenses given back).
+  final String refund;
 
   /// Display name for an account ID.
   final String Function(String accountId) accountName;

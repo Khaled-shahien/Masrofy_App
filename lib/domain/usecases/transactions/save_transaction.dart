@@ -14,6 +14,9 @@ enum TransactionValidationFailureReason {
   unknownCategory,
   categoryTypeMismatch,
   unknownAccount,
+
+  /// Only expenses can be refunds.
+  refundNotExpense,
 }
 
 class SaveTransactionInput {
@@ -28,6 +31,7 @@ class SaveTransactionInput {
     this.accountId,
     this.personName,
     this.recurringId,
+    this.isRefund = false,
   });
 
   final String? id;
@@ -40,6 +44,7 @@ class SaveTransactionInput {
   final String? accountId;
   final String? personName;
   final String? recurringId;
+  final bool isRefund;
 }
 
 class TransactionValidationException implements Exception {
@@ -74,6 +79,12 @@ class SaveTransaction {
       throw const TransactionValidationException(
         TransactionValidationFailureReason.invalidAmount,
         'Transaction amount is out of range.',
+      );
+    }
+    if (input.isRefund && input.type != TransactionType.expense) {
+      throw const TransactionValidationException(
+        TransactionValidationFailureReason.refundNotExpense,
+        'Only expenses can be refunds.',
       );
     }
     if (input.categoryId.trim().isEmpty) {
@@ -126,6 +137,7 @@ class SaveTransaction {
         accountId: input.accountId,
         personName: _blankToNull(input.personName),
         recurringId: input.recurringId,
+        isRefund: input.isRefund,
         createdAt: input.createdAt ?? now,
         updatedAt: now,
       ),

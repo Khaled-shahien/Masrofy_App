@@ -3493,6 +3493,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{count, plural, =1{فاتورة واحدة مستحقة} =2{فاتورتين مستحقين} few{{count} فواتير مستحقة} other{{count} فاتورة مستحقة}}'**
   String calendarSemanticsBills(int count);
+
+  /// Refund/duplicate: transactionRefundToggle
+  ///
+  /// In ar, this message translates to:
+  /// **'ده مرتجع'**
+  String get transactionRefundToggle;
+
+  /// Refund/duplicate: transactionRefundHint
+  ///
+  /// In ar, this message translates to:
+  /// **'فلوس رجعتلك من حاجة اشتريتها. بتقلّل مصروف الفئة دي ومش بتتحسب دخل.'**
+  String get transactionRefundHint;
+
+  /// Refund/duplicate: transactionTypeRefund
+  ///
+  /// In ar, this message translates to:
+  /// **'مرتجع'**
+  String get transactionTypeRefund;
+
+  /// Refund/duplicate: transactionDuplicate
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ'**
+  String get transactionDuplicate;
+
+  /// Refund/duplicate: transactionRecordRefund
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل مرتجع'**
+  String get transactionRecordRefund;
 }
 
 class _AppLocalizationsDelegate

@@ -1287,5 +1287,25 @@
         "type": "int"
       }
     }
+  },
+  "transactionRefundToggle": "ده مرتجع",
+  "@transactionRefundToggle": {
+    "description": "Refund/duplicate: transactionRefundToggle"
+  },
+  "transactionRefundHint": "فلوس رجعتلك من حاجة اشتريتها. بتقلّل مصروف الفئة دي ومش بتتحسب دخل.",
+  "@transactionRefundHint": {
+    "description": "Refund/duplicate: transactionRefundHint"
+  },
+  "transactionTypeRefund": "مرتجع",
+  "@transactionTypeRefund": {
+    "description": "Refund/duplicate: transactionTypeRefund"
+  },
+  "transactionDuplicate": "نسخ",
+  "@transactionDuplicate": {
+    "description": "Refund/duplicate: transactionDuplicate"
+  },
+  "transactionRecordRefund": "سجّل مرتجع",
+  "@transactionRecordRefund": {
+    "description": "Refund/duplicate: transactionRecordRefund"
   }
 }

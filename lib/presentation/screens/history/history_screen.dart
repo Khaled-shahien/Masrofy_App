@@ -630,7 +630,7 @@ class _TransactionDetailsSheet extends StatelessWidget {
         : localizedCategoryName(l10n, category!);
     final obscureAmount = financialAmountsObscured(context);
     final colors = Theme.of(context).extension<MasrofyThemeExtension>()!;
-    final amountColor = transaction.type == TransactionType.expense
+    final amountColor = transaction.balanceEffect.isNegative
         ? colors.expense
         : colors.income;
     final categoryColor = category == null
@@ -677,7 +677,9 @@ class _TransactionDetailsSheet extends StatelessWidget {
                       ),
                       const SizedBox(height: AppSpacing.xxs),
                       Text(
-                        localizedTransactionType(l10n, transaction.type),
+                        transaction.isRefund
+                            ? l10n.transactionTypeRefund
+                            : localizedTransactionType(l10n, transaction.type),
                         style: Theme.of(
                           context,
                         ).textTheme.labelLarge?.copyWith(color: amountColor),
@@ -738,6 +740,45 @@ class _TransactionDetailsSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.md),
+            Wrap(
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
+              children: [
+                OutlinedButton.icon(
+                  key: const ValueKey('transaction-duplicate-button'),
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                    unawaited(
+                      _showEditTransaction(
+                        parentContext,
+                        transaction,
+                        asTemplate: true,
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.copy_outlined),
+                  label: Text(l10n.transactionDuplicate),
+                ),
+                if (transaction.type == TransactionType.expense &&
+                    !transaction.isRefund)
+                  OutlinedButton.icon(
+                    key: const ValueKey('transaction-refund-button'),
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      unawaited(
+                        _showEditTransaction(
+                          parentContext,
+                          transaction.copyWith(isRefund: true),
+                          asTemplate: true,
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.undo),
+                    label: Text(l10n.transactionRecordRefund),
+                  ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.xs),
             Row(
               children: [
                 Expanded(
@@ -868,10 +909,12 @@ Future<void> _showTransactionDetails(
   );
 }
 
+/// Edits [transaction], or with [asTemplate] starts a new one from it.
 Future<void> _showEditTransaction(
   BuildContext context,
-  FinancialTransaction transaction,
-) {
+  FinancialTransaction transaction, {
+  bool asTemplate = false,
+}) {
   final cubit = context.read<TransactionsCubit>();
   return showModalBottomSheet<void>(
     context: context,
@@ -879,7 +922,9 @@ Future<void> _showEditTransaction(
     isScrollControlled: true,
     builder: (sheetContext) => BlocProvider.value(
       value: cubit,
-      child: AddTransactionSheet(initialTransaction: transaction),
+      child: asTemplate
+          ? AddTransactionSheet(template: transaction)
+          : AddTransactionSheet(initialTransaction: transaction),
     ),
   );
 }

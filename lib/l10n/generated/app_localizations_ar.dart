@@ -1924,4 +1924,20 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get transactionRefundToggle => 'ده مرتجع';
+
+  @override
+  String get transactionRefundHint =>
+      'فلوس رجعتلك من حاجة اشتريتها. بتقلّل مصروف الفئة دي ومش بتتحسب دخل.';
+
+  @override
+  String get transactionTypeRefund => 'مرتجع';
+
+  @override
+  String get transactionDuplicate => 'نسخ';
+
+  @override
+  String get transactionRecordRefund => 'سجّل مرتجع';
 }

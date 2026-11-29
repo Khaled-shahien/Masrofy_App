@@ -4,7 +4,6 @@ import '../../entities/account.dart';
 import '../../entities/account_movement.dart';
 import '../../entities/debt.dart';
 import '../../entities/financial_transaction.dart';
-import '../../entities/transaction_type.dart';
 import '../../value_objects/money.dart';
 
 /// An account with its computed balance.
@@ -96,13 +95,7 @@ AccountsOverview buildAccountsOverview({
   }
 
   for (final transaction in transactions) {
-    add(
-      transaction.accountId,
-      switch (transaction.type) {
-        TransactionType.income => transaction.amount,
-        TransactionType.expense => -transaction.amount,
-      },
-    );
+    add(transaction.accountId, transaction.balanceEffect);
   }
   for (final movement in movements) {
     add(movement.toAccountId, movement.amount);

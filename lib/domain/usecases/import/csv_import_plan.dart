@@ -490,7 +490,7 @@ bool _isZeroText(String text) => parseCsvAmount(text)?.isZero ?? false;
 
 String _duplicateKey(FinancialTransaction t) =>
     '${t.type.name}|${t.date.year}-${t.date.month}-${t.date.day}|'
-    '${t.amount.minorUnits}|${t.accountId}';
+    '${t.amount.minorUnits}|${t.accountId}|${t.isRefund}';
 
 Category? _fallbackCategory(List<Category> categories, TransactionType type) {
   final otherId = type == TransactionType.expense

@@ -1,6 +1,5 @@
 import '../../entities/dashboard_summary.dart';
 import '../../entities/financial_transaction.dart';
-import '../../entities/transaction_type.dart';
 import '../../value_objects/calendar_week.dart';
 import '../../value_objects/money.dart';
 
@@ -36,12 +35,8 @@ class BuildDashboardSummary {
     var income = Money.zero;
     var expense = Money.zero;
     for (final transaction in transactions.where(test)) {
-      switch (transaction.type) {
-        case TransactionType.income:
-          income += transaction.amount;
-        case TransactionType.expense:
-          expense += transaction.amount;
-      }
+      income += transaction.incomeEffect;
+      expense += transaction.expenseEffect;
     }
     return DashboardPeriodTotals(income: income, expense: expense);
   }

@@ -37,7 +37,9 @@ class TransactionExcelExporter {
     for (final transaction in transactions) {
       sheet.appendRow([
         TextCellValue(_dateText(transaction.date)),
-        TextCellValue(text.typeName(transaction.type)),
+        TextCellValue(
+          transaction.isRefund ? text.refund : text.typeName(transaction.type),
+        ),
         TextCellValue(
           text.categoryName(
             categoriesById[transaction.categoryId],

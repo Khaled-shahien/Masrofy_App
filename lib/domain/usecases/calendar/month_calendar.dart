@@ -2,7 +2,6 @@ import 'package:equatable/equatable.dart';
 
 import '../../entities/financial_transaction.dart';
 import '../../entities/recurring_payment.dart';
-import '../../entities/transaction_type.dart';
 import '../../value_objects/money.dart';
 import '../recurring/recurrence_schedule.dart';
 
@@ -189,11 +188,8 @@ MonthCalendar buildMonthCalendar({
     var income = Money.zero;
     var expense = Money.zero;
     for (final transaction in entries) {
-      if (transaction.type == TransactionType.income) {
-        income += transaction.amount;
-      } else {
-        expense += transaction.amount;
-      }
+      income += transaction.incomeEffect;
+      expense += transaction.expenseEffect;
     }
     if (inMonth) {
       monthIncome += income;

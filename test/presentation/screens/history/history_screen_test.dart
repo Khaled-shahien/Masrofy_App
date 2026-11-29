@@ -75,6 +75,59 @@ void main() {
       findsOneWidget,
     );
   });
+
+  for (final refund in [false, true]) {
+    testWidgets(
+      refund ? 'records a refund of an expense' : 'duplicates a transaction',
+      (tester) async {
+        final harness = _HistoryHarness();
+        addTearDown(harness.close);
+        final ready = harness.cubit.stream.firstWhere(
+          (state) =>
+              state.status == TransactionsStatus.ready &&
+              state.transactions.length == 2,
+        );
+        harness.cubit.load();
+        await ready;
+        await _pumpScreen(tester, harness.cubit);
+
+        await tester.tap(find.text('Food'));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(
+            ValueKey(
+              refund
+                  ? 'transaction-refund-button'
+                  : 'transaction-duplicate-button',
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final refundSwitch = tester.widget<SwitchListTile>(
+          find.byKey(const ValueKey('transaction-refund-switch')),
+        );
+        expect(refundSwitch.value, refund);
+        await tester.ensureVisible(
+          find.byKey(const ValueKey('save_transaction_button')),
+        );
+        await tester.tap(find.byKey(const ValueKey('save_transaction_button')));
+        await tester.pumpAndSettle();
+
+        final saved = await harness.transactionDataSource.getTransactions();
+        expect(saved, hasLength(3));
+        final copy = saved
+            .map((m) => m.toDomain())
+            .singleWhere((t) => t.id != 'food-1' && t.id != 'salary-1');
+        final today = DateTime.now();
+        expect(copy.categoryId, 'food');
+        expect(copy.amount, Money.fromMajor(120));
+        expect(copy.accountId, LegacyAccountIds.cash);
+        expect(copy.isRefund, refund);
+        expect(copy.date, DateTime(today.year, today.month, today.day));
+      },
+    );
+  }
 }
 
 Future<void> _pumpScreen(

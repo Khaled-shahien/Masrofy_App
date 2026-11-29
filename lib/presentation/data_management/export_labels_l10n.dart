@@ -43,6 +43,7 @@ ExportLabels exportLabelsFor(
       TransactionType.income => l10n.transactionTypeIncome,
       TransactionType.expense => l10n.transactionTypeExpense,
     },
+    refund: l10n.transactionTypeRefund,
     accountName: accountName ?? (_) => l10n.unknownAccount,
     categoryName: (category, id) => category == null
         ? l10n.unknownCategory

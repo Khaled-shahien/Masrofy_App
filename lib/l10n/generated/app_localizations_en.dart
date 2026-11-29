@@ -1925,4 +1925,20 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get transactionRefundToggle => 'This is a refund';
+
+  @override
+  String get transactionRefundHint =>
+      'Money back for something you bought. It lowers this category’s spending and isn’t counted as income.';
+
+  @override
+  String get transactionTypeRefund => 'Refund';
+
+  @override
+  String get transactionDuplicate => 'Duplicate';
+
+  @override
+  String get transactionRecordRefund => 'Record a refund';
 }
