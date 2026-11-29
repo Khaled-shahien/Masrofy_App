@@ -1865,4 +1865,63 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get csvImportPickAnother => 'اختار ملف تاني';
+
+  @override
+  String get activityCalendar => 'التقويم';
+
+  @override
+  String get calendarPreviousMonth => 'الشهر اللي فات';
+
+  @override
+  String get calendarNextMonth => 'الشهر الجاي';
+
+  @override
+  String get calendarIncome => 'الدخل';
+
+  @override
+  String get calendarExpenses => 'المصروفات';
+
+  @override
+  String get calendarNet => 'الصافي';
+
+  @override
+  String get calendarToday => 'النهارده';
+
+  @override
+  String get calendarOverdue => 'متأخر';
+
+  @override
+  String get calendarBillDue => 'مستحق';
+
+  @override
+  String get calendarBillPaid => 'اتدفع';
+
+  @override
+  String get calendarBillSkipped => 'اتعدّى';
+
+  @override
+  String get calendarNothingThisDay => 'مفيش حاجة في اليوم ده';
+
+  @override
+  String calendarSemanticsExpense(String amount) {
+    return 'اتصرف $amount';
+  }
+
+  @override
+  String calendarSemanticsIncome(String amount) {
+    return 'دخل $amount';
+  }
+
+  @override
+  String calendarSemanticsBills(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فاتورة مستحقة',
+      few: '$count فواتير مستحقة',
+      two: 'فاتورتين مستحقين',
+      one: 'فاتورة واحدة مستحقة',
+    );
+    return '$_temp0';
+  }
 }

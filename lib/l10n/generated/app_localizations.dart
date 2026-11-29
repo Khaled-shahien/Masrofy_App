@@ -3403,6 +3403,96 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اختار ملف تاني'**
   String get csvImportPickAnother;
+
+  /// Activity calendar: activityCalendar
+  ///
+  /// In ar, this message translates to:
+  /// **'التقويم'**
+  String get activityCalendar;
+
+  /// Activity calendar: calendarPreviousMonth
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر اللي فات'**
+  String get calendarPreviousMonth;
+
+  /// Activity calendar: calendarNextMonth
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر الجاي'**
+  String get calendarNextMonth;
+
+  /// Activity calendar: calendarIncome
+  ///
+  /// In ar, this message translates to:
+  /// **'الدخل'**
+  String get calendarIncome;
+
+  /// Activity calendar: calendarExpenses
+  ///
+  /// In ar, this message translates to:
+  /// **'المصروفات'**
+  String get calendarExpenses;
+
+  /// Activity calendar: calendarNet
+  ///
+  /// In ar, this message translates to:
+  /// **'الصافي'**
+  String get calendarNet;
+
+  /// Activity calendar: calendarToday
+  ///
+  /// In ar, this message translates to:
+  /// **'النهارده'**
+  String get calendarToday;
+
+  /// Activity calendar: calendarOverdue
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخر'**
+  String get calendarOverdue;
+
+  /// Activity calendar: calendarBillDue
+  ///
+  /// In ar, this message translates to:
+  /// **'مستحق'**
+  String get calendarBillDue;
+
+  /// Activity calendar: calendarBillPaid
+  ///
+  /// In ar, this message translates to:
+  /// **'اتدفع'**
+  String get calendarBillPaid;
+
+  /// Activity calendar: calendarBillSkipped
+  ///
+  /// In ar, this message translates to:
+  /// **'اتعدّى'**
+  String get calendarBillSkipped;
+
+  /// Activity calendar: calendarNothingThisDay
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش حاجة في اليوم ده'**
+  String get calendarNothingThisDay;
+
+  /// Activity calendar: calendarSemanticsExpense
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصرف {amount}'**
+  String calendarSemanticsExpense(String amount);
+
+  /// Activity calendar: calendarSemanticsIncome
+  ///
+  /// In ar, this message translates to:
+  /// **'دخل {amount}'**
+  String calendarSemanticsIncome(String amount);
+
+  /// Activity calendar: calendarSemanticsBills
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{فاتورة واحدة مستحقة} =2{فاتورتين مستحقين} few{{count} فواتير مستحقة} other{{count} فاتورة مستحقة}}'**
+  String calendarSemanticsBills(int count);
 }
 
 class _AppLocalizationsDelegate

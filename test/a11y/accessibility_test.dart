@@ -74,6 +74,13 @@ void main() {
         await tester.pumpAndSettle();
       }
       await check(index);
+      // The Activity tab's calendar view gets the same checks.
+      final calendar = find.byIcon(Icons.calendar_month_outlined);
+      if (index == 1 && tester.any(calendar)) {
+        await tester.tap(calendar.first);
+        await tester.pumpAndSettle();
+        await check(index);
+      }
     }
   }
 

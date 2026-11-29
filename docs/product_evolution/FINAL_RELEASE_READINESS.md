@@ -40,4 +40,5 @@ Date: 2026-11-29 · Branch `production-readiness` (local, not pushed).
 5. Bill reminders on real devices: enable in Settings → Reminders, add a bill due tomorrow, set the hour a few minutes ahead in testing, then check: fires while the app is closed, after a reboot, on a Xiaomi/Samsung phone with battery optimization on, and on an iPhone. Update the Play Data safety / App Privacy answers: the app now posts local notifications (no data leaves the device).
 6. Encrypted backups on real phones: export with a password and restore on another device; note how long "Please wait" takes on a low-end Android and on an iPhone (key derivation). Try a wrong password once.
 7. CSV import: export a statement from your bank or wallet as CSV (UTF-8), import it in Settings → Import transactions (CSV), check the suggested columns and the counts, import, then import the same file again and confirm nothing is added.
-8. Next milestone: the calendar view.
+8. Calendar: open Activity → Calendar, check today's totals match the list, step to last month, and tap a day with a bill.
+9. Next milestone: choose N5 (see the master roadmap).

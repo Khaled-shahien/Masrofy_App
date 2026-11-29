@@ -38,7 +38,6 @@ Baseline (2026-11-29, before any change): `flutter analyze` 0 issues · `flutter
 | Item | Why |
 |---|---|
 | Receipts / attachments | Image storage policy + picker plugin; P2. |
-| Calendar view | P2, after bills. |
 | Bank/wallet integrations | No official public API exists (market research). |
 
 ## Decisions log (new)
@@ -49,6 +48,7 @@ Baseline (2026-11-29, before any change): `flutter analyze` 0 issues · `flutter
 - D-030 Bills never auto-record; "Mark paid" creates a transaction with a deterministic ID (idempotent).
 - D-031 Bill reminders: `flutter_local_notifications` behind a `NotificationGateway` port (one importing file), inexact Doze-safe alarms only (no exact-alarm permissions), wall-clock times resolved in `tz.local`, ≤ 50 pending, one reconcile entrypoint (`BillReminderSync`) run on start, resume and debounced data/settings changes. Off by default; permission asked only when enabled. No amounts in notifications; bill names hidden when app lock or hide-amounts is on; Android lock-screen visibility private. Preferences are device-local (not in backups).
 - D-033 CSV import: in-house RFC 4180 parser (no package), UTF-8 only, ≤ 2 MB and ≤ 5,000 rows. The user maps columns (date + format, signed / money-out-and-in / all-expenses / all-income amounts, optional note and category) and picks one target account; the preview is pure and nothing is written until confirmation, then in one batch (`saveTransactions` → Hive `putAll`). IDs are `csv_<sha256(file)[0:16]>_<line>`, so re-importing a file never duplicates or overwrites edited rows; rows matching a saved transaction (type, day, amount, account — counted one for one) are skipped as duplicates. Unknown categories fall back to "Other". Ambiguous formats (three decimals, `1.250,50`) are rejected per row, never guessed.
+- D-034 Calendar view lives in the Activity tab (List · Calendar · Transfers). The month grid is pure (`buildMonthCalendar`), weeks start on Saturday (Egyptian convention) in both languages, totals cover the month only, and bill dues come from `RecurrenceSchedule` with the same deterministic-ID rule for "paid" (D-030); paused rules show history but nothing to pay. Day cells use shape as well as colour (filled dot = money out, ring = money in, bill glyph, red when overdue) and announce date, totals and dues to screen readers; amounts follow "hide amounts".
 - D-032 Encrypted backups (resolves D-009): optional but offered first on export. PBKDF2-HMAC-SHA256 (310,000 iterations, 16-byte salt) + AES-256-GCM (96-bit nonce); all header fields authenticated as AAD; iterations stored per file (bounded 1,000–5,000,000 on open). Libraries: `cryptography` + `cryptography_flutter` (native PBKDF2/AES on Android; iOS derives keys in a background isolate). Plain exports still show the unencrypted warning; old plain backups restore unchanged. The password is never stored — a forgotten password means the backup cannot be restored.
 
 ## Completed log
@@ -91,5 +91,14 @@ Baseline (2026-11-29, before any change): `flutter analyze` 0 issues · `flutter
 
 - 2026-11-29 · N3 · analyze 0 issues · 266/266 passed.
 
+## Milestone N4 — Calendar view
+| # | Task | Status | Validation |
+|---|---|---|---|
+| N4.1 | Pure month model: Saturday-first weeks, exact daily/monthly totals, bill dues (clamped month-end, paid/skipped/overdue/due, paused), DST-safe | [x] | `month_calendar_test` |
+| N4.2 | Activity tab: List · Calendar · Transfers; month navigation, totals card, day grid, day details (bills link to Plan → Bills, transactions open details) | [x] | `activity_calendar_test` (navigation, details, semantics, tap targets, 200 % Arabic) |
+| N4.3 | Calendar included in the app-wide a11y suite (both languages and themes, 200 % text) | [x] | `accessibility_test` |
+
+- 2026-11-29 · N4 · analyze 0 issues · 275/275 passed.
+
 ## Next task
-N4 calendar view (activity and bill due dates).
+N5 — owner to choose: duplicate transaction + refund type · weekly/custom budget periods · receipt photos.

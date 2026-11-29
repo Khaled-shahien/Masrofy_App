@@ -26,6 +26,7 @@ import '../../widgets/privacy/financial_privacy.dart';
 import '../../widgets/transactions/add_transaction_sheet.dart';
 import '../../widgets/transactions/transaction_formatters.dart';
 import '../../widgets/transactions/transaction_list_tile.dart';
+import 'activity_calendar.dart';
 import 'movements_list.dart';
 
 class HistoryScreen extends StatefulWidget {
@@ -35,8 +36,10 @@ class HistoryScreen extends StatefulWidget {
   State<HistoryScreen> createState() => _HistoryScreenState();
 }
 
+enum _ActivityView { list, calendar, transfers }
+
 class _HistoryScreenState extends State<HistoryScreen> {
-  bool _showMovements = false;
+  _ActivityView _view = _ActivityView.list;
 
   @override
   Widget build(BuildContext context) {
@@ -65,6 +68,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
           );
         }
 
+        // Transfers disappear when the last movement is deleted.
+        final view = _view == _ActivityView.transfers && !hasMovements
+            ? _ActivityView.list
+            : _view;
         final categoriesById = {
           for (final category in state.categories) category.id: category,
         };
@@ -93,37 +100,63 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     ),
                   ),
                 ),
-                if (hasMovements)
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(
+                    padding.left,
+                    0,
+                    padding.right,
+                    AppSpacing.sm,
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: SegmentedButton<_ActivityView>(
+                      key: const ValueKey('activity-kind-toggle'),
+                      showSelectedIcon: false,
+                      segments: [
+                        ButtonSegment(
+                          value: _ActivityView.list,
+                          icon: const Icon(Icons.receipt_long_outlined),
+                          label: Text(l10n.activityTransactions),
+                        ),
+                        ButtonSegment(
+                          value: _ActivityView.calendar,
+                          icon: const Icon(Icons.calendar_month_outlined),
+                          label: Text(l10n.activityCalendar),
+                        ),
+                        if (hasMovements)
+                          ButtonSegment(
+                            value: _ActivityView.transfers,
+                            icon: const Icon(Icons.swap_horiz),
+                            label: Text(l10n.activityTransfers),
+                          ),
+                      ],
+                      selected: {view},
+                      onSelectionChanged: (selection) =>
+                          setState(() => _view = selection.first),
+                    ),
+                  ),
+                ),
+                if (view == _ActivityView.calendar)
                   SliverPadding(
                     padding: EdgeInsets.fromLTRB(
                       padding.left,
                       0,
                       padding.right,
-                      AppSpacing.sm,
+                      padding.bottom,
                     ),
                     sliver: SliverToBoxAdapter(
-                      child: SegmentedButton<bool>(
-                        key: const ValueKey('activity-kind-toggle'),
-                        showSelectedIcon: false,
-                        segments: [
-                          ButtonSegment(
-                            value: false,
-                            icon: const Icon(Icons.receipt_long_outlined),
-                            label: Text(l10n.activityTransactions),
-                          ),
-                          ButtonSegment(
-                            value: true,
-                            icon: const Icon(Icons.swap_horiz),
-                            label: Text(l10n.activityTransfers),
-                          ),
-                        ],
-                        selected: {_showMovements},
-                        onSelectionChanged: (selection) =>
-                            setState(() => _showMovements = selection.first),
+                      child: ActivityCalendar(
+                        transactions: state.transactions,
+                        categoriesById: categoriesById,
+                        onTransactionTap: (transaction) =>
+                            _showTransactionDetails(
+                              context,
+                              transaction,
+                              categoriesById[transaction.categoryId],
+                            ),
                       ),
                     ),
-                  ),
-                if (_showMovements && hasMovements)
+                  )
+                else if (view == _ActivityView.transfers)
                   SliverPadding(
                     padding: EdgeInsets.fromLTRB(
                       padding.left,

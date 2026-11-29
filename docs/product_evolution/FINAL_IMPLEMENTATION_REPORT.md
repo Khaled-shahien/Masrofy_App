@@ -27,9 +27,7 @@ D-026 … D-030 in the master roadmap: deterministic legacy account IDs; stay on
 ## 3. Deferred (not implemented — no UI pretends otherwise)
 | Item | Reason |
 |---|---|
-| Local notifications (bills, budgets) | Needs a native plugin, time-zone data, Android 13+/iOS permission flows and device testing. Highest-value next step. |
-| Encrypted backups | D-009 still open; more important now that debts contain names. |
-| Calendar view | Data exists (bills, transactions); UI not built. |
+| Budget notifications | Bill reminders shipped (N1); budget alerts not built. |
 | Receipts / attachments, home-screen widgets, shortcuts | Optional per roadmap. |
 | Refund type, split / duplicate transaction, weekly/custom budget periods, rule-based insights, demo data | P2. |
 | Onboarding account setup step | A cash account is seeded automatically; adding wallets happens on the Accounts tab. |

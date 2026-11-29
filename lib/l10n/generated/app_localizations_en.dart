@@ -1868,4 +1868,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get csvImportPickAnother => 'Choose another file';
+
+  @override
+  String get activityCalendar => 'Calendar';
+
+  @override
+  String get calendarPreviousMonth => 'Previous month';
+
+  @override
+  String get calendarNextMonth => 'Next month';
+
+  @override
+  String get calendarIncome => 'Income';
+
+  @override
+  String get calendarExpenses => 'Expenses';
+
+  @override
+  String get calendarNet => 'Net';
+
+  @override
+  String get calendarToday => 'Today';
+
+  @override
+  String get calendarOverdue => 'Overdue';
+
+  @override
+  String get calendarBillDue => 'Due';
+
+  @override
+  String get calendarBillPaid => 'Paid';
+
+  @override
+  String get calendarBillSkipped => 'Skipped';
+
+  @override
+  String get calendarNothingThisDay => 'Nothing on this day';
+
+  @override
+  String calendarSemanticsExpense(String amount) {
+    return 'spent $amount';
+  }
+
+  @override
+  String calendarSemanticsIncome(String amount) {
+    return 'received $amount';
+  }
+
+  @override
+  String calendarSemanticsBills(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bills due',
+      one: '1 bill due',
+    );
+    return '$_temp0';
+  }
 }

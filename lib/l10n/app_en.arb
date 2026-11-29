@@ -550,5 +550,20 @@
   "csvImportTooManyRows": "This file has more than 5,000 rows. Split it and import each part.",
   "csvImportInvalidFile": "Choose a .csv file.",
   "csvImportUnreadable": "This file couldn’t be read as CSV. Save it as \"CSV UTF-8\" and try again.",
-  "csvImportPickAnother": "Choose another file"
+  "csvImportPickAnother": "Choose another file",
+  "activityCalendar": "Calendar",
+  "calendarPreviousMonth": "Previous month",
+  "calendarNextMonth": "Next month",
+  "calendarIncome": "Income",
+  "calendarExpenses": "Expenses",
+  "calendarNet": "Net",
+  "calendarToday": "Today",
+  "calendarOverdue": "Overdue",
+  "calendarBillDue": "Due",
+  "calendarBillPaid": "Paid",
+  "calendarBillSkipped": "Skipped",
+  "calendarNothingThisDay": "Nothing on this day",
+  "calendarSemanticsExpense": "spent {amount}",
+  "calendarSemanticsIncome": "received {amount}",
+  "calendarSemanticsBills": "{count, plural, =1{1 bill due} other{{count} bills due}}"
 }

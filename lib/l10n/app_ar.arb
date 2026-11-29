@@ -1212,5 +1212,80 @@
   "csvImportPickAnother": "اختار ملف تاني",
   "@csvImportPickAnother": {
     "description": "CSV import: csvImportPickAnother"
+  },
+  "activityCalendar": "التقويم",
+  "@activityCalendar": {
+    "description": "Activity calendar: activityCalendar"
+  },
+  "calendarPreviousMonth": "الشهر اللي فات",
+  "@calendarPreviousMonth": {
+    "description": "Activity calendar: calendarPreviousMonth"
+  },
+  "calendarNextMonth": "الشهر الجاي",
+  "@calendarNextMonth": {
+    "description": "Activity calendar: calendarNextMonth"
+  },
+  "calendarIncome": "الدخل",
+  "@calendarIncome": {
+    "description": "Activity calendar: calendarIncome"
+  },
+  "calendarExpenses": "المصروفات",
+  "@calendarExpenses": {
+    "description": "Activity calendar: calendarExpenses"
+  },
+  "calendarNet": "الصافي",
+  "@calendarNet": {
+    "description": "Activity calendar: calendarNet"
+  },
+  "calendarToday": "النهارده",
+  "@calendarToday": {
+    "description": "Activity calendar: calendarToday"
+  },
+  "calendarOverdue": "متأخر",
+  "@calendarOverdue": {
+    "description": "Activity calendar: calendarOverdue"
+  },
+  "calendarBillDue": "مستحق",
+  "@calendarBillDue": {
+    "description": "Activity calendar: calendarBillDue"
+  },
+  "calendarBillPaid": "اتدفع",
+  "@calendarBillPaid": {
+    "description": "Activity calendar: calendarBillPaid"
+  },
+  "calendarBillSkipped": "اتعدّى",
+  "@calendarBillSkipped": {
+    "description": "Activity calendar: calendarBillSkipped"
+  },
+  "calendarNothingThisDay": "مفيش حاجة في اليوم ده",
+  "@calendarNothingThisDay": {
+    "description": "Activity calendar: calendarNothingThisDay"
+  },
+  "calendarSemanticsExpense": "اتصرف {amount}",
+  "@calendarSemanticsExpense": {
+    "description": "Activity calendar: calendarSemanticsExpense",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarSemanticsIncome": "دخل {amount}",
+  "@calendarSemanticsIncome": {
+    "description": "Activity calendar: calendarSemanticsIncome",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarSemanticsBills": "{count, plural, =1{فاتورة واحدة مستحقة} =2{فاتورتين مستحقين} few{{count} فواتير مستحقة} other{{count} فاتورة مستحقة}}",
+  "@calendarSemanticsBills": {
+    "description": "Activity calendar: calendarSemanticsBills",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }
