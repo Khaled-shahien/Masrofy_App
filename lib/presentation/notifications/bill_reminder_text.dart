@@ -1,0 +1,30 @@
+import 'package:flutter/widgets.dart';
+
+import '../../core/notifications/bill_reminder_planner.dart';
+import '../../l10n/generated/app_localizations.dart';
+
+/// Builds localized reminder text in [localeCode] without a BuildContext
+/// (scheduling runs outside the widget tree). No amounts, ever.
+({String title, String body}) billReminderText(
+  String localeCode,
+  PlannedBillReminder reminder, {
+  required bool showName,
+}) {
+  final l10n = lookupAppLocalizations(
+    Locale(localeCode == 'en' ? 'en' : 'ar'),
+  );
+  final fire = reminder.fireAt;
+  final due = reminder.dueDate;
+  final days = DateTime.utc(
+    due.year,
+    due.month,
+    due.day,
+  ).difference(DateTime.utc(fire.year, fire.month, fire.day)).inDays;
+  final when = l10n.billReminderWhen(days);
+  return (
+    title: l10n.billReminderTitle,
+    body: showName
+        ? l10n.billReminderBody(reminder.rule.title, when)
+        : l10n.billReminderBodyGeneric(when),
+  );
+}

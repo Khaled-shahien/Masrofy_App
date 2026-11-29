@@ -3,6 +3,11 @@ import 'package:go_router/go_router.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:uuid/uuid.dart';
 
+import '../core/notifications/bill_reminder_coordinator.dart';
+import '../core/notifications/bill_reminder_sync.dart';
+import '../core/notifications/fln_notification_gateway.dart';
+import '../core/notifications/notification_gateway.dart';
+import '../core/notifications/reminder_settings_store.dart';
 import '../core/security/app_lock_service.dart';
 import '../core/security/biometric_authentication_service.dart';
 import '../core/security/screen_privacy_service.dart';
@@ -68,6 +73,7 @@ import '../presentation/cubits/security/app_lock_cubit.dart';
 import '../presentation/cubits/settings/app_settings_cubit.dart';
 import '../presentation/cubits/transactions/transactions_cubit.dart';
 import '../presentation/data_management/data_management_controller.dart';
+import '../presentation/notifications/bill_reminder_text.dart';
 import '../routing/app_router.dart';
 
 /// Shared application dependency container.
@@ -367,6 +373,46 @@ Future<void> configureDependencies({
       buildReport: serviceLocator<BuildReport>(),
     ),
   );
+  _registerSingletonIfAbsent<ReminderSettingsStore>(
+    Hive.isBoxOpen(LocalStorageBootstrap.settingsBoxName)
+        ? HiveReminderSettingsStore(
+            Hive.box<String>(LocalStorageBootstrap.settingsBoxName),
+          )
+        : InMemoryReminderSettingsStore(),
+  );
+  _registerLazySingletonIfAbsent<FlnNotificationGateway>(
+    FlnNotificationGateway.new,
+  );
+  // One plugin instance behind both ports. Typed factories on purpose: an
+  // untyped `serviceLocator.call` tear-off recurses into itself.
+  _registerLazySingletonIfAbsent<NotificationGateway>(_flnGateway);
+  _registerLazySingletonIfAbsent<NotificationPermissions>(_flnGateway);
+  _registerLazySingletonIfAbsent<BillReminderSync>(
+    () => BillReminderSync(
+      gateway: serviceLocator<NotificationGateway>(),
+      settings: serviceLocator<ReminderSettingsStore>(),
+      rules: serviceLocator<RecordStore<RecurringPayment>>().getAll,
+      transactions: serviceLocator<TransactionRepository>().getTransactions,
+      hideNames: () async =>
+          serviceLocator<AppSettingsStore>().hideFinancialAmounts ||
+          (await serviceLocator<AppLockService>().loadStatus()).enabled,
+      text: (reminder, {required showName}) => billReminderText(
+        serviceLocator<AppSettingsStore>().localeCode,
+        reminder,
+        showName: showName,
+      ),
+    ),
+  );
+  _registerLazySingletonIfAbsent<BillReminderCoordinator>(
+    () => BillReminderCoordinator(
+      sync: serviceLocator<BillReminderSync>(),
+      changes: [
+        serviceLocator<RecordStore<RecurringPayment>>().watchAll(),
+        serviceLocator<TransactionRepository>().watchTransactions(),
+        serviceLocator<ReminderSettingsStore>().watch(),
+      ],
+    ),
+  );
   _registerLazySingletonIfAbsent<AppRouter>(AppRouter.new);
   _registerLazySingletonIfAbsent<GoRouter>(
     () => serviceLocator<AppRouter>().router,
@@ -384,6 +430,9 @@ Future<void> configureDependencies({
     ),
   );
 }
+
+FlnNotificationGateway _flnGateway() =>
+    serviceLocator<FlnNotificationGateway>();
 
 /// Removes optional references to a deleted account.
 Future<void> _clearAccountReferences(String accountId) async {

@@ -2977,6 +2977,84 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'التحويلات بين حساباتك والتسويات بتغيّر الأرصدة بس، ومش بتتحسب دخل أو مصروف.'**
   String get activityTransfersBody;
+
+  /// No description provided for @billReminderTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير بفاتورة'**
+  String get billReminderTitle;
+
+  /// No description provided for @billReminderWhen.
+  ///
+  /// In ar, this message translates to:
+  /// **'{days, plural, =0{النهارده} =1{بكرة} =2{بعد يومين} few{بعد {days} أيام} other{بعد {days} يوم}}'**
+  String billReminderWhen(int days);
+
+  /// No description provided for @billReminderBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name}: الميعاد {when}'**
+  String billReminderBody(String name, String when);
+
+  /// No description provided for @billReminderBodyGeneric.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندك دفعة مستحقة {when}'**
+  String billReminderBodyGeneric(String when);
+
+  /// No description provided for @notificationChannelBills.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكيرات الفواتير'**
+  String get notificationChannelBills;
+
+  /// No description provided for @settingsRemindersTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التذكيرات'**
+  String get settingsRemindersTitle;
+
+  /// No description provided for @billRemindersToggle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير بالفواتير'**
+  String get billRemindersToggle;
+
+  /// No description provided for @billRemindersSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إشعار قبل ميعاد كل فاتورة. المبالغ مش بتظهر في الإشعار.'**
+  String get billRemindersSubtitle;
+
+  /// No description provided for @billReminderDaysLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إمتى'**
+  String get billReminderDaysLabel;
+
+  /// No description provided for @billReminderDaysOption.
+  ///
+  /// In ar, this message translates to:
+  /// **'{days, plural, =0{يوم الميعاد} =1{قبلها بيوم} =2{قبلها بيومين} few{قبلها بـ {days} أيام} other{قبلها بـ {days} يوم}}'**
+  String billReminderDaysOption(int days);
+
+  /// No description provided for @billReminderHourLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الساعة'**
+  String get billReminderHourLabel;
+
+  /// No description provided for @billRemindersPermissionDenied.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات مقفولة من إعدادات الموبايل. فعّلها عشان توصلك التذكيرات.'**
+  String get billRemindersPermissionDenied;
+
+  /// No description provided for @billRemindersPrivacyNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'لما يكون قفل التطبيق أو إخفاء المبالغ شغال، الإشعار مش بيظهر اسم الفاتورة.'**
+  String get billRemindersPrivacyNote;
 }
 
 class _AppLocalizationsDelegate

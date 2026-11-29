@@ -1,18 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:masrofy/core/notifications/notification_gateway.dart';
+import 'package:masrofy/core/notifications/reminder_settings_store.dart';
 import 'package:masrofy/core/security/app_lock_service.dart';
 import 'package:masrofy/core/security/biometric_authentication_service.dart';
 import 'package:masrofy/core/security/secure_value_store.dart';
 import 'package:masrofy/core/settings/app_settings_store.dart';
 import 'package:masrofy/core/theme/app_theme.dart';
+import 'package:masrofy/di/service_locator.dart';
 import 'package:masrofy/l10n/generated/app_localizations.dart';
 import 'package:masrofy/presentation/cubits/security/app_lock_cubit.dart';
 import 'package:masrofy/presentation/cubits/settings/app_settings_cubit.dart';
 import 'package:masrofy/presentation/screens/settings/settings_screen.dart';
 import '../../../support/accounts_test_support.dart';
+import '../../../support/fake_notification_gateway.dart';
 
 void main() {
+  setUp(() {
+    serviceLocator
+      ..registerSingleton<ReminderSettingsStore>(
+        InMemoryReminderSettingsStore(),
+      )
+      ..registerSingleton<NotificationPermissions>(FakeNotificationGateway());
+  });
+  tearDown(serviceLocator.reset);
+
   testWidgets('renders data management backup and reset actions', (
     tester,
   ) async {

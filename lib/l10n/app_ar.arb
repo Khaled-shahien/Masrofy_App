@@ -924,5 +924,49 @@
   "activityTransactions": "المعاملات",
   "activityTransfers": "التحويلات والتسويات",
   "activityTransfersEmpty": "مفيش تحويلات أو تسويات لسه",
-  "activityTransfersBody": "التحويلات بين حساباتك والتسويات بتغيّر الأرصدة بس، ومش بتتحسب دخل أو مصروف."
+  "activityTransfersBody": "التحويلات بين حساباتك والتسويات بتغيّر الأرصدة بس، ومش بتتحسب دخل أو مصروف.",
+  "billReminderTitle": "تذكير بفاتورة",
+  "billReminderWhen": "{days, plural, =0{النهارده} =1{بكرة} =2{بعد يومين} few{بعد {days} أيام} other{بعد {days} يوم}}",
+  "@billReminderWhen": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "billReminderBody": "{name}: الميعاد {when}",
+  "@billReminderBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "billReminderBodyGeneric": "عندك دفعة مستحقة {when}",
+  "@billReminderBodyGeneric": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationChannelBills": "تذكيرات الفواتير",
+  "settingsRemindersTitle": "التذكيرات",
+  "billRemindersToggle": "تذكير بالفواتير",
+  "billRemindersSubtitle": "إشعار قبل ميعاد كل فاتورة. المبالغ مش بتظهر في الإشعار.",
+  "billReminderDaysLabel": "إمتى",
+  "billReminderDaysOption": "{days, plural, =0{يوم الميعاد} =1{قبلها بيوم} =2{قبلها بيومين} few{قبلها بـ {days} أيام} other{قبلها بـ {days} يوم}}",
+  "@billReminderDaysOption": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "billReminderHourLabel": "الساعة",
+  "billRemindersPermissionDenied": "الإشعارات مقفولة من إعدادات الموبايل. فعّلها عشان توصلك التذكيرات.",
+  "billRemindersPrivacyNote": "لما يكون قفل التطبيق أو إخفاء المبالغ شغال، الإشعار مش بيظهر اسم الفاتورة."
 }

@@ -1596,4 +1596,72 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get activityTransfersBody =>
       'التحويلات بين حساباتك والتسويات بتغيّر الأرصدة بس، ومش بتتحسب دخل أو مصروف.';
+
+  @override
+  String get billReminderTitle => 'تذكير بفاتورة';
+
+  @override
+  String billReminderWhen(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'بعد $days يوم',
+      few: 'بعد $days أيام',
+      two: 'بعد يومين',
+      one: 'بكرة',
+      zero: 'النهارده',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String billReminderBody(String name, String when) {
+    return '$name: الميعاد $when';
+  }
+
+  @override
+  String billReminderBodyGeneric(String when) {
+    return 'عندك دفعة مستحقة $when';
+  }
+
+  @override
+  String get notificationChannelBills => 'تذكيرات الفواتير';
+
+  @override
+  String get settingsRemindersTitle => 'التذكيرات';
+
+  @override
+  String get billRemindersToggle => 'تذكير بالفواتير';
+
+  @override
+  String get billRemindersSubtitle =>
+      'إشعار قبل ميعاد كل فاتورة. المبالغ مش بتظهر في الإشعار.';
+
+  @override
+  String get billReminderDaysLabel => 'إمتى';
+
+  @override
+  String billReminderDaysOption(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'قبلها بـ $days يوم',
+      few: 'قبلها بـ $days أيام',
+      two: 'قبلها بيومين',
+      one: 'قبلها بيوم',
+      zero: 'يوم الميعاد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get billReminderHourLabel => 'الساعة';
+
+  @override
+  String get billRemindersPermissionDenied =>
+      'الإشعارات مقفولة من إعدادات الموبايل. فعّلها عشان توصلك التذكيرات.';
+
+  @override
+  String get billRemindersPrivacyNote =>
+      'لما يكون قفل التطبيق أو إخفاء المبالغ شغال، الإشعار مش بيظهر اسم الفاتورة.';
 }

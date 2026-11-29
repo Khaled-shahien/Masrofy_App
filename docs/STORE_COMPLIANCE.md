@@ -23,7 +23,7 @@ Prepared answers for the store consoles, based on the code as of 2026-11-10. Re-
 | Target audience | 18+ (finance app); not designed for children | — |
 | Financial features declaration | Personal finance tracking only: no payments, loans, trading or banking | — |
 
-Permissions in the release manifest: `USE_BIOMETRIC`, `USE_FINGERPRINT` (added by `local_auth`), and an app-private `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (added by AndroidX). No `INTERNET` permission in release builds.
+Permissions in the release manifest: `USE_BIOMETRIC`, `USE_FINGERPRINT` (added by `local_auth`), `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED` and `VIBRATE` (optional bill reminders; `VIBRATE` added by the plugin, inexact alarms — no exact-alarm permission), and an app-private `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (added by AndroidX). No `INTERNET` permission in release builds.
 
 ## Apple App Store — App Privacy
 

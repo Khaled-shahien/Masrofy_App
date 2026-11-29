@@ -479,5 +479,18 @@
   "activityTransactions": "Transactions",
   "activityTransfers": "Transfers & adjustments",
   "activityTransfersEmpty": "No transfers or adjustments yet",
-  "activityTransfersBody": "Transfers between your accounts and adjustments only change balances; they never count as income or spending."
+  "activityTransfersBody": "Transfers between your accounts and adjustments only change balances; they never count as income or spending.",
+  "billReminderTitle": "Bill reminder",
+  "billReminderWhen": "{days, plural, =0{today} =1{tomorrow} other{in {days} days}}",
+  "billReminderBody": "{name} is due {when}",
+  "billReminderBodyGeneric": "A payment is due {when}",
+  "notificationChannelBills": "Bill reminders",
+  "settingsRemindersTitle": "Reminders",
+  "billRemindersToggle": "Bill reminders",
+  "billRemindersSubtitle": "A notification before each bill is due. Amounts are never shown.",
+  "billReminderDaysLabel": "When",
+  "billReminderDaysOption": "{days, plural, =0{On the due day} =1{1 day before} other{{days} days before}}",
+  "billReminderHourLabel": "Time",
+  "billRemindersPermissionDenied": "Notifications are turned off in your phone settings. Turn them on to get reminders.",
+  "billRemindersPrivacyNote": "When app lock or hide amounts is on, reminders don’t show the bill name."
 }

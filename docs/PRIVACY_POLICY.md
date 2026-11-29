@@ -16,11 +16,12 @@ Masrofy is a personal expense tracker that works entirely on your device.
 
 ## Files you create
 
-When you export a backup, an Excel file or a PDF report, the file is saved or shared wherever **you** choose (for example your Downloads folder or a cloud drive). **Backup files are not encrypted** and contain all your financial records, so store them somewhere safe and only share them with people you trust.
+When you export a backup, an Excel file or a PDF report, the file is saved or shared wherever **you** choose (for example your Downloads folder or a cloud drive). **Backup files are not encrypted** and contain all your financial records (including names you enter in Debts), so store them somewhere safe and only share them with people you trust.
 
 ## Permissions
 
 - **Biometrics** (Face ID / fingerprint) — only if you enable biometric unlock.
+- **Notifications** — only if you turn on bill reminders. Reminders are scheduled on your device; they never include amounts, and bill names are hidden when app lock or "hide amounts" is on. Restarting the device re-arms them (Android "run at startup" permission).
 - No location, contacts, camera, microphone, internet or advertising permissions are requested.
 
 ## Device backups

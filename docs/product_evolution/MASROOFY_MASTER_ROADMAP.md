@@ -37,7 +37,6 @@ Baseline (2026-11-29, before any change): `flutter analyze` 0 issues · `flutter
 ## Deferred (decision recorded)
 | Item | Why |
 |---|---|
-| Local notifications | New native plugin + timezone data + permissions; needs device testing (D-031). |
 | CSV import | Needs a mapping UI; P2. |
 | Receipts / attachments | Image storage policy + picker plugin; P2. |
 | Calendar view | P2, after bills. |
@@ -50,6 +49,7 @@ Baseline (2026-11-29, before any change): `flutter analyze` 0 issues · `flutter
 - D-028 Non-income/expense money movements are separate entities (correctness by construction).
 - D-029 Goals are virtual; contributions never change account balances.
 - D-030 Bills never auto-record; "Mark paid" creates a transaction with a deterministic ID (idempotent).
+- D-031 Bill reminders: `flutter_local_notifications` behind a `NotificationGateway` port (one importing file), inexact Doze-safe alarms only (no exact-alarm permissions), wall-clock times resolved in `tz.local`, ≤ 50 pending, one reconcile entrypoint (`BillReminderSync`) run on start, resume and debounced data/settings changes. Off by default; permission asked only when enabled. No amounts in notifications; bill names hidden when app lock or hide-amounts is on; Android lock-screen visibility private. Preferences are device-local (not in backups).
 
 ## Completed log
 - 2026-11-29 · T1–T7 · `flutter analyze` 0 issues · `flutter test` 208/208 passed (baseline 187).
@@ -60,5 +60,16 @@ Baseline (2026-11-29, before any change): `flutter analyze` 0 issues · `flutter
 
 - 2026-11-29 · T15 · analyze 0 issues · 223/223 passed · coverage 67.0 % · release APK built.
 
+## Milestone N1 — Bill reminders
+| # | Task | Status | Validation |
+|---|---|---|---|
+| N1.1 | Pure planner (next 3 open occurrences per bill, budget 50, DST-safe wall clock, deterministic IDs) | [x] | `bill_reminders_test` |
+| N1.2 | Reconcile entrypoint + coordinator (start, resume, debounced changes) | [x] | idempotent / pay / edit / disable / restore tests |
+| N1.3 | FLN adapter, Android receivers + permissions, iOS delegate | [x] | release APK built (64.0 MB); merged manifest has the receivers, no exact-alarm permission; iOS via CI. FLN pinned to 22.3.x: 23.x needs compileSdk 37 + newer AGP (D-025) |
+| N1.4 | Settings: toggle (asks permission), days before, hour, privacy note | [x] | widget tests |
+| N1.5 | Device verification (reboot, Doze, OEM battery killers, iOS) | [!] | owner: real devices only |
+
+- 2026-11-29 · N1 · analyze 0 issues · 237/237 passed.
+
 ## Next task
-New milestone (needs owner go-ahead): N1 local notifications for bills and budgets → N2 encrypted backups → N3 CSV import → N4 calendar view.
+N2 encrypted backups → N3 CSV import → N4 calendar view (owner to confirm order).

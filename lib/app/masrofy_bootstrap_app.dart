@@ -1,15 +1,23 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../core/branding/brand_assets.dart';
 import '../core/diagnostics/app_logger.dart';
 import '../core/diagnostics/file_log_sink.dart';
+import '../core/notifications/bill_reminder_coordinator.dart';
+import '../core/notifications/bill_reminder_sync.dart';
+import '../core/notifications/fln_notification_gateway.dart';
+import '../core/settings/app_settings_store.dart';
 import '../core/storage/local_storage_bootstrap.dart';
 import '../core/storage/storage_key_store.dart';
 import '../core/theme/app_theme.dart';
 import '../di/service_locator.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../presentation/screens/startup/startup_failure_screen.dart';
+import '../routing/app_routes.dart';
 import 'masrofy_app.dart';
 
 typedef AppBootstrap = Future<void> Function();
@@ -158,6 +166,40 @@ Future<void> _defaultBootstrap() async {
   await configureDependencies(
     existingInstallation: storageResult.existingInstallation,
   );
+  unawaited(_startBillReminders());
+}
+
+/// Notifications are best effort: a failure here must never block startup.
+Future<void> _startBillReminders() async {
+  try {
+    final l10n = lookupAppLocalizations(
+      Locale(serviceLocator<AppSettingsStore>().localeCode),
+    );
+    void openBills(String? payload) {
+      if (payload == BillReminderSync.billsPayload) {
+        serviceLocator<GoRouter>().go('${AppRoutes.plan}?tab=1');
+      }
+    }
+
+    final launchPayload = await serviceLocator<FlnNotificationGateway>()
+        .initialize(
+          channelName: l10n.notificationChannelBills,
+          onTap: openBills,
+        );
+    await serviceLocator<BillReminderCoordinator>().start();
+    if (launchPayload != null) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => openBills(launchPayload),
+      );
+    }
+  } on Object catch (error, stackTrace) {
+    AppLogger.instance.error(
+      'reminders',
+      error,
+      stackTrace: stackTrace,
+      context: 'startup failed',
+    );
+  }
 }
 
 class _StartupLoadingScreen extends StatelessWidget {

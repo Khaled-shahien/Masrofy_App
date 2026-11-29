@@ -1,0 +1,152 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../../../core/notifications/bill_reminder_planner.dart';
+import '../../../core/notifications/notification_gateway.dart';
+import '../../../core/notifications/reminder_settings_store.dart';
+import '../../../core/theme/app_design_tokens.dart';
+import '../../../l10n/generated/app_localizations.dart';
+
+/// Turns bill reminders on/off and picks when they fire. Permission is
+/// requested only at the moment the user enables reminders.
+class BillReminderSettingsCard extends StatefulWidget {
+  const BillReminderSettingsCard({
+    required this.store,
+    required this.permissions,
+    super.key,
+  });
+
+  final ReminderSettingsStore store;
+  final NotificationPermissions permissions;
+
+  @override
+  State<BillReminderSettingsCard> createState() =>
+      _BillReminderSettingsCardState();
+}
+
+class _BillReminderSettingsCardState extends State<BillReminderSettingsCard> {
+  late BillReminderSettings _settings = widget.store.billReminders;
+  bool _busy = false;
+
+  Future<void> _save(BillReminderSettings settings) async {
+    setState(() => _settings = settings);
+    await widget.store.saveBillReminders(settings);
+  }
+
+  Future<void> _toggle(bool enabled) async {
+    if (!enabled) {
+      await _save(_settings.copyWith(enabled: false));
+      return;
+    }
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context);
+    setState(() => _busy = true);
+    var granted = false;
+    try {
+      granted = await widget.permissions.request();
+    } on Object {
+      granted = false;
+    }
+    if (!mounted) {
+      return;
+    }
+    setState(() => _busy = false);
+    if (!granted) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.billRemindersPermissionDenied)),
+      );
+      return;
+    }
+    await _save(_settings.copyWith(enabled: true));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final materialL10n = MaterialLocalizations.of(context);
+    // Own Material so the switch tile's ink shows inside the decorated
+    // settings section.
+    return Material(
+      key: const ValueKey('settings-bill-reminders-card'),
+      type: MaterialType.transparency,
+      child: Padding(
+        padding: EdgeInsets.zero,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SwitchListTile(
+              key: const ValueKey('bill-reminders-switch'),
+              contentPadding: EdgeInsets.zero,
+              secondary: const Icon(Icons.notifications_active_outlined),
+              title: Text(l10n.billRemindersToggle),
+              subtitle: Text(l10n.billRemindersSubtitle),
+              value: _settings.enabled,
+              onChanged: _busy ? null : (v) => unawaited(_toggle(v)),
+            ),
+            if (_settings.enabled)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.xs),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    DropdownButtonFormField<int>(
+                      key: const ValueKey('bill-reminder-days-field'),
+                      initialValue: _settings.daysBefore,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        labelText: l10n.billReminderDaysLabel,
+                      ),
+                      items: [
+                        for (final days
+                            in BillReminderSettings.daysBeforeOptions)
+                          DropdownMenuItem(
+                            value: days,
+                            child: Text(l10n.billReminderDaysOption(days)),
+                          ),
+                      ],
+                      onChanged: (days) => unawaited(
+                        _save(_settings.copyWith(daysBefore: days)),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    DropdownButtonFormField<int>(
+                      key: const ValueKey('bill-reminder-hour-field'),
+                      initialValue:
+                          BillReminderSettings.hourOptions.contains(
+                            _settings.hour,
+                          )
+                          ? _settings.hour
+                          : null,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        labelText: l10n.billReminderHourLabel,
+                      ),
+                      items: [
+                        for (final hour in BillReminderSettings.hourOptions)
+                          DropdownMenuItem(
+                            value: hour,
+                            child: Text(
+                              materialL10n.formatTimeOfDay(
+                                TimeOfDay(hour: hour, minute: 0),
+                              ),
+                            ),
+                          ),
+                      ],
+                      onChanged: (hour) =>
+                          unawaited(_save(_settings.copyWith(hour: hour))),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      l10n.billRemindersPrivacyNote,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

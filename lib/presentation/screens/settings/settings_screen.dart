@@ -7,11 +7,14 @@ import 'package:intl/intl.dart' as intl;
 
 import '../../../core/branding/brand_assets.dart';
 import '../../../core/diagnostics/app_logger.dart';
+import '../../../core/notifications/notification_gateway.dart';
+import '../../../core/notifications/reminder_settings_store.dart';
 import '../../../core/security/app_lock_service.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../core/theme/masrofy_theme_extension.dart';
 import '../../../data/backup/backup_file_picker.dart';
 import '../../../data/backup/backup_restore_service.dart';
+import '../../../di/service_locator.dart';
 import '../../../domain/entities/exported_file.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../routing/app_router.dart';
@@ -22,6 +25,7 @@ import '../../data_management/data_management_controller.dart';
 import '../../data_management/export_labels_l10n.dart';
 import '../../security/pin_input.dart';
 import '../../widgets/blocking_progress.dart';
+import 'bill_reminder_settings_card.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -205,6 +209,17 @@ class SettingsScreen extends StatelessWidget {
                             ],
                           );
                         },
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      _SettingsSection(
+                        title: l10n.settingsRemindersTitle,
+                        children: [
+                          BillReminderSettingsCard(
+                            store: serviceLocator<ReminderSettingsStore>(),
+                            permissions:
+                                serviceLocator<NotificationPermissions>(),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       _SettingsTile(

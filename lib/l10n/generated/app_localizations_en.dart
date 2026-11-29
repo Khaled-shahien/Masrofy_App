@@ -1603,4 +1603,68 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get activityTransfersBody =>
       'Transfers between your accounts and adjustments only change balances; they never count as income or spending.';
+
+  @override
+  String get billReminderTitle => 'Bill reminder';
+
+  @override
+  String billReminderWhen(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'in $days days',
+      one: 'tomorrow',
+      zero: 'today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String billReminderBody(String name, String when) {
+    return '$name is due $when';
+  }
+
+  @override
+  String billReminderBodyGeneric(String when) {
+    return 'A payment is due $when';
+  }
+
+  @override
+  String get notificationChannelBills => 'Bill reminders';
+
+  @override
+  String get settingsRemindersTitle => 'Reminders';
+
+  @override
+  String get billRemindersToggle => 'Bill reminders';
+
+  @override
+  String get billRemindersSubtitle =>
+      'A notification before each bill is due. Amounts are never shown.';
+
+  @override
+  String get billReminderDaysLabel => 'When';
+
+  @override
+  String billReminderDaysOption(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days before',
+      one: '1 day before',
+      zero: 'On the due day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get billReminderHourLabel => 'Time';
+
+  @override
+  String get billRemindersPermissionDenied =>
+      'Notifications are turned off in your phone settings. Turn them on to get reminders.';
+
+  @override
+  String get billRemindersPrivacyNote =>
+      'When app lock or hide amounts is on, reminders don’t show the bill name.';
 }

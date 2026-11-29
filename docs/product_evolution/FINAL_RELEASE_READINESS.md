@@ -27,7 +27,7 @@ Date: 2026-11-29 · Branch `production-readiness` (local, not pushed).
 | Light / dark, 200 % text, 48 dp targets on every tab | ✅ (automated) |
 | No new permissions, network calls or SDKs | ✅ |
 | Encrypted backups | ❌ still open (D-009) — recommended before marketing debts heavily |
-| Notifications for bills | ❌ deferred |
+| Notifications for bills | ✅ implemented (N1); ❌ real-device reboot/Doze/OEM checks pending |
 | Real-device testing of new flows | ❌ owner action |
 | Store listing screenshots updated for the new tabs | ❌ owner action |
 | Privacy policy mentions debts/people names stored locally | ⚠️ policy says all data stays on device; add one line about people names in debts |
@@ -37,4 +37,5 @@ Date: 2026-11-29 · Branch `production-readiness` (local, not pushed).
 2. Push the branch and let CI (including iOS) run.
 3. Update store screenshots (Home, Accounts, Plan) in Arabic and English.
 4. Add one sentence to `docs/PRIVACY_POLICY.md` about names entered in Debts.
-5. Decide on the next milestone: notifications for bills (recommended) or encrypted backups.
+5. Bill reminders on real devices: enable in Settings → Reminders, add a bill due tomorrow, set the hour a few minutes ahead in testing, then check: fires while the app is closed, after a reboot, on a Xiaomi/Samsung phone with battery optimization on, and on an iPhone. Update the Play Data safety / App Privacy answers: the app now posts local notifications (no data leaves the device).
+6. Next milestone: encrypted backups (recommended) or CSV import.
