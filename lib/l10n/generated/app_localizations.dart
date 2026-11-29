@@ -3139,6 +3139,270 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ترجيع'**
   String get backupRestoreAction;
+
+  /// CSV import: settingsImportCsvTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'استيراد معاملات (CSV)'**
+  String get settingsImportCsvTitle;
+
+  /// CSV import: settingsImportCsvSubtitle
+  ///
+  /// In ar, this message translates to:
+  /// **'من ملف البنك أو تطبيق تاني'**
+  String get settingsImportCsvSubtitle;
+
+  /// CSV import: csvImportTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'استيراد من CSV'**
+  String get csvImportTitle;
+
+  /// CSV import: csvImportIntro
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار كل عمود معناه إيه وراجع المعاينة. مفيش حاجة هتتحفظ غير لما تدوس استيراد.'**
+  String get csvImportIntro;
+
+  /// CSV import: csvImportAccountLabel
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيفها على حساب'**
+  String get csvImportAccountLabel;
+
+  /// CSV import: csvImportHasHeader
+  ///
+  /// In ar, this message translates to:
+  /// **'أول صف فيه أسماء الأعمدة'**
+  String get csvImportHasHeader;
+
+  /// CSV import: csvImportDateColumn
+  ///
+  /// In ar, this message translates to:
+  /// **'عمود التاريخ'**
+  String get csvImportDateColumn;
+
+  /// CSV import: csvImportDateFormat
+  ///
+  /// In ar, this message translates to:
+  /// **'شكل التاريخ'**
+  String get csvImportDateFormat;
+
+  /// CSV import: csvImportAmountMode
+  ///
+  /// In ar, this message translates to:
+  /// **'المبالغ مكتوبة إزاي'**
+  String get csvImportAmountMode;
+
+  /// CSV import: csvImportAmountColumn
+  ///
+  /// In ar, this message translates to:
+  /// **'عمود المبلغ'**
+  String get csvImportAmountColumn;
+
+  /// CSV import: csvImportMoneyOutColumn
+  ///
+  /// In ar, this message translates to:
+  /// **'عمود الفلوس الطالعة'**
+  String get csvImportMoneyOutColumn;
+
+  /// CSV import: csvImportMoneyInColumn
+  ///
+  /// In ar, this message translates to:
+  /// **'عمود الفلوس الداخلة'**
+  String get csvImportMoneyInColumn;
+
+  /// CSV import: csvImportNoteColumn
+  ///
+  /// In ar, this message translates to:
+  /// **'عمود الملاحظة (اختياري)'**
+  String get csvImportNoteColumn;
+
+  /// CSV import: csvImportCategoryColumn
+  ///
+  /// In ar, this message translates to:
+  /// **'عمود الفئة (اختياري)'**
+  String get csvImportCategoryColumn;
+
+  /// CSV import: csvImportCategoryHint
+  ///
+  /// In ar, this message translates to:
+  /// **'الصفوف اللي فئتها مش موجودة هتروح لـ \"أخرى\".'**
+  String get csvImportCategoryHint;
+
+  /// CSV import: csvImportColumnNone
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش'**
+  String get csvImportColumnNone;
+
+  /// CSV import: csvImportColumnNumber
+  ///
+  /// In ar, this message translates to:
+  /// **'العمود {number}'**
+  String csvImportColumnNumber(int number);
+
+  /// CSV import: csvImportModeSigned
+  ///
+  /// In ar, this message translates to:
+  /// **'عمود واحد: السالب مصروف'**
+  String get csvImportModeSigned;
+
+  /// CSV import: csvImportModeDebitCredit
+  ///
+  /// In ar, this message translates to:
+  /// **'عمودين: طالع / داخل'**
+  String get csvImportModeDebitCredit;
+
+  /// CSV import: csvImportModeAllExpenses
+  ///
+  /// In ar, this message translates to:
+  /// **'عمود واحد: كله مصروفات'**
+  String get csvImportModeAllExpenses;
+
+  /// CSV import: csvImportModeAllIncome
+  ///
+  /// In ar, this message translates to:
+  /// **'عمود واحد: كله دخل'**
+  String get csvImportModeAllIncome;
+
+  /// CSV import: csvImportReadyCount
+  ///
+  /// In ar, this message translates to:
+  /// **'جاهز: {count}'**
+  String csvImportReadyCount(int count);
+
+  /// CSV import: csvImportDuplicateCount
+  ///
+  /// In ar, this message translates to:
+  /// **'متسجل قبل كده: {count}'**
+  String csvImportDuplicateCount(int count);
+
+  /// CSV import: csvImportInvalidCount
+  ///
+  /// In ar, this message translates to:
+  /// **'مش مقروء: {count}'**
+  String csvImportInvalidCount(int count);
+
+  /// CSV import: csvImportDuplicateNote
+  ///
+  /// In ar, this message translates to:
+  /// **'الصفوف اللي شبه معاملة متسجلة (نفس اليوم والمبلغ والنوع والحساب) مش هتتضاف.'**
+  String get csvImportDuplicateNote;
+
+  /// CSV import: csvImportSaveFailed
+  ///
+  /// In ar, this message translates to:
+  /// **'معرفناش نحفظ. مفيش حاجة اتضافت، جرّب تاني.'**
+  String get csvImportSaveFailed;
+
+  /// CSV import: csvImportMoreRows
+  ///
+  /// In ar, this message translates to:
+  /// **'و{count} صف كمان'**
+  String csvImportMoreRows(int count);
+
+  /// CSV import: csvImportStatusReady
+  ///
+  /// In ar, this message translates to:
+  /// **'هتتضاف'**
+  String get csvImportStatusReady;
+
+  /// CSV import: csvImportStatusDuplicate
+  ///
+  /// In ar, this message translates to:
+  /// **'متسجلة قبل كده'**
+  String get csvImportStatusDuplicate;
+
+  /// CSV import: csvImportIssueDate
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ مش مفهوم'**
+  String get csvImportIssueDate;
+
+  /// CSV import: csvImportIssueAmount
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ مش مفهوم'**
+  String get csvImportIssueAmount;
+
+  /// CSV import: csvImportIssueZero
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش مبلغ'**
+  String get csvImportIssueZero;
+
+  /// CSV import: csvImportIssueBoth
+  ///
+  /// In ar, this message translates to:
+  /// **'الداخل والطالع الاتنين مكتوبين'**
+  String get csvImportIssueBoth;
+
+  /// CSV import: csvImportIssueCategory
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش فئة نستخدمها'**
+  String get csvImportIssueCategory;
+
+  /// CSV import: csvImportLine
+  ///
+  /// In ar, this message translates to:
+  /// **'سطر {number}'**
+  String csvImportLine(int number);
+
+  /// CSV import: csvImportAction
+  ///
+  /// In ar, this message translates to:
+  /// **'استيراد {count}'**
+  String csvImportAction(int count);
+
+  /// CSV import: csvImportConfirmTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'تضيف {count} معاملة؟'**
+  String csvImportConfirmTitle(int count);
+
+  /// CSV import: csvImportConfirmBody
+  ///
+  /// In ar, this message translates to:
+  /// **'هتظهر في النشاط زي أي معاملة، وتقدر تعدّلها أو تمسحها بعدين.'**
+  String get csvImportConfirmBody;
+
+  /// CSV import: csvImportDone
+  ///
+  /// In ar, this message translates to:
+  /// **'اتضافت {count} معاملة'**
+  String csvImportDone(int count);
+
+  /// CSV import: csvImportTooLarge
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف كبير قوي (أقصى حاجة 2 ميجا).'**
+  String get csvImportTooLarge;
+
+  /// CSV import: csvImportTooManyRows
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف فيه أكتر من 5,000 صف. قسّمه واستورد كل جزء لوحده.'**
+  String get csvImportTooManyRows;
+
+  /// CSV import: csvImportInvalidFile
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار ملف .csv.'**
+  String get csvImportInvalidFile;
+
+  /// CSV import: csvImportUnreadable
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف ده مش مقروء كـ CSV. احفظه كـ \"CSV UTF-8\" وجرّب تاني.'**
+  String get csvImportUnreadable;
+
+  /// CSV import: csvImportPickAnother
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار ملف تاني'**
+  String get csvImportPickAnother;
 }
 
 class _AppLocalizationsDelegate

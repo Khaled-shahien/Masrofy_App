@@ -37,7 +37,6 @@ Baseline (2026-11-29, before any change): `flutter analyze` 0 issues · `flutter
 ## Deferred (decision recorded)
 | Item | Why |
 |---|---|
-| CSV import | Needs a mapping UI; P2. |
 | Receipts / attachments | Image storage policy + picker plugin; P2. |
 | Calendar view | P2, after bills. |
 | Bank/wallet integrations | No official public API exists (market research). |
@@ -49,6 +48,7 @@ Baseline (2026-11-29, before any change): `flutter analyze` 0 issues · `flutter
 - D-029 Goals are virtual; contributions never change account balances.
 - D-030 Bills never auto-record; "Mark paid" creates a transaction with a deterministic ID (idempotent).
 - D-031 Bill reminders: `flutter_local_notifications` behind a `NotificationGateway` port (one importing file), inexact Doze-safe alarms only (no exact-alarm permissions), wall-clock times resolved in `tz.local`, ≤ 50 pending, one reconcile entrypoint (`BillReminderSync`) run on start, resume and debounced data/settings changes. Off by default; permission asked only when enabled. No amounts in notifications; bill names hidden when app lock or hide-amounts is on; Android lock-screen visibility private. Preferences are device-local (not in backups).
+- D-033 CSV import: in-house RFC 4180 parser (no package), UTF-8 only, ≤ 2 MB and ≤ 5,000 rows. The user maps columns (date + format, signed / money-out-and-in / all-expenses / all-income amounts, optional note and category) and picks one target account; the preview is pure and nothing is written until confirmation, then in one batch (`saveTransactions` → Hive `putAll`). IDs are `csv_<sha256(file)[0:16]>_<line>`, so re-importing a file never duplicates or overwrites edited rows; rows matching a saved transaction (type, day, amount, account — counted one for one) are skipped as duplicates. Unknown categories fall back to "Other". Ambiguous formats (three decimals, `1.250,50`) are rejected per row, never guessed.
 - D-032 Encrypted backups (resolves D-009): optional but offered first on export. PBKDF2-HMAC-SHA256 (310,000 iterations, 16-byte salt) + AES-256-GCM (96-bit nonce); all header fields authenticated as AAD; iterations stored per file (bounded 1,000–5,000,000 on open). Libraries: `cryptography` + `cryptography_flutter` (native PBKDF2/AES on Android; iOS derives keys in a background isolate). Plain exports still show the unencrypted warning; old plain backups restore unchanged. The password is never stored — a forgotten password means the backup cannot be restored.
 
 ## Completed log
@@ -79,5 +79,17 @@ Baseline (2026-11-29, before any change): `flutter analyze` 0 issues · `flutter
 | N2.3 | UI: protect dialog on export (min 8, confirm, forget warning), plain path keeps warning, password prompt with retry on restore | [x] | dialog widget tests |
 | N2.4 | Key-derivation time on real phones (Android native, iOS isolate) | [!] | owner: real devices |
 
+## Milestone N3 — CSV import
+| # | Task | Status | Validation |
+|---|---|---|---|
+| N3.1 | Parser: quotes, escapes, multi-line cells, BOM, `,`/`;`/tab detection, size/row limits | [x] | `csv_import_test` (CsvTable group) |
+| N3.2 | Cell parsing: exact amounts (currency text, Arabic digits, `(100)`, `100-`), dates in 3 orders with impossible days rejected | [x] | `csv_import_test` (cell parsing) |
+| N3.3 | Mapping suggestion (English/Arabic headers, debit/credit, no-header files) + pure preview with duplicates and per-row issues | [x] | `csv_import_test` (suggest + preview) |
+| N3.4 | Batch write; watch streams coalesce a burst of key events into one reload | [x] | full suite |
+| N3.5 | Settings → Import transactions (CSV): mapping, account, counts, preview (first 100 rows), confirm | [x] | `csv_import_screen_test` (import, re-import adds nothing, cancel, unreadable) |
+| N3.6 | Try real bank/wallet exports (CIB, NBE, Banque Misr, InstaPay/wallet statements) | [!] | owner: real files only — formats were not available here |
+
+- 2026-11-29 · N3 · analyze 0 issues · 266/266 passed.
+
 ## Next task
-N3 CSV import → N4 calendar view (owner to confirm order).
+N4 calendar view (activity and bill due dates).

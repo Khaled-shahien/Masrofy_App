@@ -28,7 +28,6 @@ D-026 … D-030 in the master roadmap: deterministic legacy account IDs; stay on
 | Item | Reason |
 |---|---|
 | Local notifications (bills, budgets) | Needs a native plugin, time-zone data, Android 13+/iOS permission flows and device testing. Highest-value next step. |
-| CSV/Excel import with mapping | Needs a mapping/preview UI; export already exists. |
 | Encrypted backups | D-009 still open; more important now that debts contain names. |
 | Calendar view | Data exists (bills, transactions); UI not built. |
 | Receipts / attachments, home-screen widgets, shortcuts | Optional per roadmap. |

@@ -1711,4 +1711,161 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupRestoreAction => 'Restore';
+
+  @override
+  String get settingsImportCsvTitle => 'Import transactions (CSV)';
+
+  @override
+  String get settingsImportCsvSubtitle => 'From a bank or another app’s export';
+
+  @override
+  String get csvImportTitle => 'Import from CSV';
+
+  @override
+  String get csvImportIntro =>
+      'Choose what each column means and check the preview. Nothing is saved until you tap Import.';
+
+  @override
+  String get csvImportAccountLabel => 'Add to account';
+
+  @override
+  String get csvImportHasHeader => 'First row is column names';
+
+  @override
+  String get csvImportDateColumn => 'Date column';
+
+  @override
+  String get csvImportDateFormat => 'Date format';
+
+  @override
+  String get csvImportAmountMode => 'How amounts are written';
+
+  @override
+  String get csvImportAmountColumn => 'Amount column';
+
+  @override
+  String get csvImportMoneyOutColumn => 'Money out column';
+
+  @override
+  String get csvImportMoneyInColumn => 'Money in column';
+
+  @override
+  String get csvImportNoteColumn => 'Note column (optional)';
+
+  @override
+  String get csvImportCategoryColumn => 'Category column (optional)';
+
+  @override
+  String get csvImportCategoryHint =>
+      'Rows whose category isn’t found go to \"Other\".';
+
+  @override
+  String get csvImportColumnNone => 'None';
+
+  @override
+  String csvImportColumnNumber(int number) {
+    return 'Column $number';
+  }
+
+  @override
+  String get csvImportModeSigned => 'One column: minus is an expense';
+
+  @override
+  String get csvImportModeDebitCredit => 'Two columns: money out / money in';
+
+  @override
+  String get csvImportModeAllExpenses => 'One column: all expenses';
+
+  @override
+  String get csvImportModeAllIncome => 'One column: all income';
+
+  @override
+  String csvImportReadyCount(int count) {
+    return 'Ready: $count';
+  }
+
+  @override
+  String csvImportDuplicateCount(int count) {
+    return 'Already saved: $count';
+  }
+
+  @override
+  String csvImportInvalidCount(int count) {
+    return 'Can’t read: $count';
+  }
+
+  @override
+  String get csvImportDuplicateNote =>
+      'Rows matching a saved transaction (same day, amount, type and account) are skipped.';
+
+  @override
+  String get csvImportSaveFailed =>
+      'Couldn’t save. Nothing was imported; try again.';
+
+  @override
+  String csvImportMoreRows(int count) {
+    return 'And $count more rows';
+  }
+
+  @override
+  String get csvImportStatusReady => 'Will be added';
+
+  @override
+  String get csvImportStatusDuplicate => 'Already saved';
+
+  @override
+  String get csvImportIssueDate => 'Date not understood';
+
+  @override
+  String get csvImportIssueAmount => 'Amount not understood';
+
+  @override
+  String get csvImportIssueZero => 'No amount';
+
+  @override
+  String get csvImportIssueBoth => 'Both money in and out are filled';
+
+  @override
+  String get csvImportIssueCategory => 'No category to use';
+
+  @override
+  String csvImportLine(int number) {
+    return 'Line $number';
+  }
+
+  @override
+  String csvImportAction(int count) {
+    return 'Import $count';
+  }
+
+  @override
+  String csvImportConfirmTitle(int count) {
+    return 'Add $count transactions?';
+  }
+
+  @override
+  String get csvImportConfirmBody =>
+      'They’ll appear in your activity like any other transaction and you can edit or delete them later.';
+
+  @override
+  String csvImportDone(int count) {
+    return 'Imported $count transactions';
+  }
+
+  @override
+  String get csvImportTooLarge => 'This file is too large (2 MB max).';
+
+  @override
+  String get csvImportTooManyRows =>
+      'This file has more than 5,000 rows. Split it and import each part.';
+
+  @override
+  String get csvImportInvalidFile => 'Choose a .csv file.';
+
+  @override
+  String get csvImportUnreadable =>
+      'This file couldn’t be read as CSV. Save it as \"CSV UTF-8\" and try again.';
+
+  @override
+  String get csvImportPickAnother => 'Choose another file';
 }

@@ -9,4 +9,7 @@ abstract interface class TransactionRepository {
   Future<void> saveTransaction(FinancialTransaction transaction);
 
   Future<void> deleteTransaction(String id);
+
+  /// Saves many transactions in one batch write (used by CSV import).
+  Future<void> saveTransactions(Iterable<FinancialTransaction> transactions);
 }

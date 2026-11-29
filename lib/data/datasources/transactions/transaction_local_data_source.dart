@@ -15,6 +15,11 @@ abstract interface class TransactionLocalDataSource {
 
   Future<void> deleteTransaction(String id);
 
+  /// Writes [transactions] in one batch (insert or overwrite by ID).
+  Future<void> saveTransactions(
+    Iterable<FinancialTransactionModel> transactions,
+  );
+
   Future<void> replaceTransactions(
     Iterable<FinancialTransactionModel> transactions,
   );
@@ -43,6 +48,16 @@ class HiveTransactionLocalDataSource implements TransactionLocalDataSource {
   @override
   Future<void> deleteTransaction(String id) {
     return _box.delete(id);
+  }
+
+  @override
+  Future<void> saveTransactions(
+    Iterable<FinancialTransactionModel> transactions,
+  ) {
+    return _box.putAll(<String, String>{
+      for (final transaction in transactions)
+        transaction.id: jsonEncode(transaction.toJson()),
+    });
   }
 
   @override
@@ -89,6 +104,16 @@ class InMemoryTransactionLocalDataSource implements TransactionLocalDataSource {
   }
 
   @override
+  Future<void> saveTransactions(
+    Iterable<FinancialTransactionModel> transactions,
+  ) async {
+    _records.addAll({
+      for (final transaction in transactions) transaction.id: transaction,
+    });
+    _changes.add(null);
+  }
+
+  @override
   Future<void> replaceTransactions(
     Iterable<FinancialTransactionModel> transactions,
   ) async {
@@ -124,8 +149,20 @@ Stream<List<FinancialTransactionModel>> _watchSnapshots({
 
   controller = StreamController<List<FinancialTransactionModel>>(
     onListen: () {
+      // A batch write (putAll) fires one change per key; coalesce a burst
+      // into a single reload instead of decoding the box once per key.
+      var pending = false;
       subscription = changes.listen(
-        (_) => unawaited(emitSnapshot()),
+        (_) {
+          if (pending) {
+            return;
+          }
+          pending = true;
+          scheduleMicrotask(() {
+            pending = false;
+            unawaited(emitSnapshot());
+          });
+        },
         onError: controller.addError,
         onDone: controller.close,
       );

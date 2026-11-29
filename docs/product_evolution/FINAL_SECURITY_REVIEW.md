@@ -13,6 +13,7 @@ Date: 2026-11-29. Scope: everything added on top of the hardened baseline (`docs
 | Backups | Format v3 now includes debts (people's names) and goals. | ✅ Updated (N2): password protection is offered first on every export — PBKDF2-HMAC-SHA256 (310k iterations) + AES-256-GCM with an authenticated header (D-032). Plain exports remain possible with the warning. |
 | Input parsing | New codecs for five record types. | ✅ Strict decoding; malformed records throw `FormatException` and are quarantined by the migration manager. Backup restore validates IDs, uniqueness and references before writing and rolls back on failure. |
 | Logging | `AppLogger.error` used in new cubits. | ✅ Logs exception objects only; domain exceptions' `toString` contains a reason enum, never names or amounts. |
+| CSV import (N3) | Untrusted file, parsed in-house. | ✅ ≤ 2 MB and ≤ 5,000 rows, UTF-8 only (binary rejected), strict per-cell parsing with rows rejected rather than guessed, preview before any write, one batch write, deterministic IDs prevent duplicates. Cell text is stored as plain note text, never evaluated. |
 | Integrations | None. | ✅ No scraping, SMS reading or accessibility tricks. UI states that balances are manual (`accountsManualNote`). |
 
 ## 2. Findings fixed during the final audit

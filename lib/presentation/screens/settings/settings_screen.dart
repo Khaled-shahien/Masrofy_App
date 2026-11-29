@@ -261,6 +261,14 @@ class SettingsScreen extends StatelessWidget {
                           ),
                           const Divider(height: AppSpacing.md),
                           _SettingsActionTile(
+                            key: const ValueKey('settings-import-csv-tile'),
+                            icon: Icons.upload_file_outlined,
+                            title: l10n.settingsImportCsvTitle,
+                            subtitle: l10n.settingsImportCsvSubtitle,
+                            onTap: () => context.push(AppRoutes.csvImport),
+                          ),
+                          const Divider(height: AppSpacing.md),
+                          _SettingsActionTile(
                             key: const ValueKey(
                               'settings-export-transactions-tile',
                             ),

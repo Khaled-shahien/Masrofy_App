@@ -982,5 +982,235 @@
   "backupWrongPassphrase": "كلمة السر غلط أو الملف اتعدّل",
   "backupShowPassphrase": "إظهار كلمة السر",
   "backupHidePassphrase": "إخفاء كلمة السر",
-  "backupRestoreAction": "ترجيع"
+  "backupRestoreAction": "ترجيع",
+  "settingsImportCsvTitle": "استيراد معاملات (CSV)",
+  "@settingsImportCsvTitle": {
+    "description": "CSV import: settingsImportCsvTitle"
+  },
+  "settingsImportCsvSubtitle": "من ملف البنك أو تطبيق تاني",
+  "@settingsImportCsvSubtitle": {
+    "description": "CSV import: settingsImportCsvSubtitle"
+  },
+  "csvImportTitle": "استيراد من CSV",
+  "@csvImportTitle": {
+    "description": "CSV import: csvImportTitle"
+  },
+  "csvImportIntro": "اختار كل عمود معناه إيه وراجع المعاينة. مفيش حاجة هتتحفظ غير لما تدوس استيراد.",
+  "@csvImportIntro": {
+    "description": "CSV import: csvImportIntro"
+  },
+  "csvImportAccountLabel": "ضيفها على حساب",
+  "@csvImportAccountLabel": {
+    "description": "CSV import: csvImportAccountLabel"
+  },
+  "csvImportHasHeader": "أول صف فيه أسماء الأعمدة",
+  "@csvImportHasHeader": {
+    "description": "CSV import: csvImportHasHeader"
+  },
+  "csvImportDateColumn": "عمود التاريخ",
+  "@csvImportDateColumn": {
+    "description": "CSV import: csvImportDateColumn"
+  },
+  "csvImportDateFormat": "شكل التاريخ",
+  "@csvImportDateFormat": {
+    "description": "CSV import: csvImportDateFormat"
+  },
+  "csvImportAmountMode": "المبالغ مكتوبة إزاي",
+  "@csvImportAmountMode": {
+    "description": "CSV import: csvImportAmountMode"
+  },
+  "csvImportAmountColumn": "عمود المبلغ",
+  "@csvImportAmountColumn": {
+    "description": "CSV import: csvImportAmountColumn"
+  },
+  "csvImportMoneyOutColumn": "عمود الفلوس الطالعة",
+  "@csvImportMoneyOutColumn": {
+    "description": "CSV import: csvImportMoneyOutColumn"
+  },
+  "csvImportMoneyInColumn": "عمود الفلوس الداخلة",
+  "@csvImportMoneyInColumn": {
+    "description": "CSV import: csvImportMoneyInColumn"
+  },
+  "csvImportNoteColumn": "عمود الملاحظة (اختياري)",
+  "@csvImportNoteColumn": {
+    "description": "CSV import: csvImportNoteColumn"
+  },
+  "csvImportCategoryColumn": "عمود الفئة (اختياري)",
+  "@csvImportCategoryColumn": {
+    "description": "CSV import: csvImportCategoryColumn"
+  },
+  "csvImportCategoryHint": "الصفوف اللي فئتها مش موجودة هتروح لـ \"أخرى\".",
+  "@csvImportCategoryHint": {
+    "description": "CSV import: csvImportCategoryHint"
+  },
+  "csvImportColumnNone": "مفيش",
+  "@csvImportColumnNone": {
+    "description": "CSV import: csvImportColumnNone"
+  },
+  "csvImportColumnNumber": "العمود {number}",
+  "@csvImportColumnNumber": {
+    "description": "CSV import: csvImportColumnNumber",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "csvImportModeSigned": "عمود واحد: السالب مصروف",
+  "@csvImportModeSigned": {
+    "description": "CSV import: csvImportModeSigned"
+  },
+  "csvImportModeDebitCredit": "عمودين: طالع / داخل",
+  "@csvImportModeDebitCredit": {
+    "description": "CSV import: csvImportModeDebitCredit"
+  },
+  "csvImportModeAllExpenses": "عمود واحد: كله مصروفات",
+  "@csvImportModeAllExpenses": {
+    "description": "CSV import: csvImportModeAllExpenses"
+  },
+  "csvImportModeAllIncome": "عمود واحد: كله دخل",
+  "@csvImportModeAllIncome": {
+    "description": "CSV import: csvImportModeAllIncome"
+  },
+  "csvImportReadyCount": "جاهز: {count}",
+  "@csvImportReadyCount": {
+    "description": "CSV import: csvImportReadyCount",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "csvImportDuplicateCount": "متسجل قبل كده: {count}",
+  "@csvImportDuplicateCount": {
+    "description": "CSV import: csvImportDuplicateCount",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "csvImportInvalidCount": "مش مقروء: {count}",
+  "@csvImportInvalidCount": {
+    "description": "CSV import: csvImportInvalidCount",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "csvImportDuplicateNote": "الصفوف اللي شبه معاملة متسجلة (نفس اليوم والمبلغ والنوع والحساب) مش هتتضاف.",
+  "@csvImportDuplicateNote": {
+    "description": "CSV import: csvImportDuplicateNote"
+  },
+  "csvImportSaveFailed": "معرفناش نحفظ. مفيش حاجة اتضافت، جرّب تاني.",
+  "@csvImportSaveFailed": {
+    "description": "CSV import: csvImportSaveFailed"
+  },
+  "csvImportMoreRows": "و{count} صف كمان",
+  "@csvImportMoreRows": {
+    "description": "CSV import: csvImportMoreRows",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "csvImportStatusReady": "هتتضاف",
+  "@csvImportStatusReady": {
+    "description": "CSV import: csvImportStatusReady"
+  },
+  "csvImportStatusDuplicate": "متسجلة قبل كده",
+  "@csvImportStatusDuplicate": {
+    "description": "CSV import: csvImportStatusDuplicate"
+  },
+  "csvImportIssueDate": "التاريخ مش مفهوم",
+  "@csvImportIssueDate": {
+    "description": "CSV import: csvImportIssueDate"
+  },
+  "csvImportIssueAmount": "المبلغ مش مفهوم",
+  "@csvImportIssueAmount": {
+    "description": "CSV import: csvImportIssueAmount"
+  },
+  "csvImportIssueZero": "مفيش مبلغ",
+  "@csvImportIssueZero": {
+    "description": "CSV import: csvImportIssueZero"
+  },
+  "csvImportIssueBoth": "الداخل والطالع الاتنين مكتوبين",
+  "@csvImportIssueBoth": {
+    "description": "CSV import: csvImportIssueBoth"
+  },
+  "csvImportIssueCategory": "مفيش فئة نستخدمها",
+  "@csvImportIssueCategory": {
+    "description": "CSV import: csvImportIssueCategory"
+  },
+  "csvImportLine": "سطر {number}",
+  "@csvImportLine": {
+    "description": "CSV import: csvImportLine",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "csvImportAction": "استيراد {count}",
+  "@csvImportAction": {
+    "description": "CSV import: csvImportAction",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "csvImportConfirmTitle": "تضيف {count} معاملة؟",
+  "@csvImportConfirmTitle": {
+    "description": "CSV import: csvImportConfirmTitle",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "csvImportConfirmBody": "هتظهر في النشاط زي أي معاملة، وتقدر تعدّلها أو تمسحها بعدين.",
+  "@csvImportConfirmBody": {
+    "description": "CSV import: csvImportConfirmBody"
+  },
+  "csvImportDone": "اتضافت {count} معاملة",
+  "@csvImportDone": {
+    "description": "CSV import: csvImportDone",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "csvImportTooLarge": "الملف كبير قوي (أقصى حاجة 2 ميجا).",
+  "@csvImportTooLarge": {
+    "description": "CSV import: csvImportTooLarge"
+  },
+  "csvImportTooManyRows": "الملف فيه أكتر من 5,000 صف. قسّمه واستورد كل جزء لوحده.",
+  "@csvImportTooManyRows": {
+    "description": "CSV import: csvImportTooManyRows"
+  },
+  "csvImportInvalidFile": "اختار ملف .csv.",
+  "@csvImportInvalidFile": {
+    "description": "CSV import: csvImportInvalidFile"
+  },
+  "csvImportUnreadable": "الملف ده مش مقروء كـ CSV. احفظه كـ \"CSV UTF-8\" وجرّب تاني.",
+  "@csvImportUnreadable": {
+    "description": "CSV import: csvImportUnreadable"
+  },
+  "csvImportPickAnother": "اختار ملف تاني",
+  "@csvImportPickAnother": {
+    "description": "CSV import: csvImportPickAnother"
+  }
 }

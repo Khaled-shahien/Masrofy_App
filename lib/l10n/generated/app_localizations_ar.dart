@@ -1708,4 +1708,161 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backupRestoreAction => 'ترجيع';
+
+  @override
+  String get settingsImportCsvTitle => 'استيراد معاملات (CSV)';
+
+  @override
+  String get settingsImportCsvSubtitle => 'من ملف البنك أو تطبيق تاني';
+
+  @override
+  String get csvImportTitle => 'استيراد من CSV';
+
+  @override
+  String get csvImportIntro =>
+      'اختار كل عمود معناه إيه وراجع المعاينة. مفيش حاجة هتتحفظ غير لما تدوس استيراد.';
+
+  @override
+  String get csvImportAccountLabel => 'ضيفها على حساب';
+
+  @override
+  String get csvImportHasHeader => 'أول صف فيه أسماء الأعمدة';
+
+  @override
+  String get csvImportDateColumn => 'عمود التاريخ';
+
+  @override
+  String get csvImportDateFormat => 'شكل التاريخ';
+
+  @override
+  String get csvImportAmountMode => 'المبالغ مكتوبة إزاي';
+
+  @override
+  String get csvImportAmountColumn => 'عمود المبلغ';
+
+  @override
+  String get csvImportMoneyOutColumn => 'عمود الفلوس الطالعة';
+
+  @override
+  String get csvImportMoneyInColumn => 'عمود الفلوس الداخلة';
+
+  @override
+  String get csvImportNoteColumn => 'عمود الملاحظة (اختياري)';
+
+  @override
+  String get csvImportCategoryColumn => 'عمود الفئة (اختياري)';
+
+  @override
+  String get csvImportCategoryHint =>
+      'الصفوف اللي فئتها مش موجودة هتروح لـ \"أخرى\".';
+
+  @override
+  String get csvImportColumnNone => 'مفيش';
+
+  @override
+  String csvImportColumnNumber(int number) {
+    return 'العمود $number';
+  }
+
+  @override
+  String get csvImportModeSigned => 'عمود واحد: السالب مصروف';
+
+  @override
+  String get csvImportModeDebitCredit => 'عمودين: طالع / داخل';
+
+  @override
+  String get csvImportModeAllExpenses => 'عمود واحد: كله مصروفات';
+
+  @override
+  String get csvImportModeAllIncome => 'عمود واحد: كله دخل';
+
+  @override
+  String csvImportReadyCount(int count) {
+    return 'جاهز: $count';
+  }
+
+  @override
+  String csvImportDuplicateCount(int count) {
+    return 'متسجل قبل كده: $count';
+  }
+
+  @override
+  String csvImportInvalidCount(int count) {
+    return 'مش مقروء: $count';
+  }
+
+  @override
+  String get csvImportDuplicateNote =>
+      'الصفوف اللي شبه معاملة متسجلة (نفس اليوم والمبلغ والنوع والحساب) مش هتتضاف.';
+
+  @override
+  String get csvImportSaveFailed =>
+      'معرفناش نحفظ. مفيش حاجة اتضافت، جرّب تاني.';
+
+  @override
+  String csvImportMoreRows(int count) {
+    return 'و$count صف كمان';
+  }
+
+  @override
+  String get csvImportStatusReady => 'هتتضاف';
+
+  @override
+  String get csvImportStatusDuplicate => 'متسجلة قبل كده';
+
+  @override
+  String get csvImportIssueDate => 'التاريخ مش مفهوم';
+
+  @override
+  String get csvImportIssueAmount => 'المبلغ مش مفهوم';
+
+  @override
+  String get csvImportIssueZero => 'مفيش مبلغ';
+
+  @override
+  String get csvImportIssueBoth => 'الداخل والطالع الاتنين مكتوبين';
+
+  @override
+  String get csvImportIssueCategory => 'مفيش فئة نستخدمها';
+
+  @override
+  String csvImportLine(int number) {
+    return 'سطر $number';
+  }
+
+  @override
+  String csvImportAction(int count) {
+    return 'استيراد $count';
+  }
+
+  @override
+  String csvImportConfirmTitle(int count) {
+    return 'تضيف $count معاملة؟';
+  }
+
+  @override
+  String get csvImportConfirmBody =>
+      'هتظهر في النشاط زي أي معاملة، وتقدر تعدّلها أو تمسحها بعدين.';
+
+  @override
+  String csvImportDone(int count) {
+    return 'اتضافت $count معاملة';
+  }
+
+  @override
+  String get csvImportTooLarge => 'الملف كبير قوي (أقصى حاجة 2 ميجا).';
+
+  @override
+  String get csvImportTooManyRows =>
+      'الملف فيه أكتر من 5,000 صف. قسّمه واستورد كل جزء لوحده.';
+
+  @override
+  String get csvImportInvalidFile => 'اختار ملف .csv.';
+
+  @override
+  String get csvImportUnreadable =>
+      'الملف ده مش مقروء كـ CSV. احفظه كـ \"CSV UTF-8\" وجرّب تاني.';
+
+  @override
+  String get csvImportPickAnother => 'اختار ملف تاني';
 }

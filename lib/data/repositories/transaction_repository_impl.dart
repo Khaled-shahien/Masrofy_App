@@ -24,6 +24,13 @@ class TransactionRepositoryImpl implements TransactionRepository {
   }
 
   @override
+  Future<void> saveTransactions(Iterable<FinancialTransaction> transactions) {
+    return _localDataSource.saveTransactions(
+      transactions.map(FinancialTransactionModel.fromDomain),
+    );
+  }
+
+  @override
   Future<void> deleteTransaction(String id) {
     return _localDataSource.deleteTransaction(id);
   }

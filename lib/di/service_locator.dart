@@ -26,6 +26,8 @@ import '../data/datasources/record_store/record_codec.dart';
 import '../data/datasources/transactions/transaction_local_data_source.dart';
 import '../data/datasources/wallets/wallet_balance_local_data_source.dart';
 import '../data/export/data_export_service.dart';
+import '../data/import/csv_file_picker.dart';
+import '../data/import/csv_import_service.dart';
 import '../data/models/category_model.dart';
 import '../data/models/feature_record_codecs.dart';
 import '../data/repositories/budget_repository_impl.dart';
@@ -266,6 +268,14 @@ Future<void> configureDependencies({
   _registerLazySingletonIfAbsent<DataExportService>(DataExportService.new);
   _registerLazySingletonIfAbsent<BackupFilePicker>(
     PlatformBackupFilePicker.new,
+  );
+  _registerLazySingletonIfAbsent<CsvFilePicker>(PlatformCsvFilePicker.new);
+  _registerLazySingletonIfAbsent<CsvImportService>(
+    () => CsvImportService(
+      picker: serviceLocator<CsvFilePicker>(),
+      transactions: serviceLocator<TransactionRepository>(),
+      categories: serviceLocator<CategoryRepository>(),
+    ),
   );
   _registerLazySingletonIfAbsent<BackupRestoreService>(
     () => BackupRestoreService(

@@ -5,10 +5,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/theme/app_design_tokens.dart';
+import '../data/import/csv_import_service.dart';
 import '../di/service_locator.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../presentation/cubits/budgets/budgets_cubit.dart';
 import '../presentation/cubits/categories/categories_cubit.dart';
+import '../presentation/cubits/import/csv_import_cubit.dart';
 import '../presentation/cubits/plan/goals_cubit.dart';
 import '../presentation/cubits/reports/reports_cubit.dart';
 import '../presentation/screens/accounts/account_details_screen.dart';
@@ -20,8 +22,10 @@ import '../presentation/screens/onboarding/onboarding_screen.dart';
 import '../presentation/screens/plan/plan_screen.dart';
 import '../presentation/screens/reports/reports_screen.dart';
 import '../presentation/screens/settings/categories/categories_screen.dart';
+import '../presentation/screens/settings/csv_import_screen.dart';
 import '../presentation/screens/settings/settings_screen.dart';
 import '../presentation/shell/main_shell.dart';
+import '../presentation/widgets/categories/category_localization.dart';
 import 'app_routes.dart';
 
 export 'app_routes.dart';
@@ -147,6 +151,23 @@ class AppRouter {
               return cubit;
             },
             child: const CategoriesScreen(),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.csvImport,
+        pageBuilder: (context, state) => _fadeThroughPage(
+          state: state,
+          child: BlocProvider(
+            create: (context) {
+              final l10n = AppLocalizations.of(context);
+              return CsvImportCubit(
+                service: serviceLocator<CsvImportService>(),
+                localizedName: (category) =>
+                    localizedCategoryName(l10n, category),
+              );
+            },
+            child: const CsvImportScreen(),
           ),
         ),
       ),

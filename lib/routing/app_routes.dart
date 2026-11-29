@@ -8,4 +8,5 @@ abstract final class AppRoutes {
   static const settings = '/settings';
   static const categories = '/settings/categories';
   static const onboardingPreview = '/settings/onboarding';
+  static const csvImport = '/settings/import-csv';
 }
