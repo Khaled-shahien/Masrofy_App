@@ -213,4 +213,22 @@ void main() {
     await service.deleteAccount(b.id);
     expect((await accounts.getAll()).single.id, a.id);
   });
+
+  test('deleting an account clears optional references first', () async {
+    final cleared = <String>[];
+    final withCleanup = AccountService(
+      accounts: accounts,
+      movements: movements,
+      transactions: () async => transactions,
+      debts: () async => const <Debt>[],
+      generateId: () => 'id-${ids++}',
+      clearReferences: (id) async => cleared.add(id),
+    );
+    final a = await add('A');
+
+    await withCleanup.deleteAccount(a.id);
+
+    expect(cleared, [a.id]);
+    expect(await accounts.getAll(), isEmpty);
+  });
 }

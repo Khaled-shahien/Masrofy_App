@@ -177,6 +177,32 @@ void main() {
     );
   });
 
+  test(
+    'clears optional pointers to deleted accounts instead of failing',
+    () async {
+      final backup = _decode(
+        (await _Fixture().service().buildBackupFile()).bytes,
+      );
+      final data = _data(backup);
+      ((data['categories'] as List).single as Map)['defaultAccountId'] = 'gone';
+      ((data['goals'] as List).single as Map)['linkedAccountId'] = 'gone';
+      ((data['recurring'] as List).single as Map)['accountId'] = 'gone';
+      final target = _Fixture();
+
+      await target.service().restoreBackupBytes(
+        _encode(backup),
+        mode: BackupImportMode.replace,
+      );
+
+      expect(
+        (await target.categories.getCategories()).single.defaultAccountId,
+        isNull,
+      );
+      expect((await target.goals.getAll()).single.linkedAccountId, isNull);
+      expect((await target.recurring.getAll()).single.accountId, isNull);
+    },
+  );
+
   test('rejects unsupported and corrupted backup files', () async {
     final service = _Fixture().service();
     final backup = _decode((await service.buildBackupFile()).bytes)

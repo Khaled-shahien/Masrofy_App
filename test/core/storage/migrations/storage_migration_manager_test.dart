@@ -177,6 +177,7 @@ void main() {
           'amount': 0.1 + 0.2,
           'categoryId': 'expense_other',
           'date': '2026-07-11T00:00:00.000',
+          'wallet': 'vodafoneCash',
         }),
       );
       await budgets.put(
@@ -226,6 +227,21 @@ void main() {
       expect(raw(transactions, 'tx-1'), isNot(contains('amount')));
       expect(raw(budgets, 'b-1'), containsPair('amountMinor', 150050));
       expect(raw(wallets, 'cash'), containsPair('baseBalanceMinor', -2025));
+      // Regression: the v4 rewrite already turned `wallet` into `accountId`
+      // before v5 ran; the referenced wallet must still get its account.
+      final accounts = Hive.box<String>(StorageSchema.accountsBoxName);
+      expect(accounts.keys.toSet(), {
+        LegacyAccountIds.cash,
+        LegacyAccountIds.vodafoneCash,
+      });
+      expect(
+        raw(accounts, LegacyAccountIds.cash)['openingBalanceMinor'],
+        -2025,
+      );
+      expect(
+        raw(transactions, 'tx-1'),
+        containsPair('accountId', LegacyAccountIds.vodafoneCash),
+      );
     });
 
     test(

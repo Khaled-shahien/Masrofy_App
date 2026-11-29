@@ -30,9 +30,15 @@ remaining testable and maintainable.
 
 ## Key Features
 
-- Record, edit, filter, and delete income and expense transactions
+- Record, edit, search, filter, and delete income and expense transactions
 - Organize transactions with built-in and custom categories
-- Track balances across multiple wallet types
+- Manage accounts — cash, Vodafone Cash, e& Cash, Orange Cash, WE Pay,
+  InstaPay/bank, Meeza and credit cards — with exact, manually tracked balances
+- Transfer between your own accounts and reconcile balances with recorded
+  adjustments (neither counts as income or spending)
+- Track money lent and borrowed, with partial repayments
+- Plan bills, subscriptions, installments and salary; mark each payment once
+- Save toward virtual goals with progress and a monthly target
 - Create monthly category budgets and monitor their progress
 - Review daily, weekly, monthly, and custom-period reports
 - Visualize spending with charts, trends, and category breakdowns
@@ -109,14 +115,15 @@ lib/
 
 ## Reliability and Testing
 
-The suite has **185 unit, widget, accessibility and golden tests** plus **2
+The suite has **223 unit, widget, accessibility and golden tests** plus **2
 device integration tests**:
 
 - Exact money arithmetic, Arabic-digit amount parsing and DST-safe date ranges
-- Transaction, budget, category, wallet and report use cases
-- Storage migrations (including schema v4), encryption-key recovery and
+- Transaction, budget, category, account, transfer, debt, goal, recurring
+  schedule and report use cases
+- Storage migrations (including schema v4 and v5), encryption-key recovery and
   compatibility with databases written by the original Hive 2.2.3
-- Backup v1/v2 restore, rollback, merge and newer-schema rejection
+- Backup v1/v2/v3 restore, rollback, merge and newer-schema rejection
 - PIN normalization, escalating lockout, biometrics and the app-switcher
   privacy cover
 - Cubit state transitions and typed failures

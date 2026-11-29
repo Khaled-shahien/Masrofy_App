@@ -352,7 +352,7 @@ class _BackupSnapshot {
     final transactions = _sortById(
       _records(json, 'transactions').map(FinancialTransactionModel.fromJson),
     );
-    final categories = _sortById(
+    final rawCategories = _sortById(
       _records(json, 'categories').map(CategoryModel.fromJson),
     );
     final settings = AppSettingsSnapshot.fromJson(_record(json, 'settings'));
@@ -361,21 +361,32 @@ class _BackupSnapshot {
       T Function(Map<String, dynamic>) decode,
     ) => _sortById(_records(json, field).map(decode));
 
+    final accounts = formatVersion >= 3
+        ? features('accounts', FeatureRecordCodecs.account.fromJson)
+        : _legacyAccounts(
+            walletBalances: _records(
+              json,
+              'walletBalances',
+            ).map(WalletBalanceModel.fromJson),
+            transactions: transactions,
+            categories: rawCategories,
+            localeCode: settings.localeCode,
+          );
+    // Optional pointers (category default, bill account, goal "kept in")
+    // to an account that no longer exists are cleared, not rejected.
+    final accountIds = {for (final account in accounts) account.id};
+    bool dangling(String? id) => id != null && !accountIds.contains(id);
+    final categories = [
+      for (final category in rawCategories)
+        dangling(category.defaultAccountId)
+            ? category.copyWith(defaultAccountId: null)
+            : category,
+    ];
     final snapshot = _BackupSnapshot(
       transactions: transactions,
       categories: categories,
       budgets: _sortById(_records(json, 'budgets').map(BudgetModel.fromJson)),
-      accounts: formatVersion >= 3
-          ? features('accounts', FeatureRecordCodecs.account.fromJson)
-          : _legacyAccounts(
-              walletBalances: _records(
-                json,
-                'walletBalances',
-              ).map(WalletBalanceModel.fromJson),
-              transactions: transactions,
-              categories: categories,
-              localeCode: settings.localeCode,
-            ),
+      accounts: accounts,
       movements: formatVersion >= 3
           ? features('movements', FeatureRecordCodecs.movement.fromJson)
           : const [],
@@ -383,10 +394,26 @@ class _BackupSnapshot {
           ? features('debts', FeatureRecordCodecs.debt.fromJson)
           : const [],
       goals: formatVersion >= 3
-          ? features('goals', FeatureRecordCodecs.goal.fromJson)
+          ? [
+              for (final goal in features(
+                'goals',
+                FeatureRecordCodecs.goal.fromJson,
+              ))
+                dangling(goal.linkedAccountId)
+                    ? goal.copyWith(clearLinkedAccount: true)
+                    : goal,
+            ]
           : const [],
       recurring: formatVersion >= 3
-          ? features('recurring', FeatureRecordCodecs.recurring.fromJson)
+          ? [
+              for (final rule in features(
+                'recurring',
+                FeatureRecordCodecs.recurring.fromJson,
+              ))
+                dangling(rule.accountId)
+                    ? rule.copyWith(clearAccountId: true)
+                    : rule,
+            ]
           : const [],
       settings: settings,
     );

@@ -11,8 +11,8 @@ Baseline (2026-11-29, before any change): `flutter analyze` 0 issues · `flutter
 - [x] Phase 1 — Audit (`PHASE_01_*.md`)
 - [x] Phase 2 — Research & strategy (`PHASE_02_*.md`)
 - [x] Phase 3 — Architecture & plan (`PHASE_03_*.md`)
-- [-] Phase 4/5 — Implementation with per-task validation
-- [ ] Phase 6 — Final audit & reports
+- [x] Phase 4/5 — Implementation with per-task validation
+- [x] Phase 6 — Final audit & reports (`FINAL_*.md`)
 
 ## Tasks (P0 → P2)
 
@@ -32,7 +32,7 @@ Baseline (2026-11-29, before any change): `flutter analyze` 0 issues · `flutter
 | T12 | P1 | Bills & recurring | [x] | schedule + service tests | Weekly/monthly/yearly, installments (count), skip, pause, idempotent mark-paid |
 | T13 | P1 | Transaction search | [x] | filter tests | Search now matches localized (Arabic) category names and account names, not only stored English names; Activity tab gains a Transfers & adjustments view with edit/delete-undo |
 | T14 | P1 | Dashboard upcoming bills & debts | [x] | a11y suite | Due-within-7-days bills and debt totals on Home |
-| T15 | — | Final audit & reports | [ ] | full suite | |
+| T15 | — | Final audit & reports | [x] | full suite | Fixed F-1 (dangling account refs broke restore) and F-2 (v3→v5 upgrade lost wallets); 4 final reports written |
 
 ## Deferred (decision recorded)
 | Item | Why |
@@ -58,5 +58,7 @@ Baseline (2026-11-29, before any change): `flutter analyze` 0 issues · `flutter
 
 - 2026-11-29 · T13 + transfers in Activity · analyze 0 issues · 221/221 passed.
 
+- 2026-11-29 · T15 · analyze 0 issues · 223/223 passed · coverage 67.0 % · release APK built.
+
 ## Next task
-T15 final audit (independent review, security review, release readiness, final reports).
+New milestone (needs owner go-ahead): N1 local notifications for bills and budgets → N2 encrypted backups → N3 CSV import → N4 calendar view.

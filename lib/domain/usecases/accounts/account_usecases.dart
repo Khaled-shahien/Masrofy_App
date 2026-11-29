@@ -37,7 +37,9 @@ class AccountService {
     required Future<List<Debt>> Function() debts,
     required String Function() generateId,
     DateTime Function()? now,
-  }) : _accounts = accounts,
+    Future<void> Function(String accountId)? clearReferences,
+  }) : _clearReferences = clearReferences,
+       _accounts = accounts,
        _movements = movements,
        _transactions = transactions,
        _debts = debts,
@@ -50,6 +52,10 @@ class AccountService {
   final Future<List<Debt>> Function() _debts;
   final String Function() _generateId;
   final DateTime Function() _now;
+
+  /// Clears optional pointers to a deleted account (category defaults,
+  /// bill accounts, goal "kept in"), so nothing dangles.
+  final Future<void> Function(String accountId)? _clearReferences;
 
   /// Creates the default cash account on an install that has none.
   Future<void> ensureDefaultAccount({required String cashName}) async {
@@ -156,6 +162,7 @@ class AccountService {
         AccountFailureReason.accountInUse,
       );
     }
+    await _clearReferences?.call(id);
     await _accounts.delete(id);
   }
 

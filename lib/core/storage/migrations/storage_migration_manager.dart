@@ -251,6 +251,13 @@ class StorageMigrationManager {
         }
       }
       final referenced = <String>{...baseBalances.keys};
+      // Earlier steps in the same run (v1/v4 rewrites) may already have
+      // re-encoded `wallet` as a legacy `accountId`; count both.
+      const walletByLegacyId = <String, String>{
+        LegacyAccountIds.cash: 'cash',
+        LegacyAccountIds.instaPay: 'instaPay',
+        LegacyAccountIds.vodafoneCash: 'vodafoneCash',
+      };
       for (final boxName in [
         StorageSchema.transactionsBoxName,
         StorageSchema.categoriesBoxName,
@@ -261,6 +268,11 @@ class StorageMigrationManager {
             if (json is Map) {
               for (final field in ['wallet', 'defaultWallet']) {
                 if (json[field] case final String wallet) {
+                  referenced.add(wallet);
+                }
+              }
+              for (final field in ['accountId', 'defaultAccountId']) {
+                if (walletByLegacyId[json[field]] case final String wallet) {
                   referenced.add(wallet);
                 }
               }

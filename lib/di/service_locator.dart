@@ -199,6 +199,7 @@ Future<void> configureDependencies({
       transactions: serviceLocator<TransactionRepository>().getTransactions,
       debts: serviceLocator<RecordStore<Debt>>().getAll,
       generateId: uuid.v4,
+      clearReferences: _clearAccountReferences,
     ),
   );
   _registerLazySingletonIfAbsent<DebtService>(
@@ -382,6 +383,27 @@ Future<void> configureDependencies({
       serviceLocator<AppSettingsStore>().localeCode,
     ),
   );
+}
+
+/// Removes optional references to a deleted account.
+Future<void> _clearAccountReferences(String accountId) async {
+  final categories = serviceLocator<CategoryRepository>();
+  for (final category in await categories.getCategories(includeHidden: true)) {
+    if (category.defaultAccountId == accountId) {
+      await categories.saveCategory(category.copyWith(defaultAccountId: null));
+    }
+  }
+  final rules = serviceLocator<RecordStore<RecurringPayment>>();
+  await rules.saveAll([
+    for (final rule in await rules.getAll())
+      if (rule.accountId == accountId) rule.copyWith(clearAccountId: true),
+  ]);
+  final goals = serviceLocator<RecordStore<SavingsGoal>>();
+  await goals.saveAll([
+    for (final goal in await goals.getAll())
+      if (goal.linkedAccountId == accountId)
+        goal.copyWith(clearLinkedAccount: true),
+  ]);
 }
 
 /// The account recreated after "delete all data".
