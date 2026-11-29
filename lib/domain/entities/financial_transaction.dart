@@ -18,6 +18,7 @@ class FinancialTransaction extends Equatable {
     this.personName,
     this.recurringId,
     this.isRefund = false,
+    this.receiptId,
   }) : assert(
          !isRefund || type == TransactionType.expense,
          'Only expenses can be refunded.',
@@ -41,6 +42,10 @@ class FinancialTransaction extends Equatable {
   /// expense category, lowers that category's spending and adds to the
   /// account. It is never income.
   final bool isRefund;
+
+  /// A receipt photo stored on this device (DECISIONS D-037); it may be
+  /// missing after a restore on another phone.
+  final String? receiptId;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -73,6 +78,8 @@ class FinancialTransaction extends Equatable {
     String? recurringId,
     bool clearRecurringId = false,
     bool? isRefund,
+    String? receiptId,
+    bool clearReceiptId = false,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -87,6 +94,7 @@ class FinancialTransaction extends Equatable {
       personName: personName ?? this.personName,
       recurringId: clearRecurringId ? null : recurringId ?? this.recurringId,
       isRefund: isRefund ?? this.isRefund,
+      receiptId: clearReceiptId ? null : receiptId ?? this.receiptId,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -104,6 +112,7 @@ class FinancialTransaction extends Equatable {
     personName,
     recurringId,
     isRefund,
+    receiptId,
     createdAt,
     updatedAt,
   ];

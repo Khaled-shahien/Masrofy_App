@@ -45,6 +45,7 @@ remaining testable and maintainable.
 - Export financial data to Excel and reports to PDF
 - Create, validate, merge, replace, and restore local backups
 - See a month calendar of spending, income and bill due dates in Activity
+- Mark refunds, duplicate transactions, set weekly or date-range budgets, and attach an encrypted receipt photo
 - Import transactions from a bank or wallet CSV export with column mapping and duplicate detection
 - Protect access with a PIN and supported biometric authentication
 - Hide sensitive financial values using privacy controls

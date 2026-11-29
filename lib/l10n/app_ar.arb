@@ -1357,5 +1357,53 @@
         "type": "String"
       }
     }
+  },
+  "receiptAdd": "ضيف صورة الإيصال",
+  "@receiptAdd": {
+    "description": "Receipts: receiptAdd"
+  },
+  "receiptTakePhoto": "صوّر",
+  "@receiptTakePhoto": {
+    "description": "Receipts: receiptTakePhoto"
+  },
+  "receiptChoosePhoto": "اختار من الصور",
+  "@receiptChoosePhoto": {
+    "description": "Receipts: receiptChoosePhoto"
+  },
+  "receiptReplace": "غيّر",
+  "@receiptReplace": {
+    "description": "Receipts: receiptReplace"
+  },
+  "receiptRemove": "شيل",
+  "@receiptRemove": {
+    "description": "Receipts: receiptRemove"
+  },
+  "receiptOpen": "افتح صورة الإيصال",
+  "@receiptOpen": {
+    "description": "Receipts: receiptOpen"
+  },
+  "receiptTitle": "الإيصال",
+  "@receiptTitle": {
+    "description": "Receipts: receiptTitle"
+  },
+  "receiptAttached": "فيها صورة إيصال",
+  "@receiptAttached": {
+    "description": "Receipts: receiptAttached"
+  },
+  "receiptNotOnDevice": "صورة الإيصال مش على الموبايل ده",
+  "@receiptNotOnDevice": {
+    "description": "Receipts: receiptNotOnDevice"
+  },
+  "receiptTooLarge": "الصورة دي كبيرة قوي",
+  "@receiptTooLarge": {
+    "description": "Receipts: receiptTooLarge"
+  },
+  "receiptSaveFailed": "معرفناش نحفظ الصورة",
+  "@receiptSaveFailed": {
+    "description": "Receipts: receiptSaveFailed"
+  },
+  "receiptBackupNote": "صور الإيصالات بتفضل على الموبايل ده ومش بتدخل في النسخة الاحتياطية.",
+  "@receiptBackupNote": {
+    "description": "Receipts: receiptBackupNote"
   }
 }

@@ -19,6 +19,7 @@ class FinancialTransactionModel {
     this.personName,
     this.recurringId,
     this.isRefund = false,
+    this.receiptId,
   });
 
   final String id;
@@ -31,6 +32,7 @@ class FinancialTransactionModel {
   final String? personName;
   final String? recurringId;
   final bool isRefund;
+  final String? receiptId;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -43,6 +45,7 @@ class FinancialTransactionModel {
     _validateNullableString(typeValue, 'type');
     _validateNullableString(json['accountId'], 'accountId');
     _validateNullableString(json['recurringId'], 'recurringId');
+    _validateNullableString(json['receiptId'], 'receiptId');
     final refund = json['isRefund'];
     if (refund != null && refund is! bool) {
       throw const FormatException('Invalid isRefund.');
@@ -69,6 +72,7 @@ class FinancialTransactionModel {
       personName: json['personName'] as String?,
       recurringId: json['recurringId'] as String?,
       isRefund: refund == true,
+      receiptId: json['receiptId'] as String?,
       createdAt: createdAt,
       updatedAt: updatedAt,
     );
@@ -88,6 +92,7 @@ class FinancialTransactionModel {
       personName: transaction.personName,
       recurringId: transaction.recurringId,
       isRefund: transaction.isRefund,
+      receiptId: transaction.receiptId,
       createdAt: transaction.createdAt,
       updatedAt: transaction.updatedAt,
     );
@@ -105,6 +110,7 @@ class FinancialTransactionModel {
       'personName': personName,
       'recurringId': ?recurringId,
       if (isRefund) 'isRefund': true,
+      'receiptId': ?receiptId,
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt.toIso8601String(),
     };
@@ -122,6 +128,7 @@ class FinancialTransactionModel {
       personName: personName,
       recurringId: recurringId,
       isRefund: isRefund,
+      receiptId: receiptId,
       createdAt: createdAt,
       updatedAt: updatedAt,
     );

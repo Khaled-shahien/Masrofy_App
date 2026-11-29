@@ -121,9 +121,25 @@ class TransactionListTile extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xxs),
-                    _TransactionTypeBadge(
-                      transaction: transaction,
-                      color: amountColor,
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (transaction.receiptId != null) ...[
+                          Icon(
+                            Icons.receipt_long_outlined,
+                            size: 14,
+                            semanticLabel: localizations.receiptAttached,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: AppSpacing.xxs),
+                        ],
+                        Flexible(
+                          child: _TransactionTypeBadge(
+                            transaction: transaction,
+                            color: amountColor,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

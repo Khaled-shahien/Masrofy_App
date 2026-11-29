@@ -1975,4 +1975,41 @@ class AppLocalizationsAr extends AppLocalizations {
   String budgetCustomWindow(String range) {
     return 'فترة · $range';
   }
+
+  @override
+  String get receiptAdd => 'ضيف صورة الإيصال';
+
+  @override
+  String get receiptTakePhoto => 'صوّر';
+
+  @override
+  String get receiptChoosePhoto => 'اختار من الصور';
+
+  @override
+  String get receiptReplace => 'غيّر';
+
+  @override
+  String get receiptRemove => 'شيل';
+
+  @override
+  String get receiptOpen => 'افتح صورة الإيصال';
+
+  @override
+  String get receiptTitle => 'الإيصال';
+
+  @override
+  String get receiptAttached => 'فيها صورة إيصال';
+
+  @override
+  String get receiptNotOnDevice => 'صورة الإيصال مش على الموبايل ده';
+
+  @override
+  String get receiptTooLarge => 'الصورة دي كبيرة قوي';
+
+  @override
+  String get receiptSaveFailed => 'معرفناش نحفظ الصورة';
+
+  @override
+  String get receiptBackupNote =>
+      'صور الإيصالات بتفضل على الموبايل ده ومش بتدخل في النسخة الاحتياطية.';
 }

@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/theme/app_theme.dart';
+import '../data/receipts/receipt_service.dart';
 import '../di/service_locator.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../presentation/cubits/accounts/accounts_cubit.dart';
@@ -24,8 +25,13 @@ class MasrofyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final router = serviceLocator<GoRouter>();
 
-    return RepositoryProvider.value(
-      value: serviceLocator<DataManagementController>(),
+    return MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider.value(
+          value: serviceLocator<DataManagementController>(),
+        ),
+        RepositoryProvider.value(value: serviceLocator<ReceiptService>()),
+      ],
       child: _buildBlocProviders(router),
     );
   }

@@ -21,6 +21,7 @@ When you export a backup, an Excel file or a PDF report, the file is saved or sh
 ## Permissions
 
 - **Biometrics** (Face ID / fingerprint) — only if you enable biometric unlock.
+- **Camera and photos** — only when you attach a receipt photo to a transaction. The photo is resized, stored encrypted inside the app on your phone, and never uploaded. Receipt photos are **not included in backups**, so they do not move to a new phone with a backup file.
 - **Notifications** — only if you turn on bill reminders. Reminders are scheduled on your device; they never include amounts, and bill names are hidden when app lock or "hide amounts" is on. Restarting the device re-arms them (Android "run at startup" permission).
 - No location, contacts, camera, microphone, internet or advertising permissions are requested.
 
@@ -30,7 +31,7 @@ To protect your encrypted data, Masrofy turns off Android's automatic cloud back
 
 ## Deleting your data
 
-Use **Settings → Delete all local data**, or uninstall the app. Because nothing is stored anywhere else, this removes all your data permanently (except backup files you exported yourself).
+Use **Settings → Delete all local data**, or uninstall the app. Because nothing is stored anywhere else, this removes all your data permanently, including receipt photos (except backup files you exported yourself).
 
 ## Children
 

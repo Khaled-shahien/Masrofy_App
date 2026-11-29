@@ -1977,4 +1977,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String budgetCustomWindow(String range) {
     return 'Dates · $range';
   }
+
+  @override
+  String get receiptAdd => 'Add receipt photo';
+
+  @override
+  String get receiptTakePhoto => 'Take a photo';
+
+  @override
+  String get receiptChoosePhoto => 'Choose from photos';
+
+  @override
+  String get receiptReplace => 'Replace';
+
+  @override
+  String get receiptRemove => 'Remove';
+
+  @override
+  String get receiptOpen => 'Open receipt photo';
+
+  @override
+  String get receiptTitle => 'Receipt';
+
+  @override
+  String get receiptAttached => 'Has a receipt photo';
+
+  @override
+  String get receiptNotOnDevice => 'The receipt photo isn’t on this phone';
+
+  @override
+  String get receiptTooLarge => 'This photo is too large';
+
+  @override
+  String get receiptSaveFailed => 'Couldn’t save the photo';
+
+  @override
+  String get receiptBackupNote =>
+      'Receipt photos stay on this phone and aren’t included in backups.';
 }

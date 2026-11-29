@@ -102,6 +102,11 @@ class _BackupProtectDialogState extends State<_BackupProtectDialog> {
                 l10n.backupPassphraseForgetWarning,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                l10n.receiptBackupNote,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             ],
           ),
         ),

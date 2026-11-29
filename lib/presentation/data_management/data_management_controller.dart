@@ -7,6 +7,7 @@ import '../../core/export/export_file_namer.dart';
 import '../../data/backup/backup_file_picker.dart';
 import '../../data/backup/backup_restore_service.dart';
 import '../../data/export/data_export_service.dart';
+import '../../data/receipts/receipt_store.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/export_labels.dart';
 import '../../domain/entities/exported_file.dart';
@@ -34,6 +35,7 @@ class DataManagementController {
     required TransactionRepository transactionRepository,
     required CategoryRepository categoryRepository,
     required BuildReport buildReport,
+    ReceiptStore? receipts,
     AppLogger? logger,
     ExportFileNamer namer = const ExportFileNamer(),
   }) : _backup = backupRestoreService,
@@ -42,6 +44,7 @@ class DataManagementController {
        _transactions = transactionRepository,
        _categories = categoryRepository,
        _buildReport = buildReport,
+       _receipts = receipts,
        _logger = logger,
        _namer = namer;
 
@@ -51,6 +54,7 @@ class DataManagementController {
   final TransactionRepository _transactions;
   final CategoryRepository _categories;
   final BuildReport _buildReport;
+  final ReceiptStore? _receipts;
   final AppLogger? _logger;
   final ExportFileNamer _namer;
 
@@ -176,6 +180,8 @@ class DataManagementController {
 
   Future<void> deleteAllLocalData() async {
     await _backup.deleteAllLocalData();
+    // Photos are not in the data stores; delete them (and their key) too.
+    await _receipts?.deleteAll();
     _log.info('backup', 'local data deleted by user');
   }
 }

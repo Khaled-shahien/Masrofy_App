@@ -14,7 +14,9 @@ import '../core/settings/app_settings_store.dart';
 import '../core/storage/local_storage_bootstrap.dart';
 import '../core/storage/storage_key_store.dart';
 import '../core/theme/app_theme.dart';
+import '../data/receipts/receipt_store.dart';
 import '../di/service_locator.dart';
+import '../domain/repositories/transaction_repository.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../presentation/screens/startup/startup_failure_screen.dart';
 import '../routing/app_routes.dart';
@@ -167,6 +169,28 @@ Future<void> _defaultBootstrap() async {
     existingInstallation: storageResult.existingInstallation,
   );
   unawaited(_startBillReminders());
+  unawaited(_cleanUpReceipts());
+}
+
+/// Deletes photos of deleted transactions or replaced receipts. Runs once
+/// per start, long after any delete-undo window; best effort.
+Future<void> _cleanUpReceipts() async {
+  try {
+    final store = serviceLocator<ReceiptStore>();
+    if (!store.isSupported) {
+      return;
+    }
+    final transactions = await serviceLocator<TransactionRepository>()
+        .getTransactions();
+    final removed = await removeOrphanReceipts(store, {
+      for (final transaction in transactions) ?transaction.receiptId,
+    });
+    if (removed > 0) {
+      AppLogger.instance.info('receipts', 'removed $removed unused photos');
+    }
+  } on Object catch (error, stackTrace) {
+    AppLogger.instance.error('receipts', error, stackTrace: stackTrace);
+  }
 }
 
 /// Notifications are best effort: a failure here must never block startup.

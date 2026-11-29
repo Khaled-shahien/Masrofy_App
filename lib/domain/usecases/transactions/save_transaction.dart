@@ -32,6 +32,7 @@ class SaveTransactionInput {
     this.personName,
     this.recurringId,
     this.isRefund = false,
+    this.receiptId,
   });
 
   final String? id;
@@ -45,6 +46,7 @@ class SaveTransactionInput {
   final String? personName;
   final String? recurringId;
   final bool isRefund;
+  final String? receiptId;
 }
 
 class TransactionValidationException implements Exception {
@@ -138,6 +140,7 @@ class SaveTransaction {
         personName: _blankToNull(input.personName),
         recurringId: input.recurringId,
         isRefund: input.isRefund,
+        receiptId: input.receiptId,
         createdAt: input.createdAt ?? now,
         updatedAt: now,
       ),

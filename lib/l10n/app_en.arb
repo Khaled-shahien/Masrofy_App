@@ -580,5 +580,17 @@
   "budgetPickDates": "Choose dates",
   "budgetDatesRequired": "Choose the dates",
   "budgetWeeklyWindow": "Weekly · {range}",
-  "budgetCustomWindow": "Dates · {range}"
+  "budgetCustomWindow": "Dates · {range}",
+  "receiptAdd": "Add receipt photo",
+  "receiptTakePhoto": "Take a photo",
+  "receiptChoosePhoto": "Choose from photos",
+  "receiptReplace": "Replace",
+  "receiptRemove": "Remove",
+  "receiptOpen": "Open receipt photo",
+  "receiptTitle": "Receipt",
+  "receiptAttached": "Has a receipt photo",
+  "receiptNotOnDevice": "The receipt photo isn’t on this phone",
+  "receiptTooLarge": "This photo is too large",
+  "receiptSaveFailed": "Couldn’t save the photo",
+  "receiptBackupNote": "Receipt photos stay on this phone and aren’t included in backups."
 }

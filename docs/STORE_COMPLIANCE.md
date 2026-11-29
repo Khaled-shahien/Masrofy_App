@@ -23,14 +23,14 @@ Prepared answers for the store consoles, based on the code as of 2026-11-10. Re-
 | Target audience | 18+ (finance app); not designed for children | — |
 | Financial features declaration | Personal finance tracking only: no payments, loans, trading or banking | — |
 
-Permissions in the release manifest: `USE_BIOMETRIC`, `USE_FINGERPRINT` (added by `local_auth`), `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED` and `VIBRATE` (optional bill reminders; `VIBRATE` added by the plugin, inexact alarms — no exact-alarm permission), and an app-private `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (added by AndroidX). No `INTERNET` permission in release builds.
+Permissions in the release manifest: `USE_BIOMETRIC`, `USE_FINGERPRINT` (added by `local_auth`), `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED` and `VIBRATE` (optional bill reminders; `VIBRATE` added by the plugin, inexact alarms — no exact-alarm permission), and an app-private `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (added by AndroidX). No `INTERNET` permission in release builds. Receipt photos (N5.4) use the system camera and photo picker through `image_picker`, so no `CAMERA` or storage permission is declared (checked in the merged release manifest); photos stay on the device and are not "collected".
 
 ## Apple App Store — App Privacy
 
 - **Data Not Collected** for every category.
 - No tracking; `NSPrivacyTracking = false` in `ios/Runner/PrivacyInfo.xcprivacy`.
 - Required-reason API declared by the app: File timestamp `C617.1` (local database files in the app container). Plugins ship their own privacy manifests.
-- Usage strings: `NSFaceIDUsageDescription` (English). Optional: add an Arabic `InfoPlist.strings` so the Face ID prompt explanation is also localized.
+- Usage strings: `NSFaceIDUsageDescription`, `NSCameraUsageDescription` and `NSPhotoLibraryUsageDescription` (English; receipt photos stay on the device, so they are still "Data Not Collected"). Optional: add an Arabic `InfoPlist.strings` so the Face ID prompt explanation is also localized.
 
 ## Account deletion
 

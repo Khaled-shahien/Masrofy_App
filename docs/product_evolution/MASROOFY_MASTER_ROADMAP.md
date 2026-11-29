@@ -37,7 +37,6 @@ Baseline (2026-11-29, before any change): `flutter analyze` 0 issues · `flutter
 ## Deferred (decision recorded)
 | Item | Why |
 |---|---|
-| Receipts / attachments | Image storage policy + picker plugin; P2. |
 | Bank/wallet integrations | No official public API exists (market research). |
 
 ## Decisions log (new)
@@ -51,6 +50,7 @@ Baseline (2026-11-29, before any change): `flutter analyze` 0 issues · `flutter
 - D-034 Calendar view lives in the Activity tab (List · Calendar · Transfers). The month grid is pure (`buildMonthCalendar`), weeks follow D-011 (Saturday in Arabic, Monday in English — corrected during N5.3; it first shipped Saturday-only), totals cover the month only, and bill dues come from `RecurrenceSchedule` with the same deterministic-ID rule for "paid" (D-030); paused rules show history but nothing to pay. Day cells use shape as well as colour (filled dot = money out, ring = money in, bill glyph, red when overdue) and announce date, totals and dues to screen readers; amounts follow "hide amounts".
 - D-035 Refunds are expenses with `isRefund` (not a third type): they keep the expense category, lower that category's and the period's spending, add to the account, and are never income. Spending per budget period is floored at zero. Stored as an optional `isRefund: true` key, so existing records and backups are unchanged; `isRefund` on an income record is rejected. Excel shows the type as "Refund" with the amount unsigned, like every other row.
 - D-036 Budget periods: `BudgetCadence` monthly (unchanged, one record per month) · weekly (repeats every week from the stored week start, weeks per D-011) · custom (one inclusive range, ≤ 366 days). Weekly/custom keep `month/year` = their start month so older readers still parse them; new keys `cadence`, `startDate`, `endDate` (yyyy-mm-dd) are written only for those kinds. One active limit per category and kind (same month · any weekly · overlapping ranges). Weekly budgets in a past/future month show the week nearest to it.
+- D-037 Receipt photos: one optional photo per transaction (`receiptId`). Stored outside Hive as encrypted files (AES-256-GCM, random 256-bit key in the keystore, receipt ID as AAD, atomic write) in the app support folder. Not in backups: JSON backups are capped at 10 MB and photos would exceed it; users are told in the backup dialog and privacy policy, and a restored transaction whose photo is absent says so. Orphans (deleted/replaced) are removed at the next start, after the delete-undo window. Duplicates and refunds do not copy the photo. Picker downscales to 1600 px and omits full metadata; no camera/storage permission is declared on Android (system pickers); iOS has camera and photo-library usage strings.
 - D-032 Encrypted backups (resolves D-009): optional but offered first on export. PBKDF2-HMAC-SHA256 (310,000 iterations, 16-byte salt) + AES-256-GCM (96-bit nonce); all header fields authenticated as AAD; iterations stored per file (bounded 1,000–5,000,000 on open). Libraries: `cryptography` + `cryptography_flutter` (native PBKDF2/AES on Android; iOS derives keys in a background isolate). Plain exports still show the unencrypted warning; old plain backups restore unchanged. The password is never stored — a forgotten password means the backup cannot be restored.
 
 ## Completed log
@@ -108,11 +108,13 @@ Baseline (2026-11-29, before any change): `flutter analyze` 0 issues · `flutter
 | N5.1 | Refund flag on expenses; one set of effect helpers (`balanceEffect`, `expenseEffect`, `incomeEffect`) used by reports, dashboard, balances, budgets, calendar; charts clamp negative spending to 0 | [x] | `refund_test` (effects, codec, report, dashboard, balance, budget floor) |
 | N5.2 | Duplicate and "Record a refund" from transaction details (new ID, dated today, bill link not copied); edit keeps the bill link | [x] | `history_screen_test` (duplicate, refund) |
 | N5.3 | Weekly (repeating, from a start week) and custom-range budgets beside monthly ones; spending counted per window; one active limit per category and kind; month summary adds monthly budgets only | [x] | `budget_periods_test` (windows, months shown, progress, storage, conflicts), `budgets_screen_test` (weekly create, custom needs dates) |
-| N5.4 | Receipt photos | [ ] | |
+| N5.4 | One receipt photo per transaction (camera or gallery via `image_picker`, ≤ 1600 px JPEG); AES-256-GCM per file with a keystore-held key and the ID as AAD; app-private folder; orphans removed at start-up; deleted with "delete all data"; not in backups (stated in the backup dialog and privacy policy); web hides the feature | [x] | `receipt_store_test` (encryption at rest, tamper/swap, limits, clean-up, codec), `history_screen_test` (attach, show, copy has none) |
 
 - 2026-11-29 · N5.1–N5.2 · analyze 0 issues · 282/282 passed.
 
 - 2026-11-29 · N5.3 · analyze 0 issues · 291/291 passed.
 
+- 2026-11-29 · N5.4 · analyze 0 issues · 297/297 passed.
+
 ## Next task
-N5.4 receipt photos.
+Owner checks on real phones (N1.5, N2.4, N3.6, receipts camera on Android and iOS), then choose the next milestone.

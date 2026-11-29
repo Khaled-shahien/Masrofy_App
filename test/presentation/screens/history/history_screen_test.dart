@@ -1,11 +1,17 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:masrofy/core/security/secure_value_store.dart';
 import 'package:masrofy/core/theme/app_theme.dart';
 import 'package:masrofy/data/datasources/categories/category_local_data_source.dart';
 import 'package:masrofy/data/datasources/transactions/transaction_local_data_source.dart';
 import 'package:masrofy/data/models/category_model.dart';
 import 'package:masrofy/data/models/financial_transaction_model.dart';
+import 'package:masrofy/data/receipts/receipt_service.dart';
+import 'package:masrofy/data/receipts/receipt_store.dart';
 import 'package:masrofy/data/repositories/category_repository_impl.dart';
 import 'package:masrofy/data/repositories/transaction_repository_impl.dart';
 import 'package:masrofy/domain/entities/account.dart';
@@ -22,6 +28,7 @@ import 'package:masrofy/l10n/generated/app_localizations.dart';
 import 'package:masrofy/presentation/cubits/transactions/transactions_cubit.dart';
 import 'package:masrofy/presentation/cubits/transactions/transactions_state.dart';
 import 'package:masrofy/presentation/screens/history/history_screen.dart';
+
 import '../../../support/accounts_test_support.dart';
 
 void main() {
@@ -128,24 +135,93 @@ void main() {
       },
     );
   }
+
+  testWidgets('attaches a receipt photo that a copy does not inherit', (
+    tester,
+  ) async {
+    final harness = _HistoryHarness();
+    addTearDown(harness.close);
+    final ready = harness.cubit.stream.firstWhere(
+      (state) =>
+          state.status == TransactionsStatus.ready &&
+          state.transactions.length == 2,
+    );
+    harness.cubit.load();
+    await ready;
+    final store = EncryptedReceiptStore(
+      files: InMemoryReceiptFiles(),
+      keys: InMemorySecureValueStore(),
+    );
+    final receipts = ReceiptService(store: store, picker: _PngPicker());
+    await _pumpScreen(tester, harness.cubit, receipts: receipts);
+
+    await tester.tap(find.text('Food'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit transaction'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('receipt-add-button')),
+    );
+    await tester.tap(find.byKey(const ValueKey('receipt-add-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('receipt-source-gallery')));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('receipt-remove-button')), findsOneWidget);
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('save_transaction_button')),
+    );
+    await tester.tap(find.byKey(const ValueKey('save_transaction_button')));
+    await tester.pumpAndSettle();
+
+    final edited = (await harness.transactionDataSource.getTransactions())
+        .singleWhere((m) => m.id == 'food-1');
+    expect(edited.receiptId, isNotNull);
+    expect(await store.read(edited.receiptId!), isNotNull);
+
+    // The details sheet shows the photo; a duplicate starts without it.
+    await tester.tap(find.text('Food'));
+    await tester.pumpAndSettle();
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('receipt-thumbnail')), findsOneWidget);
+    await tester.tap(
+      find.byKey(const ValueKey('transaction-duplicate-button')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('receipt-add-button')), findsOneWidget);
+  });
+}
+
+/// A valid 1×1 PNG.
+class _PngPicker implements ReceiptPicker {
+  @override
+  Future<Uint8List?> pick(ReceiptSource source) async => base64Decode(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYPj/HwADAgH/'
+    'eLeZ8wAAAABJRU5ErkJggg==',
+  );
 }
 
 Future<void> _pumpScreen(
   WidgetTester tester,
-  TransactionsCubit cubit,
-) async {
+  TransactionsCubit cubit, {
+  ReceiptService? receipts,
+}) async {
+  final app = BlocProvider.value(
+    value: cubit,
+    child: MaterialApp(
+      locale: const Locale('en'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: AppTheme.light(),
+      home: const Scaffold(body: HistoryScreen()),
+    ),
+  );
   await tester.pumpWidget(
     withTestAccounts(
-      BlocProvider.value(
-        value: cubit,
-        child: MaterialApp(
-          locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          theme: AppTheme.light(),
-          home: const Scaffold(body: HistoryScreen()),
-        ),
-      ),
+      receipts == null
+          ? app
+          : RepositoryProvider.value(value: receipts, child: app),
     ),
   );
   await tester.pumpAndSettle();

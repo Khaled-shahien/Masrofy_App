@@ -17,6 +17,7 @@ import '../accounts/account_failure_text.dart';
 import '../accounts/account_visuals.dart';
 import '../categories/category_localization.dart';
 import '../categories/category_visual_registry.dart';
+import 'receipt_widgets.dart';
 import 'transaction_formatters.dart';
 
 /// What the sheet records.
@@ -62,6 +63,9 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
   DateTime _date = DateTime.now();
   var _isTransferSaving = false;
   var _isRefund = false;
+
+  /// Only an edited transaction keeps its photo; a copy starts without one.
+  late String? _receiptId = widget.initialTransaction?.receiptId;
 
   TransactionType get _type => _mode == TransactionEntryMode.income
       ? TransactionType.income
@@ -146,6 +150,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
         }
         final selectedCategory = _selectedCategory(categories);
         final accounts = watchActiveAccounts(context);
+        final receipts = _isTransfer ? null : receiptServiceOf(context);
         if (_accountId == null && accounts.isNotEmpty && !_isEditing) {
           _accountId = selectedCategory?.defaultAccountId ?? accounts.first.id;
         }
@@ -379,6 +384,15 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                                 ),
                               ),
                             ),
+                            if (receipts != null) ...[
+                              const SizedBox(height: AppSpacing.sm),
+                              ReceiptField(
+                                service: receipts,
+                                receiptId: _receiptId,
+                                onChanged: (id) =>
+                                    setState(() => _receiptId = id),
+                              ),
+                            ],
                           ],
                         ),
                       ),
@@ -459,6 +473,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
         // Editing keeps the bill link; a copy is a new, unlinked entry.
         recurringId: widget.initialTransaction?.recurringId,
         isRefund: _type == TransactionType.expense && _isRefund,
+        receiptId: _receiptId,
       ),
     );
     if (saved && mounted) {

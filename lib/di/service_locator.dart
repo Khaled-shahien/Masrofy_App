@@ -30,6 +30,8 @@ import '../data/import/csv_file_picker.dart';
 import '../data/import/csv_import_service.dart';
 import '../data/models/category_model.dart';
 import '../data/models/feature_record_codecs.dart';
+import '../data/receipts/receipt_service.dart';
+import '../data/receipts/receipt_store.dart';
 import '../data/repositories/budget_repository_impl.dart';
 import '../data/repositories/category_repository_impl.dart';
 import '../data/repositories/transaction_repository_impl.dart';
@@ -89,6 +91,23 @@ Future<void> configureDependencies({
   const uuid = Uuid();
 
   _registerSingletonIfAbsent<SecureValueStore>(FlutterSecureValueStore());
+  _registerLazySingletonIfAbsent<ReceiptStore>(
+    () => receiptFilesSupported
+        ? EncryptedReceiptStore(
+            // Tests never touch the real file system.
+            files: allowInMemoryStores
+                ? InMemoryReceiptFiles()
+                : PlatformReceiptFiles(),
+            keys: serviceLocator<SecureValueStore>(),
+          )
+        : const UnsupportedReceiptStore(),
+  );
+  _registerLazySingletonIfAbsent<ReceiptService>(
+    () => ReceiptService(
+      store: serviceLocator<ReceiptStore>(),
+      picker: PlatformReceiptPicker(),
+    ),
+  );
   _registerLazySingletonIfAbsent<AppLockService>(
     () => AppLockService(secureStore: serviceLocator<SecureValueStore>()),
   );
@@ -302,6 +321,7 @@ Future<void> configureDependencies({
       transactionRepository: serviceLocator<TransactionRepository>(),
       categoryRepository: serviceLocator<CategoryRepository>(),
       buildReport: serviceLocator<BuildReport>(),
+      receipts: serviceLocator<ReceiptStore>(),
     ),
   );
   _registerFactoryIfAbsent<CategoriesCubit>(

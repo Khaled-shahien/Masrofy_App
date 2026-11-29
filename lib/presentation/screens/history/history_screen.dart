@@ -24,6 +24,7 @@ import '../../widgets/load_error_view.dart';
 import '../../widgets/loading_skeleton.dart';
 import '../../widgets/privacy/financial_privacy.dart';
 import '../../widgets/transactions/add_transaction_sheet.dart';
+import '../../widgets/transactions/receipt_widgets.dart';
 import '../../widgets/transactions/transaction_formatters.dart';
 import '../../widgets/transactions/transaction_list_tile.dart';
 import 'activity_calendar.dart';
@@ -735,6 +736,19 @@ class _TransactionDetailsSheet extends StatelessWidget {
                         label: l10n.transactionNoteLabel,
                         value: transaction.note!,
                       ),
+                    if (transaction.receiptId case final receiptId?)
+                      if (receiptServiceOf(context) case final receipts?)
+                        Padding(
+                          padding: const EdgeInsets.only(top: AppSpacing.sm),
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: ReceiptThumbnail(
+                              service: receipts,
+                              receiptId: receiptId,
+                              size: 96,
+                            ),
+                          ),
+                        ),
                   ],
                 ),
               ),

@@ -3583,6 +3583,78 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'فترة · {range}'**
   String budgetCustomWindow(String range);
+
+  /// Receipts: receiptAdd
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف صورة الإيصال'**
+  String get receiptAdd;
+
+  /// Receipts: receiptTakePhoto
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر'**
+  String get receiptTakePhoto;
+
+  /// Receipts: receiptChoosePhoto
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار من الصور'**
+  String get receiptChoosePhoto;
+
+  /// Receipts: receiptReplace
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر'**
+  String get receiptReplace;
+
+  /// Receipts: receiptRemove
+  ///
+  /// In ar, this message translates to:
+  /// **'شيل'**
+  String get receiptRemove;
+
+  /// Receipts: receiptOpen
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح صورة الإيصال'**
+  String get receiptOpen;
+
+  /// Receipts: receiptTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'الإيصال'**
+  String get receiptTitle;
+
+  /// Receipts: receiptAttached
+  ///
+  /// In ar, this message translates to:
+  /// **'فيها صورة إيصال'**
+  String get receiptAttached;
+
+  /// Receipts: receiptNotOnDevice
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة الإيصال مش على الموبايل ده'**
+  String get receiptNotOnDevice;
+
+  /// Receipts: receiptTooLarge
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة دي كبيرة قوي'**
+  String get receiptTooLarge;
+
+  /// Receipts: receiptSaveFailed
+  ///
+  /// In ar, this message translates to:
+  /// **'معرفناش نحفظ الصورة'**
+  String get receiptSaveFailed;
+
+  /// Receipts: receiptBackupNote
+  ///
+  /// In ar, this message translates to:
+  /// **'صور الإيصالات بتفضل على الموبايل ده ومش بتدخل في النسخة الاحتياطية.'**
+  String get receiptBackupNote;
 }
 
 class _AppLocalizationsDelegate
