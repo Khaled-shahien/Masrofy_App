@@ -28,7 +28,7 @@ Decisions made autonomously during the production-readiness engagement. Each one
 | D-022 | Stay on `equatable` 2.x. | Upgrade to 3.0. | `excel` 4.0.6 (latest) requires `equatable ^2.0.0`. No functional gain justifies forking `excel`. |
 | D-023 | Golden tests are tagged `golden`, generated on Windows and verified in a Windows CI job only. | Linux goldens; tolerance-based comparator. | Font rasterization differs per OS; a tolerance would hide real regressions. CI never re-blesses goldens. |
 | D-024 | The UI keeps the platform font (no `fontFamily` in the theme); bundled Noto fonts are used for PDF exports and goldens. | Switch the UI to Noto. | Changing the app's font is a visible design change nobody requested. Noto is required for Arabic shaping in PDFs. |
-| D-025 | Keep Gradle 8.14 / AGP 8.11 / Kotlin 2.2 for this release (Flutter shows deprecation warnings). | Upgrade to Gradle 9 / AGP 9 / Kotlin 2.3 now. | The build is verified working (debug, release, obfuscated); a build-toolchain major upgrade deserves its own change with a device re-test. Schedule before Flutter drops support. |
+| D-025 | Keep Gradle 8.14 / AGP 8.11 / Kotlin 2.2 for this release (Flutter shows deprecation warnings). **Superseded 2026-11-29 (D-039 in the product roadmap): upgraded to Gradle 9.3.1 / AGP 9.1.0 / Kotlin 2.4.0.** | Upgrade to Gradle 9 / AGP 9 / Kotlin 2.3 now. | The build is verified working (debug, release, obfuscated); a build-toolchain major upgrade deserves its own change with a device re-test. Schedule before Flutter drops support. |
 
 ## Gap analysis for a real launch
 
