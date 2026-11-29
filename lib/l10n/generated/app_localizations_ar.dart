@@ -1583,4 +1583,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get commonDateLabel => 'التاريخ';
+
+  @override
+  String get activityTransactions => 'المعاملات';
+
+  @override
+  String get activityTransfers => 'التحويلات والتسويات';
+
+  @override
+  String get activityTransfersEmpty => 'مفيش تحويلات أو تسويات لسه';
+
+  @override
+  String get activityTransfersBody =>
+      'التحويلات بين حساباتك والتسويات بتغيّر الأرصدة بس، ومش بتتحسب دخل أو مصروف.';
 }

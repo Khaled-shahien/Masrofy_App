@@ -53,6 +53,36 @@ void main() {
     );
   });
 
+  test('matches the localized category name and the account name', () {
+    final transaction = _transaction().copyWith(
+      accountId: LegacyAccountIds.vodafoneCash,
+    );
+    const labels = {
+      'food': 'أكل وشرب',
+      LegacyAccountIds.vodafoneCash: 'فودافون كاش',
+    };
+
+    for (final query in ['أكل', 'فودافون']) {
+      expect(
+        TransactionFilter(query: query).matches(
+          transaction,
+          category: category,
+          searchLabels: labels,
+        ),
+        isTrue,
+        reason: query,
+      );
+    }
+    expect(
+      const TransactionFilter(query: 'أكل').matches(
+        transaction,
+        category: category,
+      ),
+      isFalse,
+      reason: 'without labels only stored names are searched',
+    );
+  });
+
   test('applies typed filters without mutating transaction data', () {
     final transaction = _transaction(
       note: 'Weekly groceries',

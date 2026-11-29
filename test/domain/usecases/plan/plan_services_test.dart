@@ -188,7 +188,7 @@ void main() {
         target: Money.fromMajor(12000),
         iconKey: 'phone',
         colorValue: 0,
-        deadline: DateTime(2027, 5, 1),
+        deadline: DateTime(2027, 5),
         linkedAccountId: 'cash',
       );
       await service.addEntry(

@@ -920,5 +920,9 @@
   "planGoals": "الأهداف",
   "planDebts": "الديون",
   "commonEdit": "تعديل",
-  "commonDateLabel": "التاريخ"
+  "commonDateLabel": "التاريخ",
+  "activityTransactions": "المعاملات",
+  "activityTransfers": "التحويلات والتسويات",
+  "activityTransfersEmpty": "مفيش تحويلات أو تسويات لسه",
+  "activityTransfersBody": "التحويلات بين حساباتك والتسويات بتغيّر الأرصدة بس، ومش بتتحسب دخل أو مصروف."
 }

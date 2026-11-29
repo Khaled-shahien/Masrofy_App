@@ -26,13 +26,24 @@ import '../../widgets/privacy/financial_privacy.dart';
 import '../../widgets/transactions/add_transaction_sheet.dart';
 import '../../widgets/transactions/transaction_formatters.dart';
 import '../../widgets/transactions/transaction_list_tile.dart';
+import 'movements_list.dart';
 
-class HistoryScreen extends StatelessWidget {
+class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
+
+  @override
+  State<HistoryScreen> createState() => _HistoryScreenState();
+}
+
+class _HistoryScreenState extends State<HistoryScreen> {
+  bool _showMovements = false;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final hasMovements = context.select<AccountsCubit, bool>(
+      (cubit) => cubit.state.movements.isNotEmpty,
+    );
 
     return BlocBuilder<TransactionsCubit, TransactionsState>(
       builder: (context, state) {
@@ -46,7 +57,7 @@ class HistoryScreen extends StatelessWidget {
             onRetry: context.read<TransactionsCubit>().load,
           );
         }
-        if (!state.hasTransactions) {
+        if (!state.hasTransactions && !hasMovements) {
           return EmptyState(
             icon: Icons.receipt_long_outlined,
             title: l10n.historyEmptyTitle,
@@ -82,82 +93,124 @@ class HistoryScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(
-                    padding.left,
-                    0,
-                    padding.right,
-                    AppSpacing.sm,
-                  ),
-                  sliver: SliverToBoxAdapter(
-                    child: _TransactionFilters(state: state),
-                  ),
-                ),
-                if (transactions.isEmpty)
+                if (hasMovements)
                   SliverPadding(
                     padding: EdgeInsets.fromLTRB(
                       padding.left,
-                      AppSpacing.lg,
+                      0,
+                      padding.right,
+                      AppSpacing.sm,
+                    ),
+                    sliver: SliverToBoxAdapter(
+                      child: SegmentedButton<bool>(
+                        key: const ValueKey('activity-kind-toggle'),
+                        showSelectedIcon: false,
+                        segments: [
+                          ButtonSegment(
+                            value: false,
+                            icon: const Icon(Icons.receipt_long_outlined),
+                            label: Text(l10n.activityTransactions),
+                          ),
+                          ButtonSegment(
+                            value: true,
+                            icon: const Icon(Icons.swap_horiz),
+                            label: Text(l10n.activityTransfers),
+                          ),
+                        ],
+                        selected: {_showMovements},
+                        onSelectionChanged: (selection) =>
+                            setState(() => _showMovements = selection.first),
+                      ),
+                    ),
+                  ),
+                if (_showMovements && hasMovements)
+                  SliverPadding(
+                    padding: EdgeInsets.fromLTRB(
+                      padding.left,
+                      0,
                       padding.right,
                       padding.bottom,
                     ),
-                    sliver: SliverToBoxAdapter(
-                      child: EmptyState(
-                        icon: Icons.manage_search_outlined,
-                        title: l10n.transactionNoMatchesTitle,
-                        body: l10n.transactionNoMatchesBody,
-                      ),
-                    ),
+                    sliver: const SliverToBoxAdapter(child: MovementsList()),
                   )
                 else ...[
-                  for (final group in groups) ...[
+                  SliverPadding(
+                    padding: EdgeInsets.fromLTRB(
+                      padding.left,
+                      0,
+                      padding.right,
+                      AppSpacing.sm,
+                    ),
+                    sliver: SliverToBoxAdapter(
+                      child: _TransactionFilters(state: state),
+                    ),
+                  ),
+                  if (transactions.isEmpty)
                     SliverPadding(
                       padding: EdgeInsets.fromLTRB(
                         padding.left,
-                        AppSpacing.sm,
+                        AppSpacing.lg,
                         padding.right,
-                        AppSpacing.xs,
+                        padding.bottom,
                       ),
                       sliver: SliverToBoxAdapter(
-                        child: Text(
-                          group.dayLabel,
-                          style: Theme.of(context).textTheme.titleMedium,
+                        child: EmptyState(
+                          icon: Icons.manage_search_outlined,
+                          title: l10n.transactionNoMatchesTitle,
+                          body: l10n.transactionNoMatchesBody,
                         ),
                       ),
-                    ),
-                    SliverPadding(
-                      padding: EdgeInsets.symmetric(horizontal: padding.left),
-                      sliver: SliverList.separated(
-                        itemCount: group.transactions.length,
-                        separatorBuilder: (context, index) =>
-                            const SizedBox(height: AppSpacing.xs),
-                        itemBuilder: (context, index) {
-                          final transaction = group.transactions[index];
-                          return Card(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.sm,
-                              ),
-                              child: TransactionListTile(
-                                transaction: transaction,
-                                category:
-                                    categoriesById[transaction.categoryId],
-                                onTap: () => _showTransactionDetails(
-                                  context,
-                                  transaction,
-                                  categoriesById[transaction.categoryId],
-                                ),
-                                onDelete: () => unawaited(
-                                  _deleteWithUndo(context, transaction),
-                                ),
-                              ),
-                            ),
-                          );
-                        },
+                    )
+                  else ...[
+                    for (final group in groups) ...[
+                      SliverPadding(
+                        padding: EdgeInsets.fromLTRB(
+                          padding.left,
+                          AppSpacing.sm,
+                          padding.right,
+                          AppSpacing.xs,
+                        ),
+                        sliver: SliverToBoxAdapter(
+                          child: Text(
+                            group.dayLabel,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                        ),
                       ),
-                    ),
+                      SliverPadding(
+                        padding: EdgeInsets.symmetric(horizontal: padding.left),
+                        sliver: SliverList.separated(
+                          itemCount: group.transactions.length,
+                          separatorBuilder: (context, index) =>
+                              const SizedBox(height: AppSpacing.xs),
+                          itemBuilder: (context, index) {
+                            final transaction = group.transactions[index];
+                            return Card(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.sm,
+                                ),
+                                child: TransactionListTile(
+                                  transaction: transaction,
+                                  category:
+                                      categoriesById[transaction.categoryId],
+                                  onTap: () => _showTransactionDetails(
+                                    context,
+                                    transaction,
+                                    categoriesById[transaction.categoryId],
+                                  ),
+                                  onDelete: () => unawaited(
+                                    _deleteWithUndo(context, transaction),
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                    SliverToBoxAdapter(child: SizedBox(height: padding.bottom)),
                   ],
-                  SliverToBoxAdapter(child: SizedBox(height: padding.bottom)),
                 ],
               ],
             );
@@ -246,7 +299,22 @@ class _TransactionFiltersState extends State<_TransactionFilters> {
                         icon: const Icon(Icons.clear),
                       ),
               ),
-              onChanged: context.read<TransactionsCubit>().updateSearchQuery,
+              onChanged: (query) {
+                final l10n = AppLocalizations.of(context);
+                context.read<TransactionsCubit>()
+                  ..setSearchLabels({
+                    for (final category in widget.state.categories)
+                      category.id: localizedCategoryName(l10n, category),
+                    for (final balance
+                        in context
+                            .read<AccountsCubit>()
+                            .state
+                            .overview
+                            .balances)
+                      balance.account.id: balance.account.name,
+                  })
+                  ..updateSearchQuery(query);
+              },
             ),
             const SizedBox(height: AppSpacing.sm),
             ExpansionTile(

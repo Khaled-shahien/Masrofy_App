@@ -30,7 +30,7 @@ Baseline (2026-11-29, before any change): `flutter analyze` 0 issues · `flutter
 | T10 | P1 | Debts | [x] | service + widget tests | People-based debts, partial repayments, optional account, never income/expense |
 | T11 | P1 | Savings goals | [x] | service + widget tests | Virtual goals, contributions/withdrawals, monthly need |
 | T12 | P1 | Bills & recurring | [x] | schedule + service tests | Weekly/monthly/yearly, installments (count), skip, pause, idempotent mark-paid |
-| T13 | P1 | Transaction search | [ ] | tests | |
+| T13 | P1 | Transaction search | [x] | filter tests | Search now matches localized (Arabic) category names and account names, not only stored English names; Activity tab gains a Transfers & adjustments view with edit/delete-undo |
 | T14 | P1 | Dashboard upcoming bills & debts | [x] | a11y suite | Due-within-7-days bills and debt totals on Home |
 | T15 | — | Final audit & reports | [ ] | full suite | |
 
@@ -56,5 +56,7 @@ Baseline (2026-11-29, before any change): `flutter analyze` 0 issues · `flutter
 
 - 2026-11-29 · T8–T12, T14 · `flutter analyze` 0 issues · `flutter test` 220/220 passed.
 
+- 2026-11-29 · T13 + transfers in Activity · analyze 0 issues · 221/221 passed.
+
 ## Next task
-T13 (search covers account names and amounts) → transfers in Activity → T15 final audit.
+T15 final audit (independent review, security review, release readiness, final reports).

@@ -44,9 +44,13 @@ class TransactionFilter extends Equatable {
       hasPersonName != null ||
       hasNote != null;
 
+  /// [searchLabels] maps category and account IDs to the names the user
+  /// sees (e.g. Arabic category names, account names) so free-text search
+  /// matches what is on screen, not only stored English names.
   bool matches(
     FinancialTransaction transaction, {
     required Category? category,
+    Map<String, String> searchLabels = const {},
   }) {
     if (type != null && transaction.type != type) {
       return false;
@@ -92,6 +96,9 @@ class TransactionFilter extends Equatable {
       transaction.personName ?? '',
       category?.name ?? '',
       category?.localizationKey ?? '',
+      searchLabels[transaction.categoryId] ?? '',
+      if (transaction.accountId case final accountId?)
+        searchLabels[accountId] ?? '',
     ];
     return fields.any(
       (field) => field.toLowerCase().contains(normalizedQuery),

@@ -2953,6 +2953,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'التاريخ'**
   String get commonDateLabel;
+
+  /// No description provided for @activityTransactions.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعاملات'**
+  String get activityTransactions;
+
+  /// No description provided for @activityTransfers.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحويلات والتسويات'**
+  String get activityTransfers;
+
+  /// No description provided for @activityTransfersEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش تحويلات أو تسويات لسه'**
+  String get activityTransfersEmpty;
+
+  /// No description provided for @activityTransfersBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحويلات بين حساباتك والتسويات بتغيّر الأرصدة بس، ومش بتتحسب دخل أو مصروف.'**
+  String get activityTransfersBody;
 }
 
 class _AppLocalizationsDelegate

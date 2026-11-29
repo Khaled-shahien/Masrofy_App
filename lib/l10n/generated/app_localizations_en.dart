@@ -1590,4 +1590,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonDateLabel => 'Date';
+
+  @override
+  String get activityTransactions => 'Transactions';
+
+  @override
+  String get activityTransfers => 'Transfers & adjustments';
+
+  @override
+  String get activityTransfersEmpty => 'No transfers or adjustments yet';
+
+  @override
+  String get activityTransfersBody =>
+      'Transfers between your accounts and adjustments only change balances; they never count as income or spending.';
 }

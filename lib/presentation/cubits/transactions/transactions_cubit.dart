@@ -34,6 +34,7 @@ class TransactionsCubit extends Cubit<TransactionsState> {
   StreamSubscription<List<FinancialTransaction>>? _transactionsSubscription;
   StreamSubscription<List<Category>>? _categoriesSubscription;
   Timer? _searchDebounce;
+  Map<String, String> _searchLabels = const {};
 
   void load() {
     emit(
@@ -192,6 +193,12 @@ class TransactionsCubit extends Cubit<TransactionsState> {
     );
   }
 
+  /// Display names (localized categories, account names) used by search.
+  /// Applied on the next filter change.
+  void setSearchLabels(Map<String, String> labels) {
+    _searchLabels = Map.unmodifiable(labels);
+  }
+
   void clearFilters() {
     _searchDebounce?.cancel();
     _setFilter(const TransactionFilter());
@@ -205,6 +212,7 @@ class TransactionsCubit extends Cubit<TransactionsState> {
           state.transactions,
           state.categories,
           filter,
+          _searchLabels,
         ),
         clearFailure: true,
       ),
@@ -226,6 +234,7 @@ class TransactionsCubit extends Cubit<TransactionsState> {
           nextTransactions,
           nextCategories,
           state.filter,
+          _searchLabels,
         ),
         clearFailure: true,
       ),
@@ -260,6 +269,7 @@ List<FinancialTransaction> _filterTransactions(
   List<FinancialTransaction> transactions,
   List<Category> categories,
   TransactionFilter filter,
+  Map<String, String> searchLabels,
 ) {
   final categoriesById = {
     for (final category in categories) category.id: category,
@@ -269,6 +279,7 @@ List<FinancialTransaction> _filterTransactions(
         (transaction) => filter.matches(
           transaction,
           category: categoriesById[transaction.categoryId],
+          searchLabels: searchLabels,
         ),
       )
       .toList(growable: false);
