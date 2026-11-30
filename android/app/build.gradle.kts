@@ -34,7 +34,8 @@ val hasReleaseSigningConfig =
 
 android {
     namespace = "com.khaledshahien.masrofy"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications 23 requires compiling against API 37.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
