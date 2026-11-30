@@ -2044,4 +2044,48 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get budgetAlertExceededBodyGeneric => 'واحدة من ميزانياتك عدّت الحد';
+
+  @override
+  String get insightsTitle => 'ملاحظات';
+
+  @override
+  String get insightsSeeReports => 'التقارير';
+
+  @override
+  String insightCategoryUp(String category, int percent) {
+    return '$category: أكتر بـ $percent% من نفس الأيام الشهر اللي فات';
+  }
+
+  @override
+  String insightCategoryDown(String category, int percent) {
+    return '$category: أقل بـ $percent% من نفس الأيام الشهر اللي فات';
+  }
+
+  @override
+  String insightPaceUp(int percent) {
+    return 'صرفت أكتر بـ $percent% من نفس اليوم الشهر اللي فات';
+  }
+
+  @override
+  String insightPaceDown(int percent) {
+    return 'صرفت أقل بـ $percent% من نفس اليوم الشهر اللي فات';
+  }
+
+  @override
+  String insightTopCategoryWeek(String category, String amount) {
+    return 'أكتر صرف الأسبوع ده: $category ($amount)';
+  }
+
+  @override
+  String insightNoSpendDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم',
+      few: '$count أيام',
+      two: 'يومين',
+      one: 'يوم واحد',
+    );
+    return '$_temp0 من غير صرف الشهر ده';
+  }
 }

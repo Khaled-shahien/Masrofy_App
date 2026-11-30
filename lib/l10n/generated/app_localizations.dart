@@ -3709,6 +3709,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'واحدة من ميزانياتك عدّت الحد'**
   String get budgetAlertExceededBodyGeneric;
+
+  /// Insights: insightsTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات'**
+  String get insightsTitle;
+
+  /// Insights: insightsSeeReports
+  ///
+  /// In ar, this message translates to:
+  /// **'التقارير'**
+  String get insightsSeeReports;
+
+  /// Insights: insightCategoryUp
+  ///
+  /// In ar, this message translates to:
+  /// **'{category}: أكتر بـ {percent}% من نفس الأيام الشهر اللي فات'**
+  String insightCategoryUp(String category, int percent);
+
+  /// Insights: insightCategoryDown
+  ///
+  /// In ar, this message translates to:
+  /// **'{category}: أقل بـ {percent}% من نفس الأيام الشهر اللي فات'**
+  String insightCategoryDown(String category, int percent);
+
+  /// Insights: insightPaceUp
+  ///
+  /// In ar, this message translates to:
+  /// **'صرفت أكتر بـ {percent}% من نفس اليوم الشهر اللي فات'**
+  String insightPaceUp(int percent);
+
+  /// Insights: insightPaceDown
+  ///
+  /// In ar, this message translates to:
+  /// **'صرفت أقل بـ {percent}% من نفس اليوم الشهر اللي فات'**
+  String insightPaceDown(int percent);
+
+  /// Insights: insightTopCategoryWeek
+  ///
+  /// In ar, this message translates to:
+  /// **'أكتر صرف الأسبوع ده: {category} ({amount})'**
+  String insightTopCategoryWeek(String category, String amount);
+
+  /// Insights: insightNoSpendDays
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{يوم واحد} =2{يومين} few{{count} أيام} other{{count} يوم}} من غير صرف الشهر ده'**
+  String insightNoSpendDays(int count);
 }
 
 class _AppLocalizationsDelegate

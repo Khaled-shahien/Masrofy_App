@@ -2047,4 +2047,46 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get budgetAlertExceededBodyGeneric =>
       'One of your budgets is over the limit';
+
+  @override
+  String get insightsTitle => 'Insights';
+
+  @override
+  String get insightsSeeReports => 'Reports';
+
+  @override
+  String insightCategoryUp(String category, int percent) {
+    return '$category: $percent% more than the same days last month';
+  }
+
+  @override
+  String insightCategoryDown(String category, int percent) {
+    return '$category: $percent% less than the same days last month';
+  }
+
+  @override
+  String insightPaceUp(int percent) {
+    return 'You’ve spent $percent% more than by this day last month';
+  }
+
+  @override
+  String insightPaceDown(int percent) {
+    return 'You’ve spent $percent% less than by this day last month';
+  }
+
+  @override
+  String insightTopCategoryWeek(String category, String amount) {
+    return 'Most of your spending this week: $category ($amount)';
+  }
+
+  @override
+  String insightNoSpendDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0 with no spending this month';
+  }
 }

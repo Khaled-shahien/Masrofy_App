@@ -18,6 +18,7 @@ import '../../widgets/privacy/financial_privacy.dart';
 import '../../widgets/transactions/add_transaction_sheet.dart';
 import '../../widgets/transactions/transaction_formatters.dart';
 import '../../widgets/transactions/transaction_list_tile.dart';
+import 'dashboard_insights_card.dart';
 import 'dashboard_money_sections.dart';
 
 class DashboardScreen extends StatelessWidget {
@@ -100,11 +101,20 @@ class DashboardScreen extends StatelessWidget {
                 SliverPadding(
                   padding: EdgeInsets.symmetric(horizontal: padding.left),
                   sliver: SliverToBoxAdapter(
-                    child: _SummaryGrid(
-                      today: summary.today,
-                      week: summary.week,
-                      month: summary.month,
-                      obscureAmounts: obscureAmounts,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _SummaryGrid(
+                          today: summary.today,
+                          week: summary.week,
+                          month: summary.month,
+                          obscureAmounts: obscureAmounts,
+                        ),
+                        DashboardInsightsCard(
+                          transactions: state.transactions,
+                          categoriesById: categoriesById,
+                        ),
+                      ],
                     ),
                   ),
                 ),

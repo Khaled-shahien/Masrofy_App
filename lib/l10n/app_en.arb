@@ -601,5 +601,13 @@
   "budgetAlertNearlyBody": "{category}: 80% used",
   "budgetAlertExceededBody": "{category}: over the limit",
   "budgetAlertNearlyBodyGeneric": "One of your budgets is 80% used",
-  "budgetAlertExceededBodyGeneric": "One of your budgets is over the limit"
+  "budgetAlertExceededBodyGeneric": "One of your budgets is over the limit",
+  "insightsTitle": "Insights",
+  "insightsSeeReports": "Reports",
+  "insightCategoryUp": "{category}: {percent}% more than the same days last month",
+  "insightCategoryDown": "{category}: {percent}% less than the same days last month",
+  "insightPaceUp": "You’ve spent {percent}% more than by this day last month",
+  "insightPaceDown": "You’ve spent {percent}% less than by this day last month",
+  "insightTopCategoryWeek": "Most of your spending this week: {category} ({amount})",
+  "insightNoSpendDays": "{count, plural, =1{1 day} other{{count} days}} with no spending this month"
 }

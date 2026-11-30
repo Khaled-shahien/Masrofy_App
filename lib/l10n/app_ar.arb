@@ -1451,5 +1451,76 @@
   "budgetAlertExceededBodyGeneric": "واحدة من ميزانياتك عدّت الحد",
   "@budgetAlertExceededBodyGeneric": {
     "description": "Budget alerts: budgetAlertExceededBodyGeneric"
+  },
+  "insightsTitle": "ملاحظات",
+  "@insightsTitle": {
+    "description": "Insights: insightsTitle"
+  },
+  "insightsSeeReports": "التقارير",
+  "@insightsSeeReports": {
+    "description": "Insights: insightsSeeReports"
+  },
+  "insightCategoryUp": "{category}: أكتر بـ {percent}% من نفس الأيام الشهر اللي فات",
+  "@insightCategoryUp": {
+    "description": "Insights: insightCategoryUp",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "insightCategoryDown": "{category}: أقل بـ {percent}% من نفس الأيام الشهر اللي فات",
+  "@insightCategoryDown": {
+    "description": "Insights: insightCategoryDown",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "insightPaceUp": "صرفت أكتر بـ {percent}% من نفس اليوم الشهر اللي فات",
+  "@insightPaceUp": {
+    "description": "Insights: insightPaceUp",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "insightPaceDown": "صرفت أقل بـ {percent}% من نفس اليوم الشهر اللي فات",
+  "@insightPaceDown": {
+    "description": "Insights: insightPaceDown",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "insightTopCategoryWeek": "أكتر صرف الأسبوع ده: {category} ({amount})",
+  "@insightTopCategoryWeek": {
+    "description": "Insights: insightTopCategoryWeek",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "insightNoSpendDays": "{count, plural, =1{يوم واحد} =2{يومين} few{{count} أيام} other{{count} يوم}} من غير صرف الشهر ده",
+  "@insightNoSpendDays": {
+    "description": "Insights: insightNoSpendDays",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -53,6 +53,7 @@ Baseline (2026-11-29, before any change): `flutter analyze` 0 issues · `flutter
 - D-037 Receipt photos: one optional photo per transaction (`receiptId`). Stored outside Hive as encrypted files (AES-256-GCM, random 256-bit key in the keystore, receipt ID as AAD, atomic write) in the app support folder. Not in backups: JSON backups are capped at 10 MB and photos would exceed it; users are told in the backup dialog and privacy policy, and a restored transaction whose photo is absent says so. Orphans (deleted/replaced) are removed at the next start, after the delete-undo window. Duplicates and refunds do not copy the photo. Picker downscales to 1600 px and omits full metadata; no camera/storage permission is declared on Android (system pickers); iOS has camera and photo-library usage strings.
 - D-039 Android toolchain upgraded to Flutter's template versions: Gradle 9.3.1, AGP 9.1.0, Kotlin 2.4.0 (app uses the `kotlin { compilerOptions }` DSL; `android.builtInKotlin`/`newDsl` stay false as in the template). `kotlin.incremental=false`: Kotlin's incremental caches fail when the pub cache (C:) and the build folder (E:) are on different Windows drives. `flutter_native_splash` removed from dev dependencies (its Android plugin targets compileSdk 31, which AGP 9 rejects, and newer versions conflict with `excel`); the generated splash assets stay and the pubspec explains how to regenerate. Remaining warning: `cryptography_flutter` and `file_picker` still apply the Kotlin Gradle Plugin — an upstream change. Release APK builds (70.1 MB); merged permissions unchanged; 297/297 tests pass.
 - D-038 Budget alerts: off by default; two levels (80 % — the budget card's "approaching" rule — and exceeded), at most one alert per level per budget window, an "exceeded" jump also marks "nearly used". Immediate, not scheduled (spending is entered in the app), shown with `show()` so the bill reconcile, which only touches pending IDs, never cancels them. Enabling records the current state first, so existing overspending does not send a burst. Text never has amounts; the category is named only when neither app lock nor hide-amounts is on. Settings and sent keys are device-local (not in backups).
+- D-040 Spending insights are computed on the fly (nothing stored): month comparisons are like for like (1st→today vs the same days last month, clamped to its length), wait until day 3, need a 100 EGP category / 200 EGP total baseline and a 30 % / 15 % change; refunds lower spending; percentages are whole numbers from exact integer math. Priority: category up, pace up, top category this week, category down, pace down, no-spend days (counted only since the first record). Direction is shown by icon shape as well as colour; amounts follow "hide amounts".
 - D-032 Encrypted backups (resolves D-009): optional but offered first on export. PBKDF2-HMAC-SHA256 (310,000 iterations, 16-byte salt) + AES-256-GCM (96-bit nonce); all header fields authenticated as AAD; iterations stored per file (bounded 1,000–5,000,000 on open). Libraries: `cryptography` + `cryptography_flutter` (native PBKDF2/AES on Android; iOS derives keys in a background isolate). Plain exports still show the unencrypted warning; old plain backups restore unchanged. The password is never stored — a forgotten password means the backup cannot be restored.
 
 ## Completed log
@@ -128,5 +129,15 @@ Baseline (2026-11-29, before any change): `flutter analyze` 0 issues · `flutter
 
 - 2026-11-30 · N6 · analyze 0 issues · 306/306 passed.
 
+## Milestone N7 — Insights, demo data, guided tour, split transactions (owner asked for all)
+| # | Task | Status | Validation |
+|---|---|---|---|
+| N7.1 | Spending insights on Home: category up/down and total pace vs the same days last month, top category this week, no-spend days since the user started; thresholds avoid noise; at most 3 | [x] | `spending_insights_test`, `dashboard_insights_card_test` (text, 200 % Arabic, hidden when empty) |
+| N7.2 | Demo data: load sample data and remove exactly it | [ ] | |
+| N7.3 | Guided tour: first-run highlights of the main areas | [ ] | |
+| N7.4 | Split a transaction across categories | [ ] | |
+
+- 2026-11-30 · N7.1 · analyze 0 issues · 316/316 passed.
+
 ## Next task
-Owner checks on real phones (N1.5 bill reminders, N2.4 backup key derivation, N3.6 real bank CSV files, receipts camera, budget alerts); then choose between split transactions, spending insights and demo data.
+N7.2 demo data, then N7.3 guided tour, then N7.4 split transactions. Owner checks on real phones (N1.5, N2.4, N3.6, receipts camera, budget alerts) are still open.
