@@ -1522,5 +1522,54 @@
         "type": "int"
       }
     }
+  },
+  "demoDataTry": "جرّب ببيانات تجريبية",
+  "@demoDataTry": {
+    "description": "Demo data: demoDataTry"
+  },
+  "demoDataLoaded": "اتضافت بيانات تجريبية. اتفرّج براحتك، وبعدين امسحها من الرئيسية أو الإعدادات.",
+  "@demoDataLoaded": {
+    "description": "Demo data: demoDataLoaded"
+  },
+  "demoDataNotEmpty": "البيانات التجريبية بتتضاف بس قبل ما تسجّل أي حاجة.",
+  "@demoDataNotEmpty": {
+    "description": "Demo data: demoDataNotEmpty"
+  },
+  "demoDataFailed": "حصلت مشكلة في البيانات التجريبية",
+  "@demoDataFailed": {
+    "description": "Demo data: demoDataFailed"
+  },
+  "demoDataBanner": "انت بتتفرّج على بيانات تجريبية، مش فلوسك الحقيقية.",
+  "@demoDataBanner": {
+    "description": "Demo data: demoDataBanner"
+  },
+  "demoDataRemoveTitle": "امسح البيانات التجريبية",
+  "@demoDataRemoveTitle": {
+    "description": "Demo data: demoDataRemoveTitle"
+  },
+  "demoDataRemoveSubtitle": "بيمسح السجلات التجريبية بس",
+  "@demoDataRemoveSubtitle": {
+    "description": "Demo data: demoDataRemoveSubtitle"
+  },
+  "demoDataRemoveBody": "ده هيمسح الحسابات والمعاملات والميزانيات والفاتورة والهدف والدَين التجريبيين، وأي دفعات اتسجّلت للفاتورة التجريبية. أي حاجة ضفتها انت هتفضل.",
+  "@demoDataRemoveBody": {
+    "description": "Demo data: demoDataRemoveBody"
+  },
+  "demoDataRemoveAction": "امسح",
+  "@demoDataRemoveAction": {
+    "description": "Demo data: demoDataRemoveAction"
+  },
+  "demoDataRemoved": "البيانات التجريبية اتمسحت",
+  "@demoDataRemoved": {
+    "description": "Demo data: demoDataRemoved"
+  },
+  "demoDataRemovedKept": "البيانات التجريبية اتمسحت. {count, plural, =1{حساب تجريبي واحد فضل} =2{حسابين تجريبيين فضلوا} few{{count} حسابات تجريبية فضلت} other{{count} حساب تجريبي فضل}} عشان استخدمته في سجلاتك.",
+  "@demoDataRemovedKept": {
+    "description": "Demo data: demoDataRemovedKept",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

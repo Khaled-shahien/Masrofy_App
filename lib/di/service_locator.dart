@@ -26,6 +26,7 @@ import '../data/datasources/record_store/hive_record_store.dart';
 import '../data/datasources/record_store/record_codec.dart';
 import '../data/datasources/transactions/transaction_local_data_source.dart';
 import '../data/datasources/wallets/wallet_balance_local_data_source.dart';
+import '../data/demo/demo_data.dart';
 import '../data/export/data_export_service.dart';
 import '../data/import/csv_file_picker.dart';
 import '../data/import/csv_import_service.dart';
@@ -442,6 +443,18 @@ Future<void> configureDependencies({
         serviceLocator<TransactionRepository>().watchTransactions(),
         serviceLocator<ReminderSettingsStore>().watch(),
       ],
+    ),
+  );
+  _registerLazySingletonIfAbsent<DemoDataService>(
+    () => DemoDataService(
+      transactions: serviceLocator<TransactionRepository>(),
+      budgets: serviceLocator<BudgetRepository>(),
+      accounts: serviceLocator<RecordStore<Account>>(),
+      movements: serviceLocator<RecordStore<AccountMovement>>(),
+      recurring: serviceLocator<RecordStore<RecurringPayment>>(),
+      goals: serviceLocator<RecordStore<SavingsGoal>>(),
+      debts: serviceLocator<RecordStore<Debt>>(),
+      localeCode: () => serviceLocator<AppSettingsStore>().localeCode,
     ),
   );
   _registerLazySingletonIfAbsent<BudgetAlertService>(

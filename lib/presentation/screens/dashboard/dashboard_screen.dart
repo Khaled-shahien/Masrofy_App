@@ -11,6 +11,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../cubits/accounts/accounts_cubit.dart';
 import '../../cubits/transactions/transactions_cubit.dart';
 import '../../cubits/transactions/transactions_state.dart';
+import '../../widgets/demo/demo_data_actions.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/load_error_view.dart';
 import '../../widgets/loading_skeleton.dart';
@@ -49,9 +50,21 @@ class DashboardScreen extends StatelessWidget {
             icon: Icons.account_balance_wallet_outlined,
             title: l10n.dashboardEmptyTitle,
             body: '${l10n.dashboardEmptyBody}\n${l10n.dashboardStartHint}',
-            action: FilledButton(
-              onPressed: () => _openAddTransaction(context),
-              child: Text(l10n.addTransactionTitle),
+            action: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FilledButton(
+                  onPressed: () => _openAddTransaction(context),
+                  child: Text(l10n.addTransactionTitle),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                TextButton.icon(
+                  key: const ValueKey('demo-load-button'),
+                  onPressed: () => loadDemoData(context),
+                  icon: const Icon(Icons.science_outlined),
+                  label: Text(l10n.demoDataTry),
+                ),
+              ],
             ),
           );
         }
@@ -77,7 +90,10 @@ class DashboardScreen extends StatelessWidget {
                     0,
                   ),
                   sliver: const SliverToBoxAdapter(
-                    child: DashboardBalanceCard(),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [DemoDataBanner(), DashboardBalanceCard()],
+                    ),
                   ),
                 ),
                 SliverPadding(

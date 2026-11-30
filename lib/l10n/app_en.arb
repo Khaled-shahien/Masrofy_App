@@ -609,5 +609,16 @@
   "insightPaceUp": "You’ve spent {percent}% more than by this day last month",
   "insightPaceDown": "You’ve spent {percent}% less than by this day last month",
   "insightTopCategoryWeek": "Most of your spending this week: {category} ({amount})",
-  "insightNoSpendDays": "{count, plural, =1{1 day} other{{count} days}} with no spending this month"
+  "insightNoSpendDays": "{count, plural, =1{1 day} other{{count} days}} with no spending this month",
+  "demoDataTry": "Try with sample data",
+  "demoDataLoaded": "Sample data added. Look around, then remove it from Home or Settings.",
+  "demoDataNotEmpty": "Sample data can only be added before you record anything.",
+  "demoDataFailed": "Something went wrong with the sample data",
+  "demoDataBanner": "You’re exploring sample data, not your own money.",
+  "demoDataRemoveTitle": "Remove sample data",
+  "demoDataRemoveSubtitle": "Removes only the sample records",
+  "demoDataRemoveBody": "This removes the sample accounts, transactions, budgets, bill, goal and debt, and any payments recorded for the sample bill. Anything you added yourself stays.",
+  "demoDataRemoveAction": "Remove",
+  "demoDataRemoved": "Sample data removed",
+  "demoDataRemovedKept": "Sample data removed. {count, plural, =1{1 sample account was kept} other{{count} sample accounts were kept}} because you used it for your own records."
 }

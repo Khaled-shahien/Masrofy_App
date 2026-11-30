@@ -26,6 +26,7 @@ import '../../data_management/data_management_controller.dart';
 import '../../data_management/export_labels_l10n.dart';
 import '../../security/pin_input.dart';
 import '../../widgets/blocking_progress.dart';
+import '../../widgets/demo/demo_data_actions.dart';
 import 'backup_passphrase_dialogs.dart';
 import 'bill_reminder_settings_card.dart';
 
@@ -302,6 +303,16 @@ class SettingsScreen extends StatelessWidget {
                             subtitle: l10n.settingsExportDiagnosticsSubtitle,
                             onTap: () => _exportDiagnostics(context),
                           ),
+                          if (watchDemoDataPresent(context)) ...[
+                            const Divider(height: AppSpacing.md),
+                            _SettingsActionTile(
+                              key: const ValueKey('settings-remove-demo-tile'),
+                              icon: Icons.science_outlined,
+                              title: l10n.demoDataRemoveTitle,
+                              subtitle: l10n.demoDataRemoveSubtitle,
+                              onTap: () => confirmRemoveDemoData(context),
+                            ),
+                          ],
                           const Divider(height: AppSpacing.md),
                           _SettingsActionTile(
                             key: const ValueKey('settings-delete-data-tile'),

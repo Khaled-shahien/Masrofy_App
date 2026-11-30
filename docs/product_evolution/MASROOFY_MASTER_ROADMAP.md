@@ -54,6 +54,7 @@ Baseline (2026-11-29, before any change): `flutter analyze` 0 issues · `flutter
 - D-039 Android toolchain upgraded to Flutter's template versions: Gradle 9.3.1, AGP 9.1.0, Kotlin 2.4.0 (app uses the `kotlin { compilerOptions }` DSL; `android.builtInKotlin`/`newDsl` stay false as in the template). `kotlin.incremental=false`: Kotlin's incremental caches fail when the pub cache (C:) and the build folder (E:) are on different Windows drives. `flutter_native_splash` removed from dev dependencies (its Android plugin targets compileSdk 31, which AGP 9 rejects, and newer versions conflict with `excel`); the generated splash assets stay and the pubspec explains how to regenerate. Remaining warning: `cryptography_flutter` and `file_picker` still apply the Kotlin Gradle Plugin — an upstream change. Release APK builds (70.1 MB); merged permissions unchanged; 297/297 tests pass.
 - D-038 Budget alerts: off by default; two levels (80 % — the budget card's "approaching" rule — and exceeded), at most one alert per level per budget window, an "exceeded" jump also marks "nearly used". Immediate, not scheduled (spending is entered in the app), shown with `show()` so the bill reconcile, which only touches pending IDs, never cancels them. Enabling records the current state first, so existing overspending does not send a burst. Text never has amounts; the category is named only when neither app lock nor hide-amounts is on. Settings and sent keys are device-local (not in backups).
 - D-040 Spending insights are computed on the fly (nothing stored): month comparisons are like for like (1st→today vs the same days last month, clamped to its length), wait until day 3, need a 100 EGP category / 200 EGP total baseline and a 30 % / 15 % change; refunds lower spending; percentages are whole numbers from exact integer math. Priority: category up, pace up, top category this week, category down, pace down, no-spend days (counted only since the first record). Direction is shown by icon shape as well as colour; amounts follow "hide amounts".
+- D-041 Sample data: every record's ID starts with `demo_`; offered only while there are no transactions (it never mixes into real reports); built relative to today in the app language (two accounts, two months of activity with a refund and a transfer, a monthly and a weekly budget, a bill due in 3 days, a goal, a debt). Removal deletes `demo_` records plus payments recorded for the sample bill; a sample account the user has since used is kept and reported. A banner stays on Home while sample data exists.
 - D-032 Encrypted backups (resolves D-009): optional but offered first on export. PBKDF2-HMAC-SHA256 (310,000 iterations, 16-byte salt) + AES-256-GCM (96-bit nonce); all header fields authenticated as AAD; iterations stored per file (bounded 1,000–5,000,000 on open). Libraries: `cryptography` + `cryptography_flutter` (native PBKDF2/AES on Android; iOS derives keys in a background isolate). Plain exports still show the unencrypted warning; old plain backups restore unchanged. The password is never stored — a forgotten password means the backup cannot be restored.
 
 ## Completed log
@@ -133,11 +134,12 @@ Baseline (2026-11-29, before any change): `flutter analyze` 0 issues · `flutter
 | # | Task | Status | Validation |
 |---|---|---|---|
 | N7.1 | Spending insights on Home: category up/down and total pace vs the same days last month, top category this week, no-spend days since the user started; thresholds avoid noise; at most 3 | [x] | `spending_insights_test`, `dashboard_insights_card_test` (text, 200 % Arabic, hidden when empty) |
-| N7.2 | Demo data: load sample data and remove exactly it | [ ] | |
+| N7.2 | Sample data: "Try with sample data" on the empty Home; banner while present; remove from the banner or Settings | [x] | `demo_data_test` (IDs, references, balances, insights, locale, remove exactly, kept account), `demo_data_flow_test` (load → banner → remove) |
 | N7.3 | Guided tour: first-run highlights of the main areas | [ ] | |
 | N7.4 | Split a transaction across categories | [ ] | |
 
 - 2026-11-30 · N7.1 · analyze 0 issues · 316/316 passed.
+- 2026-11-30 · N7.2 · analyze 0 issues · 324/324 passed.
 
 ## Next task
-N7.2 demo data, then N7.3 guided tour, then N7.4 split transactions. Owner checks on real phones (N1.5, N2.4, N3.6, receipts camera, budget alerts) are still open.
+N7.3 guided tour, then N7.4 split transactions. Owner checks on real phones (N1.5, N2.4, N3.6, receipts camera, budget alerts) are still open.

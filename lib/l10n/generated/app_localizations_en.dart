@@ -2089,4 +2089,49 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0 with no spending this month';
   }
+
+  @override
+  String get demoDataTry => 'Try with sample data';
+
+  @override
+  String get demoDataLoaded =>
+      'Sample data added. Look around, then remove it from Home or Settings.';
+
+  @override
+  String get demoDataNotEmpty =>
+      'Sample data can only be added before you record anything.';
+
+  @override
+  String get demoDataFailed => 'Something went wrong with the sample data';
+
+  @override
+  String get demoDataBanner =>
+      'You’re exploring sample data, not your own money.';
+
+  @override
+  String get demoDataRemoveTitle => 'Remove sample data';
+
+  @override
+  String get demoDataRemoveSubtitle => 'Removes only the sample records';
+
+  @override
+  String get demoDataRemoveBody =>
+      'This removes the sample accounts, transactions, budgets, bill, goal and debt, and any payments recorded for the sample bill. Anything you added yourself stays.';
+
+  @override
+  String get demoDataRemoveAction => 'Remove';
+
+  @override
+  String get demoDataRemoved => 'Sample data removed';
+
+  @override
+  String demoDataRemovedKept(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sample accounts were kept',
+      one: '1 sample account was kept',
+    );
+    return 'Sample data removed. $_temp0 because you used it for your own records.';
+  }
 }

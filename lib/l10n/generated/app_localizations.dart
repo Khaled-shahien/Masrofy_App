@@ -3757,6 +3757,72 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{count, plural, =1{يوم واحد} =2{يومين} few{{count} أيام} other{{count} يوم}} من غير صرف الشهر ده'**
   String insightNoSpendDays(int count);
+
+  /// Demo data: demoDataTry
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب ببيانات تجريبية'**
+  String get demoDataTry;
+
+  /// Demo data: demoDataLoaded
+  ///
+  /// In ar, this message translates to:
+  /// **'اتضافت بيانات تجريبية. اتفرّج براحتك، وبعدين امسحها من الرئيسية أو الإعدادات.'**
+  String get demoDataLoaded;
+
+  /// Demo data: demoDataNotEmpty
+  ///
+  /// In ar, this message translates to:
+  /// **'البيانات التجريبية بتتضاف بس قبل ما تسجّل أي حاجة.'**
+  String get demoDataNotEmpty;
+
+  /// Demo data: demoDataFailed
+  ///
+  /// In ar, this message translates to:
+  /// **'حصلت مشكلة في البيانات التجريبية'**
+  String get demoDataFailed;
+
+  /// Demo data: demoDataBanner
+  ///
+  /// In ar, this message translates to:
+  /// **'انت بتتفرّج على بيانات تجريبية، مش فلوسك الحقيقية.'**
+  String get demoDataBanner;
+
+  /// Demo data: demoDataRemoveTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح البيانات التجريبية'**
+  String get demoDataRemoveTitle;
+
+  /// Demo data: demoDataRemoveSubtitle
+  ///
+  /// In ar, this message translates to:
+  /// **'بيمسح السجلات التجريبية بس'**
+  String get demoDataRemoveSubtitle;
+
+  /// Demo data: demoDataRemoveBody
+  ///
+  /// In ar, this message translates to:
+  /// **'ده هيمسح الحسابات والمعاملات والميزانيات والفاتورة والهدف والدَين التجريبيين، وأي دفعات اتسجّلت للفاتورة التجريبية. أي حاجة ضفتها انت هتفضل.'**
+  String get demoDataRemoveBody;
+
+  /// Demo data: demoDataRemoveAction
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح'**
+  String get demoDataRemoveAction;
+
+  /// Demo data: demoDataRemoved
+  ///
+  /// In ar, this message translates to:
+  /// **'البيانات التجريبية اتمسحت'**
+  String get demoDataRemoved;
+
+  /// Demo data: demoDataRemovedKept
+  ///
+  /// In ar, this message translates to:
+  /// **'البيانات التجريبية اتمسحت. {count, plural, =1{حساب تجريبي واحد فضل} =2{حسابين تجريبيين فضلوا} few{{count} حسابات تجريبية فضلت} other{{count} حساب تجريبي فضل}} عشان استخدمته في سجلاتك.'**
+  String demoDataRemovedKept(int count);
 }
 
 class _AppLocalizationsDelegate

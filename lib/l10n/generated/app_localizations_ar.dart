@@ -2088,4 +2088,51 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0 من غير صرف الشهر ده';
   }
+
+  @override
+  String get demoDataTry => 'جرّب ببيانات تجريبية';
+
+  @override
+  String get demoDataLoaded =>
+      'اتضافت بيانات تجريبية. اتفرّج براحتك، وبعدين امسحها من الرئيسية أو الإعدادات.';
+
+  @override
+  String get demoDataNotEmpty =>
+      'البيانات التجريبية بتتضاف بس قبل ما تسجّل أي حاجة.';
+
+  @override
+  String get demoDataFailed => 'حصلت مشكلة في البيانات التجريبية';
+
+  @override
+  String get demoDataBanner =>
+      'انت بتتفرّج على بيانات تجريبية، مش فلوسك الحقيقية.';
+
+  @override
+  String get demoDataRemoveTitle => 'امسح البيانات التجريبية';
+
+  @override
+  String get demoDataRemoveSubtitle => 'بيمسح السجلات التجريبية بس';
+
+  @override
+  String get demoDataRemoveBody =>
+      'ده هيمسح الحسابات والمعاملات والميزانيات والفاتورة والهدف والدَين التجريبيين، وأي دفعات اتسجّلت للفاتورة التجريبية. أي حاجة ضفتها انت هتفضل.';
+
+  @override
+  String get demoDataRemoveAction => 'امسح';
+
+  @override
+  String get demoDataRemoved => 'البيانات التجريبية اتمسحت';
+
+  @override
+  String demoDataRemovedKept(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حساب تجريبي فضل',
+      few: '$count حسابات تجريبية فضلت',
+      two: 'حسابين تجريبيين فضلوا',
+      one: 'حساب تجريبي واحد فضل',
+    );
+    return 'البيانات التجريبية اتمسحت. $_temp0 عشان استخدمته في سجلاتك.';
+  }
 }
