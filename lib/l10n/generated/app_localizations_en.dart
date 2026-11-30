@@ -2134,4 +2134,94 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return 'Sample data removed. $_temp0 because you used it for your own records.';
   }
+
+  @override
+  String get tourSemanticsLabel => 'App tour';
+
+  @override
+  String tourProgress(int current, int total) {
+    return '$current/$total';
+  }
+
+  @override
+  String get tourSkip => 'Skip';
+
+  @override
+  String get tourBack => 'Back';
+
+  @override
+  String get tourNext => 'Next';
+
+  @override
+  String get tourDone => 'Got it';
+
+  @override
+  String get tourWelcomeTitle => 'Welcome to Masroofy';
+
+  @override
+  String get tourWelcomeBody =>
+      'A quick look at the main parts of the app. It takes less than a minute, and you can replay it from Settings.';
+
+  @override
+  String get tourAddTitle => 'Add money in or out';
+
+  @override
+  String get tourAddBody =>
+      'Record an expense, income or a transfer between your accounts. You can attach a receipt photo too.';
+
+  @override
+  String get tourHomeTitle => 'Home';
+
+  @override
+  String get tourHomeBody =>
+      'Your total balance, this month at a glance, short insights and bills due soon.';
+
+  @override
+  String get tourActivityTitle => 'Activity';
+
+  @override
+  String get tourActivityBody =>
+      'Every transaction with search and filters, a month calendar, and your transfers.';
+
+  @override
+  String get tourAccountsTitle => 'Accounts';
+
+  @override
+  String get tourAccountsBody =>
+      'Cash, Vodafone Cash, InstaPay, bank and cards. Balances are entered by you; no bank login, ever.';
+
+  @override
+  String get tourPlanTitle => 'Plan';
+
+  @override
+  String get tourPlanBody =>
+      'Budgets (monthly, weekly or for dates you choose), bills and installments, savings goals, and money owed.';
+
+  @override
+  String get tourReportsTitle => 'Reports';
+
+  @override
+  String get tourReportsBody =>
+      'Where your money goes, by category and over time. Export to Excel or PDF.';
+
+  @override
+  String get tourSettingsTitle => 'Settings';
+
+  @override
+  String get tourSettingsBody =>
+      'Backups (with a password), bill reminders and budget alerts, app lock, hiding amounts, and CSV import.';
+
+  @override
+  String get tourDoneTitle => 'You’re all set';
+
+  @override
+  String get tourDoneBody =>
+      'Start by adding your first expense, or try the app with sample data from Home.';
+
+  @override
+  String get tourReplayTitle => 'App tour';
+
+  @override
+  String get tourReplaySubtitle =>
+      'Show the highlights of the main screen again';
 }

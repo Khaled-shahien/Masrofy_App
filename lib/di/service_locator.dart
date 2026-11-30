@@ -82,6 +82,7 @@ import '../presentation/cubits/transactions/transactions_cubit.dart';
 import '../presentation/data_management/data_management_controller.dart';
 import '../presentation/notifications/bill_reminder_text.dart';
 import '../presentation/notifications/budget_alert_text.dart';
+import '../presentation/tour/guided_tour_controller.dart';
 import '../routing/app_router.dart';
 
 /// Shared application dependency container.
@@ -443,6 +444,16 @@ Future<void> configureDependencies({
         serviceLocator<TransactionRepository>().watchTransactions(),
         serviceLocator<ReminderSettingsStore>().watch(),
       ],
+    ),
+  );
+  _registerLazySingletonIfAbsent<GuidedTourController>(
+    () => GuidedTourController(
+      // Tests use in-memory stores, where the tour counts as seen.
+      Hive.isBoxOpen(LocalStorageBootstrap.settingsBoxName)
+          ? HiveGuidedTourStore(
+              Hive.box<String>(LocalStorageBootstrap.settingsBoxName),
+            )
+          : InMemoryGuidedTourStore(),
     ),
   );
   _registerLazySingletonIfAbsent<DemoDataService>(

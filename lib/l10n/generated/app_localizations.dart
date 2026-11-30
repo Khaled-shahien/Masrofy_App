@@ -3823,6 +3823,162 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'البيانات التجريبية اتمسحت. {count, plural, =1{حساب تجريبي واحد فضل} =2{حسابين تجريبيين فضلوا} few{{count} حسابات تجريبية فضلت} other{{count} حساب تجريبي فضل}} عشان استخدمته في سجلاتك.'**
   String demoDataRemovedKept(int count);
+
+  /// Guided tour: tourSemanticsLabel
+  ///
+  /// In ar, this message translates to:
+  /// **'جولة في التطبيق'**
+  String get tourSemanticsLabel;
+
+  /// Guided tour: tourProgress
+  ///
+  /// In ar, this message translates to:
+  /// **'{current}/{total}'**
+  String tourProgress(int current, int total);
+
+  /// Guided tour: tourSkip
+  ///
+  /// In ar, this message translates to:
+  /// **'تخطّي'**
+  String get tourSkip;
+
+  /// Guided tour: tourBack
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع'**
+  String get tourBack;
+
+  /// Guided tour: tourNext
+  ///
+  /// In ar, this message translates to:
+  /// **'التالي'**
+  String get tourNext;
+
+  /// Guided tour: tourDone
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام'**
+  String get tourDone;
+
+  /// Guided tour: tourWelcomeTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلًا بيك في مصروفي'**
+  String get tourWelcomeTitle;
+
+  /// Guided tour: tourWelcomeBody
+  ///
+  /// In ar, this message translates to:
+  /// **'لفّة سريعة على أهم أجزاء التطبيق. مش هتاخد دقيقة، وتقدر تعيدها من الإعدادات.'**
+  String get tourWelcomeBody;
+
+  /// Guided tour: tourAddTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الداخل والخارج'**
+  String get tourAddTitle;
+
+  /// Guided tour: tourAddBody
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل مصروف أو دخل أو تحويل بين حساباتك. وتقدر تضيف صورة الإيصال كمان.'**
+  String get tourAddBody;
+
+  /// Guided tour: tourHomeTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'الرئيسية'**
+  String get tourHomeTitle;
+
+  /// Guided tour: tourHomeBody
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيدك كله، الشهر ده باختصار، ملاحظات سريعة، والفواتير اللي قرّبت.'**
+  String get tourHomeBody;
+
+  /// Guided tour: tourActivityTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'النشاط'**
+  String get tourActivityTitle;
+
+  /// Guided tour: tourActivityBody
+  ///
+  /// In ar, this message translates to:
+  /// **'كل معاملاتك بالبحث والفلاتر، وتقويم للشهر، والتحويلات.'**
+  String get tourActivityBody;
+
+  /// Guided tour: tourAccountsTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'الحسابات'**
+  String get tourAccountsTitle;
+
+  /// Guided tour: tourAccountsBody
+  ///
+  /// In ar, this message translates to:
+  /// **'كاش وفودافون كاش وإنستاباي والبنك والكروت. الأرصدة انت اللي بتدخلها، ومن غير أي دخول على حساب بنكي.'**
+  String get tourAccountsBody;
+
+  /// Guided tour: tourPlanTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطة'**
+  String get tourPlanTitle;
+
+  /// Guided tour: tourPlanBody
+  ///
+  /// In ar, this message translates to:
+  /// **'الميزانيات (شهرية أو أسبوعية أو لفترة تختارها)، الفواتير والأقساط، أهداف الادخار، والفلوس اللي ليك وعليك.'**
+  String get tourPlanBody;
+
+  /// Guided tour: tourReportsTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'التقارير'**
+  String get tourReportsTitle;
+
+  /// Guided tour: tourReportsBody
+  ///
+  /// In ar, this message translates to:
+  /// **'فلوسك بتروح فين، حسب الفئة وعلى مدار الوقت. وتقدر تصدّرها Excel أو PDF.'**
+  String get tourReportsBody;
+
+  /// Guided tour: tourSettingsTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get tourSettingsTitle;
+
+  /// Guided tour: tourSettingsBody
+  ///
+  /// In ar, this message translates to:
+  /// **'النسخة الاحتياطية (بكلمة سر)، التذكير بالفواتير وتنبيهات الميزانية، قفل التطبيق، إخفاء المبالغ، واستيراد CSV.'**
+  String get tourSettingsBody;
+
+  /// Guided tour: tourDoneTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'كده انت جاهز'**
+  String get tourDoneTitle;
+
+  /// Guided tour: tourDoneBody
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ بأول مصروف، أو جرّب التطبيق ببيانات تجريبية من الرئيسية.'**
+  String get tourDoneBody;
+
+  /// Guided tour: tourReplayTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'جولة في التطبيق'**
+  String get tourReplayTitle;
+
+  /// Guided tour: tourReplaySubtitle
+  ///
+  /// In ar, this message translates to:
+  /// **'اعرض أهم أجزاء الشاشة الرئيسية تاني'**
+  String get tourReplaySubtitle;
 }
 
 class _AppLocalizationsDelegate

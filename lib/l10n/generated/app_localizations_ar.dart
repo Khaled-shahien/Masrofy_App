@@ -2135,4 +2135,93 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return 'البيانات التجريبية اتمسحت. $_temp0 عشان استخدمته في سجلاتك.';
   }
+
+  @override
+  String get tourSemanticsLabel => 'جولة في التطبيق';
+
+  @override
+  String tourProgress(int current, int total) {
+    return '$current/$total';
+  }
+
+  @override
+  String get tourSkip => 'تخطّي';
+
+  @override
+  String get tourBack => 'رجوع';
+
+  @override
+  String get tourNext => 'التالي';
+
+  @override
+  String get tourDone => 'تمام';
+
+  @override
+  String get tourWelcomeTitle => 'أهلًا بيك في مصروفي';
+
+  @override
+  String get tourWelcomeBody =>
+      'لفّة سريعة على أهم أجزاء التطبيق. مش هتاخد دقيقة، وتقدر تعيدها من الإعدادات.';
+
+  @override
+  String get tourAddTitle => 'سجّل الداخل والخارج';
+
+  @override
+  String get tourAddBody =>
+      'سجّل مصروف أو دخل أو تحويل بين حساباتك. وتقدر تضيف صورة الإيصال كمان.';
+
+  @override
+  String get tourHomeTitle => 'الرئيسية';
+
+  @override
+  String get tourHomeBody =>
+      'رصيدك كله، الشهر ده باختصار، ملاحظات سريعة، والفواتير اللي قرّبت.';
+
+  @override
+  String get tourActivityTitle => 'النشاط';
+
+  @override
+  String get tourActivityBody =>
+      'كل معاملاتك بالبحث والفلاتر، وتقويم للشهر، والتحويلات.';
+
+  @override
+  String get tourAccountsTitle => 'الحسابات';
+
+  @override
+  String get tourAccountsBody =>
+      'كاش وفودافون كاش وإنستاباي والبنك والكروت. الأرصدة انت اللي بتدخلها، ومن غير أي دخول على حساب بنكي.';
+
+  @override
+  String get tourPlanTitle => 'الخطة';
+
+  @override
+  String get tourPlanBody =>
+      'الميزانيات (شهرية أو أسبوعية أو لفترة تختارها)، الفواتير والأقساط، أهداف الادخار، والفلوس اللي ليك وعليك.';
+
+  @override
+  String get tourReportsTitle => 'التقارير';
+
+  @override
+  String get tourReportsBody =>
+      'فلوسك بتروح فين، حسب الفئة وعلى مدار الوقت. وتقدر تصدّرها Excel أو PDF.';
+
+  @override
+  String get tourSettingsTitle => 'الإعدادات';
+
+  @override
+  String get tourSettingsBody =>
+      'النسخة الاحتياطية (بكلمة سر)، التذكير بالفواتير وتنبيهات الميزانية، قفل التطبيق، إخفاء المبالغ، واستيراد CSV.';
+
+  @override
+  String get tourDoneTitle => 'كده انت جاهز';
+
+  @override
+  String get tourDoneBody =>
+      'ابدأ بأول مصروف، أو جرّب التطبيق ببيانات تجريبية من الرئيسية.';
+
+  @override
+  String get tourReplayTitle => 'جولة في التطبيق';
+
+  @override
+  String get tourReplaySubtitle => 'اعرض أهم أجزاء الشاشة الرئيسية تاني';
 }

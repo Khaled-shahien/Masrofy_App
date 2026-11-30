@@ -1571,5 +1571,117 @@
         "type": "int"
       }
     }
+  },
+  "tourSemanticsLabel": "جولة في التطبيق",
+  "@tourSemanticsLabel": {
+    "description": "Guided tour: tourSemanticsLabel"
+  },
+  "tourProgress": "{current}/{total}",
+  "@tourProgress": {
+    "description": "Guided tour: tourProgress",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "tourSkip": "تخطّي",
+  "@tourSkip": {
+    "description": "Guided tour: tourSkip"
+  },
+  "tourBack": "رجوع",
+  "@tourBack": {
+    "description": "Guided tour: tourBack"
+  },
+  "tourNext": "التالي",
+  "@tourNext": {
+    "description": "Guided tour: tourNext"
+  },
+  "tourDone": "تمام",
+  "@tourDone": {
+    "description": "Guided tour: tourDone"
+  },
+  "tourWelcomeTitle": "أهلًا بيك في مصروفي",
+  "@tourWelcomeTitle": {
+    "description": "Guided tour: tourWelcomeTitle"
+  },
+  "tourWelcomeBody": "لفّة سريعة على أهم أجزاء التطبيق. مش هتاخد دقيقة، وتقدر تعيدها من الإعدادات.",
+  "@tourWelcomeBody": {
+    "description": "Guided tour: tourWelcomeBody"
+  },
+  "tourAddTitle": "سجّل الداخل والخارج",
+  "@tourAddTitle": {
+    "description": "Guided tour: tourAddTitle"
+  },
+  "tourAddBody": "سجّل مصروف أو دخل أو تحويل بين حساباتك. وتقدر تضيف صورة الإيصال كمان.",
+  "@tourAddBody": {
+    "description": "Guided tour: tourAddBody"
+  },
+  "tourHomeTitle": "الرئيسية",
+  "@tourHomeTitle": {
+    "description": "Guided tour: tourHomeTitle"
+  },
+  "tourHomeBody": "رصيدك كله، الشهر ده باختصار، ملاحظات سريعة، والفواتير اللي قرّبت.",
+  "@tourHomeBody": {
+    "description": "Guided tour: tourHomeBody"
+  },
+  "tourActivityTitle": "النشاط",
+  "@tourActivityTitle": {
+    "description": "Guided tour: tourActivityTitle"
+  },
+  "tourActivityBody": "كل معاملاتك بالبحث والفلاتر، وتقويم للشهر، والتحويلات.",
+  "@tourActivityBody": {
+    "description": "Guided tour: tourActivityBody"
+  },
+  "tourAccountsTitle": "الحسابات",
+  "@tourAccountsTitle": {
+    "description": "Guided tour: tourAccountsTitle"
+  },
+  "tourAccountsBody": "كاش وفودافون كاش وإنستاباي والبنك والكروت. الأرصدة انت اللي بتدخلها، ومن غير أي دخول على حساب بنكي.",
+  "@tourAccountsBody": {
+    "description": "Guided tour: tourAccountsBody"
+  },
+  "tourPlanTitle": "الخطة",
+  "@tourPlanTitle": {
+    "description": "Guided tour: tourPlanTitle"
+  },
+  "tourPlanBody": "الميزانيات (شهرية أو أسبوعية أو لفترة تختارها)، الفواتير والأقساط، أهداف الادخار، والفلوس اللي ليك وعليك.",
+  "@tourPlanBody": {
+    "description": "Guided tour: tourPlanBody"
+  },
+  "tourReportsTitle": "التقارير",
+  "@tourReportsTitle": {
+    "description": "Guided tour: tourReportsTitle"
+  },
+  "tourReportsBody": "فلوسك بتروح فين، حسب الفئة وعلى مدار الوقت. وتقدر تصدّرها Excel أو PDF.",
+  "@tourReportsBody": {
+    "description": "Guided tour: tourReportsBody"
+  },
+  "tourSettingsTitle": "الإعدادات",
+  "@tourSettingsTitle": {
+    "description": "Guided tour: tourSettingsTitle"
+  },
+  "tourSettingsBody": "النسخة الاحتياطية (بكلمة سر)، التذكير بالفواتير وتنبيهات الميزانية، قفل التطبيق، إخفاء المبالغ، واستيراد CSV.",
+  "@tourSettingsBody": {
+    "description": "Guided tour: tourSettingsBody"
+  },
+  "tourDoneTitle": "كده انت جاهز",
+  "@tourDoneTitle": {
+    "description": "Guided tour: tourDoneTitle"
+  },
+  "tourDoneBody": "ابدأ بأول مصروف، أو جرّب التطبيق ببيانات تجريبية من الرئيسية.",
+  "@tourDoneBody": {
+    "description": "Guided tour: tourDoneBody"
+  },
+  "tourReplayTitle": "جولة في التطبيق",
+  "@tourReplayTitle": {
+    "description": "Guided tour: tourReplayTitle"
+  },
+  "tourReplaySubtitle": "اعرض أهم أجزاء الشاشة الرئيسية تاني",
+  "@tourReplaySubtitle": {
+    "description": "Guided tour: tourReplaySubtitle"
   }
 }

@@ -25,6 +25,7 @@ import '../../cubits/settings/app_settings_cubit.dart';
 import '../../data_management/data_management_controller.dart';
 import '../../data_management/export_labels_l10n.dart';
 import '../../security/pin_input.dart';
+import '../../tour/guided_tour_controller.dart';
 import '../../widgets/blocking_progress.dart';
 import '../../widgets/demo/demo_data_actions.dart';
 import 'backup_passphrase_dialogs.dart';
@@ -247,6 +248,19 @@ class SettingsScreen extends StatelessWidget {
                           AppRoutes.onboardingPreview,
                         ),
                       ),
+                      if (serviceLocator.isRegistered<GuidedTourController>())
+                        _SettingsActionTile(
+                          key: const ValueKey('settings-replay-tour-tile'),
+                          icon: Icons.tour_outlined,
+                          title: l10n.tourReplayTitle,
+                          subtitle: l10n.tourReplaySubtitle,
+                          onTap: () {
+                            context.go(AppRoutes.dashboard);
+                            unawaited(
+                              serviceLocator<GuidedTourController>().replay(),
+                            );
+                          },
+                        ),
                       const SizedBox(height: AppSpacing.sm),
                       _SettingsSection(
                         title: l10n.settingsDataManagementTitle,

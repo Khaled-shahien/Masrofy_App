@@ -10,6 +10,7 @@ import '../../routing/app_routes.dart';
 import '../cubits/settings/app_settings_cubit.dart';
 import '../cubits/transactions/transactions_cubit.dart';
 import '../cubits/transactions/transactions_state.dart';
+import '../tour/shell_tour.dart';
 import '../widgets/transactions/show_add_transaction_sheet.dart';
 
 class MainShell extends StatelessWidget {
@@ -38,9 +39,11 @@ class MainShell extends StatelessWidget {
       ),
       // Adapt to the space actually available (split screen, foldables,
       // desktop windows), not to the device size.
-      child: LayoutBuilder(
-        builder: (context, constraints) =>
-            _buildScaffold(context, l10n, constraints.maxWidth),
+      child: GuidedTourLauncher(
+        child: LayoutBuilder(
+          builder: (context, constraints) =>
+              _buildScaffold(context, l10n, constraints.maxWidth),
+        ),
       ),
     );
   }
@@ -56,28 +59,37 @@ class MainShell extends StatelessWidget {
         title: Text(l10n.appName),
         actions: [
           const _PrivacyRevealButton(),
-          IconButton(
-            key: const ValueKey('shell-settings-button'),
-            tooltip: l10n.settingsTooltip,
-            onPressed: () => context.push(AppRoutes.settings),
-            icon: const Icon(Icons.settings_outlined),
+          KeyedSubtree(
+            key: ShellTourKeys.settings,
+            child: IconButton(
+              key: const ValueKey('shell-settings-button'),
+              tooltip: l10n.settingsTooltip,
+              onPressed: () => context.push(AppRoutes.settings),
+              icon: const Icon(Icons.settings_outlined),
+            ),
           ),
         ],
       ),
       body: showNavigationRail
           ? Row(
               children: [
-                _AdaptiveNavigationRail(
-                  selectedIndex: navigationShell.currentIndex,
-                  onDestinationSelected: _goBranch,
-                  extended: width >= AppBreakpoints.desktop,
+                KeyedSubtree(
+                  key: ShellTourKeys.rail,
+                  child: _AdaptiveNavigationRail(
+                    selectedIndex: navigationShell.currentIndex,
+                    onDestinationSelected: _goBranch,
+                    extended: width >= AppBreakpoints.desktop,
+                  ),
                 ),
                 const VerticalDivider(width: 1),
                 Expanded(child: navigationShell),
               ],
             )
           : navigationShell,
-      floatingActionButton: _AddTransactionFab(extended: width >= 390),
+      floatingActionButton: KeyedSubtree(
+        key: ShellTourKeys.add,
+        child: _AddTransactionFab(extended: width >= 390),
+      ),
       bottomNavigationBar: showNavigationRail
           ? null
           : NavigationBar(
@@ -218,8 +230,9 @@ class _AdaptiveNavigationRail extends StatelessWidget {
 
 List<NavigationDestination> _navigationDestinations(AppLocalizations l10n) {
   return [
-    for (final destination in _destinations(l10n))
+    for (final (index, destination) in _destinations(l10n).indexed)
       NavigationDestination(
+        key: ShellTourKeys.tabs[index],
         icon: Icon(destination.icon),
         selectedIcon: Icon(destination.selectedIcon),
         label: destination.label,
