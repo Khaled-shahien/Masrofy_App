@@ -124,6 +124,15 @@ class TransactionListTile extends StatelessWidget {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        if (transaction.isSplit) ...[
+                          Icon(
+                            Icons.call_split,
+                            size: 14,
+                            semanticLabel: localizations.splitBadge,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: AppSpacing.xxs),
+                        ],
                         if (transaction.receiptId != null) ...[
                           Icon(
                             Icons.receipt_long_outlined,

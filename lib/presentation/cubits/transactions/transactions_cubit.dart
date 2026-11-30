@@ -10,6 +10,7 @@ import '../../../domain/entities/transaction_type.dart';
 import '../../../domain/usecases/categories/watch_categories.dart';
 import '../../../domain/usecases/transactions/delete_transaction.dart';
 import '../../../domain/usecases/transactions/restore_transaction.dart';
+import '../../../domain/usecases/transactions/save_split_transaction.dart';
 import '../../../domain/usecases/transactions/save_transaction.dart';
 import '../../../domain/usecases/transactions/watch_transactions.dart';
 import '../../../domain/value_objects/money.dart';
@@ -22,6 +23,7 @@ class TransactionsCubit extends Cubit<TransactionsState> {
     required this._saveTransaction,
     required this._deleteTransaction,
     required this._restoreTransaction,
+    this._saveSplit,
   }) : _watchCategories = watchCategories,
        super(const TransactionsState());
 
@@ -30,6 +32,7 @@ class TransactionsCubit extends Cubit<TransactionsState> {
   final SaveTransaction _saveTransaction;
   final DeleteTransaction _deleteTransaction;
   final RestoreTransaction _restoreTransaction;
+  final SaveSplitTransaction? _saveSplit;
 
   StreamSubscription<List<FinancialTransaction>>? _transactionsSubscription;
   StreamSubscription<List<Category>>? _categoriesSubscription;
@@ -110,6 +113,83 @@ class TransactionsCubit extends Cubit<TransactionsState> {
       );
       emit(state.copyWith(failure: TransactionsFailure.delete));
       return null;
+    }
+  }
+
+  /// Deletes [id] and, for a split purchase, every other part with it.
+  /// Returns what was deleted (for undo), or an empty list on failure.
+  Future<List<FinancialTransaction>> deleteWithParts(String id) async {
+    final target = state.transactions.where((item) => item.id == id);
+    if (target.isEmpty) {
+      return const [];
+    }
+    final group = target.first.splitGroupId;
+    final parts = group == null
+        ? [target.first]
+        : [
+            for (final item in state.transactions)
+              if (item.splitGroupId == group) item,
+          ];
+    try {
+      for (final part in parts) {
+        await _deleteTransaction(part.id);
+      }
+      return parts;
+    } on Object catch (error, stackTrace) {
+      AppLogger.instance.error(
+        'transactions',
+        error,
+        stackTrace: stackTrace,
+        context: 'delete failed',
+      );
+      emit(state.copyWith(failure: TransactionsFailure.delete));
+      return const [];
+    }
+  }
+
+  /// Restores everything returned by [deleteWithParts].
+  Future<void> undoDeleteAll(List<FinancialTransaction> transactions) async {
+    for (final transaction in transactions) {
+      await undoDelete(transaction);
+    }
+  }
+
+  /// Saves a purchase split across categories; `false` on a validation or
+  /// storage failure (shown through [TransactionsState.failure]).
+  Future<bool> saveSplit(SaveSplitInput input) async {
+    final saveSplit = _saveSplit;
+    if (saveSplit == null) {
+      return false;
+    }
+    emit(state.copyWith(isSaving: true, clearFailure: true));
+    try {
+      await saveSplit(input);
+      emit(state.copyWith(isSaving: false, clearFailure: true));
+      return true;
+    } on TransactionValidationException catch (error) {
+      emit(
+        state.copyWith(
+          isSaving: false,
+          failure: switch (error.reason) {
+            TransactionValidationFailureReason.unknownAccount =>
+              TransactionsFailure.unknownAccount,
+            TransactionValidationFailureReason.unknownCategory =>
+              TransactionsFailure.unknownCategory,
+            TransactionValidationFailureReason.missingCategory =>
+              TransactionsFailure.missingCategory,
+            TransactionValidationFailureReason.categoryTypeMismatch ||
+            TransactionValidationFailureReason.refundNotExpense =>
+              TransactionsFailure.categoryTypeMismatch,
+            TransactionValidationFailureReason.invalidAmount =>
+              TransactionsFailure.invalidAmount,
+          },
+        ),
+      );
+      return false;
+    } on Object catch (error, stackTrace) {
+      AppLogger.instance.error('transactions', error, stackTrace: stackTrace);
+      emit(state.copyWith(isSaving: false, failure: TransactionsFailure.save));
+      return false;
     }
   }
 

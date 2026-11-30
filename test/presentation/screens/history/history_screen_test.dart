@@ -21,6 +21,7 @@ import 'package:masrofy/domain/entities/transaction_type.dart';
 import 'package:masrofy/domain/usecases/categories/watch_categories.dart';
 import 'package:masrofy/domain/usecases/transactions/delete_transaction.dart';
 import 'package:masrofy/domain/usecases/transactions/restore_transaction.dart';
+import 'package:masrofy/domain/usecases/transactions/save_split_transaction.dart';
 import 'package:masrofy/domain/usecases/transactions/save_transaction.dart';
 import 'package:masrofy/domain/usecases/transactions/watch_transactions.dart';
 import 'package:masrofy/domain/value_objects/money.dart';
@@ -191,6 +192,78 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('receipt-add-button')), findsOneWidget);
   });
+
+  testWidgets('splits a purchase, shows its parts, deletes them together', (
+    tester,
+  ) async {
+    final harness = _HistoryHarness();
+    addTearDown(harness.close);
+    final ready = harness.cubit.stream.firstWhere(
+      (state) =>
+          state.status == TransactionsStatus.ready &&
+          state.transactions.length == 2,
+    );
+    harness.cubit.load();
+    await ready;
+    await _pumpScreen(tester, harness.cubit);
+
+    await tester.tap(find.text('Food'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit transaction'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('transaction-split-switch')));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('transaction-refund-switch')),
+      findsNothing,
+    );
+
+    // Part 1 starts as Food 120; make it 70 and give 50 to Home goods.
+    await tester.enterText(find.byKey(const ValueKey('split-amount-0')), '70');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Left to assign'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('split-category-1')));
+    await tester.tap(find.byKey(const ValueKey('split-category-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Home goods').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('split-amount-1')), '50');
+    await tester.pumpAndSettle();
+    expect(find.text('The parts add up to the total'), findsOneWidget);
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('save_transaction_button')),
+    );
+    await tester.tap(find.byKey(const ValueKey('save_transaction_button')));
+    await tester.pumpAndSettle();
+
+    final saved = (await harness.transactionDataSource.getTransactions())
+        .map((m) => m.toDomain())
+        .toList();
+    expect(saved.map((t) => t.id), isNot(contains('food-1')));
+    final parts = saved.where((t) => t.isSplit).toList();
+    expect(parts, hasLength(2));
+    expect(
+      Money.sum(parts.map((t) => t.amount)),
+      Money.fromMajor(120),
+    );
+
+    // Details of one part show the whole purchase.
+    await tester.tap(find.text('Home goods'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('split-details')), findsOneWidget);
+    expect(find.text('Split into 2 categories'), findsOneWidget);
+    await tester.tap(find.text('Delete transaction').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete').last);
+    await tester.pumpAndSettle();
+    expect(
+      (await harness.transactionDataSource.getTransactions()).map((m) => m.id),
+      ['salary-1'],
+    );
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(await harness.transactionDataSource.getTransactions(), hasLength(3));
+  });
 }
 
 /// A valid 1×1 PNG.
@@ -236,6 +309,9 @@ class _HistoryHarness {
       CategoryModel.fromDomain(
         _category('salary', 'Salary', TransactionType.income),
       ),
+      CategoryModel.fromDomain(
+        _category('home', 'Home goods', TransactionType.expense),
+      ),
     ]);
     transactionDataSource = InMemoryTransactionLocalDataSource([
       FinancialTransactionModel.fromDomain(
@@ -273,6 +349,11 @@ class _HistoryHarness {
       ),
       deleteTransaction: DeleteTransaction(transactionRepository),
       restoreTransaction: RestoreTransaction(transactionRepository),
+      saveSplit: SaveSplitTransaction(
+        repository: transactionRepository,
+        categoryRepository: categoryRepository,
+        generateId: () => 'g1',
+      ),
     );
   }
 

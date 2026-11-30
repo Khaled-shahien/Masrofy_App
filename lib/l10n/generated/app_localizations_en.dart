@@ -2224,4 +2224,45 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tourReplaySubtitle =>
       'Show the highlights of the main screen again';
+
+  @override
+  String get splitToggle => 'Split across categories';
+
+  @override
+  String get splitToggleHint =>
+      'For one payment that covers several things, like a supermarket bill.';
+
+  @override
+  String get splitAddPart => 'Add category';
+
+  @override
+  String get splitRemovePart => 'Remove this part';
+
+  @override
+  String get splitLeftToAssign => 'Left to assign:';
+
+  @override
+  String get splitOverBy => 'More than the total by';
+
+  @override
+  String get splitBalanced => 'The parts add up to the total';
+
+  @override
+  String get splitMustMatch => 'The parts must add up to the total amount';
+
+  @override
+  String get splitBadge => 'Split purchase';
+
+  @override
+  String splitDetailsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Split into $count categories',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get splitTotal => 'Total';
 }

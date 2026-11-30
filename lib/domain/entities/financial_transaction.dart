@@ -19,6 +19,7 @@ class FinancialTransaction extends Equatable {
     this.recurringId,
     this.isRefund = false,
     this.receiptId,
+    this.splitGroupId,
   }) : assert(
          !isRefund || type == TransactionType.expense,
          'Only expenses can be refunded.',
@@ -46,6 +47,13 @@ class FinancialTransaction extends Equatable {
   /// A receipt photo stored on this device (DECISIONS D-037); it may be
   /// missing after a restore on another phone.
   final String? receiptId;
+
+  /// Parts of one split purchase share this ID (DECISIONS D-043). Each part
+  /// is a normal expense, so totals, budgets and reports need no special
+  /// case; the UI edits and deletes the parts together.
+  final String? splitGroupId;
+
+  bool get isSplit => splitGroupId != null;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -80,6 +88,8 @@ class FinancialTransaction extends Equatable {
     bool? isRefund,
     String? receiptId,
     bool clearReceiptId = false,
+    String? splitGroupId,
+    bool clearSplitGroupId = false,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -95,6 +105,9 @@ class FinancialTransaction extends Equatable {
       recurringId: clearRecurringId ? null : recurringId ?? this.recurringId,
       isRefund: isRefund ?? this.isRefund,
       receiptId: clearReceiptId ? null : receiptId ?? this.receiptId,
+      splitGroupId: clearSplitGroupId
+          ? null
+          : splitGroupId ?? this.splitGroupId,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -113,6 +126,7 @@ class FinancialTransaction extends Equatable {
     recurringId,
     isRefund,
     receiptId,
+    splitGroupId,
     createdAt,
     updatedAt,
   ];

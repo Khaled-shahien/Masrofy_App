@@ -646,5 +646,16 @@
   "tourDoneTitle": "You’re all set",
   "tourDoneBody": "Start by adding your first expense, or try the app with sample data from Home.",
   "tourReplayTitle": "App tour",
-  "tourReplaySubtitle": "Show the highlights of the main screen again"
+  "tourReplaySubtitle": "Show the highlights of the main screen again",
+  "splitToggle": "Split across categories",
+  "splitToggleHint": "For one payment that covers several things, like a supermarket bill.",
+  "splitAddPart": "Add category",
+  "splitRemovePart": "Remove this part",
+  "splitLeftToAssign": "Left to assign:",
+  "splitOverBy": "More than the total by",
+  "splitBalanced": "The parts add up to the total",
+  "splitMustMatch": "The parts must add up to the total amount",
+  "splitBadge": "Split purchase",
+  "splitDetailsTitle": "{count, plural, other{Split into {count} categories}}",
+  "splitTotal": "Total"
 }

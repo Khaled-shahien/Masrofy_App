@@ -22,6 +22,7 @@ import '../../widgets/categories/category_visual_registry.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/load_error_view.dart';
 import '../../widgets/loading_skeleton.dart';
+import '../../widgets/money_text.dart';
 import '../../widgets/privacy/financial_privacy.dart';
 import '../../widgets/transactions/add_transaction_sheet.dart';
 import '../../widgets/transactions/receipt_widgets.dart';
@@ -736,6 +737,8 @@ class _TransactionDetailsSheet extends StatelessWidget {
                         label: l10n.transactionNoteLabel,
                         value: transaction.note!,
                       ),
+                    if (transaction.splitGroupId case final group?)
+                      _SplitDetails(group: group),
                     if (transaction.receiptId case final receiptId?)
                       if (receiptServiceOf(context) case final receipts?)
                         Padding(
@@ -852,6 +855,51 @@ class _TransactionDetailsSheet extends StatelessWidget {
   }
 }
 
+/// The parts of a split purchase and its total.
+class _SplitDetails extends StatelessWidget {
+  const _SplitDetails({required this.group});
+
+  final String group;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final state = context.watch<TransactionsCubit>().state;
+    final categories = {for (final c in state.categories) c.id: c};
+    final parts = [
+      for (final item in state.transactions)
+        if (item.splitGroupId == group) item,
+    ]..sort((a, b) => a.id.compareTo(b.id));
+    return Padding(
+      key: const ValueKey('split-details'),
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.splitDetailsTitle(parts.length),
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          for (final part in parts)
+            _DetailRow(
+              label: categories[part.categoryId] == null
+                  ? l10n.unknownCategory
+                  : localizedCategoryName(l10n, categories[part.categoryId]!),
+              value: formatMoneyIn(context, part.amount),
+            ),
+          _DetailRow(
+            label: l10n.splitTotal,
+            value: formatMoneyIn(
+              context,
+              Money.sum(parts.map((p) => p.amount)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Deletes [transaction] and offers Undo in a snackbar.
 Future<void> _deleteWithUndo(
   BuildContext context,
@@ -860,8 +908,8 @@ Future<void> _deleteWithUndo(
   final l10n = AppLocalizations.of(context);
   final cubit = context.read<TransactionsCubit>();
   final messenger = ScaffoldMessenger.of(context);
-  final deleted = await cubit.delete(transaction.id);
-  if (deleted == null) {
+  final deleted = await cubit.deleteWithParts(transaction.id);
+  if (deleted.isEmpty) {
     return; // The failure snackbar is shown by MainShell.
   }
   unawaited(HapticFeedback.lightImpact());
@@ -872,7 +920,7 @@ Future<void> _deleteWithUndo(
         content: Text(l10n.transactionDeletedMessage),
         action: SnackBarAction(
           label: l10n.commonUndo,
-          onPressed: () => unawaited(cubit.undoDelete(deleted)),
+          onPressed: () => unawaited(cubit.undoDeleteAll(deleted)),
         ),
       ),
     );

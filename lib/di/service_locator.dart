@@ -65,6 +65,7 @@ import '../domain/usecases/recurring/recurring_service.dart';
 import '../domain/usecases/reports/build_report.dart';
 import '../domain/usecases/transactions/delete_transaction.dart';
 import '../domain/usecases/transactions/restore_transaction.dart';
+import '../domain/usecases/transactions/save_split_transaction.dart';
 import '../domain/usecases/transactions/save_transaction.dart';
 import '../domain/usecases/transactions/watch_transactions.dart';
 import '../domain/value_objects/calendar_week.dart';
@@ -224,6 +225,14 @@ Future<void> configureDependencies({
       generateId: uuid.v4,
     ),
   );
+  _registerLazySingletonIfAbsent<SaveSplitTransaction>(
+    () => SaveSplitTransaction(
+      repository: serviceLocator<TransactionRepository>(),
+      categoryRepository: serviceLocator<CategoryRepository>(),
+      accounts: serviceLocator<RecordStore<Account>>(),
+      generateId: uuid.v4,
+    ),
+  );
   _registerLazySingletonIfAbsent<AccountService>(
     () => AccountService(
       accounts: serviceLocator<RecordStore<Account>>(),
@@ -343,6 +352,7 @@ Future<void> configureDependencies({
       watchCategories: serviceLocator<WatchCategories>(),
       saveTransaction: serviceLocator<SaveTransaction>(),
       deleteTransaction: serviceLocator<DeleteTransaction>(),
+      saveSplit: serviceLocator<SaveSplitTransaction>(),
       restoreTransaction: RestoreTransaction(
         serviceLocator<TransactionRepository>(),
       ),

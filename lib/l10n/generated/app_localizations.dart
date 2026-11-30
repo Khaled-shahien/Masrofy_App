@@ -3979,6 +3979,72 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اعرض أهم أجزاء الشاشة الرئيسية تاني'**
   String get tourReplaySubtitle;
+
+  /// Split: splitToggle
+  ///
+  /// In ar, this message translates to:
+  /// **'قسّم على كذا فئة'**
+  String get splitToggle;
+
+  /// Split: splitToggleHint
+  ///
+  /// In ar, this message translates to:
+  /// **'لدفعة واحدة فيها كذا حاجة، زي فاتورة السوبر ماركت.'**
+  String get splitToggleHint;
+
+  /// Split: splitAddPart
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف فئة'**
+  String get splitAddPart;
+
+  /// Split: splitRemovePart
+  ///
+  /// In ar, this message translates to:
+  /// **'شيل الجزء ده'**
+  String get splitRemovePart;
+
+  /// Split: splitLeftToAssign
+  ///
+  /// In ar, this message translates to:
+  /// **'فاضل توزّع:'**
+  String get splitLeftToAssign;
+
+  /// Split: splitOverBy
+  ///
+  /// In ar, this message translates to:
+  /// **'أكتر من الإجمالي بـ'**
+  String get splitOverBy;
+
+  /// Split: splitBalanced
+  ///
+  /// In ar, this message translates to:
+  /// **'الأجزاء مساوية للإجمالي'**
+  String get splitBalanced;
+
+  /// Split: splitMustMatch
+  ///
+  /// In ar, this message translates to:
+  /// **'لازم مجموع الأجزاء يساوي المبلغ الإجمالي'**
+  String get splitMustMatch;
+
+  /// Split: splitBadge
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعة مقسّمة'**
+  String get splitBadge;
+
+  /// Split: splitDetailsTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =2{مقسّمة على فئتين} few{مقسّمة على {count} فئات} other{مقسّمة على {count} فئة}}'**
+  String splitDetailsTitle(int count);
+
+  /// Split: splitTotal
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي'**
+  String get splitTotal;
 }
 
 class _AppLocalizationsDelegate

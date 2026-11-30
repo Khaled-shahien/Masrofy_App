@@ -20,6 +20,7 @@ class FinancialTransactionModel {
     this.recurringId,
     this.isRefund = false,
     this.receiptId,
+    this.splitGroupId,
   });
 
   final String id;
@@ -33,6 +34,7 @@ class FinancialTransactionModel {
   final String? recurringId;
   final bool isRefund;
   final String? receiptId;
+  final String? splitGroupId;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -46,6 +48,7 @@ class FinancialTransactionModel {
     _validateNullableString(json['accountId'], 'accountId');
     _validateNullableString(json['recurringId'], 'recurringId');
     _validateNullableString(json['receiptId'], 'receiptId');
+    _validateNullableString(json['splitGroupId'], 'splitGroupId');
     final refund = json['isRefund'];
     if (refund != null && refund is! bool) {
       throw const FormatException('Invalid isRefund.');
@@ -57,6 +60,9 @@ class FinancialTransactionModel {
     );
     if (refund == true && type != TransactionType.expense) {
       throw const FormatException('Only expenses can be refunded.');
+    }
+    if (refund == true && json['splitGroupId'] != null) {
+      throw const FormatException('A refund cannot be part of a split.');
     }
 
     return FinancialTransactionModel(
@@ -73,6 +79,7 @@ class FinancialTransactionModel {
       recurringId: json['recurringId'] as String?,
       isRefund: refund == true,
       receiptId: json['receiptId'] as String?,
+      splitGroupId: json['splitGroupId'] as String?,
       createdAt: createdAt,
       updatedAt: updatedAt,
     );
@@ -93,6 +100,7 @@ class FinancialTransactionModel {
       recurringId: transaction.recurringId,
       isRefund: transaction.isRefund,
       receiptId: transaction.receiptId,
+      splitGroupId: transaction.splitGroupId,
       createdAt: transaction.createdAt,
       updatedAt: transaction.updatedAt,
     );
@@ -111,6 +119,7 @@ class FinancialTransactionModel {
       'recurringId': ?recurringId,
       if (isRefund) 'isRefund': true,
       'receiptId': ?receiptId,
+      'splitGroupId': ?splitGroupId,
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt.toIso8601String(),
     };
@@ -129,6 +138,7 @@ class FinancialTransactionModel {
       recurringId: recurringId,
       isRefund: isRefund,
       receiptId: receiptId,
+      splitGroupId: splitGroupId,
       createdAt: createdAt,
       updatedAt: updatedAt,
     );

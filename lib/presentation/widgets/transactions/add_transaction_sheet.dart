@@ -7,6 +7,7 @@ import '../../../domain/entities/account_movement.dart';
 import '../../../domain/entities/category.dart';
 import '../../../domain/entities/financial_transaction.dart';
 import '../../../domain/entities/transaction_type.dart';
+import '../../../domain/usecases/transactions/save_split_transaction.dart';
 import '../../../domain/usecases/transactions/save_transaction.dart';
 import '../../../domain/value_objects/money.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -18,6 +19,7 @@ import '../accounts/account_visuals.dart';
 import '../categories/category_localization.dart';
 import '../categories/category_visual_registry.dart';
 import 'receipt_widgets.dart';
+import 'split_parts_editor.dart';
 import 'transaction_formatters.dart';
 
 /// What the sheet records.
@@ -67,6 +69,13 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
   /// Only an edited transaction keeps its photo; a copy starts without one.
   late String? _receiptId = widget.initialTransaction?.receiptId;
 
+  /// Split across categories (DECISIONS D-043).
+  var _isSplit = false;
+  final List<SplitPartDraft> _parts = [];
+
+  /// The split being edited, if any.
+  String? get _splitGroup => widget.initialTransaction?.splitGroupId;
+
   TransactionType get _type => _mode == TransactionEntryMode.income
       ? TransactionType.income
       : TransactionType.expense;
@@ -105,6 +114,43 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
     _accountId = transaction.accountId;
     // A copy is a new event: it happens today, not on the original's date.
     _date = widget.initialTransaction != null ? transaction.date : _today();
+    final group = _splitGroup;
+    if (group != null) {
+      // Editing any part edits the whole purchase.
+      final parts = [
+        for (final item in context.read<TransactionsCubit>().state.transactions)
+          if (item.splitGroupId == group) item,
+      ]..sort((a, b) => a.id.compareTo(b.id));
+      if (parts.length >= 2) {
+        _isSplit = true;
+        _amountController.text = Money.sum(
+          parts.map((p) => p.amount),
+        ).toInputString();
+        _parts.addAll([
+          for (final part in parts)
+            SplitPartDraft(
+              categoryId: part.categoryId,
+              amount: part.amount.toInputString(),
+            ),
+        ]);
+      }
+    }
+  }
+
+  void _toggleSplit(bool split) {
+    setState(() {
+      _isSplit = split;
+      if (split && _parts.isEmpty) {
+        _isRefund = false;
+        _parts.addAll([
+          SplitPartDraft(
+            categoryId: _categoryId,
+            amount: _amountController.text,
+          ),
+          SplitPartDraft(),
+        ]);
+      }
+    });
   }
 
   static DateTime _today() {
@@ -117,6 +163,9 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
     _amountController.dispose();
     _noteController.dispose();
     _personController.dispose();
+    for (final part in _parts) {
+      part.dispose();
+    }
     super.dispose();
   }
 
@@ -236,19 +285,6 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                                       });
                                     },
                             ),
-                            if (_mode == TransactionEntryMode.expense)
-                              SwitchListTile(
-                                key: const ValueKey(
-                                  'transaction-refund-switch',
-                                ),
-                                contentPadding: EdgeInsets.zero,
-                                secondary: const Icon(Icons.undo),
-                                title: Text(l10n.transactionRefundToggle),
-                                subtitle: Text(l10n.transactionRefundHint),
-                                value: _isRefund,
-                                onChanged: (value) =>
-                                    setState(() => _isRefund = value),
-                              ),
                             const SizedBox(height: AppSpacing.md),
                             TextFormField(
                               key: const ValueKey('transaction_amount_field'),
@@ -266,6 +302,9 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                                 labelText: l10n.transactionAmountLabel,
                               ),
                               textInputAction: TextInputAction.next,
+                              onChanged: _isSplit
+                                  ? (_) => setState(() {})
+                                  : null,
                               validator: (value) {
                                 final amount = Money.tryParse(value);
                                 if (amount == null || amount < Money.minInput) {
@@ -274,7 +313,16 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                                 return null;
                               },
                             ),
-                            if (!_isTransfer) ...[
+                            if (!_isTransfer && _isSplit) ...[
+                              const SizedBox(height: AppSpacing.md),
+                              SplitPartsEditor(
+                                parts: _parts,
+                                categories: categories,
+                                total: Money.tryParse(_amountController.text),
+                                onChanged: () => setState(() {}),
+                              ),
+                            ],
+                            if (!_isTransfer && !_isSplit) ...[
                               const SizedBox(height: AppSpacing.md),
                               DropdownButtonFormField<String>(
                                 key: const ValueKey(
@@ -317,7 +365,39 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                                     : null,
                               ),
                             ],
+                            const SizedBox(height: AppSpacing.xs),
+                            if (_mode == TransactionEntryMode.expense)
+                              SwitchListTile(
+                                key: const ValueKey(
+                                  'transaction-split-switch',
+                                ),
+                                contentPadding: EdgeInsets.zero,
+                                secondary: const Icon(Icons.call_split),
+                                title: Text(l10n.splitToggle),
+                                subtitle: Text(l10n.splitToggleHint),
+                                value: _isSplit,
+                                // An existing split stays a split; delete it
+                                // to record it as one transaction.
+                                onChanged: _splitGroup != null
+                                    ? null
+                                    : _toggleSplit,
+                              ),
+                            if (_mode == TransactionEntryMode.expense &&
+                                !_isSplit)
+                              SwitchListTile(
+                                key: const ValueKey(
+                                  'transaction-refund-switch',
+                                ),
+                                contentPadding: EdgeInsets.zero,
+                                secondary: const Icon(Icons.undo),
+                                title: Text(l10n.transactionRefundToggle),
+                                subtitle: Text(l10n.transactionRefundHint),
+                                value: _isRefund,
+                                onChanged: (value) =>
+                                    setState(() => _isRefund = value),
+                              ),
                             if (!_isTransfer &&
+                                !_isSplit &&
                                 selectedCategory?.behavior ==
                                     CategoryBehavior.personTransfer) ...[
                               const SizedBox(height: AppSpacing.md),
@@ -459,6 +539,9 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
     if (_isTransfer) {
       return _saveTransfer();
     }
+    if (_isSplit) {
+      return _saveSplit();
+    }
     final saved = await context.read<TransactionsCubit>().save(
       SaveTransactionInput(
         id: widget.initialTransaction?.id,
@@ -489,6 +572,53 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
         ),
       );
     }
+  }
+
+  Future<void> _saveSplit() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final total = Money.tryParse(_amountController.text)!;
+    final parts = [
+      for (final part in _parts)
+        SplitPart(categoryId: part.categoryId!, amount: part.parsedAmount!),
+    ];
+    if (Money.sum(parts.map((p) => p.amount)) != total) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.splitMustMatch)));
+      return;
+    }
+    final cubit = context.read<TransactionsCubit>();
+    final original = widget.initialTransaction;
+    final saved = await cubit.saveSplit(
+      SaveSplitInput(
+        parts: parts,
+        date: _date,
+        groupId: _splitGroup,
+        accountId: _accountId,
+        note: _noteController.text,
+        receiptId: _receiptId,
+        createdAt: original?.createdAt,
+      ),
+    );
+    if (!saved || !mounted) {
+      return;
+    }
+    // Splitting an existing single transaction replaces it.
+    if (original != null && !original.isSplit) {
+      await cubit.deleteWithParts(original.id);
+    }
+    if (!mounted) {
+      return;
+    }
+    Navigator.of(context).pop();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          _isEditing
+              ? l10n.transactionUpdatedMessage
+              : l10n.transactionSavedMessage,
+        ),
+      ),
+    );
   }
 
   Future<void> _saveTransfer() async {

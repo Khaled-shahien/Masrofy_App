@@ -1683,5 +1683,54 @@
   "tourReplaySubtitle": "اعرض أهم أجزاء الشاشة الرئيسية تاني",
   "@tourReplaySubtitle": {
     "description": "Guided tour: tourReplaySubtitle"
+  },
+  "splitToggle": "قسّم على كذا فئة",
+  "@splitToggle": {
+    "description": "Split: splitToggle"
+  },
+  "splitToggleHint": "لدفعة واحدة فيها كذا حاجة، زي فاتورة السوبر ماركت.",
+  "@splitToggleHint": {
+    "description": "Split: splitToggleHint"
+  },
+  "splitAddPart": "ضيف فئة",
+  "@splitAddPart": {
+    "description": "Split: splitAddPart"
+  },
+  "splitRemovePart": "شيل الجزء ده",
+  "@splitRemovePart": {
+    "description": "Split: splitRemovePart"
+  },
+  "splitLeftToAssign": "فاضل توزّع:",
+  "@splitLeftToAssign": {
+    "description": "Split: splitLeftToAssign"
+  },
+  "splitOverBy": "أكتر من الإجمالي بـ",
+  "@splitOverBy": {
+    "description": "Split: splitOverBy"
+  },
+  "splitBalanced": "الأجزاء مساوية للإجمالي",
+  "@splitBalanced": {
+    "description": "Split: splitBalanced"
+  },
+  "splitMustMatch": "لازم مجموع الأجزاء يساوي المبلغ الإجمالي",
+  "@splitMustMatch": {
+    "description": "Split: splitMustMatch"
+  },
+  "splitBadge": "دفعة مقسّمة",
+  "@splitBadge": {
+    "description": "Split: splitBadge"
+  },
+  "splitDetailsTitle": "{count, plural, =2{مقسّمة على فئتين} few{مقسّمة على {count} فئات} other{مقسّمة على {count} فئة}}",
+  "@splitDetailsTitle": {
+    "description": "Split: splitDetailsTitle",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "splitTotal": "الإجمالي",
+  "@splitTotal": {
+    "description": "Split: splitTotal"
   }
 }
