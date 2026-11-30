@@ -592,5 +592,14 @@
   "receiptNotOnDevice": "The receipt photo isn’t on this phone",
   "receiptTooLarge": "This photo is too large",
   "receiptSaveFailed": "Couldn’t save the photo",
-  "receiptBackupNote": "Receipt photos stay on this phone and aren’t included in backups."
+  "receiptBackupNote": "Receipt photos stay on this phone and aren’t included in backups.",
+  "budgetAlertsToggle": "Budget alerts",
+  "budgetAlertsSubtitle": "When a budget is 80% used and when it’s exceeded",
+  "notificationChannelBudgets": "Budget alerts",
+  "budgetAlertNearlyTitle": "Budget almost used",
+  "budgetAlertExceededTitle": "Budget exceeded",
+  "budgetAlertNearlyBody": "{category}: 80% used",
+  "budgetAlertExceededBody": "{category}: over the limit",
+  "budgetAlertNearlyBodyGeneric": "One of your budgets is 80% used",
+  "budgetAlertExceededBodyGeneric": "One of your budgets is over the limit"
 }

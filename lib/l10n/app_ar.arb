@@ -1405,5 +1405,51 @@
   "receiptBackupNote": "صور الإيصالات بتفضل على الموبايل ده ومش بتدخل في النسخة الاحتياطية.",
   "@receiptBackupNote": {
     "description": "Receipts: receiptBackupNote"
+  },
+  "budgetAlertsToggle": "تنبيهات الميزانية",
+  "@budgetAlertsToggle": {
+    "description": "Budget alerts: budgetAlertsToggle"
+  },
+  "budgetAlertsSubtitle": "لما الميزانية توصل 80% ولما تعدّيها",
+  "@budgetAlertsSubtitle": {
+    "description": "Budget alerts: budgetAlertsSubtitle"
+  },
+  "notificationChannelBudgets": "تنبيهات الميزانية",
+  "@notificationChannelBudgets": {
+    "description": "Budget alerts: notificationChannelBudgets"
+  },
+  "budgetAlertNearlyTitle": "الميزانية قرّبت تخلص",
+  "@budgetAlertNearlyTitle": {
+    "description": "Budget alerts: budgetAlertNearlyTitle"
+  },
+  "budgetAlertExceededTitle": "الميزانية اتعدّت",
+  "@budgetAlertExceededTitle": {
+    "description": "Budget alerts: budgetAlertExceededTitle"
+  },
+  "budgetAlertNearlyBody": "{category}: اتصرف 80%",
+  "@budgetAlertNearlyBody": {
+    "description": "Budget alerts: budgetAlertNearlyBody",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetAlertExceededBody": "{category}: عدّيت الحد",
+  "@budgetAlertExceededBody": {
+    "description": "Budget alerts: budgetAlertExceededBody",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetAlertNearlyBodyGeneric": "واحدة من ميزانياتك اتصرف منها 80%",
+  "@budgetAlertNearlyBodyGeneric": {
+    "description": "Budget alerts: budgetAlertNearlyBodyGeneric"
+  },
+  "budgetAlertExceededBodyGeneric": "واحدة من ميزانياتك عدّت الحد",
+  "@budgetAlertExceededBodyGeneric": {
+    "description": "Budget alerts: budgetAlertExceededBodyGeneric"
   }
 }

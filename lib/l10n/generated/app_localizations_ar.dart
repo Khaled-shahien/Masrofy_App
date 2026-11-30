@@ -2012,4 +2012,36 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get receiptBackupNote =>
       'صور الإيصالات بتفضل على الموبايل ده ومش بتدخل في النسخة الاحتياطية.';
+
+  @override
+  String get budgetAlertsToggle => 'تنبيهات الميزانية';
+
+  @override
+  String get budgetAlertsSubtitle => 'لما الميزانية توصل 80% ولما تعدّيها';
+
+  @override
+  String get notificationChannelBudgets => 'تنبيهات الميزانية';
+
+  @override
+  String get budgetAlertNearlyTitle => 'الميزانية قرّبت تخلص';
+
+  @override
+  String get budgetAlertExceededTitle => 'الميزانية اتعدّت';
+
+  @override
+  String budgetAlertNearlyBody(String category) {
+    return '$category: اتصرف 80%';
+  }
+
+  @override
+  String budgetAlertExceededBody(String category) {
+    return '$category: عدّيت الحد';
+  }
+
+  @override
+  String get budgetAlertNearlyBodyGeneric =>
+      'واحدة من ميزانياتك اتصرف منها 80%';
+
+  @override
+  String get budgetAlertExceededBodyGeneric => 'واحدة من ميزانياتك عدّت الحد';
 }

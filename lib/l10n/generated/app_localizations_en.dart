@@ -2014,4 +2014,37 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get receiptBackupNote =>
       'Receipt photos stay on this phone and aren’t included in backups.';
+
+  @override
+  String get budgetAlertsToggle => 'Budget alerts';
+
+  @override
+  String get budgetAlertsSubtitle =>
+      'When a budget is 80% used and when it’s exceeded';
+
+  @override
+  String get notificationChannelBudgets => 'Budget alerts';
+
+  @override
+  String get budgetAlertNearlyTitle => 'Budget almost used';
+
+  @override
+  String get budgetAlertExceededTitle => 'Budget exceeded';
+
+  @override
+  String budgetAlertNearlyBody(String category) {
+    return '$category: 80% used';
+  }
+
+  @override
+  String budgetAlertExceededBody(String category) {
+    return '$category: over the limit';
+  }
+
+  @override
+  String get budgetAlertNearlyBodyGeneric => 'One of your budgets is 80% used';
+
+  @override
+  String get budgetAlertExceededBodyGeneric =>
+      'One of your budgets is over the limit';
 }

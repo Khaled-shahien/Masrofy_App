@@ -3655,6 +3655,60 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'صور الإيصالات بتفضل على الموبايل ده ومش بتدخل في النسخة الاحتياطية.'**
   String get receiptBackupNote;
+
+  /// Budget alerts: budgetAlertsToggle
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيهات الميزانية'**
+  String get budgetAlertsToggle;
+
+  /// Budget alerts: budgetAlertsSubtitle
+  ///
+  /// In ar, this message translates to:
+  /// **'لما الميزانية توصل 80% ولما تعدّيها'**
+  String get budgetAlertsSubtitle;
+
+  /// Budget alerts: notificationChannelBudgets
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيهات الميزانية'**
+  String get notificationChannelBudgets;
+
+  /// Budget alerts: budgetAlertNearlyTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'الميزانية قرّبت تخلص'**
+  String get budgetAlertNearlyTitle;
+
+  /// Budget alerts: budgetAlertExceededTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'الميزانية اتعدّت'**
+  String get budgetAlertExceededTitle;
+
+  /// Budget alerts: budgetAlertNearlyBody
+  ///
+  /// In ar, this message translates to:
+  /// **'{category}: اتصرف 80%'**
+  String budgetAlertNearlyBody(String category);
+
+  /// Budget alerts: budgetAlertExceededBody
+  ///
+  /// In ar, this message translates to:
+  /// **'{category}: عدّيت الحد'**
+  String budgetAlertExceededBody(String category);
+
+  /// Budget alerts: budgetAlertNearlyBodyGeneric
+  ///
+  /// In ar, this message translates to:
+  /// **'واحدة من ميزانياتك اتصرف منها 80%'**
+  String get budgetAlertNearlyBodyGeneric;
+
+  /// Budget alerts: budgetAlertExceededBodyGeneric
+  ///
+  /// In ar, this message translates to:
+  /// **'واحدة من ميزانياتك عدّت الحد'**
+  String get budgetAlertExceededBodyGeneric;
 }
 
 class _AppLocalizationsDelegate

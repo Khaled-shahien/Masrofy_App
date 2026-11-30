@@ -9,6 +9,7 @@ import '../core/diagnostics/app_logger.dart';
 import '../core/diagnostics/file_log_sink.dart';
 import '../core/notifications/bill_reminder_coordinator.dart';
 import '../core/notifications/bill_reminder_sync.dart';
+import '../core/notifications/budget_alert_service.dart';
 import '../core/notifications/fln_notification_gateway.dart';
 import '../core/settings/app_settings_store.dart';
 import '../core/storage/local_storage_bootstrap.dart';
@@ -202,15 +203,19 @@ Future<void> _startBillReminders() async {
     void openBills(String? payload) {
       if (payload == BillReminderSync.billsPayload) {
         serviceLocator<GoRouter>().go('${AppRoutes.plan}?tab=1');
+      } else if (payload == BudgetAlertService.payload) {
+        serviceLocator<GoRouter>().go('${AppRoutes.plan}?tab=0');
       }
     }
 
     final launchPayload = await serviceLocator<FlnNotificationGateway>()
         .initialize(
           channelName: l10n.notificationChannelBills,
+          budgetChannelName: l10n.notificationChannelBudgets,
           onTap: openBills,
         );
     await serviceLocator<BillReminderCoordinator>().start();
+    await serviceLocator<BudgetAlertCoordinator>().start();
     if (launchPayload != null) {
       WidgetsBinding.instance.addPostFrameCallback(
         (_) => openBills(launchPayload),

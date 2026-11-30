@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masrofy/core/notifications/bill_reminder_coordinator.dart';
+import 'package:masrofy/core/notifications/budget_alert_service.dart';
 import 'package:masrofy/core/notifications/fln_notification_gateway.dart';
 import 'package:masrofy/core/notifications/notification_gateway.dart';
 import 'package:masrofy/di/service_locator.dart';
@@ -17,5 +18,6 @@ void main() {
     expect(gateway, isA<FlnNotificationGateway>());
     expect(identical(gateway, permissions), isTrue);
     expect(serviceLocator<BillReminderCoordinator>(), isNotNull);
+    expect(serviceLocator<BudgetAlertCoordinator>(), isNotNull);
   });
 }

@@ -27,10 +27,32 @@ class ScheduledNotification extends Equatable {
   List<Object?> get props => [id, fireAt, title, body, payload];
 }
 
+/// A notification to show now (budget alerts).
+class InstantNotification extends Equatable {
+  const InstantNotification({
+    required this.id,
+    required this.title,
+    required this.body,
+    required this.payload,
+  });
+
+  final int id;
+  final String title;
+  final String body;
+  final String payload;
+
+  @override
+  List<Object?> get props => [id, title, body, payload];
+}
+
 /// The only boundary to the OS notification plugin. The pending set is a
 /// disposable cache; the local database is the source of truth.
 abstract interface class NotificationGateway {
   Future<void> schedule(ScheduledNotification notification);
+
+  /// Shows [notification] immediately. It is never pending, so the bill
+  /// reconcile (which compares pending IDs) leaves it alone.
+  Future<void> show(InstantNotification notification);
 
   Future<void> cancel(int id);
 

@@ -23,6 +23,7 @@ class FlnNotificationGateway
   bool _initialized = false;
 
   static const _channelId = 'bill_reminders';
+  static const _budgetChannelId = 'budget_alerts';
 
   /// Sets the local time zone (the timezone package defaults to UTC) and
   /// registers the tap handler. [onTap] receives the serializable payload.
@@ -30,6 +31,7 @@ class FlnNotificationGateway
   Future<String?> initialize({
     required String channelName,
     required void Function(String? payload) onTap,
+    String? budgetChannelName,
   }) async {
     tz_data.initializeTimeZones();
     try {
@@ -46,6 +48,7 @@ class FlnNotificationGateway
       tz.setLocalLocation(tz.getLocation('Africa/Cairo'));
     }
     _channelName = channelName;
+    _budgetChannelName = budgetChannelName ?? _budgetChannelName;
     await _plugin.initialize(
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
@@ -66,6 +69,29 @@ class FlnNotificationGateway
   }
 
   String _channelName = 'Bill reminders';
+  String _budgetChannelName = 'Budget alerts';
+
+  @override
+  Future<void> show(InstantNotification notification) async {
+    if (!_initialized) {
+      return;
+    }
+    await _plugin.show(
+      id: notification.id,
+      title: notification.title,
+      body: notification.body,
+      payload: notification.payload,
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          _budgetChannelId,
+          _budgetChannelName,
+          // Lock screens show only that a notification exists.
+          visibility: NotificationVisibility.private,
+        ),
+        iOS: const DarwinNotificationDetails(),
+      ),
+    );
+  }
 
   @override
   Future<bool> request() async {

@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 
 import '../core/notifications/bill_reminder_coordinator.dart';
 import '../core/notifications/bill_reminder_sync.dart';
+import '../core/notifications/budget_alert_service.dart';
 import '../core/notifications/fln_notification_gateway.dart';
 import '../core/notifications/notification_gateway.dart';
 import '../core/notifications/reminder_settings_store.dart';
@@ -37,6 +38,7 @@ import '../data/repositories/category_repository_impl.dart';
 import '../data/repositories/transaction_repository_impl.dart';
 import '../domain/entities/account.dart';
 import '../domain/entities/account_movement.dart';
+import '../domain/entities/budget_period.dart';
 import '../domain/entities/debt.dart';
 import '../domain/entities/recurring_payment.dart';
 import '../domain/entities/savings_goal.dart';
@@ -78,6 +80,7 @@ import '../presentation/cubits/settings/app_settings_cubit.dart';
 import '../presentation/cubits/transactions/transactions_cubit.dart';
 import '../presentation/data_management/data_management_controller.dart';
 import '../presentation/notifications/bill_reminder_text.dart';
+import '../presentation/notifications/budget_alert_text.dart';
 import '../routing/app_router.dart';
 
 /// Shared application dependency container.
@@ -438,6 +441,46 @@ Future<void> configureDependencies({
         serviceLocator<RecordStore<RecurringPayment>>().watchAll(),
         serviceLocator<TransactionRepository>().watchTransactions(),
         serviceLocator<ReminderSettingsStore>().watch(),
+      ],
+    ),
+  );
+  _registerLazySingletonIfAbsent<BudgetAlertService>(
+    () => BudgetAlertService(
+      gateway: serviceLocator<NotificationGateway>(),
+      settings: serviceLocator<ReminderSettingsStore>(),
+      // Every budget counting today: this month's, weekly and custom ones.
+      budgets: () => serviceLocator<BudgetRepository>().getBudgets(
+        period: BudgetPeriod.fromDate(DateTime.now()),
+      ),
+      transactions: serviceLocator<TransactionRepository>().getTransactions,
+      firstWeekday: appFirstWeekday,
+      hideNames: () async =>
+          serviceLocator<AppSettingsStore>().hideFinancialAmounts ||
+          (await serviceLocator<AppLockService>().loadStatus()).enabled,
+      categoryName: (id) async {
+        final categories = await serviceLocator<CategoryRepository>()
+            .getCategories(includeHidden: true);
+        final localeCode = serviceLocator<AppSettingsStore>().localeCode;
+        for (final category in categories) {
+          if (category.id == id) {
+            return localizedCategoryNameFor(localeCode, category);
+          }
+        }
+        return null;
+      },
+      text: (alert, {required categoryName}) => budgetAlertText(
+        serviceLocator<AppSettingsStore>().localeCode,
+        alert,
+        categoryName: categoryName,
+      ),
+    ),
+  );
+  _registerLazySingletonIfAbsent<BudgetAlertCoordinator>(
+    () => BudgetAlertCoordinator(
+      service: serviceLocator<BudgetAlertService>(),
+      changes: [
+        serviceLocator<TransactionRepository>().watchTransactions(),
+        serviceLocator<BudgetRepository>().watchBudgets(),
       ],
     ),
   );

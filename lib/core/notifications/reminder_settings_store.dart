@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:hive_ce/hive.dart';
 
@@ -13,6 +14,16 @@ abstract interface class ReminderSettingsStore {
 
   /// Emits after every save.
   Stream<BillReminderSettings> watch();
+
+  /// Budget alerts (DECISIONS D-038); off by default.
+  bool get budgetAlertsEnabled;
+
+  Future<void> saveBudgetAlerts({required bool enabled});
+
+  /// Keys of budget alerts already shown (see `budgetAlertKey`).
+  Set<String> get sentBudgetAlerts;
+
+  Future<void> saveSentBudgetAlerts(Set<String> keys);
 }
 
 class HiveReminderSettingsStore implements ReminderSettingsStore {
@@ -21,6 +32,8 @@ class HiveReminderSettingsStore implements ReminderSettingsStore {
   static const _enabledKey = 'billRemindersEnabled';
   static const _daysKey = 'billReminderDaysBefore';
   static const _hourKey = 'billReminderHour';
+  static const _budgetAlertsKey = 'budgetAlertsEnabled';
+  static const _sentBudgetAlertsKey = 'budgetAlertsSent';
 
   final Box<String> _box;
   final _changes = StreamController<BillReminderSettings>.broadcast();
@@ -51,6 +64,31 @@ class HiveReminderSettingsStore implements ReminderSettingsStore {
 
   @override
   Stream<BillReminderSettings> watch() => _changes.stream;
+
+  @override
+  bool get budgetAlertsEnabled => _box.get(_budgetAlertsKey) == 'true';
+
+  @override
+  Future<void> saveBudgetAlerts({required bool enabled}) =>
+      _box.put(_budgetAlertsKey, enabled.toString());
+
+  @override
+  Set<String> get sentBudgetAlerts {
+    try {
+      final decoded = jsonDecode(_box.get(_sentBudgetAlertsKey) ?? '[]');
+      return {
+        if (decoded is List)
+          for (final key in decoded)
+            if (key is String) key,
+      };
+    } on FormatException {
+      return {};
+    }
+  }
+
+  @override
+  Future<void> saveSentBudgetAlerts(Set<String> keys) =>
+      _box.put(_sentBudgetAlertsKey, jsonEncode(keys.toList()..sort()));
 }
 
 class InMemoryReminderSettingsStore implements ReminderSettingsStore {
@@ -72,4 +110,18 @@ class InMemoryReminderSettingsStore implements ReminderSettingsStore {
 
   @override
   Stream<BillReminderSettings> watch() => _changes.stream;
+
+  @override
+  bool budgetAlertsEnabled = false;
+
+  @override
+  Future<void> saveBudgetAlerts({required bool enabled}) async =>
+      budgetAlertsEnabled = enabled;
+
+  @override
+  Set<String> sentBudgetAlerts = {};
+
+  @override
+  Future<void> saveSentBudgetAlerts(Set<String> keys) async =>
+      sentBudgetAlerts = {...keys};
 }

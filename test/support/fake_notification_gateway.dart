@@ -6,6 +6,7 @@ class FakeNotificationGateway
   FakeNotificationGateway({this.grant = true});
 
   final Map<int, ScheduledNotification> pending = {};
+  final List<InstantNotification> shown = [];
   final List<String> calls = [];
   bool grant;
   int permissionRequests = 0;
@@ -14,6 +15,12 @@ class FakeNotificationGateway
   Future<void> schedule(ScheduledNotification notification) async {
     calls.add('schedule:${notification.id}');
     pending[notification.id] = notification;
+  }
+
+  @override
+  Future<void> show(InstantNotification notification) async {
+    calls.add('show:${notification.id}');
+    shown.add(notification);
   }
 
   @override

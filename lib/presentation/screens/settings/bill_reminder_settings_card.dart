@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/notifications/bill_reminder_planner.dart';
+import '../../../core/notifications/budget_alert_service.dart';
 import '../../../core/notifications/notification_gateway.dart';
 import '../../../core/notifications/reminder_settings_store.dart';
 import '../../../core/theme/app_design_tokens.dart';
@@ -14,11 +15,15 @@ class BillReminderSettingsCard extends StatefulWidget {
   const BillReminderSettingsCard({
     required this.store,
     required this.permissions,
+    this.budgetAlerts,
     super.key,
   });
 
   final ReminderSettingsStore store;
   final NotificationPermissions permissions;
+
+  /// Shows the budget alerts switch when provided.
+  final BudgetAlertService? budgetAlerts;
 
   @override
   State<BillReminderSettingsCard> createState() =>
@@ -27,7 +32,44 @@ class BillReminderSettingsCard extends StatefulWidget {
 
 class _BillReminderSettingsCardState extends State<BillReminderSettingsCard> {
   late BillReminderSettings _settings = widget.store.billReminders;
+  late bool _budgetAlerts = widget.store.budgetAlertsEnabled;
   bool _busy = false;
+
+  /// Asks permission the first time; returns whether it was granted.
+  Future<bool> _ensurePermission() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context);
+    setState(() => _busy = true);
+    var granted = false;
+    try {
+      granted = await widget.permissions.request();
+    } on Object {
+      granted = false;
+    }
+    if (mounted) {
+      setState(() => _busy = false);
+      if (!granted) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(l10n.billRemindersPermissionDenied)),
+        );
+      }
+    }
+    return granted && mounted;
+  }
+
+  Future<void> _toggleBudgetAlerts(bool enabled) async {
+    if (enabled && !await _ensurePermission()) {
+      return;
+    }
+    if (enabled) {
+      // Today's state counts as already seen: no burst of old alerts.
+      await widget.budgetAlerts!.baseline();
+    }
+    await widget.store.saveBudgetAlerts(enabled: enabled);
+    if (mounted) {
+      setState(() => _budgetAlerts = enabled);
+    }
+  }
 
   Future<void> _save(BillReminderSettings settings) async {
     setState(() => _settings = settings);
@@ -39,23 +81,7 @@ class _BillReminderSettingsCardState extends State<BillReminderSettingsCard> {
       await _save(_settings.copyWith(enabled: false));
       return;
     }
-    final messenger = ScaffoldMessenger.of(context);
-    final l10n = AppLocalizations.of(context);
-    setState(() => _busy = true);
-    var granted = false;
-    try {
-      granted = await widget.permissions.request();
-    } on Object {
-      granted = false;
-    }
-    if (!mounted) {
-      return;
-    }
-    setState(() => _busy = false);
-    if (!granted) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.billRemindersPermissionDenied)),
-      );
+    if (!await _ensurePermission()) {
       return;
     }
     await _save(_settings.copyWith(enabled: true));
@@ -143,6 +169,18 @@ class _BillReminderSettingsCardState extends State<BillReminderSettingsCard> {
                     ),
                   ],
                 ),
+              ),
+            if (widget.budgetAlerts != null)
+              SwitchListTile(
+                key: const ValueKey('budget-alerts-switch'),
+                contentPadding: EdgeInsets.zero,
+                secondary: const Icon(Icons.savings_outlined),
+                title: Text(l10n.budgetAlertsToggle),
+                subtitle: Text(l10n.budgetAlertsSubtitle),
+                value: _budgetAlerts,
+                onChanged: _busy
+                    ? null
+                    : (v) => unawaited(_toggleBudgetAlerts(v)),
               ),
           ],
         ),

@@ -27,7 +27,6 @@ D-026 … D-030 in the master roadmap: deterministic legacy account IDs; stay on
 ## 3. Deferred (not implemented — no UI pretends otherwise)
 | Item | Reason |
 |---|---|
-| Budget notifications | Bill reminders shipped (N1); budget alerts not built. |
 | Multiple attachments per transaction, receipts in backups, home-screen widgets, shortcuts | Optional; one receipt photo per transaction shipped (N5.4, D-037). |
 | Split transaction, rule-based insights, demo data | P2. |
 | Onboarding account setup step | A cash account is seeded automatically; adding wallets happens on the Accounts tab. |

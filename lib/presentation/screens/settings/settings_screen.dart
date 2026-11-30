@@ -7,6 +7,7 @@ import 'package:intl/intl.dart' as intl;
 
 import '../../../core/branding/brand_assets.dart';
 import '../../../core/diagnostics/app_logger.dart';
+import '../../../core/notifications/budget_alert_service.dart';
 import '../../../core/notifications/notification_gateway.dart';
 import '../../../core/notifications/reminder_settings_store.dart';
 import '../../../core/security/app_lock_service.dart';
@@ -219,6 +220,11 @@ class SettingsScreen extends StatelessWidget {
                             store: serviceLocator<ReminderSettingsStore>(),
                             permissions:
                                 serviceLocator<NotificationPermissions>(),
+                            budgetAlerts:
+                                serviceLocator
+                                    .isRegistered<BudgetAlertService>()
+                                ? serviceLocator<BudgetAlertService>()
+                                : null,
                           ),
                         ],
                       ),
