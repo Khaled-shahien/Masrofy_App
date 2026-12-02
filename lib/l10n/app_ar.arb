@@ -798,6 +798,8 @@
     }
   },
   "debtHistoryTitle": "السجل",
+  "debtEntryHasRepayments": "امسح السداد الأول: المسدَّد هيبقى أكبر من الدين",
+  "debtEntryDeleteConfirmBody": "هيتشال القيد ده بس من السجل، ومعاه تأثيره على رصيد الحساب.",
   "debtEntryLent": "سلفة",
   "debtEntryBorrowed": "استلاف",
   "debtEntryRepayment": "سداد",
@@ -1689,6 +1691,7 @@
     "description": "Split: splitToggle"
   },
   "splitToggleHint": "لدفعة واحدة فيها كذا حاجة، زي فاتورة السوبر ماركت.",
+  "splitBillPaymentHint": "دفعة الفاتورة مينفعش تتقسم، عشان متظهرش الفاتورة كأنها مش مدفوعة.",
   "@splitToggleHint": {
     "description": "Split: splitToggleHint"
   },

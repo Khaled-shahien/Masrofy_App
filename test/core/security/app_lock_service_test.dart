@@ -185,16 +185,92 @@ void main() {
       isFalse,
     );
   });
+
+  group('lockout on the boot clock', () {
+    final now = DateTime(2026, 12, 2, 10);
+    var boot = const Duration(hours: 5);
+    setUp(() => boot = const Duration(hours: 5));
+
+    Future<(AppLockService, InMemorySecureValueStore)> lockedOut() async {
+      final store = InMemorySecureValueStore();
+      final service = _service(
+        store,
+        lockoutThreshold: 2,
+        bootClock: () => boot,
+      );
+      await service.setupPin('1234');
+      await service.verifyPin('0000', now: now);
+      final locked = await service.verifyPin('0000', now: now);
+      expect(locked.outcome, PinVerificationOutcome.lockedOut);
+      return (service, store);
+    }
+
+    test('moving the date forward does not end a lockout', () async {
+      final (service, _) = await lockedOut();
+      // A day later on the wall clock, but only 10 s really passed.
+      boot += const Duration(seconds: 10);
+      final later = now.add(const Duration(days: 1));
+      expect(
+        (await service.verifyPin('1234', now: later)).outcome,
+        PinVerificationOutcome.lockedOut,
+      );
+      final status = await service.loadStatus(now: later);
+      expect(status.lockoutUntil, later.add(const Duration(seconds: 50)));
+    });
+
+    test('the lockout ends once its length really passed', () async {
+      final (service, store) = await lockedOut();
+      // Moving the date back does not extend it either.
+      boot += const Duration(minutes: 1);
+      final earlier = now.subtract(const Duration(days: 1));
+      expect(
+        (await service.verifyPin('1234', now: earlier)).isSuccess,
+        isTrue,
+      );
+      expect(store.debugValues.keys.join(' '), isNot(contains('lockout')));
+    });
+
+    test('a reboot counts only the time since boot', () async {
+      final (service, _) = await lockedOut();
+      boot = const Duration(seconds: 20);
+      final later = now.add(const Duration(hours: 2));
+      expect(
+        (await service.verifyPin('1234', now: later)).outcome,
+        PinVerificationOutcome.lockedOut,
+      );
+      boot = const Duration(minutes: 1);
+      expect((await service.verifyPin('1234', now: later)).isSuccess, isTrue);
+    });
+
+    test('without a boot reading it falls back to the wall clock', () async {
+      final service = _service(
+        InMemorySecureValueStore(),
+        lockoutThreshold: 2,
+        bootClock: () => null,
+      );
+      await service.setupPin('1234');
+      await service.verifyPin('0000', now: now);
+      await service.verifyPin('0000', now: now);
+      expect(
+        (await service.verifyPin('1234', now: now)).outcome,
+        PinVerificationOutcome.lockedOut,
+      );
+      final later = now.add(const Duration(minutes: 1));
+      expect((await service.verifyPin('1234', now: later)).isSuccess, isTrue);
+    });
+  });
 }
 
 AppLockService _service(
   InMemorySecureValueStore store, {
   int lockoutThreshold = 5,
+  Duration? Function()? bootClock,
 }) {
   return AppLockService(
     secureStore: store,
     random: Random(7),
     hashIterations: 12,
     lockoutThreshold: lockoutThreshold,
+    bootClock: bootClock,
   );
 }

@@ -166,6 +166,67 @@ void main() {
       );
       expect(await debts.getAll(), isEmpty);
     });
+
+    test('a principal entry backing repayments cannot be deleted', () async {
+      final debt = await service.createDebt(
+        personName: 'Ali',
+        direction: DebtDirection.owedToMe,
+        amount: Money.fromMajor(100),
+        date: _now,
+        accountId: 'cash',
+      );
+      await service.addEntry(
+        debtId: debt.id,
+        kind: DebtEntryKind.principal,
+        amount: Money.fromMajor(50),
+        date: _now,
+        accountId: 'cash',
+      );
+      await service.addEntry(
+        debtId: debt.id,
+        kind: DebtEntryKind.repayment,
+        amount: Money.fromMajor(120),
+        date: _now,
+        accountId: 'cash',
+      );
+      final current = (await debts.getAll()).single;
+      final added = current.entries[1];
+
+      // 150 owed, 120 repaid: removing the 50 would leave 120 repaid of 100.
+      await expectLater(
+        service.deleteEntry(debtId: debt.id, entryId: added.id),
+        _reason(PlanFailureReason.entryHasRepayments),
+      );
+      expect((await debts.getAll()).single.entries, hasLength(3));
+
+      // Once the repayment is gone, the extra principal can go too.
+      await service.deleteEntry(
+        debtId: debt.id,
+        entryId: current.entries[2].id,
+      );
+      await service.deleteEntry(debtId: debt.id, entryId: added.id);
+      final left = (await debts.getAll()).single;
+      expect(left.principal, Money.fromMajor(100));
+      expect(left.repaid, Money.zero);
+    });
+
+    test('a repayment entry can always be deleted', () async {
+      final debt = await service.createDebt(
+        personName: 'Ali',
+        direction: DebtDirection.iOwe,
+        amount: Money.fromMajor(100),
+        date: _now,
+      );
+      await service.addEntry(
+        debtId: debt.id,
+        kind: DebtEntryKind.repayment,
+        amount: Money.fromMajor(100),
+        date: _now,
+      );
+      final repayment = (await debts.getAll()).single.entries.last;
+      await service.deleteEntry(debtId: debt.id, entryId: repayment.id);
+      expect((await debts.getAll()).single.remaining, Money.fromMajor(100));
+    });
   });
 
   group('GoalService', () {

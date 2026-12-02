@@ -267,6 +267,34 @@ void main() {
     await tester.pumpAndSettle();
     expect(await harness.transactionDataSource.getTransactions(), hasLength(3));
   });
+
+  testWidgets('a bill payment cannot be split, so the bill stays paid', (
+    tester,
+  ) async {
+    // Splitting replaced the payment's deterministic ID (rec_<bill>_<date>)
+    // with split part IDs, so the bill showed as unpaid again.
+    final harness = _HistoryHarness(foodRecurringId: 'bill-1');
+    addTearDown(harness.close);
+    final ready = harness.cubit.stream.firstWhere(
+      (state) =>
+          state.status == TransactionsStatus.ready &&
+          state.transactions.length == 2,
+    );
+    harness.cubit.load();
+    await ready;
+    await _pumpScreen(tester, harness.cubit);
+
+    await tester.tap(find.text('Food'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit transaction'));
+    await tester.pumpAndSettle();
+
+    final splitSwitch = tester.widget<SwitchListTile>(
+      find.byKey(const ValueKey('transaction-split-switch')),
+    );
+    expect(splitSwitch.onChanged, isNull);
+    expect(find.textContaining('bill payment can’t be split'), findsOneWidget);
+  });
 }
 
 /// A valid 1×1 PNG.
@@ -304,7 +332,7 @@ Future<void> _pumpScreen(
 }
 
 class _HistoryHarness {
-  _HistoryHarness() {
+  _HistoryHarness({String? foodRecurringId}) {
     categoryDataSource = InMemoryCategoryLocalDataSource([
       CategoryModel.fromDomain(
         _category('food', 'Food', TransactionType.expense),
@@ -324,6 +352,7 @@ class _HistoryHarness {
           categoryId: 'food',
           note: 'Groceries',
           accountId: LegacyAccountIds.cash,
+          recurringId: foodRecurringId,
         ),
       ),
       FinancialTransactionModel.fromDomain(
@@ -389,6 +418,7 @@ FinancialTransaction _transaction({
   required String categoryId,
   required String note,
   required String accountId,
+  String? recurringId,
 }) {
   return FinancialTransaction(
     id: id,
@@ -397,6 +427,7 @@ FinancialTransaction _transaction({
     categoryId: categoryId,
     accountId: accountId,
     note: note,
+    recurringId: recurringId,
     date: DateTime(2026, 7, 10),
     createdAt: DateTime(2026, 7, 10),
     updatedAt: DateTime(2026, 7, 10),

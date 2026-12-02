@@ -1329,6 +1329,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get debtHistoryTitle => 'السجل';
 
   @override
+  String get debtEntryHasRepayments =>
+      'امسح السداد الأول: المسدَّد هيبقى أكبر من الدين';
+
+  @override
+  String get debtEntryDeleteConfirmBody =>
+      'هيتشال القيد ده بس من السجل، ومعاه تأثيره على رصيد الحساب.';
+
+  @override
   String get debtEntryLent => 'سلفة';
 
   @override
@@ -2232,6 +2240,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get splitToggleHint =>
       'لدفعة واحدة فيها كذا حاجة، زي فاتورة السوبر ماركت.';
+
+  @override
+  String get splitBillPaymentHint =>
+      'دفعة الفاتورة مينفعش تتقسم، عشان متظهرش الفاتورة كأنها مش مدفوعة.';
 
   @override
   String get splitAddPart => 'ضيف فئة';

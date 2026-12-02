@@ -26,6 +26,7 @@ class SaveSplitInput {
     this.note,
     this.receiptId,
     this.createdAt,
+    this.replacesId,
   });
 
   /// Two or more parts, in display order.
@@ -38,6 +39,12 @@ class SaveSplitInput {
   final String? note;
   final String? receiptId;
   final DateTime? createdAt;
+
+  /// A single transaction this split replaces (splitting an existing
+  /// entry). It is removed only after the parts are written, and if that
+  /// fails the parts are removed again, so the purchase is never counted
+  /// twice.
+  final String? replacesId;
 }
 
 /// Most parts one purchase can be split into.
@@ -154,9 +161,30 @@ class SaveSplitTransaction {
     await _repository.saveTransactions(written);
 
     final keep = {for (final t in written) t.id};
+    final replaced = input.replacesId;
+    if (replaced != null && !keep.contains(replaced)) {
+      try {
+        await _repository.deleteTransaction(replaced);
+      } on Object {
+        await _removeQuietly(keep);
+        rethrow;
+      }
+    }
     for (final existing in await _repository.getTransactions()) {
       if (existing.splitGroupId == group && !keep.contains(existing.id)) {
         await _repository.deleteTransaction(existing.id);
+      }
+    }
+  }
+
+  /// Best-effort rollback of freshly written parts; the original error is
+  /// what the caller sees.
+  Future<void> _removeQuietly(Iterable<String> ids) async {
+    for (final id in ids) {
+      try {
+        await _repository.deleteTransaction(id);
+      } on Object {
+        // Keep removing the rest.
       }
     }
   }

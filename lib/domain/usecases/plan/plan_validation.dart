@@ -6,6 +6,9 @@ enum PlanFailureReason {
   invalidName,
   invalidAmount,
   amountTooHigh,
+
+  /// Removing the entry would leave more repaid than was owed.
+  entryHasRepayments,
   unknownAccount,
   archivedAccount,
   unknownCategory,

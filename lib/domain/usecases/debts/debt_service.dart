@@ -112,7 +112,10 @@ class DebtService {
     );
   }
 
-  /// Removes one entry; removing the last one deletes the debt.
+  /// Removes one entry; removing the last one deletes the debt. A
+  /// principal entry cannot be removed while the repayments recorded would
+  /// then exceed what was owed: that would leave a debt repaid more than
+  /// its amount, with account balances still moved by those repayments.
   Future<void> deleteEntry({
     required String debtId,
     required String entryId,
@@ -122,6 +125,12 @@ class DebtService {
     if (entries.isEmpty) {
       await _debts.delete(debtId);
       return;
+    }
+    final after = debt.copyWith(entries: entries);
+    if (after.repaid > after.principal) {
+      throw const PlanValidationException(
+        PlanFailureReason.entryHasRepayments,
+      );
     }
     await _debts.save(debt.copyWith(entries: entries, updatedAt: _now()));
   }
