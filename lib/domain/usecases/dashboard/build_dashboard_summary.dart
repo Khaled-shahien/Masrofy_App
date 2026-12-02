@@ -15,12 +15,16 @@ class BuildDashboardSummary {
   DashboardSummary call(Iterable<FinancialTransaction> transactions) {
     final now = _now?.call() ?? DateTime.now();
     final firstWeekday = _firstWeekday?.call() ?? DateTime.monday;
+    final weekStart = startOfWeek(now, firstWeekday: firstWeekday);
+    final weekEnd = startOfNextWeek(now, firstWeekday: firstWeekday);
     return DashboardSummary(
       today: _sumFor(transactions, (transaction) {
         return _isSameDay(transaction.date, now);
       }),
+      // Week bounds are computed once, not per transaction.
       week: _sumFor(transactions, (transaction) {
-        return isInWeekOf(transaction.date, now, firstWeekday: firstWeekday);
+        final date = transaction.date;
+        return !date.isBefore(weekStart) && date.isBefore(weekEnd);
       }),
       month: _sumFor(transactions, (transaction) {
         return _isSameMonth(transaction.date, now);

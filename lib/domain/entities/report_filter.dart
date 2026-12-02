@@ -38,10 +38,11 @@ class ReportDateRange extends Equatable {
     );
   }
 
-  bool contains(DateTime date) {
-    final value = DateTime(date.year, date.month, date.day);
-    return !value.isBefore(start) && value.isBefore(endExclusive);
-  }
+  /// Both bounds are local midnights, so comparing [date] directly gives
+  /// the same answer as comparing its calendar day, without building a
+  /// new local DateTime per call (hot path for large histories).
+  bool contains(DateTime date) =>
+      !date.isBefore(start) && date.isBefore(endExclusive);
 
   @override
   List<Object?> get props => [start, endExclusive];

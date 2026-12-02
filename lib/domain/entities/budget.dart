@@ -27,10 +27,11 @@ class BudgetWindow extends Equatable {
   DateTime get lastDay =>
       DateTime(endExclusive.year, endExclusive.month, endExclusive.day - 1);
 
-  bool contains(DateTime date) {
-    final day = DateTime(date.year, date.month, date.day);
-    return !day.isBefore(start) && day.isBefore(endExclusive);
-  }
+  /// Both bounds are local midnights, so comparing [date] directly gives
+  /// the same answer as comparing its calendar day, without building a
+  /// new local DateTime per call (hot path for large histories).
+  bool contains(DateTime date) =>
+      !date.isBefore(start) && date.isBefore(endExclusive);
 
   bool overlaps(BudgetWindow other) =>
       start.isBefore(other.endExclusive) && other.start.isBefore(endExclusive);

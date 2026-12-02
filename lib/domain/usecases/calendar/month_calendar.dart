@@ -134,10 +134,20 @@ MonthCalendar buildMonthCalendar({
     gridStart.day + dayCount - 1,
   );
 
+  final gridEndExclusive = DateTime(
+    gridEnd.year,
+    gridEnd.month,
+    gridEnd.day + 1,
+  );
   final byDay = <DateTime, List<FinancialTransaction>>{};
   final ids = <String>{};
   for (final transaction in transactions) {
     ids.add(transaction.id);
+    // Cheap bounds check first; only grid days need a local date.
+    if (transaction.date.isBefore(gridStart) ||
+        !transaction.date.isBefore(gridEndExclusive)) {
+      continue;
+    }
     final day = RecurrenceSchedule.dateOnly(transaction.date);
     if (day.isBefore(gridStart) || day.isAfter(gridEnd)) {
       continue;

@@ -97,6 +97,9 @@ List<SpendingInsight> buildSpendingInsights({
     (today.day < previousLength ? today.day : previousLength) + 1,
   );
   final weekStart = startOfWeek(today, firstWeekday: firstWeekday);
+  final earliest = weekStart.isBefore(previousStart)
+      ? weekStart
+      : previousStart;
 
   final current = <String, Money>{};
   final previous = <String, Money>{};
@@ -109,6 +112,12 @@ List<SpendingInsight> buildSpendingInsights({
 
   for (final transaction in transactions) {
     if (transaction.type != TransactionType.expense) {
+      continue;
+    }
+    // Most of a long history is older than every window: skip it before
+    // building a local date (the costly part on large histories).
+    if (transaction.date.isBefore(earliest) ||
+        !transaction.date.isBefore(tomorrow)) {
       continue;
     }
     final date = DateTime(
