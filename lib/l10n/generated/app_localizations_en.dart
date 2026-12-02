@@ -1339,6 +1339,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debtHistoryTitle => 'History';
 
   @override
+  String get debtEntryHasRepayments =>
+      'Delete repayments first: more would be repaid than was owed';
+
+  @override
+  String get debtEntryDeleteConfirmBody =>
+      'Only this entry is removed from the history, along with its effect on the account balance.';
+
+  @override
   String get debtEntryLent => 'Lent';
 
   @override
@@ -2232,6 +2240,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get splitToggleHint =>
       'For one payment that covers several things, like a supermarket bill.';
+
+  @override
+  String get splitBillPaymentHint =>
+      'A bill payment can’t be split, or the bill would show as unpaid again.';
 
   @override
   String get splitAddPart => 'Add category';

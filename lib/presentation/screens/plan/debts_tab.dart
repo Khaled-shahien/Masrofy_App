@@ -522,7 +522,7 @@ class _DebtDetailsSheet extends StatelessWidget {
                         if (await confirmDelete(
                           context,
                           title: _entryLabel(l10n, debt, entry),
-                          body: l10n.debtDeleteConfirmBody,
+                          body: l10n.debtEntryDeleteConfirmBody,
                         )) {
                           await cubit.deleteEntry(debt.id, entry.id);
                         }

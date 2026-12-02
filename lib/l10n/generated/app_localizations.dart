@@ -2528,6 +2528,18 @@ abstract class AppLocalizations {
   /// **'السجل'**
   String get debtHistoryTitle;
 
+  /// No description provided for @debtEntryHasRepayments.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح السداد الأول: المسدَّد هيبقى أكبر من الدين'**
+  String get debtEntryHasRepayments;
+
+  /// No description provided for @debtEntryDeleteConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هيتشال القيد ده بس من السجل، ومعاه تأثيره على رصيد الحساب.'**
+  String get debtEntryDeleteConfirmBody;
+
   /// No description provided for @debtEntryLent.
   ///
   /// In ar, this message translates to:
@@ -3991,6 +4003,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لدفعة واحدة فيها كذا حاجة، زي فاتورة السوبر ماركت.'**
   String get splitToggleHint;
+
+  /// No description provided for @splitBillPaymentHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعة الفاتورة مينفعش تتقسم، عشان متظهرش الفاتورة كأنها مش مدفوعة.'**
+  String get splitBillPaymentHint;
 
   /// Split: splitAddPart
   ///

@@ -76,6 +76,10 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
   /// The split being edited, if any.
   String? get _splitGroup => widget.initialTransaction?.splitGroupId;
 
+  /// A bill payment is found by its ID (DECISIONS D-030); splitting it
+  /// would replace that ID and the bill would show as unpaid again.
+  bool get _isBillPayment => widget.initialTransaction?.recurringId != null;
+
   TransactionType get _type => _mode == TransactionEntryMode.income
       ? TransactionType.income
       : TransactionType.expense;
@@ -379,11 +383,16 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                                 contentPadding: EdgeInsets.zero,
                                 secondary: const Icon(Icons.call_split),
                                 title: Text(l10n.splitToggle),
-                                subtitle: Text(l10n.splitToggleHint),
+                                subtitle: Text(
+                                  _isBillPayment
+                                      ? l10n.splitBillPaymentHint
+                                      : l10n.splitToggleHint,
+                                ),
                                 value: _isSplit,
                                 // An existing split stays a split; delete it
-                                // to record it as one transaction.
-                                onChanged: _splitGroup != null
+                                // to record it as one transaction. A bill
+                                // payment stays one transaction.
+                                onChanged: _splitGroup != null || _isBillPayment
                                     ? null
                                     : _toggleSplit,
                               ),
