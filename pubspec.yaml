@@ -44,7 +44,9 @@ dependencies:
   equatable: ^2.1.0
   # Maintained fork of Hive 2 with the same on-disk format (DECISIONS D-007).
   hive_ce: ^2.23.3
-  hive_ce_flutter: ^2.5.0
+  # 2.6 adds a native (C) build hook: it needs a host C compiler for
+  # `flutter test` and ships a new .so. Stay on 2.5.x until that is vetted.
+  hive_ce_flutter: '>=2.5.0 <2.6.0'
   path_provider: ^2.1.6
   fl_chart: ^1.2.0
   excel: ^4.0.6

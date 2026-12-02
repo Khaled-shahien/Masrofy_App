@@ -18,6 +18,7 @@ import 'package:masrofy/data/models/financial_transaction_model.dart';
 import 'package:masrofy/data/models/wallet_balance_model.dart';
 import 'package:masrofy/domain/entities/account.dart';
 import 'package:masrofy/domain/entities/account_movement.dart';
+import 'package:masrofy/domain/entities/budget.dart';
 import 'package:masrofy/domain/entities/category.dart';
 import 'package:masrofy/domain/entities/debt.dart';
 import 'package:masrofy/domain/entities/recurring_payment.dart';
@@ -103,6 +104,86 @@ void main() {
     expect((await target.recurring.getAll()).single.title, 'Internet');
     expect(store.localeCode, 'en');
     expect(store.themeMode, ThemeMode.dark);
+  });
+
+  test('newer fields survive a backup round trip unchanged', () async {
+    // Refunds, split parts, receipt links and weekly/custom budgets were
+    // added after format v3; they ride along as optional keys.
+    final split = [
+      for (final (i, minor) in [(0, 700), (1, 300)])
+        FinancialTransactionModel(
+          id: 'split_g_p$i',
+          type: TransactionType.expense,
+          amount: Money.minor(minor),
+          categoryId: 'food',
+          date: _date,
+          accountId: LegacyAccountIds.cash,
+          splitGroupId: 'split_g',
+          receiptId: 'rcpt_00112233445566778899aabbccddeeff',
+          createdAt: _date,
+          updatedAt: _date,
+        ),
+    ];
+    final refund = FinancialTransactionModel(
+      id: 'refund-1',
+      type: TransactionType.expense,
+      amount: const Money.minor(150),
+      categoryId: 'food',
+      date: _date,
+      isRefund: true,
+      createdAt: _date,
+      updatedAt: _date,
+    );
+    final weekly = BudgetModel(
+      id: 'weekly-1',
+      categoryId: 'food',
+      amount: Money.fromMajor(400),
+      month: 7,
+      year: 2026,
+      cadence: BudgetCadence.weekly,
+      startDate: DateTime(2026, 7, 4),
+      createdAt: _date,
+      updatedAt: _date,
+    );
+    final custom = BudgetModel(
+      id: 'custom-1',
+      categoryId: 'food',
+      amount: Money.fromMajor(3000),
+      month: 7,
+      year: 2026,
+      cadence: BudgetCadence.custom,
+      startDate: DateTime(2026, 7, 20),
+      endDate: DateTime(2026, 8, 3),
+      createdAt: _date,
+      updatedAt: _date,
+    );
+    final source = _Fixture(
+      transactions: [...split, refund],
+      budgets: [_budget(), weekly, custom],
+    );
+    final backup = await source.service().buildBackupFile(
+      passphrase: 'round-trip-1',
+    );
+
+    final target = _Fixture(transactions: const [], budgets: const []);
+    await target.service().restoreBackupBytes(
+      backup.bytes,
+      mode: BackupImportMode.replace,
+      passphrase: 'round-trip-1',
+    );
+
+    final restored = {
+      for (final t in await target.transactions.getTransactions())
+        t.id: t.toDomain(),
+    };
+    for (final model in [...split, refund]) {
+      expect(restored[model.id], model.toDomain(), reason: model.id);
+    }
+    final budgets = {
+      for (final b in await target.budgets.getBudgets()) b.id: b.toDomain(),
+    };
+    expect(budgets['weekly-1'], weekly.toDomain());
+    expect(budgets['custom-1'], custom.toDomain());
   });
 
   test('merge restore deduplicates by ID and imported records win', () async {

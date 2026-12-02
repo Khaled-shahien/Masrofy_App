@@ -51,3 +51,6 @@ app.*.map.json
 
 # Golden test diffs
 test/goldens/failures/
+
+# Gradle output when tasks run inside android/
+/android/build/

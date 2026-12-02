@@ -23,7 +23,16 @@ $version = ($versionLine.Line -split '\s+')[1]
 $symbols = "build/symbols/$Target/$version"
 
 function Invoke-Step([string]$Command, [string[]]$Arguments) {
-  & $Command @Arguments
+  # Windows PowerShell turns a native tool's stderr (e.g. Flutter's Kotlin
+  # plugin warning) into a terminating error when output is redirected.
+  # Success is decided by the exit code alone.
+  $previous = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  try {
+    & $Command @Arguments
+  } finally {
+    $ErrorActionPreference = $previous
+  }
   if ($LASTEXITCODE -ne 0) { throw "$Command $($Arguments -join ' ') failed ($LASTEXITCODE)" }
 }
 
