@@ -217,7 +217,8 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
             ),
             child: Form(
               key: _formKey,
-              autovalidateMode: AutovalidateMode.onUserInteraction,
+              // Each field validates after its own edit (and all fields on
+              // save), so a fresh empty split row is not flagged early.
               child: ConstrainedBox(
                 constraints: BoxConstraints(
                   maxHeight: MediaQuery.sizeOf(context).height * 0.86,
@@ -288,6 +289,8 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                             const SizedBox(height: AppSpacing.md),
                             TextFormField(
                               key: const ValueKey('transaction_amount_field'),
+                              autovalidateMode:
+                                  AutovalidateMode.onUserInteraction,
                               controller: _amountController,
                               textDirection: TextDirection.ltr,
                               style: Theme.of(context).textTheme.headlineSmall
@@ -328,6 +331,8 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                                 key: const ValueKey(
                                   'transaction_category_field',
                                 ),
+                                autovalidateMode:
+                                    AutovalidateMode.onUserInteraction,
                                 isExpanded: true,
                                 initialValue:
                                     categories.any(

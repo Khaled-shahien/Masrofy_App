@@ -70,6 +70,7 @@ class _SplitPartsEditorState extends State<SplitPartsEditor> {
                 flex: 3,
                 child: DropdownButtonFormField<String>(
                   key: ValueKey('split-category-$index'),
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
                   isExpanded: true,
                   initialValue:
                       widget.categories.any((c) => c.id == part.categoryId)
@@ -101,6 +102,7 @@ class _SplitPartsEditorState extends State<SplitPartsEditor> {
                 flex: 2,
                 child: TextFormField(
                   key: ValueKey('split-amount-$index'),
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
                   controller: part.amount,
                   textDirection: TextDirection.ltr,
                   keyboardType: const TextInputType.numberWithOptions(

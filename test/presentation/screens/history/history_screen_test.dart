@@ -222,6 +222,9 @@ void main() {
     await tester.enterText(find.byKey(const ValueKey('split-amount-0')), '70');
     await tester.pumpAndSettle();
     expect(find.textContaining('Left to assign'), findsOneWidget);
+    // The untouched second row is not flagged before the user reaches it.
+    expect(find.text('Choose a category'), findsNothing);
+    expect(find.text('Enter a valid amount'), findsNothing);
     await tester.ensureVisible(find.byKey(const ValueKey('split-category-1')));
     await tester.tap(find.byKey(const ValueKey('split-category-1')));
     await tester.pumpAndSettle();

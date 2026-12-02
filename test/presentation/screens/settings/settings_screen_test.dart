@@ -85,5 +85,16 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Delete all local data'), findsOneWidget);
+
+    // Open-source licenses are reachable from About.
+    final licenses = find.byKey(const ValueKey('settings-licenses-tile'));
+    await tester.scrollUntilVisible(
+      licenses,
+      500,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(licenses);
+    await tester.pumpAndSettle();
+    expect(find.byType(LicensePage), findsOneWidget);
   });
 }

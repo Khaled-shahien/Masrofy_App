@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' as intl;
 
+import '../../../core/app_info.dart';
 import '../../../core/branding/brand_assets.dart';
 import '../../../core/diagnostics/app_logger.dart';
 import '../../../core/notifications/budget_alert_service.dart';
@@ -386,6 +387,18 @@ class SettingsScreen extends StatelessWidget {
                           Text(
                             l10n.localPrivacyExplanation,
                             style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                          const Divider(height: AppSpacing.md),
+                          _SettingsActionTile(
+                            key: const ValueKey('settings-licenses-tile'),
+                            icon: Icons.description_outlined,
+                            title: l10n.settingsLicensesTitle,
+                            subtitle: l10n.settingsLicensesSubtitle,
+                            onTap: () => showLicensePage(
+                              context: context,
+                              applicationName: l10n.appName,
+                              applicationVersion: AppInfo.version,
+                            ),
                           ),
                         ],
                       ),
@@ -969,6 +982,7 @@ class _PinSetupDialogState extends State<_PinSetupDialog> {
             decoration: InputDecoration(
               labelText: l10n.appLockPinLabel,
               helperText: l10n.appLockPinHelper,
+              helperMaxLines: 3,
               prefixIcon: const Icon(Icons.pin_outlined),
             ),
             onChanged: (_) => setState(() {}),
