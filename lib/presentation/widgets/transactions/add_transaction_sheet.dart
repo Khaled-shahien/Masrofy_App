@@ -611,16 +611,12 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
         note: _noteController.text,
         receiptId: _receiptId,
         createdAt: original?.createdAt,
+        // Splitting an existing single transaction replaces it in the same
+        // operation, so a failure never leaves it counted twice.
+        replacesId: original != null && !original.isSplit ? original.id : null,
       ),
     );
     if (!saved || !mounted) {
-      return;
-    }
-    // Splitting an existing single transaction replaces it.
-    if (original != null && !original.isSplit) {
-      await cubit.deleteWithParts(original.id);
-    }
-    if (!mounted) {
       return;
     }
     Navigator.of(context).pop();
