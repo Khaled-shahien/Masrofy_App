@@ -31,7 +31,15 @@ class PlatformReceiptPicker implements ReceiptPicker {
       imageQuality: 80,
       requestFullMetadata: false,
     );
-    return file?.readAsBytes();
+    if (file == null) {
+      return null;
+    }
+    try {
+      return await file.readAsBytes();
+    } finally {
+      // The picker's plaintext copy must not outlive the encrypted one.
+      await deletePickerTemporaryFiles(picked: file.path);
+    }
   }
 }
 

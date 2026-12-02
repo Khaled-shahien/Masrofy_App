@@ -26,3 +26,6 @@ class PlatformReceiptFiles implements ReceiptFiles {
 
 /// Whether this platform can store receipt photos.
 const receiptFilesSupported = false;
+
+/// No temporary picker files without a file system.
+Future<void> deletePickerTemporaryFiles({String? picked}) async {}

@@ -37,11 +37,15 @@ class PlatformCsvFilePicker implements CsvFilePicker {
 
   @override
   Future<PickedCsvFile?> pickCsvFile() async {
-    final result = await (_filePicker ?? FilePicker.platform).pickFiles(
+    final picker = _filePicker ?? FilePicker.platform;
+    final result = await picker.pickFiles(
       type: FileType.custom,
       allowedExtensions: const ['csv', 'txt'],
       withData: true,
     );
+    // file_picker copies the chosen file into the app cache; the bytes are
+    // already in memory, so the plaintext copy is removed at once.
+    await _clearTemporaryCopies(picker);
     if (result == null || result.files.isEmpty) {
       return null;
     }
@@ -68,4 +72,12 @@ class InMemoryCsvFilePicker implements CsvFilePicker {
 
   @override
   Future<PickedCsvFile?> pickCsvFile() async => nextFile;
+}
+
+Future<void> _clearTemporaryCopies(FilePicker picker) async {
+  try {
+    await picker.clearTemporaryFiles();
+  } on Object {
+    // Not supported on every platform; nothing sensitive is kept there.
+  }
 }

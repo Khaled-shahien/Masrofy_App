@@ -76,3 +76,58 @@ class PlatformReceiptFiles implements ReceiptFiles {
 
 /// Whether this platform can store receipt photos.
 const receiptFilesSupported = true;
+
+final _uuidName = RegExp(
+  r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}',
+);
+final _imageFile = RegExp(
+  r'\.(jpe?g|png|heic|heif|webp|gif)$',
+  caseSensitive: false,
+);
+
+/// Deletes the plaintext copies `image_picker` leaves in the app cache
+/// (camera originals and gallery copies named by UUID, resized
+/// `scaled_*` files) once the encrypted receipt is stored. [picked] is the
+/// returned file, deleted wherever it is. Best effort: never throws.
+Future<void> deletePickerTemporaryFiles({
+  String? picked,
+  Directory? cache,
+}) async {
+  Future<void> remove(FileSystemEntity entity) async {
+    try {
+      if (await entity.exists()) {
+        await entity.delete(recursive: true);
+      }
+    } on Object {
+      // Another process may hold it; the next start retries.
+    }
+  }
+
+  if (picked != null) {
+    await remove(File(picked));
+  }
+  try {
+    final folder = cache ?? await getTemporaryDirectory();
+    if (!await folder.exists()) {
+      return;
+    }
+    await for (final entity in folder.list()) {
+      final name = entity.uri.pathSegments.lastWhere(
+        (segment) => segment.isNotEmpty,
+        orElse: () => '',
+      );
+      final isPickerDir = entity is Directory && _uuidName.hasMatch(name);
+      final isPickerImage =
+          entity is File &&
+          _imageFile.hasMatch(name) &&
+          (name.startsWith('scaled_') ||
+              name.startsWith('image_picker') ||
+              _uuidName.hasMatch(name));
+      if (isPickerDir || isPickerImage) {
+        await remove(entity);
+      }
+    }
+  } on Object {
+    // No cache directory on this platform.
+  }
+}
