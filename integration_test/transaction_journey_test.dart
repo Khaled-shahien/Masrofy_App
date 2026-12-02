@@ -65,13 +65,29 @@ void main() {
     final saved = await repository.getTransactions();
     expect(saved.single.amount, const Money.minor(125050));
 
+    // The "saved" snackbar lifts the add button higher over the list.
+    tester
+        .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger).first)
+        .clearSnackBars();
+    await tester.pumpAndSettle();
+
     // History shows it.
     await tester.tap(find.byIcon(Icons.receipt_long_outlined));
     await tester.pumpAndSettle();
     expect(find.textContaining('1,250.50'), findsWidgets);
 
+    // On a phone-sized screen the floating add button can sit over the
+    // row; like a user, scroll the list end above it (the list keeps
+    // AppSpacing.bottomNavigationClearance free below its last row).
+    final delete = find.byIcon(Icons.delete_outline).first;
+    await tester.drag(
+      find.ancestor(of: delete, matching: find.byType(Scrollable)).first,
+      const Offset(0, -600),
+    );
+    await tester.pumpAndSettle();
+
     // Delete (confirm) and undo.
-    await tester.tap(find.byIcon(Icons.delete_outline).first);
+    await tester.tap(delete);
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pumpAndSettle();
