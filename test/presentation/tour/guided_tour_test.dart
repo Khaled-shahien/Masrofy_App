@@ -48,7 +48,7 @@ void main() {
 
   testWidgets('first open walks through every part, once', (tester) async {
     final store = await start(tester);
-    expect(title(tester), 'Welcome to Masroofy');
+    expect(title(tester), 'Welcome to Masrofy');
 
     final seen = <String>[];
     while (true) {
@@ -61,7 +61,7 @@ void main() {
       }
     }
     expect(seen, [
-      'Welcome to Masroofy',
+      'Welcome to Masrofy',
       'Add money in or out',
       'Home',
       'Activity',
@@ -89,7 +89,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('guided-tour-back')));
     await tester.pumpAndSettle();
-    expect(title(tester), 'Welcome to Masroofy');
+    expect(title(tester), 'Welcome to Masrofy');
     await tester.tap(find.byKey(const ValueKey('guided-tour-skip')));
     await tester.pumpAndSettle();
     expect(store.seen, isTrue);
@@ -104,7 +104,7 @@ void main() {
       find.byKey(const ValueKey('settings-replay-tour-tile')),
       findsNothing,
     );
-    expect(title(tester), 'Welcome to Masroofy');
+    expect(title(tester), 'Welcome to Masrofy');
   });
 
   testWidgets('tour meets accessibility guidelines', (tester) async {

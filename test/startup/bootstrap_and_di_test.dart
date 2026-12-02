@@ -17,6 +17,7 @@ import 'package:masrofy/domain/entities/transaction_type.dart';
 import 'package:masrofy/domain/repositories/category_repository.dart';
 import 'package:masrofy/domain/repositories/transaction_repository.dart';
 import 'package:masrofy/domain/value_objects/money.dart';
+import 'package:masrofy/l10n/generated/app_localizations.dart';
 import 'package:masrofy/presentation/cubits/settings/app_settings_cubit.dart';
 
 void main() {
@@ -152,5 +153,46 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('app-ready')), findsOneWidget);
+  });
+
+  testWidgets('dialogs follow the app, not the startup screen locale', (
+    tester,
+  ) async {
+    // Startup screens use the phone's language (here English) but the app
+    // was set to Arabic: a root-navigator dialog must be Arabic and RTL.
+    await tester.pumpWidget(
+      MasrofyBootstrapApp(
+        locale: const Locale('en'),
+        bootstrap: () async {},
+        appBuilder: (_) => MaterialApp(
+          locale: const Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showDialog<void>(
+                context: context,
+                builder: (dialogContext) => Text(
+                  AppLocalizations.of(dialogContext).commonCancel,
+                  key: const ValueKey('dialog-text'),
+                ),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(MaterialApp), findsOneWidget);
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    final text = find.byKey(const ValueKey('dialog-text'));
+    expect(
+      tester.widget<Text>(text).data,
+      lookupAppLocalizations(const Locale('ar')).commonCancel,
+    );
+    expect(Directionality.of(tester.element(text)), TextDirection.rtl);
   });
 }

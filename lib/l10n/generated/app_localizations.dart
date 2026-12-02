@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// Application name.
   ///
   /// In ar, this message translates to:
-  /// **'Masrofy'**
+  /// **'مصروفي'**
   String get appName;
 
   /// No description provided for @settingsAboutTitle.
@@ -1133,7 +1133,7 @@ abstract class AppLocalizations {
   /// No description provided for @appLockPinHelper.
   ///
   /// In ar, this message translates to:
-  /// **'استخدم من 4 إلى 8 أرقام'**
+  /// **'استخدم من 4 لـ 8 أرقام، و6 أرقام أو أكتر أصعب بكتير في التخمين'**
   String get appLockPinHelper;
 
   /// No description provided for @appLockEnabledMessage.
@@ -4045,6 +4045,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الإجمالي'**
   String get splitTotal;
+
+  /// Settings: settingsLicensesTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'تراخيص البرمجيات مفتوحة المصدر'**
+  String get settingsLicensesTitle;
+
+  /// Settings: settingsLicensesSubtitle
+  ///
+  /// In ar, this message translates to:
+  /// **'المكتبات اللي التطبيق مبني بيها'**
+  String get settingsLicensesSubtitle;
 }
 
 class _AppLocalizationsDelegate

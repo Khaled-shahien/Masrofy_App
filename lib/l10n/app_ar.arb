@@ -1,6 +1,6 @@
 {
   "@@locale": "ar",
-  "appName": "Masrofy",
+  "appName": "مصروفي",
   "settingsAboutTitle": "حول Masrofy",
   "settingsAboutDescription": "متتبع فلوس محلي وخاص: حسابات، مصاريف، ميزانيات، فواتير، أهداف، ديون وتقارير.",
   "@appName": {
@@ -235,7 +235,7 @@
   "appLockPinLabel": "PIN",
   "appLockCurrentPinLabel": "PIN الحالي",
   "appLockConfirmPinLabel": "تأكيد PIN",
-  "appLockPinHelper": "استخدم من 4 إلى 8 أرقام",
+  "appLockPinHelper": "استخدم من 4 لـ 8 أرقام، و6 أرقام أو أكتر أصعب بكتير في التخمين",
   "appLockEnabledMessage": "تم تفعيل قفل التطبيق",
   "appLockDisabledMessage": "تم تعطيل قفل التطبيق",
   "appLockPinChangedMessage": "تم تغيير PIN",
@@ -1732,5 +1732,13 @@
   "splitTotal": "الإجمالي",
   "@splitTotal": {
     "description": "Split: splitTotal"
+  },
+  "settingsLicensesTitle": "تراخيص البرمجيات مفتوحة المصدر",
+  "@settingsLicensesTitle": {
+    "description": "Settings: settingsLicensesTitle"
+  },
+  "settingsLicensesSubtitle": "المكتبات اللي التطبيق مبني بيها",
+  "@settingsLicensesSubtitle": {
+    "description": "Settings: settingsLicensesSubtitle"
   }
 }

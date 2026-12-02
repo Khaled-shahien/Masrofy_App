@@ -9,7 +9,7 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appName => 'Masrofy';
+  String get appName => 'مصروفي';
 
   @override
   String get settingsAboutTitle => 'حول Masrofy';
@@ -565,7 +565,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appLockConfirmPinLabel => 'تأكيد PIN';
 
   @override
-  String get appLockPinHelper => 'استخدم من 4 إلى 8 أرقام';
+  String get appLockPinHelper =>
+      'استخدم من 4 لـ 8 أرقام، و6 أرقام أو أكتر أصعب بكتير في التخمين';
 
   @override
   String get appLockEnabledMessage => 'تم تفعيل قفل التطبيق';
@@ -2267,4 +2268,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get splitTotal => 'الإجمالي';
+
+  @override
+  String get settingsLicensesTitle => 'تراخيص البرمجيات مفتوحة المصدر';
+
+  @override
+  String get settingsLicensesSubtitle => 'المكتبات اللي التطبيق مبني بيها';
 }

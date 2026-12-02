@@ -114,36 +114,39 @@ class _MasrofyBootstrapAppState extends State<MasrofyBootstrapApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      locale: widget.locale,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      onGenerateTitle: (context) => AppLocalizations.of(context).appName,
-      home: FutureBuilder<void>(
-        future: _bootstrapFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const _StartupLoadingScreen();
-          }
-
-          if (snapshot.hasError) {
-            final error = snapshot.error;
-            final errorDetails = kDebugMode ? error.toString() : null;
-            final unrecoverable =
-                error is StorageEncryptionException && error.isUnrecoverable;
-            return StartupFailureScreen(
-              onRetry: _retry,
-              onResetLocalData: unrecoverable ? _resetAndRetry : null,
-              debugDetails: errorDetails,
-            );
-          }
-
+    // The running app is the root widget itself, not a page inside this
+    // startup MaterialApp: otherwise dialogs and overlays pushed on the root
+    // navigator (showDialog's default) would take this app's locale and
+    // text direction (the phone's language) instead of the user's choice.
+    return FutureBuilder<void>(
+      future: _bootstrapFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.done &&
+            !snapshot.hasError) {
           return widget.appBuilder?.call(context) ?? const MasrofyApp();
-        },
-      ),
+        }
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          locale: widget.locale,
+          theme: AppTheme.light(),
+          darkTheme: AppTheme.dark(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          onGenerateTitle: (context) => AppLocalizations.of(context).appName,
+          home: snapshot.connectionState != ConnectionState.done
+              ? const _StartupLoadingScreen()
+              : StartupFailureScreen(
+                  onRetry: _retry,
+                  onResetLocalData:
+                      snapshot.error is StorageEncryptionException &&
+                          (snapshot.error! as StorageEncryptionException)
+                              .isUnrecoverable
+                      ? _resetAndRetry
+                      : null,
+                  debugDetails: kDebugMode ? snapshot.error.toString() : null,
+                ),
+        );
+      },
     );
   }
 }
@@ -181,6 +184,8 @@ Future<void> _cleanUpReceipts() async {
     if (!store.isSupported) {
       return;
     }
+    // Leftovers from a pick interrupted by the app closing.
+    await deletePickerTemporaryFiles();
     final transactions = await serviceLocator<TransactionRepository>()
         .getTransactions();
     final removed = await removeOrphanReceipts(store, {

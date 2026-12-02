@@ -574,7 +574,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appLockConfirmPinLabel => 'Confirm PIN';
 
   @override
-  String get appLockPinHelper => 'Use 4 to 8 digits';
+  String get appLockPinHelper =>
+      'Use 4 to 8 digits — 6 or more is much harder to guess';
 
   @override
   String get appLockEnabledMessage => 'App lock enabled';
@@ -1020,7 +1021,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountsManualNote =>
-      'Balances come from what you record. Masroofy never connects to your bank or wallets.';
+      'Balances come from what you record. Masrofy never connects to your bank or wallets.';
 
   @override
   String get accountsEmptyTitle => 'No accounts yet';
@@ -1689,7 +1690,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupPassphraseForgetWarning =>
-      'If you forget this password, the backup can’t be restored. Masroofy doesn’t keep it anywhere.';
+      'If you forget this password, the backup can’t be restored. Masrofy doesn’t keep it anywhere.';
 
   @override
   String get backupEncryptAndSave => 'Encrypt and save';
@@ -2156,7 +2157,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tourDone => 'Got it';
 
   @override
-  String get tourWelcomeTitle => 'Welcome to Masroofy';
+  String get tourWelcomeTitle => 'Welcome to Masrofy';
 
   @override
   String get tourWelcomeBody =>
@@ -2265,4 +2266,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get splitTotal => 'Total';
+
+  @override
+  String get settingsLicensesTitle => 'Open-source licenses';
+
+  @override
+  String get settingsLicensesSubtitle => 'Libraries Masrofy is built with';
 }
