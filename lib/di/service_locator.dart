@@ -11,6 +11,7 @@ import '../core/notifications/notification_gateway.dart';
 import '../core/notifications/reminder_settings_store.dart';
 import '../core/security/app_lock_service.dart';
 import '../core/security/biometric_authentication_service.dart';
+import '../core/security/boot_clock.dart';
 import '../core/security/screen_privacy_service.dart';
 import '../core/security/secure_value_store.dart';
 import '../core/settings/app_settings_store.dart';
@@ -115,7 +116,10 @@ Future<void> configureDependencies({
     ),
   );
   _registerLazySingletonIfAbsent<AppLockService>(
-    () => AppLockService(secureStore: serviceLocator<SecureValueStore>()),
+    () => AppLockService(
+      secureStore: serviceLocator<SecureValueStore>(),
+      bootClock: elapsedSinceBoot,
+    ),
   );
   _registerLazySingletonIfAbsent<BiometricAuthenticationService>(
     LocalAuthBiometricAuthenticationService.new,

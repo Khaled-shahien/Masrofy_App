@@ -107,7 +107,9 @@ class AppLockService {
     Random? random,
     this._hashIterations = 12000,
     this._lockoutThreshold = 5,
-  }) : _random = random ?? Random.secure();
+    Duration? Function()? bootClock,
+  }) : _random = random ?? Random.secure(),
+       _bootClock = bootClock;
 
   /// Lockout length after the 1st, 2nd, 3rd and later groups of
   /// [_lockoutThreshold] consecutive failures (DECISIONS D-012).
@@ -127,9 +129,19 @@ class AppLockService {
   static const _failedAttemptsKey = 'masrofy_app_lock_failed_attempts_v1';
   static const _lockoutUntilKey = 'masrofy_app_lock_lockout_until_v1';
 
+  /// Boot-clock reading (microseconds) when the current lockout began.
+  static const _lockoutStartedKey = 'masrofy_app_lock_lockout_boot_us_v1';
+
   final SecureValueStore _secureStore;
   final Random _random;
   final int _hashIterations;
+
+  /// Time since boot, which the user cannot set (see `boot_clock.dart`).
+  /// When it is available a lockout ends only after its full length has
+  /// passed on this clock, so moving the date or time forward does not
+  /// shorten it; a reboot restarts the count. Without it (web, or not
+  /// injected) the wall clock decides, as before.
+  final Duration? Function()? _bootClock;
   final int _lockoutThreshold;
 
   Future<AppLockStatus> loadStatus({DateTime? now}) async {
@@ -138,11 +150,25 @@ class AppLockService {
       return const AppLockStatus.disabled();
     }
     final currentTime = now ?? DateTime.now();
-    final lockoutUntil = _parseDate(await _secureStore.read(_lockoutUntilKey));
-    if (lockoutUntil != null && !currentTime.isBefore(lockoutUntil)) {
-      // The failure count is kept so repeated lockouts escalate; it resets
-      // only after a successful unlock.
-      await _secureStore.delete(_lockoutUntilKey);
+    final failedAttempts =
+        int.tryParse(await _secureStore.read(_failedAttemptsKey) ?? '') ?? 0;
+    var lockoutUntil = _parseDate(await _secureStore.read(_lockoutUntilKey));
+    if (lockoutUntil != null) {
+      final remaining = await _bootClockRemaining(failedAttempts);
+      if (remaining != null) {
+        // Reported against this call's wall time for display only; the
+        // boot clock decides when the lockout is over.
+        lockoutUntil = remaining > Duration.zero
+            ? currentTime.add(remaining)
+            : null;
+      } else if (!currentTime.isBefore(lockoutUntil)) {
+        lockoutUntil = null;
+      }
+      if (lockoutUntil == null) {
+        // The failure count is kept so repeated lockouts escalate; it
+        // resets only after a successful unlock.
+        await _clearLockout();
+      }
     }
 
     return AppLockStatus(
@@ -152,9 +178,8 @@ class AppLockService {
       privacyTimeout: _readPrivacyTimeout(
         await _secureStore.read(_privacyTimeoutKey),
       ),
-      failedAttempts:
-          int.tryParse(await _secureStore.read(_failedAttemptsKey) ?? '') ?? 0,
-      lockoutUntil: _parseDate(await _secureStore.read(_lockoutUntilKey)),
+      failedAttempts: failedAttempts,
+      lockoutUntil: lockoutUntil,
     );
   }
 
@@ -213,6 +238,15 @@ class AppLockService {
     await _secureStore.write(_failedAttemptsKey, failedAttempts.toString());
     if (failedAttempts % _lockoutThreshold == 0) {
       final lockoutUntil = currentTime.add(lockoutDurationFor(failedAttempts));
+      final bootNow = _readBootClock();
+      if (bootNow != null) {
+        await _secureStore.write(
+          _lockoutStartedKey,
+          bootNow.inMicroseconds.toString(),
+        );
+      } else {
+        await _secureStore.delete(_lockoutStartedKey);
+      }
       await _secureStore.write(
         _lockoutUntilKey,
         lockoutUntil.toIso8601String(),
@@ -256,7 +290,7 @@ class AppLockService {
     await _secureStore.delete(_hashKey);
     await _secureStore.delete(_biometricEnabledKey);
     await _secureStore.delete(_failedAttemptsKey);
-    await _secureStore.delete(_lockoutUntilKey);
+    await _clearLockout();
   }
 
   Future<void> setBiometricEnabled(bool enabled) async {
@@ -304,7 +338,38 @@ class AppLockService {
 
   Future<void> _resetFailures() async {
     await _secureStore.write(_failedAttemptsKey, '0');
+    await _clearLockout();
+  }
+
+  Future<void> _clearLockout() async {
     await _secureStore.delete(_lockoutUntilKey);
+    await _secureStore.delete(_lockoutStartedKey);
+  }
+
+  Duration? _readBootClock() {
+    try {
+      return _bootClock?.call();
+    } on Object {
+      return null;
+    }
+  }
+
+  /// Lockout time still to serve, measured on the boot clock, or `null`
+  /// when the lockout was not recorded against it or it cannot be read.
+  /// After a reboot the clock restarts below the recorded start, so only
+  /// the time since boot counts: never more than really passed.
+  Future<Duration?> _bootClockRemaining(int failedAttempts) async {
+    final started = int.tryParse(
+      await _secureStore.read(_lockoutStartedKey) ?? '',
+    );
+    final bootNow = _readBootClock()?.inMicroseconds;
+    if (started == null || bootNow == null) {
+      return null;
+    }
+    final elapsed = Duration(
+      microseconds: bootNow >= started ? bootNow - started : bootNow,
+    );
+    return lockoutDurationFor(failedAttempts) - elapsed;
   }
 
   String _generateSalt() {
