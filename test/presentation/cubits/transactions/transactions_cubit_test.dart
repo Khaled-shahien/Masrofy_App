@@ -12,6 +12,7 @@ import 'package:masrofy/domain/entities/transaction_type.dart';
 import 'package:masrofy/domain/usecases/categories/watch_categories.dart';
 import 'package:masrofy/domain/usecases/transactions/delete_transaction.dart';
 import 'package:masrofy/domain/usecases/transactions/restore_transaction.dart';
+import 'package:masrofy/domain/usecases/transactions/save_split_transaction.dart';
 import 'package:masrofy/domain/usecases/transactions/save_transaction.dart';
 import 'package:masrofy/domain/usecases/transactions/watch_transactions.dart';
 import 'package:masrofy/domain/value_objects/money.dart';
@@ -171,6 +172,192 @@ void main() {
     await failingCubit.delete('food-1');
     expect(failingCubit.state.failure, TransactionsFailure.delete);
   });
+
+  group('more save, split and filter paths', () {
+    late TransactionRepositoryImpl repository;
+    late CategoryRepositoryImpl categories;
+
+    TransactionsCubit build({
+      TransactionRepositoryImpl? repo,
+      bool withSplit = true,
+    }) {
+      final r = repo ?? repository;
+      final c = TransactionsCubit(
+        watchTransactions: WatchTransactions(r),
+        watchCategories: WatchCategories(categories),
+        saveTransaction: SaveTransaction(
+          repository: r,
+          categoryRepository: categories,
+        ),
+        deleteTransaction: DeleteTransaction(r),
+        restoreTransaction: RestoreTransaction(r),
+        saveSplit: withSplit
+            ? SaveSplitTransaction(
+                repository: r,
+                categoryRepository: categories,
+                generateId: () => 'g1',
+              )
+            : null,
+      );
+      addTearDown(c.close);
+      return c;
+    }
+
+    Future<void> ready(TransactionsCubit c, int count) async {
+      final done = c.stream.firstWhere(
+        (s) =>
+            s.status == TransactionsStatus.ready &&
+            s.transactions.length == count &&
+            s.categories.isNotEmpty,
+      );
+      c.load();
+      await done;
+    }
+
+    SaveTransactionInput input({
+      TransactionType type = TransactionType.expense,
+      int pounds = 10,
+      String categoryId = 'food',
+      bool isRefund = false,
+    }) => SaveTransactionInput(
+      type: type,
+      amount: Money.fromMajor(pounds),
+      categoryId: categoryId,
+      date: DateTime(2026, 7, 12),
+      isRefund: isRefund,
+    );
+
+    SaveSplitInput split(List<(String, int)> parts) => SaveSplitInput(
+      parts: [
+        for (final (category, pounds) in parts)
+          SplitPart(categoryId: category, amount: Money.fromMajor(pounds)),
+      ],
+      date: DateTime(2026, 7, 12),
+    );
+
+    setUp(() {
+      repository = TransactionRepositoryImpl(
+        localDataSource: transactionDataSource,
+      );
+      categories = CategoryRepositoryImpl(localDataSource: categoryDataSource);
+    });
+
+    test('maps every validation reason and saves valid input', () async {
+      final c = build();
+      final cases = {
+        input(pounds: 0): TransactionsFailure.invalidAmount,
+        input(categoryId: ' '): TransactionsFailure.missingCategory,
+        input(categoryId: 'salary'): TransactionsFailure.categoryTypeMismatch,
+        input(
+          type: TransactionType.income,
+          categoryId: 'salary',
+          isRefund: true,
+        ): TransactionsFailure.categoryTypeMismatch,
+      };
+      for (final MapEntry(key: value, value: failure) in cases.entries) {
+        expect(await c.save(value), isFalse);
+        expect(c.state.failure, failure);
+      }
+      expect(await c.save(input()), isTrue);
+      expect(c.state.failure, isNull);
+      expect(await transactionDataSource.getTransactions(), hasLength(3));
+    });
+
+    test('a storage error while saving or undoing is a save failure', () async {
+      final c = build(
+        repo: TransactionRepositoryImpl(
+          localDataSource: _FailingTransactionDataSource(),
+        ),
+      );
+      expect(await c.save(input()), isFalse);
+      expect(c.state.failure, TransactionsFailure.save);
+      expect(c.state.isSaving, isFalse);
+
+      expect(await c.saveSplit(split([('food', 1), ('food', 2)])), isFalse);
+      expect(c.state.failure, TransactionsFailure.save);
+
+      await c.undoDelete(
+        _transaction(
+          id: 'x',
+          type: TransactionType.expense,
+          categoryId: 'food',
+          note: 'n',
+          accountId: LegacyAccountIds.cash,
+        ),
+      );
+      expect(c.state.failure, TransactionsFailure.save);
+    });
+
+    test('splits, deletes all parts together and undoes it', () async {
+      final c = build();
+      await ready(c, 2);
+
+      expect(await c.saveSplit(split([('food', 0), ('food', 5)])), isFalse);
+      expect(c.state.failure, TransactionsFailure.invalidAmount);
+      expect(await c.saveSplit(split([('salary', 1), ('food', 1)])), isFalse);
+      expect(c.state.failure, TransactionsFailure.categoryTypeMismatch);
+      expect(await c.saveSplit(split([('nope', 1), ('food', 1)])), isFalse);
+      expect(c.state.failure, TransactionsFailure.unknownCategory);
+
+      final parts = c.stream.firstWhere((s) => s.transactions.length == 4);
+      expect(await c.saveSplit(split([('food', 30), ('food', 20)])), isTrue);
+      await parts;
+
+      final deleted = await c.deleteWithParts('split_g1_p1');
+      expect(deleted.map((t) => t.id).toSet(), {'split_g1_p0', 'split_g1_p1'});
+      expect(await transactionDataSource.getTransactions(), hasLength(2));
+      expect(await c.deleteWithParts('missing'), isEmpty);
+
+      await c.undoDeleteAll(deleted);
+      expect(await transactionDataSource.getTransactions(), hasLength(4));
+    });
+
+    test('without a split use case, splitting reports false', () async {
+      final c = build(withSplit: false);
+      expect(await c.saveSplit(split([('food', 1), ('food', 2)])), isFalse);
+    });
+
+    test('each filter narrows the list and clearFilters resets it', () async {
+      final c = build();
+      await ready(c, 2);
+      List<String> ids() =>
+          c.state.filteredTransactions.map((t) => t.id).toList();
+
+      c.setCategoryFilter('food');
+      expect(ids(), ['food-1']);
+      c.setCategoryFilter(null);
+
+      c.setAccountFilter(LegacyAccountIds.instaPay);
+      expect(ids(), ['salary-1']);
+      c.setAccountFilter(null);
+
+      c.setAmountRange(minAmount: Money.fromMajor(500));
+      expect(ids(), ['salary-1']);
+      c.setAmountRange(maxAmount: Money.fromMajor(500));
+      expect(ids(), ['food-1']);
+      c.setAmountRange();
+
+      c.setDateRange(startDate: DateTime(2026, 8));
+      expect(ids(), isEmpty);
+      c.setDateRange(endDate: DateTime(2026, 8));
+      expect(ids(), hasLength(2));
+      c.setDateRange();
+
+      c.setHasPersonName(true);
+      expect(ids(), isEmpty);
+      c.setHasPersonName(null);
+      c.setHasNote(true);
+      expect(ids(), hasLength(2));
+      c.setHasNote(null);
+
+      c.setSearchLabels({'food': 'Food'});
+      c.setTypeFilter(TransactionType.income);
+      expect(ids(), ['salary-1']);
+      c.clearFilters();
+      expect(ids(), hasLength(2));
+      expect(c.state.filter.type, isNull);
+    });
+  });
 }
 
 class _FailingTransactionDataSource extends InMemoryTransactionLocalDataSource {
@@ -181,6 +368,15 @@ class _FailingTransactionDataSource extends InMemoryTransactionLocalDataSource {
   @override
   Future<void> deleteTransaction(String id) =>
       Future.error(const FormatException('corrupt'));
+
+  @override
+  Future<void> saveTransaction(FinancialTransactionModel transaction) =>
+      Future.error(const FormatException('corrupt'));
+
+  @override
+  Future<void> saveTransactions(
+    Iterable<FinancialTransactionModel> transactions,
+  ) => Future.error(const FormatException('corrupt'));
 }
 
 Category _category(String id, TransactionType type) {
