@@ -346,7 +346,10 @@ class _TransactionFiltersState extends State<_TransactionFilters> {
                             .state
                             .overview
                             .balances)
-                      balance.account.id: balance.account.name,
+                      balance.account.id: localizedAccountName(
+                        l10n,
+                        balance.account,
+                      ),
                   })
                   ..updateSearchQuery(query);
               },
@@ -546,7 +549,12 @@ class _WalletFilter extends StatelessWidget {
       items: [
         DropdownMenuItem(value: '', child: Text(l10n.transactionAllWallets)),
         for (final account in watchActiveAccounts(context))
-          DropdownMenuItem(value: account.id, child: Text(account.name)),
+          DropdownMenuItem(
+            value: account.id,
+            child: Text(
+              localizedAccountName(AppLocalizations.of(context), account),
+            ),
+          ),
       ],
       onChanged: (value) => context.read<TransactionsCubit>().setAccountFilter(
         value == null || value.isEmpty ? null : value,

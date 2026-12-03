@@ -8,6 +8,7 @@ import '../../../domain/entities/financial_transaction.dart';
 import '../../../domain/entities/transaction_type.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../cubits/accounts/accounts_cubit.dart';
+import '../accounts/account_visuals.dart';
 import '../categories/category_localization.dart';
 import '../categories/category_visual_registry.dart';
 import '../privacy/financial_privacy.dart';
@@ -36,8 +37,7 @@ class TransactionListTile extends StatelessWidget {
     final accountName = context.select<AccountsCubit, String?>(
       (cubit) => accountId == null
           ? null
-          : cubit.state.accountById(accountId)?.name ??
-                localizations.unknownAccount,
+          : accountNameFor(localizations, cubit.state, accountId),
     );
     final obscureAmount = financialAmountsObscured(context);
     final category = this.category;

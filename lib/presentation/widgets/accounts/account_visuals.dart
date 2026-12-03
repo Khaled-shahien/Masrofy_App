@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../data/catalog/account_presets.dart';
 import '../../../domain/entities/account.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../cubits/accounts/accounts_cubit.dart';
@@ -48,12 +49,30 @@ String accountKindLabel(AppLocalizations l10n, AccountKind kind) {
   };
 }
 
+/// The name to show for [account] in the active app language.
+///
+/// Accounts store the preset name in the language that was active when they
+/// were created, so a default "كاش" account stayed Arabic after switching to
+/// English. A name that still equals one of its preset's names follows the
+/// app language; a name the user typed is shown exactly as written.
+String localizedAccountName(AppLocalizations l10n, Account account) {
+  final preset = accountPresetById(account.presetId);
+  if (preset != null &&
+      (account.name == preset.nameAr || account.name == preset.nameEn)) {
+    return preset.nameFor(l10n.localeName.split('_').first);
+  }
+  return account.name;
+}
+
 /// The account's name, or a neutral label when it no longer exists.
 String accountNameFor(
   AppLocalizations l10n,
   AccountsState state,
   String accountId,
-) => state.accountById(accountId)?.name ?? l10n.unknownAccount;
+) => switch (state.accountById(accountId)) {
+  final account? => localizedAccountName(l10n, account),
+  null => l10n.unknownAccount,
+};
 
 /// Active accounts from the app-wide [AccountsCubit], rebuilt on change.
 List<Account> watchActiveAccounts(BuildContext context) =>

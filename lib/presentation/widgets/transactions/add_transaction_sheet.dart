@@ -750,7 +750,9 @@ class _AccountChoiceGroup extends StatelessWidget {
                 size: AppIconSizes.sm,
                 color: Color(account.colorValue),
               ),
-              label: Text(account.name),
+              label: Text(
+                localizedAccountName(AppLocalizations.of(context), account),
+              ),
               selected: selectedId == account.id,
               onSelected: account.id == disabledId
                   ? null

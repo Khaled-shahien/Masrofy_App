@@ -80,7 +80,10 @@ class DashboardBalanceCard extends StatelessWidget {
                       label: Text.rich(
                         TextSpan(
                           children: [
-                            TextSpan(text: '${balance.account.name}  '),
+                            TextSpan(
+                              text:
+                                  '${localizedAccountName(AppLocalizations.of(context), balance.account)}  ',
+                            ),
                             TextSpan(
                               text: formatMoneyIn(context, balance.balance),
                               style: const TextStyle(
