@@ -271,9 +271,7 @@ No public store release, APK, or hosted demo is claimed at this time.
 
 ## License
 
-No open-source license is currently included. The source is public for
-portfolio review; reuse or redistribution rights are not granted unless a
-license is added later.
+Released under the [MIT License](LICENSE).
 
 ## Contact
 
