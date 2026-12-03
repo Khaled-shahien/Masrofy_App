@@ -453,7 +453,12 @@ class _WalletFilter extends StatelessWidget {
           child: Text(localizations.reportsAllWallets),
         ),
         for (final account in watchActiveAccounts(context))
-          DropdownMenuItem(value: account.id, child: Text(account.name)),
+          DropdownMenuItem(
+            value: account.id,
+            child: Text(
+              localizedAccountName(AppLocalizations.of(context), account),
+            ),
+          ),
       ],
       onChanged: (value) => context.read<ReportsCubit>().setAccount(
         value == null || value.isEmpty ? null : value,

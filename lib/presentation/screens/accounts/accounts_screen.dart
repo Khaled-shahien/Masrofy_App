@@ -72,6 +72,15 @@ class _AccountsContent extends StatelessWidget {
         padding: responsivePagePadding(constraints),
         children: [
           _TotalsCard(overview: overview),
+          // Directly under the totals it explains. At the end of a short
+          // list the floating Add button covered it and nothing scrolled.
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            l10n.accountsManualNote,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
           const SizedBox(height: AppSpacing.sm),
           Wrap(
             spacing: AppSpacing.xs,
@@ -106,13 +115,6 @@ class _AccountsContent extends StatelessWidget {
             _SectionTitle(l10n.accountsArchivedSection),
             for (final balance in archived) AccountTile(balance: balance),
           ],
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            l10n.accountsManualNote,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
         ],
       ),
     );
@@ -233,7 +235,11 @@ class AccountTile extends StatelessWidget {
       child: ListTile(
         key: ValueKey('account-tile-${account.id}'),
         leading: AccountAvatar(account: account),
-        title: Text(account.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+        title: Text(
+          localizedAccountName(AppLocalizations.of(context), account),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         subtitle: subtitle.isEmpty ? null : Text(subtitle.join(' · ')),
         trailing: MoneyText(
           balance.balance,

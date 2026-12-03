@@ -139,7 +139,7 @@ lib/
 
 ## Reliability and Testing
 
-The suite has **361 unit, widget, accessibility and golden tests** (all passing
+The suite has **365 unit, widget, accessibility and golden tests** (all passing
 on Flutter 3.47.9, verified 2026-12-03) plus **3 device integration tests**
 (onboarding flow, transaction journey, large-history benchmark):
 

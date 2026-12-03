@@ -56,7 +56,9 @@ class AccountDetailsScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(account.name),
+        title: Text(
+          localizedAccountName(AppLocalizations.of(context), account),
+        ),
         actions: [
           IconButton(
             tooltip: l10n.commonEdit,
@@ -280,7 +282,11 @@ class AccountDetailsScreen extends StatelessWidget {
         final confirmed = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: Text(l10n.accountDeleteConfirmTitle(account.name)),
+            title: Text(
+              l10n.accountDeleteConfirmTitle(
+                localizedAccountName(l10n, account),
+              ),
+            ),
             content: Text(l10n.accountDeleteConfirmBody),
             actions: [
               TextButton(

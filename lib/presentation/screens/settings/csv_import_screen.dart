@@ -11,6 +11,7 @@ import '../../../domain/usecases/import/csv_import_plan.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../cubits/accounts/accounts_cubit.dart';
 import '../../cubits/import/csv_import_cubit.dart';
+import '../../widgets/accounts/account_visuals.dart';
 import '../../widgets/money_text.dart';
 
 /// Rows shown in the preview list; the summary counts every row.
@@ -261,7 +262,12 @@ class _ReviewView extends StatelessWidget {
           enabled: enabled,
           items: [
             for (final account in accounts)
-              DropdownMenuItem(value: account.id, child: Text(account.name)),
+              DropdownMenuItem(
+                value: account.id,
+                child: Text(
+                  localizedAccountName(AppLocalizations.of(context), account),
+                ),
+              ),
           ],
           onChanged: (id) {
             if (id != null) {

@@ -95,7 +95,10 @@ class OptionalAccountField extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
-                  child: Text(account.name, overflow: TextOverflow.ellipsis),
+                  child: Text(
+                    localizedAccountName(AppLocalizations.of(context), account),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ),

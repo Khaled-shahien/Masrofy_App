@@ -160,7 +160,9 @@ class _WalletPicker extends StatelessWidget {
             key: ValueKey('category-wallet-${account.id}'),
             selected: selectedWallet == account.id,
             onSelected: enabled ? (_) => onSelected(account.id) : null,
-            label: Text(account.name),
+            label: Text(
+              localizedAccountName(AppLocalizations.of(context), account),
+            ),
           ),
       ],
     );

@@ -188,7 +188,12 @@ class _WalletMenu extends StatelessWidget {
           child: Text(localizations.categoryNoDefaultWallet),
         ),
         for (final account in accounts)
-          PopupMenuItem(value: account.id, child: Text(account.name)),
+          PopupMenuItem(
+            value: account.id,
+            child: Text(
+              localizedAccountName(AppLocalizations.of(context), account),
+            ),
+          ),
       ],
       child: DecoratedBox(
         decoration: BoxDecoration(

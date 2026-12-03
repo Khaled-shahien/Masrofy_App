@@ -7,6 +7,7 @@ import '../../../domain/value_objects/money.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../cubits/accounts/accounts_cubit.dart';
 import '../../widgets/accounts/account_failure_text.dart';
+import '../../widgets/accounts/account_visuals.dart';
 
 /// Asks for the real balance and records the difference as an adjustment.
 Future<void> showReconcileDialog(BuildContext context, AccountBalance balance) {
@@ -44,7 +45,14 @@ class _ReconcileDialogState extends State<_ReconcileDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return AlertDialog(
-      title: Text(l10n.reconcileTitle(widget.balance.account.name)),
+      title: Text(
+        l10n.reconcileTitle(
+          localizedAccountName(
+            AppLocalizations.of(context),
+            widget.balance.account,
+          ),
+        ),
+      ),
       content: Form(
         key: _formKey,
         child: SingleChildScrollView(
