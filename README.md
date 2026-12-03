@@ -17,8 +17,6 @@ requiring an account or sending financial data to a remote backend.
 
 </div>
 
-## Overview
-
 Masrofy is a local-first expense tracker designed around practical daily money
 management. It combines a responsive Arabic and English interface with
 structured financial workflows, privacy-aware storage, reporting, export, and
@@ -48,7 +46,7 @@ Arabic is the default language; English and dark mode are shown below.
 <img src="docs/assets/screenshots/08-dashboard-en.png" width="200" alt="Dashboard in English">
 </details>
 
-## Key Features
+## Features
 
 - Record, edit, search, filter, and delete income and expense transactions
 - Organize transactions with built-in and custom categories
@@ -73,7 +71,7 @@ Arabic is the default language; English and dark mode are shown below.
 - Use Arabic and English interfaces with RTL support
 - Adapt layouts across compact and wider screens
 
-## Privacy by Design
+### Privacy by design
 
 Masrofy does not require a backend account. Its core financial records remain
 on the user's device.
@@ -90,7 +88,7 @@ on the user's device.
 The project still depends on platform security and correct release signing.
 Never commit real keystores, signing passwords, or local signing configuration.
 
-## Technology Stack
+## Tech stack
 
 | Area | Technologies |
 | --- | --- |
@@ -123,7 +121,7 @@ flowchart LR
     Sources --> Secure["Secure storage<br/>Keys and app-lock data"]
 ```
 
-### Project Structure
+### Project structure
 
 ```text
 lib/
@@ -137,33 +135,7 @@ lib/
 └── routing/        # Application routes and navigation configuration
 ```
 
-## Reliability and Testing
-
-The suite has **365 unit, widget, accessibility and golden tests** (all passing
-on Flutter 3.47.9, verified 2026-12-03) plus **3 device integration tests**
-(onboarding flow, transaction journey, large-history benchmark):
-
-- Exact money arithmetic, Arabic-digit amount parsing and DST-safe date ranges
-- Transaction, budget, category, account, transfer, debt, goal, recurring
-  schedule and report use cases
-- Storage migrations (including schema v4 and v5), encryption-key recovery and
-  compatibility with databases written by the original Hive 2.2.3
-- Backup v1/v2/v3 restore, rollback, merge and newer-schema rejection
-- PIN normalization, escalating lockout, biometrics and the app-switcher
-  privacy cover
-- Cubit state transitions and typed failures
-- WCAG contrast, tap targets and 200 % text scale on every tab, in Arabic and
-  English, light and dark
-- Golden images of core widgets (RTL/LTR, light/dark)
-- Add → history → delete → undo on an Android emulator
-
-The [Flutter Quality Checks](https://github.com/Khaled-shahien/masrofy_app/actions/workflows/flutter-quality.yml)
-workflow enforces formatting, `flutter analyze --fatal-infos`, generated-code
-freshness, all tests with a coverage gate (domain and cubits ≥ 80 %), goldens
-on Windows, an obfuscated Android App Bundle, an iOS build without code
-signing, and emulator integration tests.
-
-## Getting Started
+## Getting started
 
 ### Requirements
 
@@ -192,7 +164,33 @@ flutter run
 The repository includes generated model and localization files. Regenerate them
 after changing Freezed models, JSON mappings, or localization resources.
 
-## Validation Commands
+## Testing
+
+The suite has **365 unit, widget, accessibility and golden tests** (all passing
+on Flutter 3.47.9, verified 2026-12-03) plus **3 device integration tests**
+(onboarding flow, transaction journey, large-history benchmark):
+
+- Exact money arithmetic, Arabic-digit amount parsing and DST-safe date ranges
+- Transaction, budget, category, account, transfer, debt, goal, recurring
+  schedule and report use cases
+- Storage migrations (including schema v4 and v5), encryption-key recovery and
+  compatibility with databases written by the original Hive 2.2.3
+- Backup v1/v2/v3 restore, rollback, merge and newer-schema rejection
+- PIN normalization, escalating lockout, biometrics and the app-switcher
+  privacy cover
+- Cubit state transitions and typed failures
+- WCAG contrast, tap targets and 200 % text scale on every tab, in Arabic and
+  English, light and dark
+- Golden images of core widgets (RTL/LTR, light/dark)
+- Add → history → delete → undo on an Android emulator
+
+The [Flutter Quality Checks](https://github.com/Khaled-shahien/masrofy_app/actions/workflows/flutter-quality.yml)
+workflow enforces formatting, `flutter analyze --fatal-infos`, generated-code
+freshness, all tests with a coverage gate (domain and cubits ≥ 80 %), goldens
+on Windows, an obfuscated Android App Bundle, an iOS build without code
+signing, and emulator integration tests.
+
+### Validation commands
 
 ```sh
 dart format --output=none --set-exit-if-changed lib test integration_test tool
@@ -212,7 +210,7 @@ Performance benchmark (5,000 encrypted records):
 flutter test tool/benchmarks/decode_benchmark_test.dart
 ```
 
-## Release Builds
+## Releasing
 
 Release builds are always obfuscated and keep their Dart symbols outside the
 app:
@@ -245,7 +243,7 @@ Open `ios/Runner.xcworkspace` in Xcode, select the team for the `Runner`
 target and keep automatic signing. The app ships a `PrivacyInfo.xcprivacy`
 manifest and declares Arabic and English localizations.
 
-## Diagnostics
+### Diagnostics
 
 Masrofy has no remote crash reporting by design. Errors are recorded locally
 (error type and stack trace only, digits scrubbed, no financial data) and a
@@ -256,7 +254,7 @@ contain obfuscated names; symbolize them with the archived symbols:
 flutter symbolize -i <stack trace file> -d build/symbols/android/<version>/app.android-arm64.symbols
 ```
 
-## Engineering Challenges
+## Engineering challenges
 
 - Preserving valid financial records during versioned storage migrations
 - Rolling back safely when a restore operation fails midway
@@ -266,7 +264,7 @@ flutter symbolize -i <stack trace file> -d build/symbols/android/<version>/app.a
 - Generating Excel and PDF output without exposing sensitive filenames
 - Coordinating multiple reactive data streams in reports and balance summaries
 
-## Current Status and Roadmap
+## Project status
 
 A production-readiness pass is documented in [`docs/`](docs/):
 [`AUDIT.md`](docs/AUDIT.md), [`DECISIONS.md`](docs/DECISIONS.md),
@@ -288,8 +286,9 @@ No public store release, APK, or hosted demo is claimed at this time.
 
 Released under the [MIT License](LICENSE).
 
-## Contact
+## Maintainer
 
+Built and maintained by [Khaled Shahien](https://github.com/Khaled-shahien).
 For Flutter roles, project collaboration, or code-review enquiries:
 
 - [GitHub](https://github.com/Khaled-shahien)
