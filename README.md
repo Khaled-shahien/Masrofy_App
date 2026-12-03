@@ -277,7 +277,6 @@ A production-readiness pass is documented in [`docs/`](docs/):
 Next steps:
 
 - Store listing assets (screenshots in this README come from the built-in sample data)
-- Show preset account names (Cash, InstaPay, …) in the current app language; the default cash account keeps the name it was created with when the language changes
 - Password-protected backups (DECISIONS D-009)
 - Dedicated releases for `flutter_secure_storage` 11 and `file_picker` 13
   (DECISIONS D-018, D-019)
