@@ -28,6 +28,26 @@ The project demonstrates how a feature-rich Flutter application can keep its
 presentation, business rules, and persistence concerns clearly separated while
 remaining testable and maintainable.
 
+## Screenshots
+
+Captured from the app running on an Android emulator (1080 × 1920, profile build) with the app's
+built-in **sample data** — the banner on the dashboard says so. No real financial data is shown.
+Arabic is the default language; English and dark mode are shown below.
+
+| Onboarding | Dashboard | History | Accounts |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/assets/screenshots/01-onboarding-ar.png" width="200" alt="Onboarding screen: welcome to Masrofy"> | <img src="docs/assets/screenshots/02-dashboard-ar.png" width="200" alt="Dashboard with total balance, account chips and spending summary"> | <img src="docs/assets/screenshots/03-history-ar.png" width="200" alt="Transaction history grouped by day with search and filters"> | <img src="docs/assets/screenshots/04-accounts-ar.png" width="200" alt="Accounts grouped by cash, bank and mobile wallet"> |
+
+| Add transaction | Reports | Dark theme | English |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/assets/screenshots/05-add-transaction-ar.png" width="200" alt="Add transaction sheet with expense, income and transfer modes"> | <img src="docs/assets/screenshots/06-reports-ar.png" width="200" alt="Reports screen with spending distribution donut chart"> | <img src="docs/assets/screenshots/07-dashboard-dark-ar.png" width="200" alt="Dashboard in dark theme"> | <img src="docs/assets/screenshots/09-budgets-en.png" width="200" alt="Monthly budgets screen in English"> |
+
+<details>
+<summary>English dashboard</summary>
+<br>
+<img src="docs/assets/screenshots/08-dashboard-en.png" width="200" alt="Dashboard in English">
+</details>
+
 ## Key Features
 
 - Record, edit, search, filter, and delete income and expense transactions
@@ -119,8 +139,9 @@ lib/
 
 ## Reliability and Testing
 
-The suite has **223 unit, widget, accessibility and golden tests** plus **2
-device integration tests**:
+The suite has **361 unit, widget, accessibility and golden tests** (all passing
+on Flutter 3.47.9, verified 2026-12-03) plus **3 device integration tests**
+(onboarding flow, transaction journey, large-history benchmark):
 
 - Exact money arithmetic, Arabic-digit amount parsing and DST-safe date ranges
 - Transaction, budget, category, account, transfer, debt, goal, recurring
@@ -235,12 +256,6 @@ contain obfuscated names; symbolize them with the archived symbols:
 flutter symbolize -i <stack trace file> -d build/symbols/android/<version>/app.android-arm64.symbols
 ```
 
-## Product Screenshots
-
-Screenshots will be added from anonymized demo data. The planned visual set
-covers onboarding, the dashboard, transaction entry, budgets, reports, and
-privacy or backup controls.
-
 ## Engineering Challenges
 
 - Preserving valid financial records during versioned storage migrations
@@ -261,7 +276,8 @@ A production-readiness pass is documented in [`docs/`](docs/):
 
 Next steps:
 
-- Add anonymized screenshots and store listing assets
+- Store listing assets (screenshots in this README come from the built-in sample data)
+- Show preset account names (Cash, InstaPay, …) in the current app language; the default cash account keeps the name it was created with when the language changes
 - Password-protected backups (DECISIONS D-009)
 - Dedicated releases for `flutter_secure_storage` 11 and `file_picker` 13
   (DECISIONS D-018, D-019)
