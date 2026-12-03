@@ -28,23 +28,19 @@ remaining testable and maintainable.
 
 ## Screenshots
 
-Captured from the app running on an Android emulator (1080 × 1920, profile build) with the app's
-built-in **sample data** — the banner on the dashboard says so. No real financial data is shown.
-Arabic is the default language; English and dark mode are shown below.
+Captured from the app running on an Android emulator (profile build) with the app's built-in **sample data**; the banner on the dashboard says so. No real financial data is shown. Arabic is the default language.
 
 | Onboarding | Dashboard | History | Accounts |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/assets/screenshots/01-onboarding-ar.png" width="200" alt="Onboarding screen: welcome to Masrofy"> | <img src="docs/assets/screenshots/02-dashboard-ar.png" width="200" alt="Dashboard with total balance, account chips and spending summary"> | <img src="docs/assets/screenshots/03-history-ar.png" width="200" alt="Transaction history grouped by day with search and filters"> | <img src="docs/assets/screenshots/04-accounts-ar.png" width="200" alt="Accounts grouped by cash, bank and mobile wallet"> |
+| <img src="docs/screenshots/01-onboarding-ar.png" width="200" alt="Onboarding screen: welcome to Masrofy"> | <img src="docs/screenshots/02-dashboard-ar.png" width="200" alt="Dashboard with total balance, account chips and spending summary"> | <img src="docs/screenshots/03-history-ar.png" width="200" alt="Transaction history grouped by day with search and filters"> | <img src="docs/screenshots/04-accounts-ar.png" width="200" alt="Accounts grouped by cash, bank and mobile wallet"> |
 
-| Add transaction | Reports | Dark theme | English |
+| Add transaction | Reports | Dark theme | English dashboard |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/assets/screenshots/05-add-transaction-ar.png" width="200" alt="Add transaction sheet with expense, income and transfer modes"> | <img src="docs/assets/screenshots/06-reports-ar.png" width="200" alt="Reports screen with spending distribution donut chart"> | <img src="docs/assets/screenshots/07-dashboard-dark-ar.png" width="200" alt="Dashboard in dark theme"> | <img src="docs/assets/screenshots/09-budgets-en.png" width="200" alt="Monthly budgets screen in English"> |
+| <img src="docs/screenshots/05-add-transaction-ar.png" width="200" alt="Add transaction sheet with expense, income and transfer modes"> | <img src="docs/screenshots/06-reports-ar.png" width="200" alt="Reports screen with spending distribution donut chart"> | <img src="docs/screenshots/07-dashboard-dark-ar.png" width="200" alt="Dashboard in dark theme"> | <img src="docs/screenshots/08-dashboard-en.png" width="200" alt="Dashboard in English"> |
 
-<details>
-<summary>English dashboard</summary>
-<br>
-<img src="docs/assets/screenshots/08-dashboard-en.png" width="200" alt="Dashboard in English">
-</details>
+| Budgets (English) |
+|:---:|
+| <img src="docs/screenshots/09-budgets-en.png" width="200" alt="Monthly budgets screen in English"> |
 
 ## Features
 
