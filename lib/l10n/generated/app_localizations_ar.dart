@@ -1503,7 +1503,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get activityTransactions => 'المعاملات';
 
   @override
-  String get activityTransfers => 'التحويلات والتسويات';
+  String get activityTransfers => 'التحويلات';
 
   @override
   String get activityTransfersEmpty => 'مفيش تحويلات أو تسويات لسه';

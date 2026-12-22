@@ -93,6 +93,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
         return LayoutBuilder(
           builder: (context, constraints) {
             final padding = responsivePagePadding(constraints);
+            // Three segments with icons leave a phone no room for the words.
+            final showIcons = !hasMovements || constraints.maxWidth >= 480;
             return CustomScrollView(
               slivers: [
                 SliverPadding(
@@ -123,19 +125,25 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       segments: [
                         ButtonSegment(
                           value: _ActivityView.list,
-                          icon: const Icon(Icons.receipt_long_outlined),
-                          label: Text(l10n.activityTransactions),
+                          icon: showIcons
+                              ? const Icon(Icons.receipt_long_outlined)
+                              : null,
+                          label: _SegmentLabel(l10n.activityTransactions),
                         ),
                         ButtonSegment(
                           value: _ActivityView.calendar,
-                          icon: const Icon(Icons.calendar_month_outlined),
-                          label: Text(l10n.activityCalendar),
+                          icon: showIcons
+                              ? const Icon(Icons.calendar_month_outlined)
+                              : null,
+                          label: _SegmentLabel(l10n.activityCalendar),
                         ),
                         if (hasMovements)
                           ButtonSegment(
                             value: _ActivityView.transfers,
-                            icon: const Icon(Icons.swap_horiz),
-                            label: Text(l10n.activityTransfers),
+                            icon: showIcons
+                                ? const Icon(Icons.swap_horiz)
+                                : null,
+                            label: _SegmentLabel(l10n.activityTransfers),
                           ),
                       ],
                       selected: {view},
@@ -297,4 +305,15 @@ class _DayHeader extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A one-line segment label that shrinks rather than breaking a word.
+class _SegmentLabel extends StatelessWidget {
+  const _SegmentLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) =>
+      FittedBox(fit: BoxFit.scaleDown, child: Text(text, maxLines: 1));
 }

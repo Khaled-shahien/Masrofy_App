@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masrofy/core/security/secure_value_store.dart';
@@ -15,6 +16,7 @@ import 'package:masrofy/data/receipts/receipt_store.dart';
 import 'package:masrofy/data/repositories/category_repository_impl.dart';
 import 'package:masrofy/data/repositories/transaction_repository_impl.dart';
 import 'package:masrofy/domain/entities/account.dart';
+import 'package:masrofy/domain/entities/account_movement.dart';
 import 'package:masrofy/domain/entities/category.dart';
 import 'package:masrofy/domain/entities/financial_transaction.dart';
 import 'package:masrofy/domain/entities/transaction_type.dart';
@@ -375,6 +377,50 @@ void main() {
     expect(amount, findsNothing);
   });
 
+  testWidgets('view names stay on one line on a narrow phone', (tester) async {
+    tester.view
+      ..physicalSize = const Size(360, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final harness = _HistoryHarness();
+    addTearDown(harness.close);
+    final ready = harness.cubit.stream.firstWhere(
+      (state) => state.status == TransactionsStatus.ready,
+    );
+    harness.cubit.load();
+    await ready;
+    final date = DateTime(2026, 7, 12);
+    await _pumpScreen(
+      tester,
+      harness.cubit,
+      movements: [
+        AccountMovement(
+          id: 'move',
+          kind: MovementKind.transfer,
+          amount: Money.fromMajor(50),
+          fromAccountId: LegacyAccountIds.cash,
+          toAccountId: LegacyAccountIds.instaPay,
+          date: date,
+          createdAt: date,
+          updatedAt: date,
+        ),
+      ],
+    );
+
+    for (final name in ['Transactions', 'Calendar', 'Transfers']) {
+      final label = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.byKey(const ValueKey('activity-kind-toggle')),
+          matching: find.text(name),
+        ),
+      );
+      final lines = label.getBoxesForSelection(
+        TextSelection(baseOffset: 0, extentOffset: name.length),
+      );
+      expect(lines, hasLength(1), reason: '"$name" broke across lines');
+    }
+  });
+
   testWidgets('a new transaction offers the categories used most', (
     tester,
   ) async {
@@ -441,6 +487,7 @@ Future<void> _pumpScreen(
   WidgetTester tester,
   TransactionsCubit cubit, {
   ReceiptService? receipts,
+  List<AccountMovement> movements = const [],
 }) async {
   final app = BlocProvider.value(
     value: cubit,
@@ -457,6 +504,7 @@ Future<void> _pumpScreen(
       receipts == null
           ? app
           : RepositoryProvider.value(value: receipts, child: app),
+      cubit: testAccountsCubit(movements: movements),
     ),
   );
   await tester.pumpAndSettle();

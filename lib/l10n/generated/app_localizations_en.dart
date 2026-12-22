@@ -1510,7 +1510,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get activityTransactions => 'Transactions';
 
   @override
-  String get activityTransfers => 'Transfers & adjustments';
+  String get activityTransfers => 'Transfers';
 
   @override
   String get activityTransfersEmpty => 'No transfers or adjustments yet';

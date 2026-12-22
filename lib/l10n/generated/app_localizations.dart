@@ -2819,7 +2819,7 @@ abstract class AppLocalizations {
   /// No description provided for @activityTransfers.
   ///
   /// In ar, this message translates to:
-  /// **'التحويلات والتسويات'**
+  /// **'التحويلات'**
   String get activityTransfers;
 
   /// No description provided for @activityTransfersEmpty.

@@ -929,7 +929,7 @@
   "commonEdit": "تعديل",
   "commonDateLabel": "التاريخ",
   "activityTransactions": "المعاملات",
-  "activityTransfers": "التحويلات والتسويات",
+  "activityTransfers": "التحويلات",
   "activityTransfersEmpty": "مفيش تحويلات أو تسويات لسه",
   "activityTransfersBody": "التحويلات بين حساباتك والتسويات بتغيّر الأرصدة بس، ومش بتتحسب دخل أو مصروف.",
   "billReminderTitle": "تذكير بفاتورة",

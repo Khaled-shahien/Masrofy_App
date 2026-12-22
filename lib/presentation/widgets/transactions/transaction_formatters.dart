@@ -67,7 +67,7 @@ String formatTransactionAmount(
   // as intl does for negative totals, so both read the same way.
   return amount.startsWith(_rightToLeftMark)
       ? '$_rightToLeftMark$sign${amount.substring(1)}'
-      : '$sign $amount';
+      : '$sign$amount';
 }
 
 String formatDay(DateTime date, {String localeName = 'ar'}) {

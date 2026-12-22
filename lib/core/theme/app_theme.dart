@@ -185,6 +185,12 @@ class AppTheme {
           ),
         ),
       ),
+      // The default header is transparent, which Flutter reads as dark: the
+      // status bar icons turned white on the light date range picker.
+      datePickerTheme: DatePickerThemeData(
+        rangePickerBackgroundColor: colorScheme.surface,
+        rangePickerHeaderBackgroundColor: colorScheme.surface,
+      ),
       dialogTheme: DialogThemeData(
         backgroundColor: colorScheme.surface,
         surfaceTintColor: colorScheme.surfaceTint,
