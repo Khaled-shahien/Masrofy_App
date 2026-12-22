@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' as intl;
 
 import '../../../core/feedback/app_feedback.dart';
+import '../../../core/text/localized_digits.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../domain/entities/transaction_type.dart';
 import '../../../domain/usecases/import/csv_import_plan.dart';
@@ -73,7 +74,7 @@ class _CsvImportScreenState extends State<CsvImportScreen> {
           } else if (state.status == CsvImportStatus.done) {
             showAppSnack(
               context,
-              l10n.csvImportDone(state.importedCount),
+              l10n.digits(l10n.csvImportDone(state.importedCount)),
               cue: FeedbackCue.success,
             );
             if (context.canPop()) {
@@ -101,7 +102,9 @@ class _CsvImportScreenState extends State<CsvImportScreen> {
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.download_done_outlined),
-                      label: Text(l10n.csvImportAction(state.readyCount)),
+                      label: Text(
+                        l10n.digits(l10n.csvImportAction(state.readyCount)),
+                      ),
                     ),
                   )
                 : null,
@@ -137,7 +140,7 @@ class _CsvImportScreenState extends State<CsvImportScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.csvImportConfirmTitle(state.readyCount)),
+        title: Text(l10n.digits(l10n.csvImportConfirmTitle(state.readyCount))),
         content: Text(l10n.csvImportConfirmBody),
         actions: [
           TextButton(
@@ -224,7 +227,7 @@ class _ReviewView extends StatelessWidget {
       final name = index < header.length ? header[index].trim() : '';
       return mapping.hasHeader && name.isNotEmpty
           ? name
-          : l10n.csvImportColumnNumber(index + 1);
+          : l10n.digits(l10n.csvImportColumnNumber(index + 1));
     }
 
     List<DropdownMenuItem<int?>> columnItems({required bool optional}) => [
@@ -409,17 +412,19 @@ class _ReviewView extends StatelessWidget {
             Chip(
               key: const ValueKey('csv-count-ready'),
               avatar: const Icon(Icons.check_circle_outline, size: 18),
-              label: Text(l10n.csvImportReadyCount(ready)),
+              label: Text(l10n.digits(l10n.csvImportReadyCount(ready))),
             ),
             Chip(
               key: const ValueKey('csv-count-duplicate'),
               avatar: const Icon(Icons.copy_all_outlined, size: 18),
-              label: Text(l10n.csvImportDuplicateCount(duplicates)),
+              label: Text(
+                l10n.digits(l10n.csvImportDuplicateCount(duplicates)),
+              ),
             ),
             Chip(
               key: const ValueKey('csv-count-invalid'),
               avatar: const Icon(Icons.error_outline, size: 18),
-              label: Text(l10n.csvImportInvalidCount(invalid)),
+              label: Text(l10n.digits(l10n.csvImportInvalidCount(invalid))),
             ),
           ],
         ),
@@ -443,7 +448,11 @@ class _ReviewView extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
             child: Text(
-              l10n.csvImportMoreRows(state.preview.rows.length - _previewLimit),
+              l10n.digits(
+                l10n.csvImportMoreRows(
+                  state.preview.rows.length - _previewLimit,
+                ),
+              ),
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ),
@@ -493,7 +502,7 @@ class _PreviewRow extends StatelessWidget {
         _issueLabel(l10n, row.issue),
       ),
     };
-    final line = l10n.csvImportLine(row.lineNumber);
+    final line = l10n.digits(l10n.csvImportLine(row.lineNumber));
     final subtitle = transaction == null
         ? '$line · $status'
         : [

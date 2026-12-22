@@ -63,7 +63,7 @@ void main() {
     expect(report.categorySummaries.first.expenseRatio, 0.75);
     expect(report.summary.comparison.previousExpense, Money.fromMajor(250));
     expect(report.summary.comparison.changeAmount, Money.fromMajor(150));
-    expect(report.timeSeries, hasLength(31));
+    expect(report.timeSeries, hasLength(15));
   });
 
   test('applies category, wallet, type, and custom date filters', () {
@@ -194,6 +194,28 @@ void main() {
         start: DateTime(2026, 2),
         endExclusive: DateTime(2026, 3),
       ),
+    );
+  });
+
+  test('the trend stops at today, or at the last planned transaction', () {
+    FinancialTransaction spend(DateTime date) => _transaction(
+      id: '$date',
+      amount: Money.fromMajor(10),
+      type: TransactionType.expense,
+      categoryId: 'food',
+      date: date,
+    );
+    List<DateTime> days(List<FinancialTransaction> transactions) => [
+      for (final point in BuildReport(now: () => DateTime(2026, 7, 5, 20))(
+        transactions: transactions,
+        filter: const ReportFilter(),
+      ).timeSeries)
+        point.date,
+    ];
+    expect(days([spend(DateTime(2026, 7, 2))]).last, DateTime(2026, 7, 5));
+    expect(
+      days([spend(DateTime(2026, 7, 2)), spend(DateTime(2026, 7, 9))]).last,
+      DateTime(2026, 7, 9),
     );
   });
 }

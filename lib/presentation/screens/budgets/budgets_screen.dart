@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 
 import '../../../core/feedback/app_feedback.dart';
+import '../../../core/text/localized_digits.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../core/theme/masrofy_theme_extension.dart';
 import '../../../domain/entities/budget.dart';
@@ -297,7 +298,11 @@ class _BudgetMonthHeader extends StatelessWidget {
                     onPressed: state.isSaving ? null : () => _copy(context),
                     icon: const Icon(Icons.content_copy_outlined),
                     label: Text(
-                      localizations.budgetsCopyPrevious(state.copyableBudgets),
+                      localizations.digits(
+                        localizations.budgetsCopyPrevious(
+                          state.copyableBudgets,
+                        ),
+                      ),
                     ),
                   ),
               ],
@@ -334,7 +339,7 @@ Future<void> _copy(BuildContext context) async {
   showAppSnackOn(
     messenger,
     localizations,
-    localizations.budgetsCopiedMessage(copied),
+    localizations.digits(localizations.budgetsCopiedMessage(copied)),
     cue: copied > 0 ? FeedbackCue.success : FeedbackCue.error,
   );
 }
@@ -426,9 +431,11 @@ class _BudgetCard extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.md),
             Semantics(
-              label: localizations.budgetProgressSemantics(
-                categoryName,
-                progress.progressPercentage,
+              label: localizations.digits(
+                localizations.budgetProgressSemantics(
+                  categoryName,
+                  progress.progressPercentage,
+                ),
               ),
               child: TweenAnimationBuilder<double>(
                 duration: AppDurations.standard,

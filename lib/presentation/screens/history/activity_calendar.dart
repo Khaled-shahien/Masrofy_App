@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' as intl;
 
+import '../../../core/text/localized_digits.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../core/theme/masrofy_theme_extension.dart';
 import '../../../domain/entities/category.dart';
@@ -263,7 +264,7 @@ class _DayCell extends StatelessWidget {
         l10n.calendarSemanticsExpense(formatMoneyIn(context, day.expense)),
       if (!day.income.isZero)
         l10n.calendarSemanticsIncome(formatMoneyIn(context, day.income)),
-      if (openBills > 0) l10n.calendarSemanticsBills(openBills),
+      if (openBills > 0) l10n.digits(l10n.calendarSemanticsBills(openBills)),
       if (hasOverdue) l10n.calendarOverdue,
     ].join(', ');
 

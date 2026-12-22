@@ -29,6 +29,7 @@ import 'package:masrofy/l10n/generated/app_localizations.dart';
 import 'package:masrofy/presentation/cubits/transactions/transactions_cubit.dart';
 import 'package:masrofy/presentation/cubits/transactions/transactions_state.dart';
 import 'package:masrofy/presentation/screens/history/history_screen.dart';
+import 'package:masrofy/presentation/widgets/transactions/show_add_transaction_sheet.dart';
 
 import '../../../support/accounts_test_support.dart';
 
@@ -342,6 +343,89 @@ void main() {
     );
     expect(find.byKey(const ValueKey('filter-result-summary')), findsOneWidget);
   });
+
+  testWidgets('a failed save keeps the form and says why inside it', (
+    tester,
+  ) async {
+    final harness = _HistoryHarness();
+    addTearDown(harness.close);
+    harness.cubit.load();
+    await tester.pumpAndSettle();
+    await _pumpScreen(tester, harness.cubit);
+    await tester.tap(find.text('Food'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit transaction'));
+    await tester.pumpAndSettle();
+    final amount = find.byKey(const ValueKey('transaction_amount_field'));
+    await tester.enterText(amount, '77');
+
+    harness.transactionDataSource.failWrites = true;
+    final save = find.byKey(const ValueKey('save_transaction_button'));
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+
+    // A snackbar would have been hidden behind the sheet.
+    expect(find.byKey(const ValueKey('inline-error')), findsOneWidget);
+    expect(find.text('77'), findsOneWidget);
+
+    harness.transactionDataSource.failWrites = false;
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(amount, findsNothing);
+  });
+
+  testWidgets('a new transaction offers the categories used most', (
+    tester,
+  ) async {
+    final harness = _HistoryHarness();
+    addTearDown(harness.close);
+    // A short category list needs no shortcuts.
+    for (final id in ['clothes', 'health', 'gifts']) {
+      await harness.categoryDataSource.saveCategory(
+        CategoryModel.fromDomain(_category(id, id, TransactionType.expense)),
+      );
+    }
+    for (final (days, category) in [(0, 'home'), (1, 'home'), (2, 'gifts')]) {
+      await harness.cubit.save(
+        SaveTransactionInput(
+          type: TransactionType.expense,
+          amount: Money.fromMajor(5),
+          categoryId: category,
+          date: DateTime.now().subtract(Duration(days: days)),
+        ),
+      );
+    }
+    harness.cubit.load();
+    await tester.pumpAndSettle();
+    await _pumpScreen(tester, harness.cubit);
+    showAddTransactionSheet(
+      tester.element(find.byType(HistoryScreen)),
+    ).ignore();
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const ValueKey('transaction_amount_field')),
+      '9',
+    );
+    expect(find.byKey(const ValueKey('quick-category-gifts')), findsOneWidget);
+    expect(find.byKey(const ValueKey('quick-category-health')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('quick-category-home')));
+    await tester.pumpAndSettle();
+    final save = find.byKey(const ValueKey('save_transaction_button'));
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+
+    final saved = await harness.transactionDataSource.getTransactions();
+    expect(
+      saved.where(
+        (t) =>
+            t.categoryId == 'home' && t.toDomain().amount == Money.fromMajor(9),
+      ),
+      hasLength(1),
+    );
+  });
 }
 
 /// A valid 1×1 PNG.
@@ -391,7 +475,7 @@ class _HistoryHarness {
         _category('home', 'Home goods', TransactionType.expense),
       ),
     ]);
-    transactionDataSource = InMemoryTransactionLocalDataSource([
+    transactionDataSource = _FlakyTransactions([
       FinancialTransactionModel.fromDomain(
         _transaction(
           id: 'food-1',
@@ -437,7 +521,7 @@ class _HistoryHarness {
   }
 
   late final InMemoryCategoryLocalDataSource categoryDataSource;
-  late final InMemoryTransactionLocalDataSource transactionDataSource;
+  late final _FlakyTransactions transactionDataSource;
   late final TransactionsCubit cubit;
 
   Future<void> close() async {
@@ -479,4 +563,16 @@ FinancialTransaction _transaction({
     createdAt: DateTime(2026, 7, 10),
     updatedAt: DateTime(2026, 7, 10),
   );
+}
+
+class _FlakyTransactions extends InMemoryTransactionLocalDataSource {
+  _FlakyTransactions(super.transactions);
+
+  bool failWrites = false;
+
+  @override
+  Future<void> saveTransaction(FinancialTransactionModel transaction) =>
+      failWrites
+      ? throw StateError('disk full')
+      : super.saveTransaction(transaction);
 }

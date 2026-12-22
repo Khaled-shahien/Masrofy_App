@@ -80,7 +80,8 @@ class _ExpenseDistributionChart extends StatelessWidget {
           amount: rest,
         ),
     ];
-    String percent(Money amount) => '${(amount.ratioTo(drawn) * 100).round()}%';
+    String percent(Money amount) =>
+        localizations.digits('${(amount.ratioTo(drawn) * 100).round()}%');
 
     return _ChartCard(
       title: localizations.reportsDistributionTitle,
@@ -162,6 +163,7 @@ class _TrendChart extends StatelessWidget {
         math.max(point.expenseAmount.major, point.incomeAmount.major),
       ),
     );
+    final tick = _niceTick(maxY / 3);
     final axisStyle = theme.textTheme.labelSmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
@@ -211,10 +213,10 @@ class _TrendChart extends StatelessWidget {
                     child: LineChart(
                       LineChartData(
                         minY: 0,
-                        maxY: maxY * 1.1,
+                        maxY: (maxY * 1.05 / tick).ceil() * tick,
                         gridData: FlGridData(
                           drawVerticalLine: false,
-                          horizontalInterval: maxY / 3,
+                          horizontalInterval: tick,
                           getDrawingHorizontalLine: (_) =>
                               FlLine(color: colors.divider, strokeWidth: 1),
                         ),
@@ -228,7 +230,7 @@ class _TrendChart extends StatelessWidget {
                                   sideTitles: SideTitles(
                                     showTitles: true,
                                     reservedSize: 48,
-                                    interval: maxY / 3,
+                                    interval: tick,
                                     maxIncluded: false,
                                     getTitlesWidget: (value, meta) =>
                                         SideTitleWidget(
@@ -360,6 +362,21 @@ class _TrendChart extends StatelessWidget {
       dotData: const FlDotData(show: false),
     );
   }
+}
+
+/// The next round step (1, 2, 2.5 or 5 × 10ⁿ), so axes read 5K, 10K, 15K
+/// instead of 4.67K, 9.33K.
+double _niceTick(double raw) {
+  if (raw <= 0) {
+    return 1;
+  }
+  final power = math.pow(10, (math.log(raw) / math.ln10).floor()).toDouble();
+  for (final step in const [1.0, 2.0, 2.5, 5.0]) {
+    if (raw <= step * power) {
+      return step * power;
+    }
+  }
+  return 10 * power;
 }
 
 Duration _chartDuration(BuildContext context) =>

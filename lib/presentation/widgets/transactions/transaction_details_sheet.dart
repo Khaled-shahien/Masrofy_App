@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/feedback/app_feedback.dart';
+import '../../../core/text/localized_digits.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../core/theme/masrofy_theme_extension.dart';
 import '../../../domain/entities/category.dart';
@@ -295,7 +296,7 @@ class _SplitDetails extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            l10n.splitDetailsTitle(parts.length),
+            l10n.digits(l10n.splitDetailsTitle(parts.length)),
             style: Theme.of(context).textTheme.titleSmall,
           ),
           for (final part in parts)

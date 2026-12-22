@@ -4,6 +4,7 @@ import '../../../domain/entities/financial_transaction.dart';
 import '../../../domain/value_objects/money.dart';
 
 const maskedAmountText = '••••';
+const _rightToLeftMark = '\u200F';
 
 /// Formats [value] as currency, showing piasters only when the amount has
 /// a fractional part (DECISIONS D-013): `1,200 ج.م`, `12.50 ج.م`.
@@ -62,7 +63,11 @@ String formatTransactionAmount(
     currencySymbol: currencySymbol,
     obscure: obscure,
   );
-  return '$sign $amount';
+  // Arabic amounts open with a right-to-left mark. Put the sign after it,
+  // as intl does for negative totals, so both read the same way.
+  return amount.startsWith(_rightToLeftMark)
+      ? '$_rightToLeftMark$sign${amount.substring(1)}'
+      : '$sign $amount';
 }
 
 String formatDay(DateTime date, {String localeName = 'ar'}) {

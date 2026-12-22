@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/text/localized_digits.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../core/theme/masrofy_theme_extension.dart';
 import '../../../di/service_locator.dart';
@@ -122,15 +123,20 @@ class _BudgetLine extends StatelessWidget {
               ),
             ],
           ),
-          LinearProgressIndicator(
-            minHeight: 6,
-            value: progress.progressRatio.clamp(0.0, 1.0),
-            color: color,
-            backgroundColor: Theme.of(
-              context,
-            ).colorScheme.surfaceContainerHighest,
-            borderRadius: AppRadii.pill,
-            semanticsLabel: '${progress.progressPercentage}%',
+          Semantics(
+            label: l10n.digits('${progress.progressPercentage}%'),
+            // The bar announces its own bare number as well.
+            child: ExcludeSemantics(
+              child: LinearProgressIndicator(
+                minHeight: 6,
+                value: progress.progressRatio.clamp(0.0, 1.0),
+                color: color,
+                backgroundColor: Theme.of(
+                  context,
+                ).colorScheme.surfaceContainerHighest,
+                borderRadius: AppRadii.pill,
+              ),
+            ),
           ),
         ],
       ),

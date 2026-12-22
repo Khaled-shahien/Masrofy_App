@@ -31,7 +31,9 @@ class _IconPicker extends StatelessWidget {
             final option = categoryIconOptions[index];
             final isSelected = option.key == selectedKey;
             return Semantics(
-              label: localizations.categoryIconOptionLabel(index + 1),
+              label: localizations.digits(
+                localizations.categoryIconOptionLabel(index + 1),
+              ),
               button: true,
               selected: isSelected,
               child: InkWell(
@@ -83,7 +85,9 @@ class _ColorPicker extends StatelessWidget {
       children: [
         for (final (index, value) in categoryColorValues.indexed)
           Semantics(
-            label: localizations.categoryColorOptionLabel(index + 1),
+            label: localizations.digits(
+              localizations.categoryColorOptionLabel(index + 1),
+            ),
             button: true,
             selected: value == selectedValue,
             child: InkWell(

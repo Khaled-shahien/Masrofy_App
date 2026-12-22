@@ -179,8 +179,18 @@ class _ComparisonLine extends StatelessWidget {
         : percent == 0
         ? (Icons.trending_flat, localizations.reportsSameAsPrevious)
         : comparison.changeAmount.isPositive
-        ? (Icons.trending_up, localizations.reportsMoreThanPrevious(percent))
-        : (Icons.trending_down, localizations.reportsLessThanPrevious(percent));
+        ? (
+            Icons.trending_up,
+            localizations.digits(
+              localizations.reportsMoreThanPrevious(percent),
+            ),
+          )
+        : (
+            Icons.trending_down,
+            localizations.digits(
+              localizations.reportsLessThanPrevious(percent),
+            ),
+          );
     return Row(
       key: const ValueKey('reports-comparison'),
       children: [
@@ -255,7 +265,7 @@ class _ReportFigures extends StatelessWidget {
       _FigureCard(
         icon: Icons.receipt_long_outlined,
         label: localizations.reportsTransactionsLabel,
-        value: '${summary.transactionCount}',
+        value: localizations.digits('${summary.transactionCount}'),
       ),
       if (highest != null)
         _FigureCard(
@@ -427,7 +437,9 @@ class _CategoryReportRow extends StatelessWidget {
                     const SizedBox(height: AppSpacing.xxs),
                     Text(
                       isIncome
-                          ? localizations.reportsIncomeRatio(percent)
+                          ? localizations.digits(
+                              localizations.reportsIncomeRatio(percent),
+                            )
                           : localizations.reportsExpenseRatio(percent),
                       style: textTheme.bodySmall,
                     ),

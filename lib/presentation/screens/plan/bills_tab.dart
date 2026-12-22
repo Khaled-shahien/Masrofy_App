@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/feedback/app_feedback.dart';
+import '../../../core/text/localized_digits.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../core/theme/masrofy_theme_extension.dart';
 import '../../../domain/entities/category.dart';
@@ -109,7 +110,7 @@ class BillsTab extends StatelessWidget {
   final days = bill.daysUntilDue ?? 0;
   return switch (bill.status) {
     BillStatus.overdue => (
-      label: l10n.billOverdueBy(-days),
+      label: l10n.digits(l10n.billOverdueBy(-days)),
       icon: Icons.error_outline,
       color: colors.danger,
     ),
@@ -119,7 +120,7 @@ class BillsTab extends StatelessWidget {
       color: colors.warning,
     ),
     BillStatus.dueSoon => (
-      label: l10n.billDueIn(days),
+      label: l10n.digits(l10n.billDueIn(days)),
       icon: Icons.schedule,
       color: colors.info,
     ),
@@ -189,7 +190,7 @@ class BillCard extends StatelessWidget {
                     ),
                     if (!compact)
                       Text(
-                        l10n.billPaidCount(bill.paidCount),
+                        l10n.digits(l10n.billPaidCount(bill.paidCount)),
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                   ],

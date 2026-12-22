@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/diagnostics/app_logger.dart';
 import '../../../core/feedback/app_feedback.dart';
+import '../../../core/text/localized_digits.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../data/demo/demo_data.dart';
 import '../../../di/service_locator.dart';
@@ -114,7 +115,9 @@ Future<void> confirmRemoveDemoData(BuildContext context) async {
     showAppSnackOn(
       messenger,
       l10n,
-      kept > 0 ? l10n.demoDataRemovedKept(kept) : l10n.demoDataRemoved,
+      kept > 0
+          ? l10n.digits(l10n.demoDataRemovedKept(kept))
+          : l10n.demoDataRemoved,
       cue: FeedbackCue.removal,
     );
   } on Object catch (error, stackTrace) {

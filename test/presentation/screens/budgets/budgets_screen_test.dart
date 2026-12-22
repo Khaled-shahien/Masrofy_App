@@ -129,6 +129,33 @@ void main() {
     expect(find.text('Choose the dates'), findsOneWidget);
     expect(await harness.budgetDataSource.getBudgets(), isEmpty);
   });
+
+  testWidgets('a duplicate budget is explained inside the open editor', (
+    tester,
+  ) async {
+    final harness = _BudgetHarness(seedBudget: true);
+    addTearDown(harness.close);
+    harness.cubit.load();
+    await tester.pumpAndSettle();
+    await _pumpScreen(tester, harness.cubit);
+
+    await tester.tap(find.byKey(const ValueKey('add-budget-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('budget-category-field')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Food').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('budget-amount-field')),
+      '500',
+    );
+    await tester.tap(find.byKey(const ValueKey('budget-editor-save')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('inline-error')), findsOneWidget);
+    expect(find.text('500'), findsOneWidget);
+    expect(await harness.budgetDataSource.getBudgets(), hasLength(1));
+  });
 }
 
 Future<void> _pumpScreen(

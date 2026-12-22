@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../core/text/localized_digits.dart';
 import '../../core/theme/app_design_tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
 
@@ -262,7 +263,7 @@ class _TourCard extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              l10n.tourProgress(index + 1, count),
+                              l10n.digits(l10n.tourProgress(index + 1, count)),
                               style: theme.textTheme.labelMedium,
                             ),
                           ],

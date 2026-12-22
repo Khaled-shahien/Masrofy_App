@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/feedback/app_feedback.dart';
+import '../../../core/text/localized_digits.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../core/theme/masrofy_theme_extension.dart';
 import '../../../domain/entities/savings_goal.dart';
@@ -150,7 +151,10 @@ class _GoalCard extends StatelessWidget {
                       color: colors.success,
                     )
                   else
-                    Text('$percent%', textDirection: TextDirection.ltr),
+                    Text(
+                      l10n.digits('$percent%'),
+                      textDirection: TextDirection.ltr,
+                    ),
                 ],
               ),
               const SizedBox(height: AppSpacing.sm),

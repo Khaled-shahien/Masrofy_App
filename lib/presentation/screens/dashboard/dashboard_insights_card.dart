@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/text/localized_digits.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../core/theme/masrofy_theme_extension.dart';
 import '../../../domain/entities/category.dart';
@@ -101,22 +102,22 @@ class _InsightRow extends StatelessWidget {
       InsightKind.categoryUp => (
         Icons.trending_up,
         colors.expense,
-        l10n.insightCategoryUp(categoryName, percent),
+        l10n.digits(l10n.insightCategoryUp(categoryName, percent)),
       ),
       InsightKind.categoryDown => (
         Icons.trending_down,
         colors.income,
-        l10n.insightCategoryDown(categoryName, percent),
+        l10n.digits(l10n.insightCategoryDown(categoryName, percent)),
       ),
       InsightKind.paceUp => (
         Icons.speed,
         colors.expense,
-        l10n.insightPaceUp(percent),
+        l10n.digits(l10n.insightPaceUp(percent)),
       ),
       InsightKind.paceDown => (
         Icons.savings_outlined,
         colors.income,
-        l10n.insightPaceDown(percent),
+        l10n.digits(l10n.insightPaceDown(percent)),
       ),
       InsightKind.topCategoryWeek => (
         Icons.leaderboard_outlined,
@@ -129,7 +130,7 @@ class _InsightRow extends StatelessWidget {
       InsightKind.noSpendDays => (
         Icons.celebration_outlined,
         colors.success,
-        l10n.insightNoSpendDays(insight.count ?? 0),
+        l10n.digits(l10n.insightNoSpendDays(insight.count ?? 0)),
       ),
     };
     return Row(

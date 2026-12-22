@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:masrofy/core/text/localized_digits.dart';
 import 'package:masrofy/l10n/generated/app_localizations.dart';
 
 /// gen-l10n sorts undeclared placeholders alphabetically, which silently
@@ -21,4 +22,12 @@ void main() {
       expectOrder(l10n.goalSavedOf('120', '700'), '120', '700');
     });
   }
+
+  test('counts and percentages use the same digits as amounts', () {
+    final ar = lookupAppLocalizations(const Locale('ar'));
+    final en = lookupAppLocalizations(const Locale('en'));
+    expect(ar.digits(ar.insightPaceUp(91)), contains('٩١٪'));
+    expect(ar.digits(ar.billOverdueBy(58)), isNot(contains('58')));
+    expect(en.digits(en.insightPaceUp(91)), contains('91%'));
+  });
 }

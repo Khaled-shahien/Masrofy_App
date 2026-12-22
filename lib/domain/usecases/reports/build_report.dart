@@ -95,7 +95,7 @@ class BuildReport {
         comparison: comparison,
       ),
       categorySummaries: categorySummaries,
-      timeSeries: _buildTimeSeries(currentTransactions, range),
+      timeSeries: _buildTimeSeries(currentTransactions, range, elapsed),
     );
   }
 
@@ -158,6 +158,7 @@ class BuildReport {
   List<TimeSeriesPoint> _buildTimeSeries(
     Iterable<FinancialTransaction> transactions,
     ReportDateRange range,
+    ReportDateRange elapsed,
   ) {
     final totalsByDay = <DateTime, ({Money income, Money expense})>{};
     for (final transaction in transactions) {
@@ -174,7 +175,16 @@ class BuildReport {
       );
     }
 
-    return List<TimeSeriesPoint>.generate(range.dayCount, (index) {
+    // Days that have not come yet would draw as days without spending; they
+    // appear only up to the last transaction planned ahead.
+    final last = range.dayAt(elapsed.dayCount - 1);
+    final end = totalsByDay.keys.fold(last, (a, b) => b.isAfter(a) ? b : a);
+    final dayCount = ReportDateRange(
+      start: range.start,
+      endExclusive: DateTime(end.year, end.month, end.day + 1),
+    ).dayCount;
+
+    return List<TimeSeriesPoint>.generate(dayCount, (index) {
       final day = range.dayAt(index);
       final totals =
           totalsByDay[day] ?? (income: Money.zero, expense: Money.zero);

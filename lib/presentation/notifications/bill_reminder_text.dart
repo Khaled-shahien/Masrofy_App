@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../core/notifications/bill_reminder_planner.dart';
+import '../../core/text/localized_digits.dart';
 import '../../l10n/generated/app_localizations.dart';
 
 /// Builds localized reminder text in [localeCode] without a BuildContext
@@ -20,7 +21,7 @@ import '../../l10n/generated/app_localizations.dart';
     due.month,
     due.day,
   ).difference(DateTime.utc(fire.year, fire.month, fire.day)).inDays;
-  final when = l10n.billReminderWhen(days);
+  final when = l10n.digits(l10n.billReminderWhen(days));
   return (
     title: l10n.billReminderTitle,
     body: showName

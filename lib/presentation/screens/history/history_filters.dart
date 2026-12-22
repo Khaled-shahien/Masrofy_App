@@ -119,7 +119,7 @@ class _TransactionFiltersState extends State<_TransactionFilters> {
               title: Text(
                 panelFilters == 0
                     ? l10n.transactionFiltersTitle
-                    : l10n.historyFiltersActive(panelFilters),
+                    : l10n.digits(l10n.historyFiltersActive(panelFilters)),
               ),
               children: [
                 LayoutBuilder(
@@ -456,7 +456,7 @@ class _FilterResultSummary extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
-                  l10n.historyResultCount(transactions.length),
+                  l10n.digits(l10n.historyResultCount(transactions.length)),
                   style: strong,
                 ),
                 if (!totals.expense.isZero)
