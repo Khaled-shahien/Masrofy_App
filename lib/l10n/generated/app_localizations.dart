@@ -107,7 +107,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAboutTitle.
   ///
   /// In ar, this message translates to:
-  /// **'حول Masrofy'**
+  /// **'حول مصروفي'**
   String get settingsAboutTitle;
 
   /// No description provided for @settingsAboutDescription.
@@ -1073,7 +1073,7 @@ abstract class AppLocalizations {
   /// No description provided for @appLockBiometricReason.
   ///
   /// In ar, this message translates to:
-  /// **'فتح Masrofy'**
+  /// **'فتح مصروفي'**
   String get appLockBiometricReason;
 
   /// No description provided for @appLockBiometricUnavailable.
@@ -1139,7 +1139,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupImportInvalidFile.
   ///
   /// In ar, this message translates to:
-  /// **'اختر ملف نسخة احتياطية JSON صالحًا من Masrofy'**
+  /// **'اختر ملف نسخة احتياطية JSON صالحًا من مصروفي'**
   String get backupImportInvalidFile;
 
   /// No description provided for @backupSelectedFile.
@@ -1601,7 +1601,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingWelcomeTitle.
   ///
   /// In ar, this message translates to:
-  /// **'مرحبًا بك في Masrofy'**
+  /// **'مرحبًا بك في مصروفي'**
   String get onboardingWelcomeTitle;
 
   /// No description provided for @onboardingWelcomeBody.
@@ -1649,7 +1649,7 @@ abstract class AppLocalizations {
   /// Startup failure body when encrypted local data exists but its key is missing.
   ///
   /// In ar, this message translates to:
-  /// **'لا يمكن قراءة البيانات المحلية على هذا الجهاز. يحدث هذا غالبًا بعد نقل التطبيق من جهاز آخر أو استعادة نسخة احتياطية للجهاز بدون مفتاح التشفير. يمكنك إعادة ضبط البيانات المحلية ثم استعادة ملف نسخة احتياطية من Masrofy.'**
+  /// **'لا يمكن قراءة البيانات المحلية على هذا الجهاز. يحدث هذا غالبًا بعد نقل التطبيق من جهاز آخر أو استعادة نسخة احتياطية للجهاز بدون مفتاح التشفير. يمكنك إعادة ضبط البيانات المحلية ثم استعادة ملف نسخة احتياطية من مصروفي.'**
   String get startupUnreadableDataBody;
 
   /// Button that deletes unreadable local data during startup recovery.

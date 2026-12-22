@@ -12,7 +12,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appName => 'مصروفي';
 
   @override
-  String get settingsAboutTitle => 'حول Masrofy';
+  String get settingsAboutTitle => 'حول مصروفي';
 
   @override
   String get settingsAboutDescription =>
@@ -518,7 +518,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appLockBiometricUnlockAction => 'استخدام البصمة أو الوجه';
 
   @override
-  String get appLockBiometricReason => 'فتح Masrofy';
+  String get appLockBiometricReason => 'فتح مصروفي';
 
   @override
   String get appLockBiometricUnavailable =>
@@ -559,7 +559,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backupImportInvalidFile =>
-      'اختر ملف نسخة احتياطية JSON صالحًا من Masrofy';
+      'اختر ملف نسخة احتياطية JSON صالحًا من مصروفي';
 
   @override
   String backupSelectedFile(Object fileName) {
@@ -812,7 +812,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get onboardingWelcomeTitle => 'مرحبًا بك في Masrofy';
+  String get onboardingWelcomeTitle => 'مرحبًا بك في مصروفي';
 
   @override
   String get onboardingWelcomeBody =>
@@ -841,7 +841,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get startupUnreadableDataBody =>
-      'لا يمكن قراءة البيانات المحلية على هذا الجهاز. يحدث هذا غالبًا بعد نقل التطبيق من جهاز آخر أو استعادة نسخة احتياطية للجهاز بدون مفتاح التشفير. يمكنك إعادة ضبط البيانات المحلية ثم استعادة ملف نسخة احتياطية من Masrofy.';
+      'لا يمكن قراءة البيانات المحلية على هذا الجهاز. يحدث هذا غالبًا بعد نقل التطبيق من جهاز آخر أو استعادة نسخة احتياطية للجهاز بدون مفتاح التشفير. يمكنك إعادة ضبط البيانات المحلية ثم استعادة ملف نسخة احتياطية من مصروفي.';
 
   @override
   String get startupResetLocalDataAction => 'إعادة ضبط البيانات المحلية';

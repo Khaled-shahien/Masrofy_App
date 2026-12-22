@@ -30,7 +30,7 @@ remaining testable and maintainable.
 
 ## Screenshots
 
-Captured from the app running on an Android emulator (1080 × 1920, profile build) with the app's
+Captured from the app running on an Android emulator (1080 × 2220, release build) with the app's
 built-in **sample data** — the banner on the dashboard says so. No real financial data is shown.
 Arabic is the default language; English and dark mode are shown below.
 
@@ -70,6 +70,12 @@ Arabic is the default language; English and dark mode are shown below.
 - Import transactions from a bank or wallet CSV export with column mapping and duplicate detection
 - Protect access with a PIN and supported biometric authentication
 - Hide sensitive financial values using privacy controls
+- Add transactions faster with the categories you use most
+- Compare spending with the same days of the previous period, and tap a
+  category to see its transactions
+- Copy last month's budgets, and undo deletions
+- Optional interface sounds and haptics; motion follows the system's
+  reduced-motion setting
 - Use Arabic and English interfaces with RTL support
 - Adapt layouts across compact and wider screens
 
@@ -272,7 +278,9 @@ A production-readiness pass is documented in [`docs/`](docs/):
 [`AUDIT.md`](docs/AUDIT.md), [`DECISIONS.md`](docs/DECISIONS.md),
 [`CHANGELOG_PRODUCTION.md`](docs/CHANGELOG_PRODUCTION.md),
 [`FINAL_REPORT.md`](docs/FINAL_REPORT.md) and the owner's to-do list in
-[`HUMAN_ACTIONS.md`](docs/HUMAN_ACTIONS.md).
+[`HUMAN_ACTIONS.md`](docs/HUMAN_ACTIONS.md). The December 2026 redesign and repair
+pass is in
+[`COMPLETE_APP_TRANSFORMATION_REPORT.md`](docs/COMPLETE_APP_TRANSFORMATION_REPORT.md).
 
 Next steps:
 

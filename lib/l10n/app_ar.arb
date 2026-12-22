@@ -1,7 +1,7 @@
 {
   "@@locale": "ar",
   "appName": "مصروفي",
-  "settingsAboutTitle": "حول Masrofy",
+  "settingsAboutTitle": "حول مصروفي",
   "settingsAboutDescription": "متتبع فلوس محلي وخاص: حسابات، مصاريف، ميزانيات، فواتير، أهداف، ديون وتقارير.",
   "@appName": {
     "description": "Application name."
@@ -239,7 +239,7 @@
   "appLockUnlockBody": "أدخل PIN للمتابعة.",
   "appLockUnlockAction": "فتح",
   "appLockBiometricUnlockAction": "استخدام البصمة أو الوجه",
-  "appLockBiometricReason": "فتح Masrofy",
+  "appLockBiometricReason": "فتح مصروفي",
   "appLockBiometricUnavailable": "فتح القفل بالبصمة أو الوجه غير متاح. استخدم PIN.",
   "appLockBiometricEnableTitle": "تفعيل فتح القفل بالبصمة أو الوجه",
   "appLockBiometricEnableSubtitle": "استخدم بصمة الإصبع أو الوجه عند توفرها. يظل PIN متاحًا كبديل.",
@@ -257,7 +257,7 @@
   },
   "localPrivacyExplanation": "يحفظ مصروفي البيانات محليًا على هذا الجهاز ولا يحتوي حاليًا على مزامنة خلفية. النسخ الاحتياطية التي تنشئها تحت تحكمك. إزالة التطبيق قد تزيل البيانات المحلية إذا لم تكن هناك نسخة احتياطية، كما أن الوصول على مستوى الجهاز قد يؤثر على الخصوصية.",
   "backupImportDialogTitle": "استيراد نسخة احتياطية",
-  "backupImportInvalidFile": "اختر ملف نسخة احتياطية JSON صالحًا من Masrofy",
+  "backupImportInvalidFile": "اختر ملف نسخة احتياطية JSON صالحًا من مصروفي",
   "backupSelectedFile": "الملف المحدد: {fileName}",
   "backupImportModeLabel": "طريقة الاستعادة",
   "backupImportMerge": "دمج",
@@ -539,7 +539,7 @@
       }
     }
   },
-  "onboardingWelcomeTitle": "مرحبًا بك في Masrofy",
+  "onboardingWelcomeTitle": "مرحبًا بك في مصروفي",
   "onboardingWelcomeBody": "تابع دخلك ومصاريفك اليومية بوضوح مع بقاء بياناتك على هذا الجهاز.",
   "onboardingBudgetsTitle": "ميزانيات وتقارير",
   "onboardingBudgetsBody": "حدد ميزانيات شهرية للتصنيفات، تابع تقدمك، وراجع رسومًا توضح أين تذهب الأموال.",
@@ -547,7 +547,7 @@
   "onboardingPrivacyBody": "أخفِ المبالغ، واستخدم قفل PIN، ويمكنك الفتح بالبصمة أو الوجه عندما يدعم جهازك ذلك.",
   "onboardingBackupTitle": "نسخ احتياطي وتصدير",
   "onboardingBackupBody": "أنشئ نسخًا احتياطية محلية وصدّر التقارير عندما تحتاج للاحتفاظ بسجلاتك أو مشاركتها.",
-  "startupUnreadableDataBody": "لا يمكن قراءة البيانات المحلية على هذا الجهاز. يحدث هذا غالبًا بعد نقل التطبيق من جهاز آخر أو استعادة نسخة احتياطية للجهاز بدون مفتاح التشفير. يمكنك إعادة ضبط البيانات المحلية ثم استعادة ملف نسخة احتياطية من Masrofy.",
+  "startupUnreadableDataBody": "لا يمكن قراءة البيانات المحلية على هذا الجهاز. يحدث هذا غالبًا بعد نقل التطبيق من جهاز آخر أو استعادة نسخة احتياطية للجهاز بدون مفتاح التشفير. يمكنك إعادة ضبط البيانات المحلية ثم استعادة ملف نسخة احتياطية من مصروفي.",
   "@startupUnreadableDataBody": {
     "description": "Startup failure body when encrypted local data exists but its key is missing."
   },
