@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masrofy/app/masrofy_app.dart';
 import 'package:masrofy/core/security/biometric_authentication_service.dart';
@@ -10,6 +11,7 @@ import 'package:masrofy/domain/entities/financial_transaction.dart';
 import 'package:masrofy/domain/entities/transaction_type.dart';
 import 'package:masrofy/domain/repositories/transaction_repository.dart';
 import 'package:masrofy/domain/value_objects/money.dart';
+import 'package:masrofy/presentation/cubits/security/app_lock_cubit.dart';
 import 'package:masrofy/presentation/screens/history/activity_calendar.dart';
 import 'package:masrofy/presentation/screens/reports/reports_screen.dart';
 
@@ -131,4 +133,49 @@ void main() {
     await tester.pumpAndSettle();
     expect(left, isTrue);
   });
+
+  testWidgets(
+    'Back on the lock screen leaves the app and keeps the open form',
+    (
+      tester,
+    ) async {
+      final calls = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          calls.add(call.method);
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await pumpApp(tester);
+      final lock = tester
+          .element(find.byType(NavigationBar))
+          .read<AppLockCubit>();
+      await tester.runAsync(() => lock.setupPin('482615'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
+      final amount = find.byKey(const ValueKey('transaction_amount_field'));
+      await tester.enterText(amount, '64');
+
+      lock.lock();
+      await tester.pumpAndSettle();
+      expect(amount, findsNothing);
+      calls.clear();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(calls, contains('SystemNavigator.pop'));
+
+      await tester.runAsync(() => lock.unlock('482615'));
+      await tester.pumpAndSettle();
+      expect(amount, findsOneWidget);
+      expect(find.text('64'), findsOneWidget);
+    },
+  );
 }
