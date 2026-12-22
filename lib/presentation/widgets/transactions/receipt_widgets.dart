@@ -46,6 +46,7 @@ class _ReceiptFieldState extends State<ReceiptField> {
     final l10n = AppLocalizations.of(context);
     final source = await showModalBottomSheet<ReceiptSource>(
       context: context,
+      useRootNavigator: true,
       showDragHandle: true,
       builder: (sheetContext) => SafeArea(
         child: Column(

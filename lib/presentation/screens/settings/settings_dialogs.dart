@@ -216,6 +216,7 @@ class _BackupImportModeDialogState extends State<_BackupImportModeDialog> {
           Text(l10n.backupSelectedFile(widget.fileName)),
           const SizedBox(height: AppSpacing.md),
           DropdownButtonFormField<BackupImportMode>(
+            isExpanded: true,
             initialValue: _mode,
             decoration: InputDecoration(
               labelText: l10n.backupImportModeLabel,

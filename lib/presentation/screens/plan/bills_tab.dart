@@ -322,6 +322,7 @@ class BillCard extends StatelessWidget {
     final cubit = context.read<BillsCubit>();
     return showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
@@ -339,6 +340,7 @@ Future<void> showBillEditor(BuildContext context, {RecurringPayment? rule}) {
   final cubit = context.read<BillsCubit>();
   return showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,

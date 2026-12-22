@@ -7,6 +7,7 @@ Future<void> _showBudgetEditor(
 }) {
   return showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
@@ -161,6 +162,8 @@ class _BudgetEditorSheetState extends State<_BudgetEditorSheet> {
               else
                 DropdownButtonFormField<String>(
                   key: const ValueKey('budget-category-field'),
+                  // A long name must not push past a narrow screen.
+                  isExpanded: true,
                   initialValue: _categoryId,
                   decoration: InputDecoration(
                     labelText: localizations.budgetCategoryLabel,

@@ -373,6 +373,7 @@ Future<void> showTransactionDetails(
   final cubit = context.read<TransactionsCubit>();
   return showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
     useSafeArea: true,
     isScrollControlled: true,
     showDragHandle: true,
@@ -396,6 +397,7 @@ Future<void> _showEditTransaction(
   final cubit = context.read<TransactionsCubit>();
   return showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
     useSafeArea: true,
     isScrollControlled: true,
     showDragHandle: true,

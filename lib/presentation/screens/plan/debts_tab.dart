@@ -242,6 +242,7 @@ Future<void> _showDebtEditor(BuildContext context, {Debt? debt}) {
   final cubit = context.read<DebtsCubit>();
   return showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
@@ -256,6 +257,7 @@ Future<void> _showDebtDetails(BuildContext context, String debtId) {
   final cubit = context.read<DebtsCubit>();
   return showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
@@ -619,6 +621,7 @@ class _DebtDetailsSheetState extends State<_DebtDetailsSheet> {
     final cubit = context.read<DebtsCubit>();
     return showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,

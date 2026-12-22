@@ -78,6 +78,7 @@ class CategoriesScreen extends StatelessWidget {
         .map((item) => item.name);
     final didSave = await showModalBottomSheet<bool>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,

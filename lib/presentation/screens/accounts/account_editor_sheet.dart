@@ -18,6 +18,7 @@ import '../../widgets/forms/visual_option_pickers.dart';
 Future<void> showAccountEditorSheet(BuildContext context, {Account? account}) {
   return showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,

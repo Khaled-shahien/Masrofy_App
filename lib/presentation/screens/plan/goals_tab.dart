@@ -189,6 +189,7 @@ Future<void> _showGoalEditor(BuildContext context, {SavingsGoal? goal}) {
   final cubit = context.read<GoalsCubit>();
   return showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
@@ -203,6 +204,7 @@ Future<void> _showGoalDetails(BuildContext context, String goalId) {
   final cubit = context.read<GoalsCubit>();
   return showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
@@ -490,6 +492,7 @@ class _GoalDetailsSheetState extends State<_GoalDetailsSheet> {
     final cubit = context.read<GoalsCubit>();
     return showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
