@@ -39,12 +39,19 @@ class TransactionsCubit extends Cubit<TransactionsState> {
   Timer? _searchDebounce;
   Map<String, String> _searchLabels = const {};
 
+  // The two streams answer separately. Until both have, the list is not
+  // "ready": the empty state flashed at every start otherwise.
+  bool _transactionsLoaded = false;
+  bool _categoriesLoaded = false;
+
   void load() {
     emit(
       state.copyWith(status: TransactionsStatus.loading, clearFailure: true),
     );
     unawaited(_transactionsSubscription?.cancel());
     unawaited(_categoriesSubscription?.cancel());
+    _transactionsLoaded = false;
+    _categoriesLoaded = false;
 
     _transactionsSubscription = _watchTransactions().listen(
       (transactions) => _emitData(transactions: transactions),
@@ -130,12 +137,16 @@ class TransactionsCubit extends Cubit<TransactionsState> {
             for (final item in state.transactions)
               if (item.splitGroupId == group) item,
           ];
+    final deleted = <FinancialTransaction>[];
     try {
       for (final part in parts) {
         await _deleteTransaction(part.id);
+        deleted.add(part);
       }
       return parts;
     } on Object catch (error, stackTrace) {
+      // All or nothing: half a purchase would silently change the totals.
+      await undoDeleteAll(deleted);
       AppLogger.instance.error(
         'transactions',
         error,
@@ -304,11 +315,15 @@ class TransactionsCubit extends Cubit<TransactionsState> {
     List<FinancialTransaction>? transactions,
     List<Category>? categories,
   }) {
+    _transactionsLoaded = _transactionsLoaded || transactions != null;
+    _categoriesLoaded = _categoriesLoaded || categories != null;
     final nextTransactions = transactions ?? state.transactions;
     final nextCategories = categories ?? state.categories;
     emit(
       state.copyWith(
-        status: TransactionsStatus.ready,
+        status: _transactionsLoaded && _categoriesLoaded
+            ? TransactionsStatus.ready
+            : state.status,
         transactions: nextTransactions,
         categories: nextCategories,
         filteredTransactions: _filterTransactions(

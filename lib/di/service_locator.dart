@@ -3,6 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:uuid/uuid.dart';
 
+import '../core/feedback/app_feedback.dart';
+import '../core/feedback/feedback_settings_store.dart';
+import '../core/feedback/sound_player.dart';
 import '../core/notifications/bill_reminder_coordinator.dart';
 import '../core/notifications/bill_reminder_sync.dart';
 import '../core/notifications/budget_alert_service.dart';
@@ -426,6 +429,19 @@ Future<void> configureDependencies({
             Hive.box<String>(LocalStorageBootstrap.settingsBoxName),
           )
         : InMemoryReminderSettingsStore(),
+  );
+  _registerSingletonIfAbsent<FeedbackSettingsStore>(
+    Hive.isBoxOpen(LocalStorageBootstrap.settingsBoxName)
+        ? HiveFeedbackSettingsStore(
+            Hive.box<String>(LocalStorageBootstrap.settingsBoxName),
+          )
+        : InMemoryFeedbackSettingsStore(),
+  );
+  _registerLazySingletonIfAbsent<AppFeedback>(
+    () => AppFeedback(
+      settings: serviceLocator<FeedbackSettingsStore>(),
+      sounds: const MethodChannelSoundPlayer(),
+    ),
   );
   _registerLazySingletonIfAbsent<FlnNotificationGateway>(
     FlnNotificationGateway.new,

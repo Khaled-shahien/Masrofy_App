@@ -87,6 +87,12 @@
   "budgetCategoryUnavailable": "تصنيف غير متاح",
   "budgetDeleteConfirmation": "هل تريد حذف ميزانية {categoryName}؟",
   "budgetProgressSemantics": "تم استخدام {percentage}% من ميزانية {categoryName}",
+  "@budgetProgressSemantics": {
+    "placeholders": {
+      "categoryName": {"type": "Object"},
+      "percentage": {"type": "Object"}
+    }
+  },
   "startupLoadingTitle": "جارٍ تشغيل مصروفي",
   "@startupLoadingTitle": {
     "description": "Startup loading title."
@@ -180,9 +186,21 @@
   "reportsAverageDailyExpense": "متوسط اليوم {amount}",
   "reportsHighestExpense": "أكبر مصروف {amount}",
   "reportsHighestCategory": "أعلى تصنيف {categoryName} · {amount}",
+  "@reportsHighestCategory": {
+    "placeholders": {
+      "categoryName": {"type": "Object"},
+      "amount": {"type": "Object"}
+    }
+  },
   "reportsNoHighestExpense": "لا توجد معاملة مصروف",
   "reportsComparisonTitle": "مقارنة بالفترة السابقة",
   "reportsComparisonExpenseChange": "{amount} ({percentage}%)",
+  "@reportsComparisonExpenseChange": {
+    "placeholders": {
+      "amount": {"type": "Object"},
+      "percentage": {"type": "Object"}
+    }
+  },
   "reportsExpenseRatio": "{percentage}% من المصروفات",
   "reportsPeriodToday": "اليوم",
   "reportsPeriodThisWeek": "هذا الأسبوع",
@@ -190,6 +208,12 @@
   "reportsPeriodPreviousMonth": "الشهر السابق",
   "reportsPeriodCustom": "مخصص",
   "reportsDateRange": "{startDate} - {endDate}",
+  "@reportsDateRange": {
+    "placeholders": {
+      "startDate": {"type": "Object"},
+      "endDate": {"type": "Object"}
+    }
+  },
   "reportsFiltersTitle": "الفلاتر",
   "reportsCategoryFilter": "التصنيف",
   "reportsWalletFilter": "الحساب",
@@ -252,6 +276,12 @@
   "appLockBiometricEnabledMessage": "تم تفعيل فتح القفل بالبصمة أو الوجه",
   "appLockBiometricDisabledMessage": "تم تعطيل فتح القفل بالبصمة أو الوجه",
   "appLockIncorrectPin": "PIN غير صحيح",
+  "appLockLockedOutCountdown": "محاولات كثيرة. حاول مرة أخرى بعد {time}.",
+  "@appLockLockedOutCountdown": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  },
   "appLockLockedOutMessage": "محاولات كثيرة جدًا. حاول لاحقًا.",
   "localPrivacyExplanation": "يحفظ مصروفي البيانات محليًا على هذا الجهاز ولا يحتوي حاليًا على مزامنة خلفية. النسخ الاحتياطية التي تنشئها تحت تحكمك. إزالة التطبيق قد تزيل البيانات المحلية إذا لم تكن هناك نسخة احتياطية، كما أن الوصول على مستوى الجهاز قد يؤثر على الخصوصية.",
   "backupImportDialogTitle": "استيراد نسخة احتياطية",
@@ -266,7 +296,7 @@
   "backupImportFailed": "تعذر استيراد النسخة الاحتياطية",
   "deleteAllDataDialogTitle": "حذف البيانات المحلية؟",
   "deleteAllDataDialogBody": "هيتم مسح المعاملات والحسابات والتحويلات والميزانيات والفواتير والأهداف والديون والإعدادات. التصنيفات الأساسية وحساب الكاش هيرجعوا.",
-  "deleteAllDataConfirmHint": "اكتب DELETE للتأكيد",
+  "deleteAllDataConfirmHint": "اكتب «حذف» للتأكيد",
   "deleteAllDataFailed": "تعذر حذف البيانات المحلية",
   "deleteAllDataSuccess": "تم حذف البيانات المحلية",
   "commonConfirm": "تأكيد",
@@ -527,6 +557,12 @@
   "onboardingBack": "رجوع",
   "onboardingGetStarted": "ابدأ",
   "onboardingPageIndicator": "الصفحة {page} من {count}",
+  "@onboardingPageIndicator": {
+    "placeholders": {
+      "page": {"type": "int"},
+      "count": {"type": "int"}
+    }
+  },
   "onboardingWelcomeTitle": "مرحبًا بك في Masrofy",
   "onboardingWelcomeBody": "تابع دخلك ومصاريفك اليومية بوضوح مع بقاء بياناتك على هذا الجهاز.",
   "onboardingBudgetsTitle": "ميزانيات وتقارير",
@@ -1743,5 +1779,35 @@
   "settingsLicensesSubtitle": "المكتبات اللي التطبيق مبني بيها",
   "@settingsLicensesSubtitle": {
     "description": "Settings: settingsLicensesSubtitle"
+  },
+  "feedbackSectionTitle": "الصوت والاهتزاز",
+  "feedbackSoundsTitle": "أصوات الواجهة",
+  "feedbackSoundsSubtitle": "صوت قصير عند الحفظ أو الحذف أو حدوث خطأ. يتبع مستوى صوت الجهاز والوضع الصامت.",
+  "feedbackHapticsTitle": "الاهتزاز",
+  "feedbackHapticsSubtitle": "اهتزاز خفيف مع اختياراتك ونتائج العمليات.",
+  "deleteConfirmWord": "حذف",
+  "quickCategoriesLabel": "الأكثر استخدامًا",
+  "historyResultCount": "{count, plural, =0{لا نتائج} =1{نتيجة واحدة} =2{نتيجتان} few{{count} نتائج} many{{count} نتيجة} other{{count} نتيجة}}",
+  "@historyResultCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "historyFiltersActive": "التصفية ({count})",
+  "@historyFiltersActive": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "datePresetThisWeek": "هذا الأسبوع",
+  "datePresetThisMonth": "هذا الشهر",
+  "datePresetLastMonth": "الشهر الماضي",
+  "commonClearSearch": "مسح البحث",
+  "commonClearDates": "مسح الفترة",
+  "dayNetSemantics": "صافي اليوم {amount}",
+  "@dayNetSemantics": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
   }
 }

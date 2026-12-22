@@ -798,7 +798,7 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'أعلى تصنيف {categoryName} · {amount}'**
-  String reportsHighestCategory(Object amount, Object categoryName);
+  String reportsHighestCategory(Object categoryName, Object amount);
 
   /// No description provided for @reportsNoHighestExpense.
   ///
@@ -858,7 +858,7 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'{startDate} - {endDate}'**
-  String reportsDateRange(Object endDate, Object startDate);
+  String reportsDateRange(Object startDate, Object endDate);
 
   /// No description provided for @reportsFiltersTitle.
   ///
@@ -1232,6 +1232,12 @@ abstract class AppLocalizations {
   /// **'PIN غير صحيح'**
   String get appLockIncorrectPin;
 
+  /// No description provided for @appLockLockedOutCountdown.
+  ///
+  /// In ar, this message translates to:
+  /// **'محاولات كثيرة. حاول مرة أخرى بعد {time}.'**
+  String appLockLockedOutCountdown(String time);
+
   /// No description provided for @appLockLockedOutMessage.
   ///
   /// In ar, this message translates to:
@@ -1319,7 +1325,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAllDataConfirmHint.
   ///
   /// In ar, this message translates to:
-  /// **'اكتب DELETE للتأكيد'**
+  /// **'اكتب «حذف» للتأكيد'**
   String get deleteAllDataConfirmHint;
 
   /// No description provided for @deleteAllDataFailed.
@@ -1710,7 +1716,7 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'الصفحة {page} من {count}'**
-  String onboardingPageIndicator(Object count, Object page);
+  String onboardingPageIndicator(int page, int count);
 
   /// No description provided for @onboardingWelcomeTitle.
   ///
@@ -4075,6 +4081,96 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المكتبات اللي التطبيق مبني بيها'**
   String get settingsLicensesSubtitle;
+
+  /// No description provided for @feedbackSectionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصوت والاهتزاز'**
+  String get feedbackSectionTitle;
+
+  /// No description provided for @feedbackSoundsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصوات الواجهة'**
+  String get feedbackSoundsTitle;
+
+  /// No description provided for @feedbackSoundsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوت قصير عند الحفظ أو الحذف أو حدوث خطأ. يتبع مستوى صوت الجهاز والوضع الصامت.'**
+  String get feedbackSoundsSubtitle;
+
+  /// No description provided for @feedbackHapticsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاهتزاز'**
+  String get feedbackHapticsTitle;
+
+  /// No description provided for @feedbackHapticsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اهتزاز خفيف مع اختياراتك ونتائج العمليات.'**
+  String get feedbackHapticsSubtitle;
+
+  /// No description provided for @deleteConfirmWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف'**
+  String get deleteConfirmWord;
+
+  /// No description provided for @quickCategoriesLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكثر استخدامًا'**
+  String get quickCategoriesLabel;
+
+  /// No description provided for @historyResultCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لا نتائج} =1{نتيجة واحدة} =2{نتيجتان} few{{count} نتائج} many{{count} نتيجة} other{{count} نتيجة}}'**
+  String historyResultCount(int count);
+
+  /// No description provided for @historyFiltersActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'التصفية ({count})'**
+  String historyFiltersActive(int count);
+
+  /// No description provided for @datePresetThisWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الأسبوع'**
+  String get datePresetThisWeek;
+
+  /// No description provided for @datePresetThisMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الشهر'**
+  String get datePresetThisMonth;
+
+  /// No description provided for @datePresetLastMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر الماضي'**
+  String get datePresetLastMonth;
+
+  /// No description provided for @commonClearSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح البحث'**
+  String get commonClearSearch;
+
+  /// No description provided for @commonClearDates.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح الفترة'**
+  String get commonClearDates;
+
+  /// No description provided for @dayNetSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'صافي اليوم {amount}'**
+  String dayNetSemantics(String amount);
 }
 
 class _AppLocalizationsDelegate

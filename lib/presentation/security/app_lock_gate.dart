@@ -1,14 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/branding/brand_assets.dart';
-import '../../core/security/app_lock_service.dart';
-import '../../core/security/biometric_authentication_service.dart';
 import '../../core/theme/app_design_tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../cubits/security/app_lock_cubit.dart';
 import '../cubits/security/app_lock_state.dart';
-import 'pin_input.dart';
+import 'app_lock_screen.dart';
 
 class AppLockGate extends StatefulWidget {
   const AppLockGate({
@@ -26,6 +27,12 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
   /// True while the app is not in the foreground; the content is covered so
   /// the OS app-switcher snapshot does not reveal financial data.
   bool _obscured = false;
+
+  /// The content is first built after the first unlock and then kept, so
+  /// locking never discards an open form (see [_Concealed]).
+  bool _contentBuilt = false;
+
+  bool get _isLocked => context.read<AppLockCubit>().state.isLocked;
 
   @override
   void initState() {
@@ -56,6 +63,24 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
     }
   }
 
+  // While locked, Back must leave the app, not close a page or form of the
+  // hidden content. This observer registers before the router's, so it is
+  // asked first.
+  @override
+  Future<bool> didPopRoute() async {
+    if (!_isLocked) {
+      return false;
+    }
+    await SystemNavigator.pop();
+    return true;
+  }
+
+  @override
+  bool handleStartBackGesture(PredictiveBackEvent backEvent) => _isLocked;
+
+  @override
+  void handleCommitBackGesture() => unawaited(SystemNavigator.pop());
+
   void _setObscured(bool value) {
     if (_obscured != value && mounted) {
       setState(() => _obscured = value);
@@ -66,38 +91,87 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return BlocBuilder<AppLockCubit, AppLockState>(
       builder: (context, state) {
-        if (state.viewStatus == AppLockViewStatus.loading) {
-          return const Scaffold(
+        final Widget? barrier = switch (state.viewStatus) {
+          AppLockViewStatus.initial ||
+          AppLockViewStatus.loading => const Scaffold(
+            key: ValueKey('loading'),
             body: Center(child: Icon(Icons.lock_outline, size: 48)),
-          );
-        }
-        if (state.viewStatus == AppLockViewStatus.failure) {
-          return _AppLockUnavailableScreen(
+          ),
+          AppLockViewStatus.failure => _AppLockUnavailableScreen(
+            key: const ValueKey('unavailable'),
             onRetry: () => context.read<AppLockCubit>().load(),
-          );
+          ),
+          AppLockViewStatus.ready || AppLockViewStatus.verifying =>
+            state.isLocked
+                ? AppLockScreen(key: const ValueKey('locked'), state: state)
+                : null,
+        };
+        if (barrier == null) {
+          _contentBuilt = true;
         }
-        final content = AnimatedSwitcher(
-          duration: AppDurations.standard,
-          switchInCurve: AppCurves.standard,
-          switchOutCurve: AppCurves.standard,
-          child: state.isLocked
-              ? _AppLockScreen(key: const ValueKey('locked'), state: state)
-              : KeyedSubtree(
-                  key: const ValueKey('unlocked'),
-                  child: widget.child,
-                ),
-        );
-        if (!_obscured || !state.isEnabled) {
-          return content;
-        }
+        // The children keep their position and keys in every state, so the
+        // content is never rebuilt from scratch.
         return Stack(
           fit: StackFit.expand,
           children: [
-            ExcludeSemantics(child: content),
-            const _PrivacyCover(key: ValueKey('app-privacy-cover')),
+            if (_contentBuilt)
+              _Concealed(
+                key: const ValueKey('app-content'),
+                concealed: barrier != null,
+                excludeSemantics: _obscured && state.isEnabled,
+                child: widget.child,
+              ),
+            AnimatedSwitcher(
+              key: const ValueKey('app-lock-barrier'),
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : AppDurations.standard,
+              // Lock at once; only the reveal fades.
+              switchInCurve: const Threshold(0),
+              switchOutCurve: AppCurves.standard,
+              child: barrier ?? const SizedBox.shrink(key: ValueKey('open')),
+            ),
+            if (_obscured && state.isEnabled)
+              const _PrivacyCover(key: ValueKey('app-privacy-cover')),
           ],
         );
       },
+    );
+  }
+}
+
+/// Keeps [child] alive while hiding it completely: not painted, not
+/// focusable, not hit-testable, not readable by screen readers, and with its
+/// animations stopped.
+///
+/// Removing it instead would throw away whatever was being typed when the
+/// lock engaged (for example after taking a receipt photo in the camera app).
+class _Concealed extends StatelessWidget {
+  const _Concealed({
+    required this.concealed,
+    required this.excludeSemantics,
+    required this.child,
+    super.key,
+  });
+
+  final bool concealed;
+  final bool excludeSemantics;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Offstage(
+      offstage: concealed,
+      child: TickerMode(
+        enabled: !concealed,
+        child: ExcludeFocus(
+          excluding: concealed,
+          child: ExcludeSemantics(
+            excluding: concealed || excludeSemantics,
+            child: child,
+          ),
+        ),
+      ),
     );
   }
 }
@@ -126,7 +200,7 @@ class _PrivacyCover extends StatelessWidget {
 }
 
 class _AppLockUnavailableScreen extends StatelessWidget {
-  const _AppLockUnavailableScreen({required this.onRetry});
+  const _AppLockUnavailableScreen({required this.onRetry, super.key});
 
   final VoidCallback onRetry;
 
@@ -160,168 +234,5 @@ class _AppLockUnavailableScreen extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-class _AppLockScreen extends StatefulWidget {
-  const _AppLockScreen({required this.state, super.key});
-
-  final AppLockState state;
-
-  @override
-  State<_AppLockScreen> createState() => _AppLockScreenState();
-}
-
-class _AppLockScreenState extends State<_AppLockScreen> {
-  final TextEditingController _pinController = TextEditingController();
-
-  @override
-  void dispose() {
-    _pinController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final colorScheme = Theme.of(context).colorScheme;
-    final state = widget.state;
-    final now = DateTime.now();
-    final isLockedOut = state.lockStatus.isLockedOut(now);
-
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: colorScheme.primaryContainer,
-                        borderRadius: AppRadii.pill,
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        child: Icon(
-                          Icons.lock_outline,
-                          size: 52,
-                          color: colorScheme.onPrimaryContainer,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    Text(
-                      l10n.appLockUnlockTitle,
-                      style: Theme.of(context).textTheme.headlineSmall,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      l10n.appLockUnlockBody,
-                      style: Theme.of(context).textTheme.bodyMedium,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    TextField(
-                      key: const ValueKey('app-lock-pin-field'),
-                      controller: _pinController,
-                      enabled: !isLockedOut,
-                      autofocus: true,
-                      obscureText: true,
-                      textDirection: TextDirection.ltr,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: pinInputFormatters,
-                      decoration: InputDecoration(
-                        labelText: l10n.appLockPinLabel,
-                        prefixIcon: const Icon(Icons.pin_outlined),
-                      ),
-                      onSubmitted: (_) => _unlock(context),
-                    ),
-                    AnimatedSwitcher(
-                      duration: AppDurations.fast,
-                      child: state.errorMessage != null || isLockedOut
-                          ? Padding(
-                              key: ValueKey(isLockedOut),
-                              padding: const EdgeInsets.only(
-                                top: AppSpacing.sm,
-                              ),
-                              child: Text(
-                                isLockedOut
-                                    ? l10n.appLockLockedOutMessage
-                                    : state.errorMessage ==
-                                          AppLockCubit.unavailableError
-                                    ? l10n.appLockUnavailableMessage
-                                    : l10n.appLockIncorrectPin,
-                                style: TextStyle(color: colorScheme.error),
-                                textAlign: TextAlign.center,
-                              ),
-                            )
-                          : const SizedBox.shrink(),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    if (state.canUseBiometrics) ...[
-                      OutlinedButton.icon(
-                        key: const ValueKey('app-lock-biometric-button'),
-                        onPressed: isLockedOut
-                            ? null
-                            : () => _unlockWithBiometrics(context),
-                        icon: const Icon(Icons.fingerprint),
-                        label: Text(l10n.appLockBiometricUnlockAction),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                    ],
-                    FilledButton.icon(
-                      key: const ValueKey('app-lock-unlock-button'),
-                      onPressed: isLockedOut ? null : () => _unlock(context),
-                      icon: const Icon(Icons.lock_open_outlined),
-                      label: Text(l10n.appLockUnlockAction),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Future<void> _unlock(BuildContext context) async {
-    final pin = _pinController.text.trim();
-    if (pin.isEmpty) {
-      return;
-    }
-    final result = await context.read<AppLockCubit>().unlock(pin);
-    if (!mounted) {
-      return;
-    }
-    if (result.outcome != PinVerificationOutcome.success) {
-      _pinController.clear();
-    }
-  }
-
-  Future<void> _unlockWithBiometrics(BuildContext context) async {
-    final l10n = AppLocalizations.of(context);
-    final cubit = context.read<AppLockCubit>();
-    final messenger = ScaffoldMessenger.of(context);
-    final outcome = await cubit.unlockWithBiometrics(
-      localizedReason: l10n.appLockBiometricReason,
-    );
-    if (!mounted ||
-        outcome == BiometricAuthenticationOutcome.success ||
-        outcome == BiometricAuthenticationOutcome.cancelled) {
-      return;
-    }
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(l10n.appLockBiometricUnavailable)),
-      );
   }
 }

@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../core/branding/brand_assets.dart';
 import '../core/diagnostics/app_logger.dart';
 import '../core/diagnostics/file_log_sink.dart';
+import '../core/feedback/app_feedback.dart';
 import '../core/notifications/bill_reminder_coordinator.dart';
 import '../core/notifications/bill_reminder_sync.dart';
 import '../core/notifications/budget_alert_service.dart';
@@ -172,6 +173,7 @@ Future<void> _defaultBootstrap() async {
   await configureDependencies(
     existingInstallation: storageResult.existingInstallation,
   );
+  AppFeedback.instance = serviceLocator<AppFeedback>();
   unawaited(_startBillReminders());
   unawaited(_cleanUpReceipts());
 }

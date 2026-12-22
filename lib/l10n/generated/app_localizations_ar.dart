@@ -383,7 +383,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String reportsHighestCategory(Object amount, Object categoryName) {
+  String reportsHighestCategory(Object categoryName, Object amount) {
     return 'أعلى تصنيف $categoryName · $amount';
   }
 
@@ -419,7 +419,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reportsPeriodCustom => 'مخصص';
 
   @override
-  String reportsDateRange(Object endDate, Object startDate) {
+  String reportsDateRange(Object startDate, Object endDate) {
     return '$startDate - $endDate';
   }
 
@@ -621,6 +621,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appLockIncorrectPin => 'PIN غير صحيح';
 
   @override
+  String appLockLockedOutCountdown(String time) {
+    return 'محاولات كثيرة. حاول مرة أخرى بعد $time.';
+  }
+
+  @override
   String get appLockLockedOutMessage => 'محاولات كثيرة جدًا. حاول لاحقًا.';
 
   @override
@@ -669,7 +674,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'هيتم مسح المعاملات والحسابات والتحويلات والميزانيات والفواتير والأهداف والديون والإعدادات. التصنيفات الأساسية وحساب الكاش هيرجعوا.';
 
   @override
-  String get deleteAllDataConfirmHint => 'اكتب DELETE للتأكيد';
+  String get deleteAllDataConfirmHint => 'اكتب «حذف» للتأكيد';
 
   @override
   String get deleteAllDataFailed => 'تعذر حذف البيانات المحلية';
@@ -880,7 +885,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingGetStarted => 'ابدأ';
 
   @override
-  String onboardingPageIndicator(Object count, Object page) {
+  String onboardingPageIndicator(int page, int count) {
     return 'الصفحة $page من $count';
   }
 
@@ -2286,4 +2291,67 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsLicensesSubtitle => 'المكتبات اللي التطبيق مبني بيها';
+
+  @override
+  String get feedbackSectionTitle => 'الصوت والاهتزاز';
+
+  @override
+  String get feedbackSoundsTitle => 'أصوات الواجهة';
+
+  @override
+  String get feedbackSoundsSubtitle =>
+      'صوت قصير عند الحفظ أو الحذف أو حدوث خطأ. يتبع مستوى صوت الجهاز والوضع الصامت.';
+
+  @override
+  String get feedbackHapticsTitle => 'الاهتزاز';
+
+  @override
+  String get feedbackHapticsSubtitle =>
+      'اهتزاز خفيف مع اختياراتك ونتائج العمليات.';
+
+  @override
+  String get deleteConfirmWord => 'حذف';
+
+  @override
+  String get quickCategoriesLabel => 'الأكثر استخدامًا';
+
+  @override
+  String historyResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نتيجة',
+      many: '$count نتيجة',
+      few: '$count نتائج',
+      two: 'نتيجتان',
+      one: 'نتيجة واحدة',
+      zero: 'لا نتائج',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyFiltersActive(int count) {
+    return 'التصفية ($count)';
+  }
+
+  @override
+  String get datePresetThisWeek => 'هذا الأسبوع';
+
+  @override
+  String get datePresetThisMonth => 'هذا الشهر';
+
+  @override
+  String get datePresetLastMonth => 'الشهر الماضي';
+
+  @override
+  String get commonClearSearch => 'مسح البحث';
+
+  @override
+  String get commonClearDates => 'مسح الفترة';
+
+  @override
+  String dayNetSemantics(String amount) {
+    return 'صافي اليوم $amount';
+  }
 }

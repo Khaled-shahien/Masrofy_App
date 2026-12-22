@@ -232,6 +232,19 @@ class AppLockCubit extends Cubit<AppLockState> {
     return outcome;
   }
 
+  /// Re-reads the lockout after its countdown ended, keeping the app locked.
+  Future<void> refreshLockout() async {
+    try {
+      final status = await _appLockService.loadStatus(now: _now());
+      if (!isClosed) {
+        emit(state.copyWith(lockStatus: status, clearError: true));
+      }
+    } on Object catch (error, stackTrace) {
+      // The field is usable again anyway; unlocking reports the problem.
+      AppLogger.instance.error('app-lock', error, stackTrace: stackTrace);
+    }
+  }
+
   void lock() {
     if (!state.lockStatus.enabled) {
       return;

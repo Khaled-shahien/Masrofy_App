@@ -5,6 +5,7 @@ import 'package:hive_ce/hive.dart';
 
 import '../../models/category_model.dart';
 import '../decode_cache.dart';
+import '../replace_box.dart';
 
 /// Stores and observes serialized category records on the current device.
 abstract interface class CategoryLocalDataSource {
@@ -53,8 +54,10 @@ class HiveCategoryLocalDataSource implements CategoryLocalDataSource {
 
   @override
   Future<void> replaceCategories(Iterable<CategoryModel> categories) async {
-    await _box.clear();
-    await saveCategories(categories);
+    await replaceBoxContents(_box, {
+      for (final category in categories)
+        category.id: jsonEncode(category.toJson()),
+    });
   }
 
   @override

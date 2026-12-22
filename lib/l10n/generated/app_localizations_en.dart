@@ -388,7 +388,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String reportsHighestCategory(Object amount, Object categoryName) {
+  String reportsHighestCategory(Object categoryName, Object amount) {
     return 'Top category $categoryName · $amount';
   }
 
@@ -424,7 +424,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportsPeriodCustom => 'Custom';
 
   @override
-  String reportsDateRange(Object endDate, Object startDate) {
+  String reportsDateRange(Object startDate, Object endDate) {
     return '$startDate - $endDate';
   }
 
@@ -626,6 +626,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appLockIncorrectPin => 'Incorrect PIN';
+
+  @override
+  String appLockLockedOutCountdown(String time) {
+    return 'Too many attempts. Try again in $time.';
+  }
 
   @override
   String get appLockLockedOutMessage => 'Too many attempts. Try again later.';
@@ -887,7 +892,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingGetStarted => 'Get started';
 
   @override
-  String onboardingPageIndicator(Object count, Object page) {
+  String onboardingPageIndicator(int page, int count) {
     return 'Page $page of $count';
   }
 
@@ -2284,4 +2289,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsLicensesSubtitle => 'Libraries Masrofy is built with';
+
+  @override
+  String get feedbackSectionTitle => 'Sound and vibration';
+
+  @override
+  String get feedbackSoundsTitle => 'Interface sounds';
+
+  @override
+  String get feedbackSoundsSubtitle =>
+      'A short sound when you save, delete or hit an error. Follows your device volume and silent mode.';
+
+  @override
+  String get feedbackHapticsTitle => 'Vibration';
+
+  @override
+  String get feedbackHapticsSubtitle =>
+      'A light tap with your choices and results.';
+
+  @override
+  String get deleteConfirmWord => 'DELETE';
+
+  @override
+  String get quickCategoriesLabel => 'Used most';
+
+  @override
+  String historyResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+      zero: 'No results',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyFiltersActive(int count) {
+    return 'Filters ($count)';
+  }
+
+  @override
+  String get datePresetThisWeek => 'This week';
+
+  @override
+  String get datePresetThisMonth => 'This month';
+
+  @override
+  String get datePresetLastMonth => 'Last month';
+
+  @override
+  String get commonClearSearch => 'Clear search';
+
+  @override
+  String get commonClearDates => 'Clear dates';
+
+  @override
+  String dayNetSemantics(String amount) {
+    return 'Day net $amount';
+  }
 }

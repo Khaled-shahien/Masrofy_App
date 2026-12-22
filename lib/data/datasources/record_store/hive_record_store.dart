@@ -5,6 +5,7 @@ import 'package:hive_ce/hive.dart';
 
 import '../../../domain/repositories/record_store.dart';
 import '../decode_cache.dart';
+import '../replace_box.dart';
 import 'record_codec.dart';
 
 /// [RecordStore] backed by an (encrypted) Hive box of JSON strings.
@@ -33,11 +34,10 @@ class HiveRecordStore<T> implements RecordStore<T> {
   Future<void> delete(String id) => _box.delete(id);
 
   @override
-  Future<void> replaceAll(Iterable<T> records) async {
-    await _box.clear();
-    _cache.clear();
-    await saveAll(records);
-  }
+  Future<void> replaceAll(Iterable<T> records) => replaceBoxContents(_box, {
+    for (final record in records)
+      _codec.idOf(record): jsonEncode(_codec.toJson(record)),
+  });
 
   @override
   Stream<List<T>> watchAll() =>

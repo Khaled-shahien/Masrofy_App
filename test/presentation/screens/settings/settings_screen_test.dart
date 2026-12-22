@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:masrofy/core/feedback/feedback_settings_store.dart';
 import 'package:masrofy/core/notifications/notification_gateway.dart';
 import 'package:masrofy/core/notifications/reminder_settings_store.dart';
 import 'package:masrofy/core/security/app_lock_service.dart';
@@ -21,6 +22,9 @@ void main() {
     serviceLocator
       ..registerSingleton<ReminderSettingsStore>(
         InMemoryReminderSettingsStore(),
+      )
+      ..registerSingleton<FeedbackSettingsStore>(
+        InMemoryFeedbackSettingsStore(),
       )
       ..registerSingleton<NotificationPermissions>(FakeNotificationGateway());
   });

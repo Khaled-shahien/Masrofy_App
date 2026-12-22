@@ -5,6 +5,7 @@ import 'package:hive_ce/hive.dart';
 
 import '../../models/budget_model.dart';
 import '../decode_cache.dart';
+import '../replace_box.dart';
 
 abstract interface class BudgetLocalDataSource {
   Stream<List<BudgetModel>> watchBudgets();
@@ -42,8 +43,7 @@ class HiveBudgetLocalDataSource implements BudgetLocalDataSource {
 
   @override
   Future<void> replaceBudgets(Iterable<BudgetModel> budgets) async {
-    await _box.clear();
-    await _box.putAll(<String, String>{
+    await replaceBoxContents(_box, {
       for (final budget in budgets) budget.id: jsonEncode(budget.toJson()),
     });
   }
