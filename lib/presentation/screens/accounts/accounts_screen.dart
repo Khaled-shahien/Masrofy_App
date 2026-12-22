@@ -108,12 +108,20 @@ class _AccountsContent extends StatelessWidget {
               in groups.entries) ...[
             const SizedBox(height: AppSpacing.md),
             _SectionTitle(accountKindLabel(l10n, kind)),
-            for (final balance in balances) AccountTile(balance: balance),
+            for (final balance in balances)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                child: AccountTile(balance: balance),
+              ),
           ],
           if (archived.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.md),
             _SectionTitle(l10n.accountsArchivedSection),
-            for (final balance in archived) AccountTile(balance: balance),
+            for (final balance in archived)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                child: AccountTile(balance: balance),
+              ),
           ],
         ],
       ),
@@ -145,11 +153,15 @@ class _TotalsCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.xxs),
-            MoneyText(
-              overview.available,
-              style: textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: colorScheme.onPrimaryContainer,
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: AnimatedMoneyText(
+                overview.available,
+                style: textTheme.headlineMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: colorScheme.onPrimaryContainer,
+                ),
               ),
             ),
             if (overview.creditCardDebt.isPositive) ...[

@@ -14,6 +14,7 @@ import 'package:masrofy/domain/usecases/debts/debt_service.dart';
 import 'package:masrofy/domain/usecases/goals/goal_service.dart';
 import 'package:masrofy/domain/usecases/recurring/recurring_service.dart';
 import 'package:masrofy/domain/usecases/transactions/save_transaction.dart';
+import 'package:masrofy/domain/value_objects/money.dart';
 import 'package:masrofy/l10n/generated/app_localizations.dart';
 import 'package:masrofy/presentation/cubits/plan/bills_cubit.dart';
 import 'package:masrofy/presentation/cubits/plan/debts_cubit.dart';
@@ -184,5 +185,74 @@ void main() {
     await pump(tester, const BillsTab());
     expect(find.text('No bills yet'), findsOneWidget);
     expect(find.byKey(const ValueKey('bills-add-button')), findsOneWidget);
+  });
+
+  testWidgets('a debt due today is due, not overdue', (tester) async {
+    final now = DateTime.now();
+    await debts.save(
+      Debt(
+        id: 'd',
+        personName: 'Omar',
+        direction: DebtDirection.iOwe,
+        dueDate: DateTime(now.year, now.month, now.day),
+        entries: [
+          DebtEntry(
+            id: 'e',
+            kind: DebtEntryKind.principal,
+            amount: Money.fromMajor(50),
+            date: now,
+          ),
+        ],
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    await pump(tester, const DebtsTab());
+    expect(find.text('Omar'), findsOneWidget);
+    expect(find.textContaining('Overdue'), findsNothing);
+
+    // Settling it in full is celebrated, not just "saved".
+    await tester.tap(find.text('Omar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('debt-repay-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('debt-entry-save-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Debt with Omar is fully settled'), findsOneWidget);
+  });
+
+  testWidgets('a refused entry deletion explains itself inside the sheet', (
+    tester,
+  ) async {
+    final now = DateTime(2026, 12);
+    DebtEntry entry(String id, DebtEntryKind kind) => DebtEntry(
+      id: id,
+      kind: kind,
+      amount: Money.fromMajor(50),
+      date: now,
+    );
+    await debts.save(
+      Debt(
+        id: 'd',
+        personName: 'Omar',
+        direction: DebtDirection.iOwe,
+        entries: [
+          entry('loan', DebtEntryKind.principal),
+          entry('paid', DebtEntryKind.repayment),
+        ],
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    await pump(tester, const DebtsTab());
+    await tester.tap(find.text('Omar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('debt-entry-delete-loan')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('inline-error')), findsOneWidget);
+    expect((await debts.getAll()).single.entries, hasLength(2));
   });
 }

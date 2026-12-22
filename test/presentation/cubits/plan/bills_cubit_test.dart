@@ -26,6 +26,7 @@ void main() {
   group('BillsCubit', () {
     late InMemoryRecordStore<RecurringPayment> rules;
     late TransactionRepositoryImpl transactions;
+    late CategoryRepositoryImpl categories;
     late BillsCubit cubit;
     var ids = 0;
 
@@ -35,7 +36,7 @@ void main() {
       transactions = TransactionRepositoryImpl(
         localDataSource: InMemoryTransactionLocalDataSource(),
       );
-      final categories = CategoryRepositoryImpl(
+      categories = CategoryRepositoryImpl(
         localDataSource: InMemoryCategoryLocalDataSource([
           CategoryModel.fromDomain(
             const Category(
@@ -98,6 +99,38 @@ void main() {
 
     Future<BillsState> next(bool Function(BillsState) test) =>
         cubit.stream.firstWhere(test);
+
+    test('loading again recovers from a failed load', () async {
+      var broken = true;
+      final flaky = BillsCubit(
+        rules: rules,
+        watchTransactions: () => broken
+            ? Stream.error(StateError('unreadable'))
+            : Stream.value(const []),
+        service: RecurringService(
+          rules: rules,
+          accounts: InMemoryRecordStore<Account>((a) => a.id),
+          categories: categories,
+          saveTransaction: SaveTransaction(
+            repository: transactions,
+            categoryRepository: categories,
+          ),
+          generateId: () => 'unused',
+        ),
+        now: () => _now,
+      );
+      addTearDown(flaky.close);
+      flaky.load();
+      await flaky.stream.firstWhere((s) => s.status == PlanStatus.failure);
+
+      broken = false;
+      final ready = flaky.stream.firstWhere(
+        (s) => s.status == PlanStatus.ready,
+      );
+      flaky.load();
+      await ready;
+      expect(flaky.state.failure, isNull);
+    });
 
     test('loads, pays, skips, pauses, deletes and restores bills', () async {
       final ready = next((s) => s.status == PlanStatus.ready);

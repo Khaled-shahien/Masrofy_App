@@ -18,14 +18,6 @@
   "@reportsTab": {
     "description": "Reports navigation tab label."
   },
-  "budgetsTab": "الميزانيات",
-  "@budgetsTab": {
-    "description": "Budgets navigation tab label."
-  },
-  "settingsTab": "الإعدادات",
-  "@settingsTab": {
-    "description": "Settings navigation tab label."
-  },
   "dashboardEmptyTitle": "لا توجد معاملات حتى الآن",
   "@dashboardEmptyTitle": {
     "description": "Dashboard empty state title."
@@ -89,8 +81,12 @@
   "budgetProgressSemantics": "تم استخدام {percentage}% من ميزانية {categoryName}",
   "@budgetProgressSemantics": {
     "placeholders": {
-      "categoryName": {"type": "Object"},
-      "percentage": {"type": "Object"}
+      "categoryName": {
+        "type": "Object"
+      },
+      "percentage": {
+        "type": "Object"
+      }
     }
   },
   "startupLoadingTitle": "جارٍ تشغيل مصروفي",
@@ -147,7 +143,6 @@
   "transactionNoteLabel": "ملاحظة",
   "transactionDeleteTooltip": "حذف المعاملة",
   "transactionDeleteConfirmation": "هل تريد حذف هذه المعاملة؟",
-  "transactionEditTooltip": "تعديل المعاملة",
   "transactionDetailsTitle": "تفاصيل المعاملة",
   "transactionSearchLabel": "بحث في المعاملات",
   "transactionFiltersTitle": "الفلاتر",
@@ -163,44 +158,18 @@
   "transactionNoMatchesTitle": "لا توجد معاملات مطابقة",
   "transactionNoMatchesBody": "عدّل البحث أو الفلاتر لعرض نتائج أكثر.",
   "transactionDateLabel": "التاريخ",
-  "transactionCreatedAtLabel": "تاريخ الإضافة",
-  "transactionUpdatedAtLabel": "آخر تحديث",
   "unknownCategory": "تصنيف غير معروف",
   "dashboardStartHint": "اضغط إضافة لتسجيل أول مصروف.",
-  "dashboardSummaryTitle": "ملخص المصاريف",
   "dashboardRecentTransactionsTitle": "آخر المعاملات",
   "summaryToday": "اليوم",
   "summaryWeek": "الأسبوع",
   "summaryMonth": "الشهر",
   "summaryExpense": "مصروف",
   "summaryIncome": "دخل",
-  "summaryNet": "الصافي {amount}",
   "historyStartHint": "ابدأ من زر إضافة بالأسفل.",
   "historyTitle": "السجل",
   "reportsStartHint": "سجل مصروفًا واحدًا لترى التوزيع.",
   "reportsTitle": "تقرير المصروفات",
-  "reportsTotalExpense": "إجمالي المصروفات {amount}",
-  "reportsTotalIncome": "إجمالي الدخل {amount}",
-  "reportsNetBalance": "الصافي {amount}",
-  "reportsTransactionCount": "{count} معاملة",
-  "reportsAverageDailyExpense": "متوسط اليوم {amount}",
-  "reportsHighestExpense": "أكبر مصروف {amount}",
-  "reportsHighestCategory": "أعلى تصنيف {categoryName} · {amount}",
-  "@reportsHighestCategory": {
-    "placeholders": {
-      "categoryName": {"type": "Object"},
-      "amount": {"type": "Object"}
-    }
-  },
-  "reportsNoHighestExpense": "لا توجد معاملة مصروف",
-  "reportsComparisonTitle": "مقارنة بالفترة السابقة",
-  "reportsComparisonExpenseChange": "{amount} ({percentage}%)",
-  "@reportsComparisonExpenseChange": {
-    "placeholders": {
-      "amount": {"type": "Object"},
-      "percentage": {"type": "Object"}
-    }
-  },
   "reportsExpenseRatio": "{percentage}% من المصروفات",
   "reportsPeriodToday": "اليوم",
   "reportsPeriodThisWeek": "هذا الأسبوع",
@@ -210,8 +179,12 @@
   "reportsDateRange": "{startDate} - {endDate}",
   "@reportsDateRange": {
     "placeholders": {
-      "startDate": {"type": "Object"},
-      "endDate": {"type": "Object"}
+      "startDate": {
+        "type": "Object"
+      },
+      "endDate": {
+        "type": "Object"
+      }
     }
   },
   "reportsFiltersTitle": "الفلاتر",
@@ -222,10 +195,8 @@
   "reportsAllWallets": "كل الحسابات",
   "reportsAllTypes": "الدخل والمصروفات",
   "reportsClearFilters": "مسح الفلاتر",
-  "reportsCustomRangeAction": "اختيار الفترة",
   "reportsDistributionTitle": "توزيع المصروفات",
   "reportsTrendTitle": "الاتجاه عبر الوقت",
-  "reportsIncomeVsExpenseTitle": "الدخل مقابل المصروفات",
   "reportsNoChartData": "لا توجد بيانات رسم للفلاتر المحددة",
   "reportsLoadError": "تعذر تحميل التقارير",
   "reportsExportMenu": "تصدير",
@@ -279,10 +250,11 @@
   "appLockLockedOutCountdown": "محاولات كثيرة. حاول مرة أخرى بعد {time}.",
   "@appLockLockedOutCountdown": {
     "placeholders": {
-      "time": {"type": "String"}
+      "time": {
+        "type": "String"
+      }
     }
   },
-  "appLockLockedOutMessage": "محاولات كثيرة جدًا. حاول لاحقًا.",
   "localPrivacyExplanation": "يحفظ مصروفي البيانات محليًا على هذا الجهاز ولا يحتوي حاليًا على مزامنة خلفية. النسخ الاحتياطية التي تنشئها تحت تحكمك. إزالة التطبيق قد تزيل البيانات المحلية إذا لم تكن هناك نسخة احتياطية، كما أن الوصول على مستوى الجهاز قد يؤثر على الخصوصية.",
   "backupImportDialogTitle": "استيراد نسخة احتياطية",
   "backupImportInvalidFile": "اختر ملف نسخة احتياطية JSON صالحًا من Masrofy",
@@ -559,8 +531,12 @@
   "onboardingPageIndicator": "الصفحة {page} من {count}",
   "@onboardingPageIndicator": {
     "placeholders": {
-      "page": {"type": "int"},
-      "count": {"type": "int"}
+      "page": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
     }
   },
   "onboardingWelcomeTitle": "مرحبًا بك في Masrofy",
@@ -670,7 +646,6 @@
   "accountsTab": "الحسابات",
   "planTab": "الخطة",
   "settingsTooltip": "الإعدادات",
-  "accountsTitle": "حساباتك",
   "accountsAvailableLabel": "الفلوس المتاحة",
   "accountsCardDebtLabel": "مستحق على الكروت",
   "accountsNetLabel": "الصافي بعد الكروت",
@@ -682,7 +657,6 @@
   "addAccount": "إضافة حساب",
   "editAccount": "تعديل الحساب",
   "accountPresetsTitle": "ابدأ من",
-  "accountPresetCustom": "حساب آخر",
   "accountNameLabel": "اسم الحساب",
   "accountNameRequired": "اكتب اسم لحد 40 حرف",
   "accountKindFieldLabel": "نوع الحساب",
@@ -781,12 +755,9 @@
   "accountFailureInUse": "الحساب ده عليه حركة. أرشفه بدل الحذف.",
   "accountFailureSave": "تعذر الحفظ. حاول تاني.",
   "dashboardTotalBalance": "إجمالي رصيدك",
-  "dashboardAccountsTitle": "حساباتك",
   "dashboardSeeAll": "عرض الكل",
   "dashboardUpcomingTitle": "مدفوعات جاية",
-  "dashboardNoUpcoming": "مفيش مدفوعات خلال الأسبوع الجاي",
   "dashboardDebtsTitle": "الديون",
-  "debtsTitle": "الديون والسلف",
   "debtsOwedToMeTotal": "ليك عند الناس",
   "debtsIOweTotal": "عليك للناس",
   "debtsExplanation": "السلف مش بتتحسب مصروف، والسداد مش بيتحسب دخل.",
@@ -842,7 +813,6 @@
   "debtDeleteConfirmBody": "هيتشال الدين وسجله وأي تأثير له على أرصدة حساباتك.",
   "debtSavedMessage": "تم الحفظ",
   "debtDeletedMessage": "تم حذف الدين",
-  "goalsTitle": "أهداف الادخار",
   "goalsVirtualNote": "الأهداف افتراضية: الإضافة للهدف مش بتنقل فلوس بين حساباتك.",
   "goalsEmptyTitle": "مفيش أهداف لسه",
   "goalsEmptyBody": "موبايل جديد، سفرية، أو احتياطي للطوارئ — حدد هدفك وتابع تقدمك.",
@@ -889,7 +859,6 @@
   "goalDeleteConfirmBody": "هيتشال الهدف وسجله. أرصدة حساباتك مش هتتأثر.",
   "goalSavedMessage": "تم حفظ الهدف",
   "goalDeletedMessage": "تم حذف الهدف",
-  "billsTitle": "الفواتير والمدفوعات الدورية",
   "billsExplanation": "التذكير مش بيسجل حاجة. لما تدفع، دوس «تم الدفع» وهتتسجل كمعاملة.",
   "billsEmptyTitle": "مفيش فواتير",
   "billsEmptyBody": "ضيف الإيجار، النت، الكهربا، الأقساط أو المرتب.",
@@ -1790,13 +1759,17 @@
   "historyResultCount": "{count, plural, =0{لا نتائج} =1{نتيجة واحدة} =2{نتيجتان} few{{count} نتائج} many{{count} نتيجة} other{{count} نتيجة}}",
   "@historyResultCount": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "historyFiltersActive": "التصفية ({count})",
   "@historyFiltersActive": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "datePresetThisWeek": "هذا الأسبوع",
@@ -1807,31 +1780,41 @@
   "dayNetSemantics": "صافي اليوم {amount}",
   "@dayNetSemantics": {
     "placeholders": {
-      "amount": {"type": "String"}
+      "amount": {
+        "type": "String"
+      }
     }
   },
   "iconOptionName": "{icon, select, payments{نقود} phone_android{موبايل} phone{موبايل} bolt{تحويل سريع} account_balance{بنك} credit_card{بطاقة} savings{حصالة} wallet{محفظة} work{شغل} home{بيت} star{نجمة} laptop{لابتوب} flight{سفر} shield{طوارئ} ring{مناسبة} school{تعليم} car{عربية} other{أيقونة}}",
   "@iconOptionName": {
     "placeholders": {
-      "icon": {"type": "String"}
+      "icon": {
+        "type": "String"
+      }
     }
   },
   "colorOptionName": "{color, select, teal{فيروزي} red{أحمر} purple{بنفسجي} green{أخضر} orange{برتقالي} violet{بنفسجي غامق} blue{أزرق} cyan{سماوي} grey{رمادي} brown{بني} other{لون}}",
   "@colorOptionName": {
     "placeholders": {
-      "color": {"type": "String"}
+      "color": {
+        "type": "String"
+      }
     }
   },
   "goalReachedCelebration": "مبروك! وصلت لهدفك: {name}",
   "@goalReachedCelebration": {
     "placeholders": {
-      "name": {"type": "String"}
+      "name": {
+        "type": "String"
+      }
     }
   },
   "debtSettledCelebration": "تم سداد الدين بالكامل مع {name}",
   "@debtSettledCelebration": {
     "placeholders": {
-      "name": {"type": "String"}
+      "name": {
+        "type": "String"
+      }
     }
   },
   "commonDeleteFailed": "تعذر الحذف. لم يتغير شيء، حاول مرة أخرى.",
@@ -1839,15 +1822,67 @@
   "budgetsCopyPrevious": "{count, plural, one{انسخ ميزانية الشهر السابق} two{انسخ ميزانيتين من الشهر السابق} few{انسخ {count} ميزانيات من الشهر السابق} other{انسخ {count} ميزانية من الشهر السابق}}",
   "@budgetsCopyPrevious": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "budgetsCopiedMessage": "{count, plural, =0{لم تُنسخ أي ميزانية} one{تم نسخ ميزانية واحدة} two{تم نسخ ميزانيتين} few{تم نسخ {count} ميزانيات} other{تم نسخ {count} ميزانية}}",
   "@budgetsCopiedMessage": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "budgetFailureSave": "تعذر حفظ الميزانية. حاول مرة أخرى.",
-  "accountUnarchivedMessage": "تمت إعادة تفعيل الحساب"
+  "accountUnarchivedMessage": "تمت إعادة تفعيل الحساب",
+  "reportsOtherCategories": "تصنيفات أخرى",
+  "reportsNetLabel": "الصافي",
+  "reportsDailyAverageLabel": "متوسط المصروف اليومي",
+  "reportsTransactionsLabel": "عدد المعاملات",
+  "reportsHighestExpenseLabel": "أكبر مصروف",
+  "reportsTopCategoryLabel": "أعلى تصنيف",
+  "reportsMoreThanPrevious": "أكثر بنسبة {percent}% من نفس المدة في الفترة السابقة",
+  "@reportsMoreThanPrevious": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "reportsLessThanPrevious": "أقل بنسبة {percent}% من نفس المدة في الفترة السابقة",
+  "@reportsLessThanPrevious": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "reportsSameAsPrevious": "مثل نفس المدة في الفترة السابقة",
+  "reportsNoPreviousSpending": "لا يوجد مصروف في الفترة السابقة للمقارنة",
+  "reportsIncomeRatio": "{percentage}% من الدخل",
+  "@reportsIncomeRatio": {
+    "placeholders": {
+      "percentage": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetLeft": "متبقي {amount}",
+  "@budgetLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetOverBy": "تجاوزت بـ {amount}",
+  "@budgetOverBy": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
 }

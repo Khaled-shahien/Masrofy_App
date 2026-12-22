@@ -28,12 +28,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportsTab => 'Reports';
 
   @override
-  String get budgetsTab => 'Budgets';
-
-  @override
-  String get settingsTab => 'Settings';
-
-  @override
   String get dashboardEmptyTitle => 'No transactions yet';
 
   @override
@@ -259,9 +253,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactionDeleteConfirmation => 'Delete this transaction?';
 
   @override
-  String get transactionEditTooltip => 'Edit transaction';
-
-  @override
   String get transactionDetailsTitle => 'Transaction details';
 
   @override
@@ -308,19 +299,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactionDateLabel => 'Date';
 
   @override
-  String get transactionCreatedAtLabel => 'Created';
-
-  @override
-  String get transactionUpdatedAtLabel => 'Updated';
-
-  @override
   String get unknownCategory => 'Unknown category';
 
   @override
   String get dashboardStartHint => 'Tap Add to record your first expense.';
-
-  @override
-  String get dashboardSummaryTitle => 'Spending summary';
 
   @override
   String get dashboardRecentTransactionsTitle => 'Recent transactions';
@@ -341,11 +323,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get summaryIncome => 'Income';
 
   @override
-  String summaryNet(Object amount) {
-    return 'Net $amount';
-  }
-
-  @override
   String get historyStartHint => 'Start from the Add button at the bottom.';
 
   @override
@@ -356,52 +333,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportsTitle => 'Spending report';
-
-  @override
-  String reportsTotalExpense(Object amount) {
-    return 'Total expenses $amount';
-  }
-
-  @override
-  String reportsTotalIncome(Object amount) {
-    return 'Total income $amount';
-  }
-
-  @override
-  String reportsNetBalance(Object amount) {
-    return 'Net balance $amount';
-  }
-
-  @override
-  String reportsTransactionCount(Object count) {
-    return '$count transactions';
-  }
-
-  @override
-  String reportsAverageDailyExpense(Object amount) {
-    return 'Daily average $amount';
-  }
-
-  @override
-  String reportsHighestExpense(Object amount) {
-    return 'Highest expense $amount';
-  }
-
-  @override
-  String reportsHighestCategory(Object categoryName, Object amount) {
-    return 'Top category $categoryName · $amount';
-  }
-
-  @override
-  String get reportsNoHighestExpense => 'No expense transaction';
-
-  @override
-  String get reportsComparisonTitle => 'Compared with previous period';
-
-  @override
-  String reportsComparisonExpenseChange(Object amount, Object percentage) {
-    return '$amount ($percentage%)';
-  }
 
   @override
   String reportsExpenseRatio(Object percentage) {
@@ -453,16 +384,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportsClearFilters => 'Clear filters';
 
   @override
-  String get reportsCustomRangeAction => 'Choose range';
-
-  @override
   String get reportsDistributionTitle => 'Expense distribution';
 
   @override
   String get reportsTrendTitle => 'Trend over time';
-
-  @override
-  String get reportsIncomeVsExpenseTitle => 'Income vs expenses';
 
   @override
   String get reportsNoChartData => 'No chart data for the selected filters';
@@ -631,9 +556,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String appLockLockedOutCountdown(String time) {
     return 'Too many attempts. Try again in $time.';
   }
-
-  @override
-  String get appLockLockedOutMessage => 'Too many attempts. Try again later.';
 
   @override
   String get localPrivacyExplanation =>
@@ -1013,9 +935,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTooltip => 'Settings';
 
   @override
-  String get accountsTitle => 'Your accounts';
-
-  @override
   String get accountsAvailableLabel => 'Available money';
 
   @override
@@ -1049,9 +968,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountPresetsTitle => 'Start from';
-
-  @override
-  String get accountPresetCustom => 'Other account';
 
   @override
   String get accountNameLabel => 'Account name';
@@ -1240,22 +1156,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardTotalBalance => 'Total balance';
 
   @override
-  String get dashboardAccountsTitle => 'Your accounts';
-
-  @override
   String get dashboardSeeAll => 'See all';
 
   @override
   String get dashboardUpcomingTitle => 'Coming up';
 
   @override
-  String get dashboardNoUpcoming => 'Nothing due in the next 7 days';
-
-  @override
   String get dashboardDebtsTitle => 'Debts';
-
-  @override
-  String get debtsTitle => 'Debts & loans';
 
   @override
   String get debtsOwedToMeTotal => 'Owed to you';
@@ -1371,9 +1278,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debtDeletedMessage => 'Debt deleted';
 
   @override
-  String get goalsTitle => 'Savings goals';
-
-  @override
   String get goalsVirtualNote =>
       'Goals are virtual: adding to a goal doesn’t move money between your accounts.';
 
@@ -1447,9 +1351,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goalDeletedMessage => 'Goal deleted';
-
-  @override
-  String get billsTitle => 'Bills & recurring';
 
   @override
   String get billsExplanation =>
@@ -2444,4 +2345,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountUnarchivedMessage => 'Account restored';
+
+  @override
+  String get reportsOtherCategories => 'Other';
+
+  @override
+  String get reportsNetLabel => 'Net';
+
+  @override
+  String get reportsDailyAverageLabel => 'Daily average';
+
+  @override
+  String get reportsTransactionsLabel => 'Transactions';
+
+  @override
+  String get reportsHighestExpenseLabel => 'Highest expense';
+
+  @override
+  String get reportsTopCategoryLabel => 'Top category';
+
+  @override
+  String reportsMoreThanPrevious(int percent) {
+    return '$percent% more than the same days of the previous period';
+  }
+
+  @override
+  String reportsLessThanPrevious(int percent) {
+    return '$percent% less than the same days of the previous period';
+  }
+
+  @override
+  String get reportsSameAsPrevious => 'Same as the previous period';
+
+  @override
+  String get reportsNoPreviousSpending =>
+      'No spending in the previous period to compare with';
+
+  @override
+  String reportsIncomeRatio(int percentage) {
+    return '$percentage% of income';
+  }
+
+  @override
+  String budgetLeft(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String budgetOverBy(String amount) {
+    return 'Over by $amount';
+  }
 }

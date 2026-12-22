@@ -15,10 +15,11 @@ import '../support/accounts_test_support.dart';
 /// contrast in both languages and themes, and no overflow at 200% text.
 void main() {
   const tabs = <IconData>[
-    Icons.dashboard_outlined,
+    Icons.home,
     Icons.receipt_long_outlined,
+    Icons.account_balance_wallet_outlined,
+    Icons.event_note_outlined,
     Icons.pie_chart_outline,
-    Icons.savings_outlined,
     Icons.settings_outlined,
   ];
 
@@ -68,11 +69,16 @@ void main() {
     Future<void> Function(int index) check,
   ) async {
     for (var index = 0; index < tabs.length; index++) {
-      final destination = find.byIcon(tabs[index]);
-      if (tester.any(destination)) {
-        await tester.tap(destination.first);
-        await tester.pumpAndSettle();
-      }
+      // Icons repeat inside pages, so look only at the shell's controls. A
+      // missing one must fail: this list once went stale and two tabs were
+      // silently never checked.
+      final isTab = tabs[index] != Icons.settings_outlined;
+      final destination = find.descendant(
+        of: find.byType(isTab ? NavigationBar : AppBar),
+        matching: find.byIcon(tabs[index]),
+      );
+      await tester.tap(destination);
+      await tester.pumpAndSettle();
       await check(index);
       // The Activity tab's calendar view gets the same checks.
       final calendar = find.byIcon(Icons.calendar_month_outlined);

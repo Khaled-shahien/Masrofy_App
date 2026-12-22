@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:masrofy/data/datasources/record_store/hive_record_store.dart';
 import 'package:masrofy/data/datasources/replace_box.dart';
 
 void main() {
@@ -38,5 +40,25 @@ void main() {
 
     expect(sizes, isNotEmpty);
     expect(sizes, everyElement(greaterThanOrEqualTo(2)));
+  });
+
+  test('a batch write notifies listeners once, not once per record', () async {
+    final changes = StreamController<Object?>(sync: true);
+    addTearDown(changes.close);
+    var loads = 0;
+    final snapshots = <List<int>>[];
+    final subscription = watchRecordSnapshots<int>(
+      changes: changes.stream,
+      load: () async => [++loads],
+    ).listen(snapshots.add);
+    addTearDown(subscription.cancel);
+    await pumpEventQueue();
+    expect(snapshots, hasLength(1));
+
+    for (var i = 0; i < 50; i++) {
+      changes.add(i);
+    }
+    await pumpEventQueue();
+    expect(snapshots, hasLength(2));
   });
 }

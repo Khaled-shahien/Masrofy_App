@@ -151,6 +151,51 @@ void main() {
     expect(point.expenseAmount, Money.fromMajor(75));
     expect(report.summary.averageDailyExpense, Money.fromMajor(2.5));
   });
+
+  test('a month in progress is compared with the same days, not all of it', () {
+    FinancialTransaction spend(int pounds, DateTime date) => _transaction(
+      id: '$date',
+      amount: Money.fromMajor(pounds),
+      type: TransactionType.expense,
+      categoryId: 'food',
+      date: date,
+    );
+    final transactions = [
+      spend(100, DateTime(2026, 7, 2)),
+      // Planned ahead: part of the month, not of the days so far.
+      spend(70, DateTime(2026, 7, 28)),
+      spend(80, DateTime(2026, 6, 4)),
+      spend(900, DateTime(2026, 6, 20)),
+    ];
+
+    final running = BuildReport(now: () => DateTime(2026, 7, 5, 20))(
+      transactions: transactions,
+      filter: const ReportFilter(),
+    ).summary;
+    expect(running.totalExpense, Money.fromMajor(170));
+    expect(running.comparison.previousExpense, Money.fromMajor(80));
+    expect(running.comparison.changePercentage, 25);
+    expect(running.averageDailyExpense, Money.fromMajor(20));
+
+    // A finished month is compared with the whole calendar month before.
+    final finished = BuildReport(now: () => DateTime(2026, 8, 5))(
+      transactions: transactions,
+      filter: const ReportFilter(periodType: ReportPeriodType.previousMonth),
+    ).summary;
+    expect(finished.comparison.previousExpense, Money.fromMajor(980));
+  });
+
+  test('a long month never compares past the end of a short one', () {
+    const filter = ReportFilter();
+    final march = filter.resolveDateRange(DateTime(2026, 3, 31));
+    expect(
+      filter.previousRange(march, elapsedDays: 31),
+      ReportDateRange(
+        start: DateTime(2026, 2),
+        endExclusive: DateTime(2026, 3),
+      ),
+    );
+  });
 }
 
 FinancialTransaction _transaction({

@@ -37,38 +37,41 @@ class DashboardInsightsCard extends StatelessWidget {
     if (insights.isEmpty) {
       return const SizedBox.shrink();
     }
-    return Card(
-      key: const ValueKey('dashboard-insights-card'),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.lightbulb_outline),
-                const SizedBox(width: AppSpacing.xs),
-                Expanded(
-                  child: Text(
-                    l10n.insightsTitle,
-                    style: Theme.of(context).textTheme.titleMedium,
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      child: Card(
+        key: const ValueKey('dashboard-insights-card'),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.lightbulb_outline),
+                  const SizedBox(width: AppSpacing.xs),
+                  Expanded(
+                    child: Text(
+                      l10n.insightsTitle,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => context.go(AppRoutes.reports),
+                    child: Text(l10n.insightsSeeReports),
+                  ),
+                ],
+              ),
+              for (final insight in insights)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.xs),
+                  child: _InsightRow(
+                    insight: insight,
+                    categoryName: _categoryName(l10n, insight.categoryId),
                   ),
                 ),
-                TextButton(
-                  onPressed: () => context.go(AppRoutes.reports),
-                  child: Text(l10n.insightsSeeReports),
-                ),
-              ],
-            ),
-            for (final insight in insights)
-              Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.xs),
-                child: _InsightRow(
-                  insight: insight,
-                  categoryName: _categoryName(l10n, insight.categoryId),
-                ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

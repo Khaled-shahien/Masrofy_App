@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:masrofy/core/settings/app_settings_store.dart';
 import 'package:masrofy/core/theme/app_theme.dart';
 import 'package:masrofy/data/datasources/categories/category_local_data_source.dart';
 import 'package:masrofy/data/datasources/transactions/transaction_local_data_source.dart';
@@ -19,6 +20,7 @@ import 'package:masrofy/domain/value_objects/money.dart';
 import 'package:masrofy/l10n/generated/app_localizations.dart';
 import 'package:masrofy/presentation/cubits/reports/reports_cubit.dart';
 import 'package:masrofy/presentation/cubits/reports/reports_state.dart';
+import 'package:masrofy/presentation/cubits/settings/app_settings_cubit.dart';
 import 'package:masrofy/presentation/screens/reports/reports_screen.dart';
 import '../../../support/accounts_test_support.dart';
 
@@ -44,7 +46,7 @@ void main() {
     expect(find.text('Expense distribution'), findsOneWidget);
     expect(find.text('Trend over time'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('Food'),
+      find.byKey(const ValueKey('report-category-food')),
       500,
       scrollable: find.byType(Scrollable).first,
     );
@@ -67,16 +69,75 @@ void main() {
     expect(find.text('No report data'), findsOneWidget);
     expect(find.textContaining('Record one expense'), findsOneWidget);
   });
+
+  testWidgets('hidden amounts stay hidden in every figure and chart', (
+    tester,
+  ) async {
+    final harness = _ReportHarness(hasTransactions: true);
+    addTearDown(harness.close);
+    final store = InMemoryAppSettingsStore();
+    await store.saveHideFinancialAmounts(true);
+    final settings = AppSettingsCubit(store: store);
+    addTearDown(settings.close);
+    harness.cubit.load();
+    await tester.pumpAndSettle();
+    tester.view
+      ..physicalSize = const Size(500, 4000)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _pumpScreen(tester, harness.cubit, settings: settings);
+
+    expect(find.byKey(const ValueKey('report-category-food')), findsOneWidget);
+    expect(find.textContaining('••••'), findsWidgets);
+    expect(find.textContaining('250'), findsNothing);
+    expect(find.textContaining('900'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('250|900')), findsNothing);
+  });
+
+  testWidgets('clearing filters resets the dropdowns on screen', (
+    tester,
+  ) async {
+    final harness = _ReportHarness(hasTransactions: true);
+    addTearDown(harness.close);
+    harness.cubit.load();
+    await tester.pumpAndSettle();
+    await _pumpScreen(tester, harness.cubit);
+
+    // An account that no longer exists used to crash the dropdown.
+    harness.cubit
+      ..setCategory('food')
+      ..setAccount('deleted-account');
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    final category = find.byKey(const ValueKey('reports-category-filter'));
+    expect(
+      find.descendant(of: category, matching: find.text('Food')),
+      findsOneWidget,
+    );
+
+    final clear = find.byKey(const ValueKey('reports-clear-filters'));
+    await tester.ensureVisible(clear);
+    await tester.tap(clear);
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: category, matching: find.text('Food')),
+      findsNothing,
+    );
+  });
 }
 
 Future<void> _pumpScreen(
   WidgetTester tester,
-  ReportsCubit cubit,
-) async {
+  ReportsCubit cubit, {
+  AppSettingsCubit? settings,
+}) async {
   await tester.pumpWidget(
     withTestAccounts(
-      BlocProvider.value(
-        value: cubit,
+      MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: cubit),
+          if (settings != null) BlocProvider.value(value: settings),
+        ],
         child: MaterialApp(
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,

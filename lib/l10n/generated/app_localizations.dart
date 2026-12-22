@@ -134,18 +134,6 @@ abstract class AppLocalizations {
   /// **'التقارير'**
   String get reportsTab;
 
-  /// Budgets navigation tab label.
-  ///
-  /// In ar, this message translates to:
-  /// **'الميزانيات'**
-  String get budgetsTab;
-
-  /// Settings navigation tab label.
-  ///
-  /// In ar, this message translates to:
-  /// **'الإعدادات'**
-  String get settingsTab;
-
   /// Dashboard empty state title.
   ///
   /// In ar, this message translates to:
@@ -566,12 +554,6 @@ abstract class AppLocalizations {
   /// **'هل تريد حذف هذه المعاملة؟'**
   String get transactionDeleteConfirmation;
 
-  /// No description provided for @transactionEditTooltip.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعديل المعاملة'**
-  String get transactionEditTooltip;
-
   /// No description provided for @transactionDetailsTitle.
   ///
   /// In ar, this message translates to:
@@ -662,18 +644,6 @@ abstract class AppLocalizations {
   /// **'التاريخ'**
   String get transactionDateLabel;
 
-  /// No description provided for @transactionCreatedAtLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'تاريخ الإضافة'**
-  String get transactionCreatedAtLabel;
-
-  /// No description provided for @transactionUpdatedAtLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'آخر تحديث'**
-  String get transactionUpdatedAtLabel;
-
   /// No description provided for @unknownCategory.
   ///
   /// In ar, this message translates to:
@@ -685,12 +655,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اضغط إضافة لتسجيل أول مصروف.'**
   String get dashboardStartHint;
-
-  /// No description provided for @dashboardSummaryTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'ملخص المصاريف'**
-  String get dashboardSummaryTitle;
 
   /// No description provided for @dashboardRecentTransactionsTitle.
   ///
@@ -728,12 +692,6 @@ abstract class AppLocalizations {
   /// **'دخل'**
   String get summaryIncome;
 
-  /// No description provided for @summaryNet.
-  ///
-  /// In ar, this message translates to:
-  /// **'الصافي {amount}'**
-  String summaryNet(Object amount);
-
   /// No description provided for @historyStartHint.
   ///
   /// In ar, this message translates to:
@@ -757,66 +715,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تقرير المصروفات'**
   String get reportsTitle;
-
-  /// No description provided for @reportsTotalExpense.
-  ///
-  /// In ar, this message translates to:
-  /// **'إجمالي المصروفات {amount}'**
-  String reportsTotalExpense(Object amount);
-
-  /// No description provided for @reportsTotalIncome.
-  ///
-  /// In ar, this message translates to:
-  /// **'إجمالي الدخل {amount}'**
-  String reportsTotalIncome(Object amount);
-
-  /// No description provided for @reportsNetBalance.
-  ///
-  /// In ar, this message translates to:
-  /// **'الصافي {amount}'**
-  String reportsNetBalance(Object amount);
-
-  /// No description provided for @reportsTransactionCount.
-  ///
-  /// In ar, this message translates to:
-  /// **'{count} معاملة'**
-  String reportsTransactionCount(Object count);
-
-  /// No description provided for @reportsAverageDailyExpense.
-  ///
-  /// In ar, this message translates to:
-  /// **'متوسط اليوم {amount}'**
-  String reportsAverageDailyExpense(Object amount);
-
-  /// No description provided for @reportsHighestExpense.
-  ///
-  /// In ar, this message translates to:
-  /// **'أكبر مصروف {amount}'**
-  String reportsHighestExpense(Object amount);
-
-  /// No description provided for @reportsHighestCategory.
-  ///
-  /// In ar, this message translates to:
-  /// **'أعلى تصنيف {categoryName} · {amount}'**
-  String reportsHighestCategory(Object categoryName, Object amount);
-
-  /// No description provided for @reportsNoHighestExpense.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا توجد معاملة مصروف'**
-  String get reportsNoHighestExpense;
-
-  /// No description provided for @reportsComparisonTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'مقارنة بالفترة السابقة'**
-  String get reportsComparisonTitle;
-
-  /// No description provided for @reportsComparisonExpenseChange.
-  ///
-  /// In ar, this message translates to:
-  /// **'{amount} ({percentage}%)'**
-  String reportsComparisonExpenseChange(Object amount, Object percentage);
 
   /// No description provided for @reportsExpenseRatio.
   ///
@@ -908,12 +806,6 @@ abstract class AppLocalizations {
   /// **'مسح الفلاتر'**
   String get reportsClearFilters;
 
-  /// No description provided for @reportsCustomRangeAction.
-  ///
-  /// In ar, this message translates to:
-  /// **'اختيار الفترة'**
-  String get reportsCustomRangeAction;
-
   /// No description provided for @reportsDistributionTitle.
   ///
   /// In ar, this message translates to:
@@ -925,12 +817,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الاتجاه عبر الوقت'**
   String get reportsTrendTitle;
-
-  /// No description provided for @reportsIncomeVsExpenseTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'الدخل مقابل المصروفات'**
-  String get reportsIncomeVsExpenseTitle;
 
   /// No description provided for @reportsNoChartData.
   ///
@@ -1237,12 +1123,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'محاولات كثيرة. حاول مرة أخرى بعد {time}.'**
   String appLockLockedOutCountdown(String time);
-
-  /// No description provided for @appLockLockedOutMessage.
-  ///
-  /// In ar, this message translates to:
-  /// **'محاولات كثيرة جدًا. حاول لاحقًا.'**
-  String get appLockLockedOutMessage;
 
   /// No description provided for @localPrivacyExplanation.
   ///
@@ -1928,12 +1808,6 @@ abstract class AppLocalizations {
   /// **'الإعدادات'**
   String get settingsTooltip;
 
-  /// No description provided for @accountsTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'حساباتك'**
-  String get accountsTitle;
-
   /// No description provided for @accountsAvailableLabel.
   ///
   /// In ar, this message translates to:
@@ -1999,12 +1873,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ابدأ من'**
   String get accountPresetsTitle;
-
-  /// No description provided for @accountPresetCustom.
-  ///
-  /// In ar, this message translates to:
-  /// **'حساب آخر'**
-  String get accountPresetCustom;
 
   /// No description provided for @accountNameLabel.
   ///
@@ -2342,12 +2210,6 @@ abstract class AppLocalizations {
   /// **'إجمالي رصيدك'**
   String get dashboardTotalBalance;
 
-  /// No description provided for @dashboardAccountsTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'حساباتك'**
-  String get dashboardAccountsTitle;
-
   /// No description provided for @dashboardSeeAll.
   ///
   /// In ar, this message translates to:
@@ -2360,23 +2222,11 @@ abstract class AppLocalizations {
   /// **'مدفوعات جاية'**
   String get dashboardUpcomingTitle;
 
-  /// No description provided for @dashboardNoUpcoming.
-  ///
-  /// In ar, this message translates to:
-  /// **'مفيش مدفوعات خلال الأسبوع الجاي'**
-  String get dashboardNoUpcoming;
-
   /// No description provided for @dashboardDebtsTitle.
   ///
   /// In ar, this message translates to:
   /// **'الديون'**
   String get dashboardDebtsTitle;
-
-  /// No description provided for @debtsTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'الديون والسلف'**
-  String get debtsTitle;
 
   /// No description provided for @debtsOwedToMeTotal.
   ///
@@ -2582,12 +2432,6 @@ abstract class AppLocalizations {
   /// **'تم حذف الدين'**
   String get debtDeletedMessage;
 
-  /// No description provided for @goalsTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'أهداف الادخار'**
-  String get goalsTitle;
-
   /// No description provided for @goalsVirtualNote.
   ///
   /// In ar, this message translates to:
@@ -2719,12 +2563,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تم حذف الهدف'**
   String get goalDeletedMessage;
-
-  /// No description provided for @billsTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'الفواتير والمدفوعات الدورية'**
-  String get billsTitle;
 
   /// No description provided for @billsExplanation.
   ///
@@ -4231,6 +4069,84 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تمت إعادة تفعيل الحساب'**
   String get accountUnarchivedMessage;
+
+  /// No description provided for @reportsOtherCategories.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصنيفات أخرى'**
+  String get reportsOtherCategories;
+
+  /// No description provided for @reportsNetLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصافي'**
+  String get reportsNetLabel;
+
+  /// No description provided for @reportsDailyAverageLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسط المصروف اليومي'**
+  String get reportsDailyAverageLabel;
+
+  /// No description provided for @reportsTransactionsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد المعاملات'**
+  String get reportsTransactionsLabel;
+
+  /// No description provided for @reportsHighestExpenseLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكبر مصروف'**
+  String get reportsHighestExpenseLabel;
+
+  /// No description provided for @reportsTopCategoryLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعلى تصنيف'**
+  String get reportsTopCategoryLabel;
+
+  /// No description provided for @reportsMoreThanPrevious.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكثر بنسبة {percent}% من نفس المدة في الفترة السابقة'**
+  String reportsMoreThanPrevious(int percent);
+
+  /// No description provided for @reportsLessThanPrevious.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقل بنسبة {percent}% من نفس المدة في الفترة السابقة'**
+  String reportsLessThanPrevious(int percent);
+
+  /// No description provided for @reportsSameAsPrevious.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثل نفس المدة في الفترة السابقة'**
+  String get reportsSameAsPrevious;
+
+  /// No description provided for @reportsNoPreviousSpending.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد مصروف في الفترة السابقة للمقارنة'**
+  String get reportsNoPreviousSpending;
+
+  /// No description provided for @reportsIncomeRatio.
+  ///
+  /// In ar, this message translates to:
+  /// **'{percentage}% من الدخل'**
+  String reportsIncomeRatio(int percentage);
+
+  /// No description provided for @budgetLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'متبقي {amount}'**
+  String budgetLeft(String amount);
+
+  /// No description provided for @budgetOverBy.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاوزت بـ {amount}'**
+  String budgetOverBy(String amount);
 }
 
 class _AppLocalizationsDelegate

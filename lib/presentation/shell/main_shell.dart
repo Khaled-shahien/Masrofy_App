@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/feedback/app_feedback.dart';
 import '../../core/theme/app_design_tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../routing/app_routes.dart';
@@ -11,6 +12,7 @@ import '../cubits/settings/app_settings_cubit.dart';
 import '../cubits/transactions/transactions_cubit.dart';
 import '../cubits/transactions/transactions_state.dart';
 import '../tour/shell_tour.dart';
+import '../widgets/feedback/app_snack.dart';
 import '../widgets/transactions/show_add_transaction_sheet.dart';
 
 class MainShell extends StatelessWidget {
@@ -19,6 +21,7 @@ class MainShell extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
 
   void _goBranch(int index) {
+    AppFeedback.instance.play(FeedbackCue.selection);
     navigationShell.goBranch(
       index,
       initialLocation: index == navigationShell.currentIndex,
@@ -34,8 +37,10 @@ class MainShell extends StatelessWidget {
       listenWhen: (previous, current) =>
           previous.failure != current.failure &&
           current.failure == TransactionsFailure.delete,
-      listener: (context, state) => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.transactionDeleteFailed)),
+      listener: (context, state) => showAppSnack(
+        context,
+        l10n.transactionDeleteFailed,
+        cue: FeedbackCue.error,
       ),
       // Adapt to the space actually available (split screen, foldables,
       // desktop windows), not to the device size.
@@ -119,22 +124,18 @@ class _PrivacyRevealButton extends StatelessWidget {
         final label = settings.revealFinancialAmounts
             ? l10n.hideAmountsTooltip
             : l10n.showAmountsTooltip;
-        return Semantics(
-          button: true,
-          label: label,
-          child: IconButton(
-            tooltip: label,
-            onPressed: context
-                .read<AppSettingsCubit>()
-                .toggleFinancialAmountReveal,
-            icon: AnimatedSwitcher(
-              duration: AppDurations.fast,
-              child: Icon(
-                settings.revealFinancialAmounts
-                    ? Icons.visibility_off_outlined
-                    : Icons.visibility_outlined,
-                key: ValueKey(settings.revealFinancialAmounts),
-              ),
+        return IconButton(
+          tooltip: label,
+          onPressed: context
+              .read<AppSettingsCubit>()
+              .toggleFinancialAmountReveal,
+          icon: AnimatedSwitcher(
+            duration: AppDurations.fast,
+            child: Icon(
+              settings.revealFinancialAmounts
+                  ? Icons.visibility_off_outlined
+                  : Icons.visibility_outlined,
+              key: ValueKey(settings.revealFinancialAmounts),
             ),
           ),
         );
@@ -174,15 +175,13 @@ class _AddTransactionFabState extends State<_AddTransactionFab> {
       onPointerDown: (_) => setState(() => _pressed = true),
       onPointerUp: (_) => setState(() => _pressed = false),
       onPointerCancel: (_) => setState(() => _pressed = false),
-      child: Semantics(
-        button: true,
-        label: l10n.addTransaction,
-        child: AnimatedScale(
-          duration: AppDurations.fast,
-          curve: AppCurves.standard,
-          scale: _pressed ? 0.96 : 1,
-          child: button,
-        ),
+      child: AnimatedScale(
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : AppDurations.fast,
+        curve: AppCurves.standard,
+        scale: _pressed ? 0.96 : 1,
+        child: button,
       ),
     );
   }

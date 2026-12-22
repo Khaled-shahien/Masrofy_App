@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' as intl;
 
+import '../../../core/feedback/app_feedback.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../domain/entities/transaction_type.dart';
 import '../../../domain/usecases/import/csv_import_plan.dart';
@@ -12,6 +13,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../cubits/accounts/accounts_cubit.dart';
 import '../../cubits/import/csv_import_cubit.dart';
 import '../../widgets/accounts/account_visuals.dart';
+import '../../widgets/feedback/app_snack.dart';
 import '../../widgets/money_text.dart';
 
 /// Rows shown in the preview list; the summary counts every row.
@@ -69,8 +71,10 @@ class _CsvImportScreenState extends State<CsvImportScreen> {
               context.pop();
             }
           } else if (state.status == CsvImportStatus.done) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(l10n.csvImportDone(state.importedCount))),
+            showAppSnack(
+              context,
+              l10n.csvImportDone(state.importedCount),
+              cue: FeedbackCue.success,
             );
             if (context.canPop()) {
               context.pop();

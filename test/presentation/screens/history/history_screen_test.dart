@@ -295,6 +295,53 @@ void main() {
     expect(splitSwitch.onChanged, isNull);
     expect(find.textContaining('bill payment can’t be split'), findsOneWidget);
   });
+
+  testWidgets('keeps what is typed in the amount filter and sums the result', (
+    tester,
+  ) async {
+    final harness = _HistoryHarness();
+    addTearDown(harness.close);
+    final ready = harness.cubit.stream.firstWhere(
+      (state) =>
+          state.status == TransactionsStatus.ready &&
+          state.transactions.length == 2,
+    );
+    harness.cubit.load();
+    await ready;
+    await _pumpScreen(tester, harness.cubit);
+    expect(find.byKey(const ValueKey('filter-result-summary')), findsNothing);
+
+    final minAmount = find.byKey(
+      const ValueKey('transaction-min-amount-field'),
+    );
+    if (!tester.any(minAmount)) {
+      await tester.tap(find.byType(ExpansionTile));
+      await tester.pumpAndSettle();
+    }
+    await tester.ensureVisible(minAmount);
+    // Parsing "12." and writing it back used to eat the decimal point.
+    await tester.enterText(minAmount, '12.');
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<EditableText>(
+            find.descendant(
+              of: minAmount,
+              matching: find.byType(EditableText),
+            ),
+          )
+          .controller
+          .text,
+      '12.',
+    );
+    expect(harness.cubit.state.filter.minAmount, Money.fromMajor(12));
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('filter-result-summary')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.byKey(const ValueKey('filter-result-summary')), findsOneWidget);
+  });
 }
 
 /// A valid 1×1 PNG.

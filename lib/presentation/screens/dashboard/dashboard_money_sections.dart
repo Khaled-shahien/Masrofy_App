@@ -30,6 +30,7 @@ class DashboardBalanceCard extends StatelessWidget {
     final active = overview.active;
     return Card(
       key: const ValueKey('dashboard-balance-card'),
+      color: colorScheme.primaryContainer,
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(
@@ -41,27 +42,38 @@ class DashboardBalanceCard extends StatelessWidget {
                   child: Text(
                     l10n.dashboardTotalBalance,
                     style: textTheme.titleSmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
+                      color: colorScheme.onPrimaryContainer,
                     ),
                   ),
                 ),
                 TextButton(
+                  style: TextButton.styleFrom(
+                    foregroundColor: colorScheme.onPrimaryContainer,
+                  ),
                   onPressed: () => context.go(AppRoutes.accounts),
                   child: Text(l10n.dashboardSeeAll),
                 ),
               ],
             ),
-            MoneyText(
-              overview.available,
-              style: textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.w800,
+            // Shrinks a long balance to fit instead of breaking it in two.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: AnimatedMoneyText(
+                overview.available,
+                style: textTheme.headlineLarge?.copyWith(
+                  color: colorScheme.onPrimaryContainer,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
             if (overview.creditCardDebt.isPositive)
               Text(
                 '${l10n.accountsCardDebtLabel}: '
                 '${formatMoneyIn(context, overview.creditCardDebt)}',
-                style: textTheme.bodySmall,
+                style: textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onPrimaryContainer,
+                ),
               ),
             if (active.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.sm),
@@ -122,26 +134,31 @@ class DashboardUpcomingSection extends StatelessWidget {
     if (upcoming.isEmpty) {
       return const SizedBox.shrink();
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                l10n.dashboardUpcomingTitle,
-                style: Theme.of(context).textTheme.titleLarge,
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.dashboardUpcomingTitle,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
               ),
-            ),
-            TextButton(
-              onPressed: () => context.go('${AppRoutes.plan}?tab=1'),
-              child: Text(l10n.dashboardSeeAll),
-            ),
+              TextButton(
+                onPressed: () => context.go('${AppRoutes.plan}?tab=1'),
+                child: Text(l10n.dashboardSeeAll),
+              ),
+            ],
+          ),
+          for (final (index, bill) in upcoming.take(3).indexed) ...[
+            if (index > 0) const SizedBox(height: AppSpacing.xs),
+            BillCard(bill: bill, compact: true),
           ],
-        ),
-        for (final bill in upcoming.take(3))
-          BillCard(bill: bill, compact: true),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -158,57 +175,60 @@ class DashboardDebtsCard extends StatelessWidget {
       return const SizedBox.shrink();
     }
     final colors = Theme.of(context).extension<MasrofyThemeExtension>()!;
-    return Card(
-      child: InkWell(
-        borderRadius: AppRadii.card,
-        onTap: () => context.go('${AppRoutes.plan}?tab=3'),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Row(
-            children: [
-              const Icon(Icons.handshake_outlined),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.dashboardDebtsTitle,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(text: '${l10n.debtsOwedToMeTotal}: '),
-                          TextSpan(
-                            text: formatMoneyIn(context, state.owedToMe),
-                            style: TextStyle(
-                              color: colors.income,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      child: Card(
+        child: InkWell(
+          borderRadius: AppRadii.card,
+          onTap: () => context.go('${AppRoutes.plan}?tab=3'),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Row(
+              children: [
+                const Icon(Icons.handshake_outlined),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.dashboardDebtsTitle,
+                        style: Theme.of(context).textTheme.titleMedium,
                       ),
-                    ),
-                    Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(text: '${l10n.debtsIOweTotal}: '),
-                          TextSpan(
-                            text: formatMoneyIn(context, state.iOwe),
-                            style: TextStyle(
-                              color: colors.expense,
-                              fontWeight: FontWeight.w700,
+                      Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(text: '${l10n.debtsOwedToMeTotal}: '),
+                            TextSpan(
+                              text: formatMoneyIn(context, state.owedToMe),
+                              style: TextStyle(
+                                color: colors.income,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                      Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(text: '${l10n.debtsIOweTotal}: '),
+                            TextSpan(
+                              text: formatMoneyIn(context, state.iOwe),
+                              style: TextStyle(
+                                color: colors.expense,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const Icon(Icons.chevron_right),
-            ],
+                const Icon(Icons.chevron_right),
+              ],
+            ),
           ),
         ),
       ),

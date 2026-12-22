@@ -296,6 +296,10 @@ class TransactionsCubit extends Cubit<TransactionsState> {
     _setFilter(const TransactionFilter());
   }
 
+  /// Replaces every filter at once, e.g. when a report opens the
+  /// transactions behind one of its figures.
+  void applyFilter(TransactionFilter filter) => _setFilter(filter);
+
   void _setFilter(TransactionFilter filter) {
     emit(
       state.copyWith(

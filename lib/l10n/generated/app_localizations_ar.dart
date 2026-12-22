@@ -28,12 +28,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reportsTab => 'التقارير';
 
   @override
-  String get budgetsTab => 'الميزانيات';
-
-  @override
-  String get settingsTab => 'الإعدادات';
-
-  @override
   String get dashboardEmptyTitle => 'لا توجد معاملات حتى الآن';
 
   @override
@@ -254,9 +248,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transactionDeleteConfirmation => 'هل تريد حذف هذه المعاملة؟';
 
   @override
-  String get transactionEditTooltip => 'تعديل المعاملة';
-
-  @override
   String get transactionDetailsTitle => 'تفاصيل المعاملة';
 
   @override
@@ -303,19 +294,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transactionDateLabel => 'التاريخ';
 
   @override
-  String get transactionCreatedAtLabel => 'تاريخ الإضافة';
-
-  @override
-  String get transactionUpdatedAtLabel => 'آخر تحديث';
-
-  @override
   String get unknownCategory => 'تصنيف غير معروف';
 
   @override
   String get dashboardStartHint => 'اضغط إضافة لتسجيل أول مصروف.';
-
-  @override
-  String get dashboardSummaryTitle => 'ملخص المصاريف';
 
   @override
   String get dashboardRecentTransactionsTitle => 'آخر المعاملات';
@@ -336,11 +318,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get summaryIncome => 'دخل';
 
   @override
-  String summaryNet(Object amount) {
-    return 'الصافي $amount';
-  }
-
-  @override
   String get historyStartHint => 'ابدأ من زر إضافة بالأسفل.';
 
   @override
@@ -351,52 +328,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reportsTitle => 'تقرير المصروفات';
-
-  @override
-  String reportsTotalExpense(Object amount) {
-    return 'إجمالي المصروفات $amount';
-  }
-
-  @override
-  String reportsTotalIncome(Object amount) {
-    return 'إجمالي الدخل $amount';
-  }
-
-  @override
-  String reportsNetBalance(Object amount) {
-    return 'الصافي $amount';
-  }
-
-  @override
-  String reportsTransactionCount(Object count) {
-    return '$count معاملة';
-  }
-
-  @override
-  String reportsAverageDailyExpense(Object amount) {
-    return 'متوسط اليوم $amount';
-  }
-
-  @override
-  String reportsHighestExpense(Object amount) {
-    return 'أكبر مصروف $amount';
-  }
-
-  @override
-  String reportsHighestCategory(Object categoryName, Object amount) {
-    return 'أعلى تصنيف $categoryName · $amount';
-  }
-
-  @override
-  String get reportsNoHighestExpense => 'لا توجد معاملة مصروف';
-
-  @override
-  String get reportsComparisonTitle => 'مقارنة بالفترة السابقة';
-
-  @override
-  String reportsComparisonExpenseChange(Object amount, Object percentage) {
-    return '$amount ($percentage%)';
-  }
 
   @override
   String reportsExpenseRatio(Object percentage) {
@@ -448,16 +379,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reportsClearFilters => 'مسح الفلاتر';
 
   @override
-  String get reportsCustomRangeAction => 'اختيار الفترة';
-
-  @override
   String get reportsDistributionTitle => 'توزيع المصروفات';
 
   @override
   String get reportsTrendTitle => 'الاتجاه عبر الوقت';
-
-  @override
-  String get reportsIncomeVsExpenseTitle => 'الدخل مقابل المصروفات';
 
   @override
   String get reportsNoChartData => 'لا توجد بيانات رسم للفلاتر المحددة';
@@ -624,9 +549,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String appLockLockedOutCountdown(String time) {
     return 'محاولات كثيرة. حاول مرة أخرى بعد $time.';
   }
-
-  @override
-  String get appLockLockedOutMessage => 'محاولات كثيرة جدًا. حاول لاحقًا.';
 
   @override
   String get localPrivacyExplanation =>
@@ -1005,9 +927,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsTooltip => 'الإعدادات';
 
   @override
-  String get accountsTitle => 'حساباتك';
-
-  @override
   String get accountsAvailableLabel => 'الفلوس المتاحة';
 
   @override
@@ -1041,9 +960,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get accountPresetsTitle => 'ابدأ من';
-
-  @override
-  String get accountPresetCustom => 'حساب آخر';
 
   @override
   String get accountNameLabel => 'اسم الحساب';
@@ -1230,22 +1146,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dashboardTotalBalance => 'إجمالي رصيدك';
 
   @override
-  String get dashboardAccountsTitle => 'حساباتك';
-
-  @override
   String get dashboardSeeAll => 'عرض الكل';
 
   @override
   String get dashboardUpcomingTitle => 'مدفوعات جاية';
 
   @override
-  String get dashboardNoUpcoming => 'مفيش مدفوعات خلال الأسبوع الجاي';
-
-  @override
   String get dashboardDebtsTitle => 'الديون';
-
-  @override
-  String get debtsTitle => 'الديون والسلف';
 
   @override
   String get debtsOwedToMeTotal => 'ليك عند الناس';
@@ -1361,9 +1268,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get debtDeletedMessage => 'تم حذف الدين';
 
   @override
-  String get goalsTitle => 'أهداف الادخار';
-
-  @override
   String get goalsVirtualNote =>
       'الأهداف افتراضية: الإضافة للهدف مش بتنقل فلوس بين حساباتك.';
 
@@ -1437,9 +1341,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get goalDeletedMessage => 'تم حذف الهدف';
-
-  @override
-  String get billsTitle => 'الفواتير والمدفوعات الدورية';
 
   @override
   String get billsExplanation =>
@@ -2452,4 +2353,54 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get accountUnarchivedMessage => 'تمت إعادة تفعيل الحساب';
+
+  @override
+  String get reportsOtherCategories => 'تصنيفات أخرى';
+
+  @override
+  String get reportsNetLabel => 'الصافي';
+
+  @override
+  String get reportsDailyAverageLabel => 'متوسط المصروف اليومي';
+
+  @override
+  String get reportsTransactionsLabel => 'عدد المعاملات';
+
+  @override
+  String get reportsHighestExpenseLabel => 'أكبر مصروف';
+
+  @override
+  String get reportsTopCategoryLabel => 'أعلى تصنيف';
+
+  @override
+  String reportsMoreThanPrevious(int percent) {
+    return 'أكثر بنسبة $percent% من نفس المدة في الفترة السابقة';
+  }
+
+  @override
+  String reportsLessThanPrevious(int percent) {
+    return 'أقل بنسبة $percent% من نفس المدة في الفترة السابقة';
+  }
+
+  @override
+  String get reportsSameAsPrevious => 'مثل نفس المدة في الفترة السابقة';
+
+  @override
+  String get reportsNoPreviousSpending =>
+      'لا يوجد مصروف في الفترة السابقة للمقارنة';
+
+  @override
+  String reportsIncomeRatio(int percentage) {
+    return '$percentage% من الدخل';
+  }
+
+  @override
+  String budgetLeft(String amount) {
+    return 'متبقي $amount';
+  }
+
+  @override
+  String budgetOverBy(String amount) {
+    return 'تجاوزت بـ $amount';
+  }
 }

@@ -10,6 +10,7 @@ import '../../core/theme/app_design_tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../cubits/security/app_lock_cubit.dart';
 import '../cubits/security/app_lock_state.dart';
+import '../widgets/feedback/app_snack.dart';
 import 'pin_input.dart';
 
 /// PIN and biometric unlock, with a live countdown while locked out.
@@ -237,11 +238,12 @@ class _AppLockScreenState extends State<AppLockScreen> {
         outcome == BiometricAuthenticationOutcome.cancelled) {
       return;
     }
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(l10n.appLockBiometricUnavailable)),
-      );
+    showAppSnackOn(
+      messenger,
+      l10n,
+      l10n.appLockBiometricUnavailable,
+      cue: FeedbackCue.error,
+    );
   }
 }
 

@@ -26,6 +26,7 @@ String formatMoney(
 // NumberFormat/DateFormat construction parses locale data; formatting runs
 // for every list tile on every rebuild, so instances are cached (AUDIT M-8).
 final _currencyFormats = <String, NumberFormat>{};
+final _compactFormats = <String, NumberFormat>{};
 final _dayFormats = <String, DateFormat>{};
 final _shortDateFormats = <String, DateFormat>{};
 
@@ -38,6 +39,14 @@ NumberFormat _currencyFormat(String locale, String symbol, int decimals) {
       decimalDigits: decimals,
     ),
   );
+}
+
+/// Short number for chart axes: `1.5K`, `١٫٥ ألف`.
+String formatCompactNumber(double value, {String localeName = 'ar'}) {
+  final locale = _intlLocale(localeName);
+  return _compactFormats
+      .putIfAbsent(locale, () => NumberFormat.compact(locale: locale))
+      .format(value);
 }
 
 String formatTransactionAmount(

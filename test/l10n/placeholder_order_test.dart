@@ -17,8 +17,8 @@ void main() {
 
       expectOrder(l10n.onboardingPageIndicator(1, 4), '1', '4');
       expectOrder(l10n.reportsDateRange('START', 'END'), 'START', 'END');
-      expectOrder(l10n.reportsHighestCategory('FOOD', '120'), 'FOOD', '120');
-      expectOrder(l10n.reportsComparisonExpenseChange('120', '7'), '120', '7');
+      expectOrder(l10n.insightCategoryUp('FOOD', 120), 'FOOD', '120');
+      expectOrder(l10n.goalSavedOf('120', '700'), '120', '700');
     });
   }
 }
