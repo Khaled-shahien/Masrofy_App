@@ -230,7 +230,7 @@
   "appLockPinLabel": "PIN",
   "appLockCurrentPinLabel": "PIN الحالي",
   "appLockConfirmPinLabel": "تأكيد PIN",
-  "appLockPinHelper": "استخدم من 4 لـ 8 أرقام، و6 أرقام أو أكتر أصعب بكتير في التخمين",
+  "appLockPinHelper": "استخدم من ٤ لـ ٨ أرقام، و٦ أرقام أو أكتر أصعب بكتير في التخمين",
   "appLockEnabledMessage": "تم تفعيل قفل التطبيق",
   "appLockDisabledMessage": "تم تعطيل قفل التطبيق",
   "appLockPinChangedMessage": "تم تغيير PIN",
@@ -658,7 +658,7 @@
   "editAccount": "تعديل الحساب",
   "accountPresetsTitle": "ابدأ من",
   "accountNameLabel": "اسم الحساب",
-  "accountNameRequired": "اكتب اسم لحد 40 حرف",
+  "accountNameRequired": "اكتب اسم لحد ٤٠ حرف",
   "accountKindFieldLabel": "نوع الحساب",
   "accountOpeningBalanceLabel": "الرصيد الافتتاحي",
   "accountOpeningBalanceHelp": "الرصيد قبل أول عملية هتسجلها هنا",
@@ -876,7 +876,7 @@
   "billFrequencyYearly": "كل سنة",
   "billFirstDueLabel": "أول ميعاد",
   "billOccurrenceLimitLabel": "عدد الدفعات (للأقساط، اختياري)",
-  "billOccurrenceLimitInvalid": "اكتب رقم من 1 لـ 600",
+  "billOccurrenceLimitInvalid": "اكتب رقم من ١ لـ ٦٠٠",
   "billDueToday": "النهارده",
   "billDueIn": "{days, plural, =1{بكرة} =2{بعد يومين} few{بعد {days} أيام} other{بعد {days} يوم}}",
   "@billDueIn": {
@@ -980,7 +980,7 @@
   "backupProtectBody": "النسخة فيها كل بياناتك المالية وأسماء الناس اللي في الديون. لو حطيت كلمة سر هتتشفّر ومحدش يقدر يفتحها غيرك.",
   "backupPassphraseLabel": "كلمة السر",
   "backupPassphraseConfirmLabel": "اكتب كلمة السر تاني",
-  "backupPassphraseTooShort": "8 حروف على الأقل",
+  "backupPassphraseTooShort": "٨ حروف على الأقل",
   "backupPassphraseMismatch": "كلمتين السر مش زي بعض",
   "backupPassphraseForgetWarning": "لو نسيت كلمة السر مش هتقدر ترجّع النسخة دي. مصروفي مش بيحتفظ بيها في أي مكان.",
   "backupEncryptAndSave": "شفّر واحفظ",
@@ -1200,11 +1200,11 @@
       }
     }
   },
-  "csvImportTooLarge": "الملف كبير قوي (أقصى حاجة 2 ميجا).",
+  "csvImportTooLarge": "الملف كبير قوي (أقصى حاجة ٢ ميجا).",
   "@csvImportTooLarge": {
     "description": "CSV import: csvImportTooLarge"
   },
-  "csvImportTooManyRows": "الملف فيه أكتر من 5,000 صف. قسّمه واستورد كل جزء لوحده.",
+  "csvImportTooManyRows": "الملف فيه أكتر من ٥٬٠٠٠ صف. قسّمه واستورد كل جزء لوحده.",
   "@csvImportTooManyRows": {
     "description": "CSV import: csvImportTooManyRows"
   },
@@ -1417,7 +1417,7 @@
   "@budgetAlertsToggle": {
     "description": "Budget alerts: budgetAlertsToggle"
   },
-  "budgetAlertsSubtitle": "لما الميزانية توصل 80% ولما تعدّيها",
+  "budgetAlertsSubtitle": "لما الميزانية توصل ٨٠٪ ولما تعدّيها",
   "@budgetAlertsSubtitle": {
     "description": "Budget alerts: budgetAlertsSubtitle"
   },
@@ -1433,7 +1433,7 @@
   "@budgetAlertExceededTitle": {
     "description": "Budget alerts: budgetAlertExceededTitle"
   },
-  "budgetAlertNearlyBody": "{category}: اتصرف 80%",
+  "budgetAlertNearlyBody": "{category}: اتصرف ٨٠٪",
   "@budgetAlertNearlyBody": {
     "description": "Budget alerts: budgetAlertNearlyBody",
     "placeholders": {
@@ -1451,7 +1451,7 @@
       }
     }
   },
-  "budgetAlertNearlyBodyGeneric": "واحدة من ميزانياتك اتصرف منها 80%",
+  "budgetAlertNearlyBodyGeneric": "واحدة من ميزانياتك اتصرف منها ٨٠٪",
   "@budgetAlertNearlyBodyGeneric": {
     "description": "Budget alerts: budgetAlertNearlyBodyGeneric"
   },

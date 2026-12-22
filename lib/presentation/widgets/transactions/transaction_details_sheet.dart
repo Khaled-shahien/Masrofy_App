@@ -218,7 +218,7 @@ class _TransactionDetailsSheet extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: OutlinedButton.icon(
+                  child: FilledButton.icon(
                     onPressed: () {
                       Navigator.of(context).pop();
                       unawaited(
@@ -231,7 +231,10 @@ class _TransactionDetailsSheet extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
-                  child: FilledButton.icon(
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Theme.of(context).colorScheme.error,
+                    ),
                     onPressed: () => _confirmDelete(context, l10n),
                     icon: const Icon(Icons.delete_outline),
                     label: Text(l10n.transactionDeleteTooltip),

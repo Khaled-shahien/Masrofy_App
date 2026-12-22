@@ -1019,7 +1019,7 @@ abstract class AppLocalizations {
   /// No description provided for @appLockPinHelper.
   ///
   /// In ar, this message translates to:
-  /// **'استخدم من 4 لـ 8 أرقام، و6 أرقام أو أكتر أصعب بكتير في التخمين'**
+  /// **'استخدم من ٤ لـ ٨ أرقام، و٦ أرقام أو أكتر أصعب بكتير في التخمين'**
   String get appLockPinHelper;
 
   /// No description provided for @appLockEnabledMessage.
@@ -1883,7 +1883,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountNameRequired.
   ///
   /// In ar, this message translates to:
-  /// **'اكتب اسم لحد 40 حرف'**
+  /// **'اكتب اسم لحد ٤٠ حرف'**
   String get accountNameRequired;
 
   /// No description provided for @accountKindFieldLabel.
@@ -2669,7 +2669,7 @@ abstract class AppLocalizations {
   /// No description provided for @billOccurrenceLimitInvalid.
   ///
   /// In ar, this message translates to:
-  /// **'اكتب رقم من 1 لـ 600'**
+  /// **'اكتب رقم من ١ لـ ٦٠٠'**
   String get billOccurrenceLimitInvalid;
 
   /// No description provided for @billDueToday.
@@ -2939,7 +2939,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupPassphraseTooShort.
   ///
   /// In ar, this message translates to:
-  /// **'8 حروف على الأقل'**
+  /// **'٨ حروف على الأقل'**
   String get backupPassphraseTooShort;
 
   /// No description provided for @backupPassphraseMismatch.
@@ -3233,13 +3233,13 @@ abstract class AppLocalizations {
   /// CSV import: csvImportTooLarge
   ///
   /// In ar, this message translates to:
-  /// **'الملف كبير قوي (أقصى حاجة 2 ميجا).'**
+  /// **'الملف كبير قوي (أقصى حاجة ٢ ميجا).'**
   String get csvImportTooLarge;
 
   /// CSV import: csvImportTooManyRows
   ///
   /// In ar, this message translates to:
-  /// **'الملف فيه أكتر من 5,000 صف. قسّمه واستورد كل جزء لوحده.'**
+  /// **'الملف فيه أكتر من ٥٬٠٠٠ صف. قسّمه واستورد كل جزء لوحده.'**
   String get csvImportTooManyRows;
 
   /// CSV import: csvImportInvalidFile
@@ -3521,7 +3521,7 @@ abstract class AppLocalizations {
   /// Budget alerts: budgetAlertsSubtitle
   ///
   /// In ar, this message translates to:
-  /// **'لما الميزانية توصل 80% ولما تعدّيها'**
+  /// **'لما الميزانية توصل ٨٠٪ ولما تعدّيها'**
   String get budgetAlertsSubtitle;
 
   /// Budget alerts: notificationChannelBudgets
@@ -3545,7 +3545,7 @@ abstract class AppLocalizations {
   /// Budget alerts: budgetAlertNearlyBody
   ///
   /// In ar, this message translates to:
-  /// **'{category}: اتصرف 80%'**
+  /// **'{category}: اتصرف ٨٠٪'**
   String budgetAlertNearlyBody(String category);
 
   /// Budget alerts: budgetAlertExceededBody
@@ -3557,7 +3557,7 @@ abstract class AppLocalizations {
   /// Budget alerts: budgetAlertNearlyBodyGeneric
   ///
   /// In ar, this message translates to:
-  /// **'واحدة من ميزانياتك اتصرف منها 80%'**
+  /// **'واحدة من ميزانياتك اتصرف منها ٨٠٪'**
   String get budgetAlertNearlyBodyGeneric;
 
   /// Budget alerts: budgetAlertExceededBodyGeneric

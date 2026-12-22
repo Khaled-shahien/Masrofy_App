@@ -440,7 +440,9 @@ class _CategoryReportRow extends StatelessWidget {
                           ? localizations.digits(
                               localizations.reportsIncomeRatio(percent),
                             )
-                          : localizations.reportsExpenseRatio(percent),
+                          : localizations.digits(
+                              localizations.reportsExpenseRatio(percent),
+                            ),
                       style: textTheme.bodySmall,
                     ),
                   ],

@@ -491,7 +491,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get appLockPinHelper =>
-      'استخدم من 4 لـ 8 أرقام، و6 أرقام أو أكتر أصعب بكتير في التخمين';
+      'استخدم من ٤ لـ ٨ أرقام، و٦ أرقام أو أكتر أصعب بكتير في التخمين';
 
   @override
   String get appLockEnabledMessage => 'تم تفعيل قفل التطبيق';
@@ -965,7 +965,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accountNameLabel => 'اسم الحساب';
 
   @override
-  String get accountNameRequired => 'اكتب اسم لحد 40 حرف';
+  String get accountNameRequired => 'اكتب اسم لحد ٤٠ حرف';
 
   @override
   String get accountKindFieldLabel => 'نوع الحساب';
@@ -1395,7 +1395,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get billOccurrenceLimitLabel => 'عدد الدفعات (للأقساط، اختياري)';
 
   @override
-  String get billOccurrenceLimitInvalid => 'اكتب رقم من 1 لـ 600';
+  String get billOccurrenceLimitInvalid => 'اكتب رقم من ١ لـ ٦٠٠';
 
   @override
   String get billDueToday => 'النهارده';
@@ -1594,7 +1594,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get backupPassphraseConfirmLabel => 'اكتب كلمة السر تاني';
 
   @override
-  String get backupPassphraseTooShort => '8 حروف على الأقل';
+  String get backupPassphraseTooShort => '٨ حروف على الأقل';
 
   @override
   String get backupPassphraseMismatch => 'كلمتين السر مش زي بعض';
@@ -1765,11 +1765,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get csvImportTooLarge => 'الملف كبير قوي (أقصى حاجة 2 ميجا).';
+  String get csvImportTooLarge => 'الملف كبير قوي (أقصى حاجة ٢ ميجا).';
 
   @override
   String get csvImportTooManyRows =>
-      'الملف فيه أكتر من 5,000 صف. قسّمه واستورد كل جزء لوحده.';
+      'الملف فيه أكتر من ٥٬٠٠٠ صف. قسّمه واستورد كل جزء لوحده.';
 
   @override
   String get csvImportInvalidFile => 'اختار ملف .csv.';
@@ -1932,7 +1932,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get budgetAlertsToggle => 'تنبيهات الميزانية';
 
   @override
-  String get budgetAlertsSubtitle => 'لما الميزانية توصل 80% ولما تعدّيها';
+  String get budgetAlertsSubtitle => 'لما الميزانية توصل ٨٠٪ ولما تعدّيها';
 
   @override
   String get notificationChannelBudgets => 'تنبيهات الميزانية';
@@ -1945,7 +1945,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String budgetAlertNearlyBody(String category) {
-    return '$category: اتصرف 80%';
+    return '$category: اتصرف ٨٠٪';
   }
 
   @override
@@ -1955,7 +1955,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get budgetAlertNearlyBodyGeneric =>
-      'واحدة من ميزانياتك اتصرف منها 80%';
+      'واحدة من ميزانياتك اتصرف منها ٨٠٪';
 
   @override
   String get budgetAlertExceededBodyGeneric => 'واحدة من ميزانياتك عدّت الحد';
