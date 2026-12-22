@@ -121,7 +121,7 @@ where they apply.
 - Pure functions for shared rules: `netTotals`, `frequentCategoryIds`,
   `datePresets`, `ReportFilter.previousRange`.
 - 27 unused strings removed.
-- 43 files added and 84 modified; `git diff --stat c6be81f...feat/app-transformation`
+- 43 files added and 94 modified; `git diff --stat 7f83633..feat/app-transformation`
   lists them. Mostly `lib/presentation`, its tests, and small native parts
   (`UiSoundPlayer.kt`, `AppDelegate.swift`, iOS permission texts).
 - No new packages. No storage schema change, so no migration was needed.
