@@ -103,6 +103,35 @@ void main() {
     expect(previous, DateTime(2026, 12, 31));
   });
 
+  testWidgets('DayChangeBuilder rebuilds at midnight while the app is open', (
+    tester,
+  ) async {
+    var now = DateTime(2026, 12, 22, 23, 59);
+    final changes = <DateTime>[];
+    await tester.pumpWidget(
+      _app(
+        DayChangeBuilder(
+          now: () => now,
+          onDayChanged: (_, day) => changes.add(day),
+          builder: (_, today) => Text('day ${today.day}'),
+        ),
+      ),
+    );
+    expect(find.text('day 22'), findsOneWidget);
+
+    now = DateTime(2026, 12, 23, 0, 0, 1);
+    await tester.pump(const Duration(seconds: 61));
+    await tester.pump();
+    expect(find.text('day 23'), findsOneWidget);
+
+    // And again the next night.
+    now = DateTime(2026, 12, 24, 0, 0, 1);
+    await tester.pump(const Duration(days: 1));
+    await tester.pump();
+    expect(find.text('day 24'), findsOneWidget);
+    expect(changes, [DateTime(2026, 12, 22), DateTime(2026, 12, 23)]);
+  });
+
   testWidgets('icon and colour choices are named for screen readers', (
     tester,
   ) async {
