@@ -15,10 +15,46 @@ import '../tour/shell_tour.dart';
 import '../widgets/feedback/app_snack.dart';
 import '../widgets/transactions/show_add_transaction_sheet.dart';
 
-class MainShell extends StatelessWidget {
+class MainShell extends StatefulWidget {
   const MainShell({required this.navigationShell, super.key});
 
   final StatefulNavigationShell navigationShell;
+
+  @override
+  State<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends State<MainShell> {
+  /// Tabs to return to with the system Back button, oldest first. Home is
+  /// the root: Back leaves the app only from there.
+  final _visited = <int>[];
+  var _goingBack = false;
+
+  StatefulNavigationShell get navigationShell => widget.navigationShell;
+
+  @override
+  void didUpdateWidget(MainShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final previous = oldWidget.navigationShell.currentIndex;
+    final current = navigationShell.currentIndex;
+    if (current == previous) {
+      return;
+    }
+    final goingBack = _goingBack;
+    _goingBack = false;
+    if (current == 0) {
+      _visited.clear();
+      return;
+    }
+    if (goingBack) {
+      _visited.remove(current);
+      return;
+    }
+    _visited
+      ..remove(current)
+      ..remove(previous)
+      ..add(previous);
+  }
 
   void _goBranch(int index) {
     AppFeedback.instance.play(FeedbackCue.selection);
@@ -26,6 +62,13 @@ class MainShell extends StatelessWidget {
       index,
       initialLocation: index == navigationShell.currentIndex,
     );
+  }
+
+  void _goBack(bool didPop, Object? _) {
+    if (!didPop) {
+      _goingBack = true;
+      navigationShell.goBranch(_visited.isEmpty ? 0 : _visited.last);
+    }
   }
 
   @override
@@ -44,10 +87,14 @@ class MainShell extends StatelessWidget {
       ),
       // Adapt to the space actually available (split screen, foldables,
       // desktop windows), not to the device size.
-      child: GuidedTourLauncher(
-        child: LayoutBuilder(
-          builder: (context, constraints) =>
-              _buildScaffold(context, l10n, constraints.maxWidth),
+      child: PopScope(
+        canPop: navigationShell.currentIndex == 0,
+        onPopInvokedWithResult: _goBack,
+        child: GuidedTourLauncher(
+          child: LayoutBuilder(
+            builder: (context, constraints) =>
+                _buildScaffold(context, l10n, constraints.maxWidth),
+          ),
         ),
       ),
     );

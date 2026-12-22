@@ -59,7 +59,14 @@ class AppRouter {
                 path: AppRoutes.history,
                 pageBuilder: (context, state) => _fadeThroughPage(
                   state: state,
-                  child: const HistoryScreen(),
+                  child: HistoryScreen(
+                    initialView:
+                        ActivityView.values
+                            .asNameMap()[state.uri.queryParameters['view']] ??
+                        ActivityView.list,
+                    onViewChanged: (view) =>
+                        context.go('${AppRoutes.history}?view=${view.name}'),
+                  ),
                 ),
               ),
             ],

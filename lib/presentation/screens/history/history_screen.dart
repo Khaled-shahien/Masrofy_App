@@ -33,17 +33,43 @@ import 'movements_list.dart';
 
 part 'history_filters.dart';
 
+/// The ways to look at recorded activity.
+enum ActivityView { list, calendar, transfers }
+
 class HistoryScreen extends StatefulWidget {
-  const HistoryScreen({super.key});
+  const HistoryScreen({
+    this.initialView = ActivityView.list,
+    this.onViewChanged,
+    super.key,
+  });
+
+  /// The view asked for by the route. The screen stays alive between visits,
+  /// so a new value switches to that view too.
+  final ActivityView initialView;
+
+  /// Lets the route follow the visible view; without it, a link to the list
+  /// would look unchanged while the calendar is open, and be ignored.
+  final ValueChanged<ActivityView>? onViewChanged;
 
   @override
   State<HistoryScreen> createState() => _HistoryScreenState();
 }
 
-enum _ActivityView { list, calendar, transfers }
-
 class _HistoryScreenState extends State<HistoryScreen> {
-  _ActivityView _view = _ActivityView.list;
+  late ActivityView _view = widget.initialView;
+
+  @override
+  void didUpdateWidget(HistoryScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialView != oldWidget.initialView) {
+      _view = widget.initialView;
+    }
+  }
+
+  void _show(ActivityView view) {
+    setState(() => _view = view);
+    widget.onViewChanged?.call(view);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -73,8 +99,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
         }
 
         // Transfers disappear when the last movement is deleted.
-        final view = _view == _ActivityView.transfers && !hasMovements
-            ? _ActivityView.list
+        final view = _view == ActivityView.transfers && !hasMovements
+            ? ActivityView.list
             : _view;
         final categoriesById = {
           for (final category in state.categories) category.id: category,
@@ -119,19 +145,19 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     AppSpacing.sm,
                   ),
                   sliver: SliverToBoxAdapter(
-                    child: SegmentedButton<_ActivityView>(
+                    child: SegmentedButton<ActivityView>(
                       key: const ValueKey('activity-kind-toggle'),
                       showSelectedIcon: false,
                       segments: [
                         ButtonSegment(
-                          value: _ActivityView.list,
+                          value: ActivityView.list,
                           icon: showIcons
                               ? const Icon(Icons.receipt_long_outlined)
                               : null,
                           label: _SegmentLabel(l10n.activityTransactions),
                         ),
                         ButtonSegment(
-                          value: _ActivityView.calendar,
+                          value: ActivityView.calendar,
                           icon: showIcons
                               ? const Icon(Icons.calendar_month_outlined)
                               : null,
@@ -139,7 +165,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         ),
                         if (hasMovements)
                           ButtonSegment(
-                            value: _ActivityView.transfers,
+                            value: ActivityView.transfers,
                             icon: showIcons
                                 ? const Icon(Icons.swap_horiz)
                                 : null,
@@ -147,12 +173,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           ),
                       ],
                       selected: {view},
-                      onSelectionChanged: (selection) =>
-                          setState(() => _view = selection.first),
+                      onSelectionChanged: (selection) => _show(selection.first),
                     ),
                   ),
                 ),
-                if (view == _ActivityView.calendar)
+                if (view == ActivityView.calendar)
                   SliverPadding(
                     padding: EdgeInsets.fromLTRB(
                       padding.left,
@@ -173,7 +198,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       ),
                     ),
                   )
-                else if (view == _ActivityView.transfers)
+                else if (view == ActivityView.transfers)
                   SliverPadding(
                     padding: EdgeInsets.fromLTRB(
                       padding.left,
