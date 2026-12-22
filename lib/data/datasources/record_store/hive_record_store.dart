@@ -101,6 +101,9 @@ Stream<List<T>> watchRecordSnapshots<T>({
   late final StreamController<List<T>> controller;
   StreamSubscription<Object?>? subscription;
 
+  // A batch write reports every key on its own; one snapshot covers them.
+  var scheduled = false;
+
   Future<void> emitSnapshot() async {
     try {
       final snapshot = await load();
@@ -114,10 +117,21 @@ Stream<List<T>> watchRecordSnapshots<T>({
     }
   }
 
+  void scheduleSnapshot() {
+    if (scheduled) {
+      return;
+    }
+    scheduled = true;
+    scheduleMicrotask(() {
+      scheduled = false;
+      unawaited(emitSnapshot());
+    });
+  }
+
   controller = StreamController<List<T>>(
     onListen: () {
       subscription = changes.listen(
-        (_) => unawaited(emitSnapshot()),
+        (_) => scheduleSnapshot(),
         onError: controller.addError,
         onDone: controller.close,
       );

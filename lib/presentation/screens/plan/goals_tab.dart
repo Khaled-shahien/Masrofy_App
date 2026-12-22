@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/feedback/app_feedback.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../core/theme/masrofy_theme_extension.dart';
 import '../../../domain/entities/savings_goal.dart';
@@ -10,7 +11,10 @@ import '../../cubits/plan/goals_cubit.dart';
 import '../../cubits/plan/plan_failure.dart';
 import '../../widgets/accounts/account_visuals.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/feedback/app_snack.dart';
+import '../../widgets/feedback/inline_error.dart';
 import '../../widgets/forms/plan_form_fields.dart';
+import '../../widgets/forms/visual_option_pickers.dart';
 import '../../widgets/load_error_view.dart';
 import '../../widgets/loading_skeleton.dart';
 import '../../widgets/money_text.dart';
@@ -85,14 +89,21 @@ class GoalsTab extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
-              for (final goal in state.active) _GoalCard(goal: goal),
+              for (final goal in state.active) ...[
+                _GoalCard(goal: goal),
+                const SizedBox(height: AppSpacing.xs),
+              ],
               if (state.reached.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.md),
                 Text(
                   l10n.goalsReachedSection,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
-                for (final goal in state.reached) _GoalCard(goal: goal),
+                const SizedBox(height: AppSpacing.xs),
+                for (final goal in state.reached) ...[
+                  _GoalCard(goal: goal),
+                  const SizedBox(height: AppSpacing.xs),
+                ],
               ],
             ],
           ),
@@ -218,6 +229,7 @@ class _GoalEditorSheetState extends State<_GoalEditorSheet> {
   late String _iconKey = widget.goal?.iconKey ?? 'savings';
   late int _colorValue = widget.goal?.colorValue ?? accountColorValues.first;
   bool _saving = false;
+  String? _error;
 
   @override
   void dispose() {
@@ -231,6 +243,7 @@ class _GoalEditorSheetState extends State<_GoalEditorSheet> {
     final l10n = AppLocalizations.of(context);
     return FormSheetScaffold(
       formKey: _formKey,
+      error: _error,
       title: widget.goal == null ? l10n.addGoal : l10n.editGoal,
       action: FilledButton.icon(
         key: const ValueKey('goal-save-button'),
@@ -267,29 +280,22 @@ class _GoalEditorSheetState extends State<_GoalEditorSheet> {
           label: l10n.goalLinkedAccountLabel,
           noneLabel: l10n.debtNoAccount,
         ),
-        Wrap(
-          spacing: AppSpacing.xs,
-          runSpacing: AppSpacing.xs,
-          children: [
-            for (final MapEntry(key: key, value: icon) in _goalIcons.entries)
-              ChoiceChip(
-                label: Icon(icon, semanticLabel: key),
-                selected: _iconKey == key,
-                onSelected: (_) => setState(() => _iconKey = key),
-              ),
-          ],
+        Text(
+          l10n.accountIconLabel,
+          style: Theme.of(context).textTheme.labelLarge,
         ),
-        Wrap(
-          spacing: AppSpacing.xs,
-          children: [
-            for (final color in accountColorValues)
-              ChoiceChip(
-                label: const SizedBox(width: 16, height: 16),
-                avatar: CircleAvatar(backgroundColor: Color(color)),
-                selected: _colorValue == color,
-                onSelected: (_) => setState(() => _colorValue = color),
-              ),
-          ],
+        IconOptionPicker(
+          options: _goalIcons,
+          selected: _iconKey,
+          onChanged: (key) => setState(() => _iconKey = key),
+        ),
+        Text(
+          l10n.accountColorLabel,
+          style: Theme.of(context).textTheme.labelLarge,
+        ),
+        ColorOptionPicker(
+          selected: _colorValue,
+          onChanged: (color) => setState(() => _colorValue = color),
         ),
       ],
     );
@@ -302,7 +308,10 @@ class _GoalEditorSheetState extends State<_GoalEditorSheet> {
     final l10n = AppLocalizations.of(context);
     final cubit = context.read<GoalsCubit>();
     final navigator = Navigator.of(context);
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
     final ok = await cubit.save(
       id: widget.goal?.id,
       name: _nameController.text,
@@ -318,26 +327,35 @@ class _GoalEditorSheetState extends State<_GoalEditorSheet> {
     setState(() => _saving = false);
     if (ok) {
       navigator.pop();
-      showPlanSnack(context, l10n.goalSavedMessage);
+      showAppSnack(context, l10n.goalSavedMessage, cue: FeedbackCue.success);
     } else {
-      showPlanSnack(
-        context,
-        localizedPlanFailure(l10n, cubit.state.failure ?? PlanFailure.save),
+      setState(
+        () => _error = localizedPlanFailure(
+          l10n,
+          cubit.state.failure ?? PlanFailure.save,
+        ),
       );
     }
   }
 }
 
-class _GoalDetailsSheet extends StatelessWidget {
+class _GoalDetailsSheet extends StatefulWidget {
   const _GoalDetailsSheet({required this.goalId});
 
   final String goalId;
 
   @override
+  State<_GoalDetailsSheet> createState() => _GoalDetailsSheetState();
+}
+
+class _GoalDetailsSheetState extends State<_GoalDetailsSheet> {
+  String? _error;
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final goal = context.select<GoalsCubit, SavingsGoal?>(
-      (cubit) => cubit.state.byId(goalId),
+      (cubit) => cubit.state.byId(widget.goalId),
     );
     if (goal == null) {
       return const SizedBox(height: 120);
@@ -355,9 +373,8 @@ class _GoalDetailsSheet extends StatelessWidget {
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(context).height * 0.8,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: ListView(
+          shrinkWrap: true,
           children: [
             Row(
               children: [
@@ -374,6 +391,7 @@ class _GoalDetailsSheet extends StatelessWidget {
                 ),
               ],
             ),
+            InlineError(_error),
             Text(
               l10n.goalSavedOf(
                 formatMoneyIn(context, goal.saved),
@@ -401,35 +419,28 @@ class _GoalDetailsSheet extends StatelessWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.md),
-            Flexible(
-              child: ListView(
-                shrinkWrap: true,
-                children: [
-                  for (final entry in entries)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: Icon(
-                        entry.amount.isNegative ? Icons.remove : Icons.add,
-                      ),
-                      title: Text(
-                        entry.amount.isNegative
-                            ? l10n.goalWithdraw
-                            : l10n.goalContribute,
-                      ),
-                      subtitle: Text(
-                        [
-                          formatShortDate(
-                            entry.date,
-                            localeName: l10n.localeName,
-                          ),
-                          ?entry.note,
-                        ].join(' · '),
-                      ),
-                      trailing: MoneyText(entry.amount.abs()),
+            for (final entry in entries)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  entry.amount.isNegative ? Icons.remove : Icons.add,
+                ),
+                title: Text(
+                  entry.amount.isNegative
+                      ? l10n.goalWithdraw
+                      : l10n.goalContribute,
+                ),
+                subtitle: Text(
+                  [
+                    formatShortDate(
+                      entry.date,
+                      localeName: l10n.localeName,
                     ),
-                ],
+                    ?entry.note,
+                  ].join(' · '),
+                ),
+                trailing: MoneyText(entry.amount.abs()),
               ),
-            ),
           ],
         ),
       ),
@@ -449,18 +460,22 @@ class _GoalDetailsSheet extends StatelessWidget {
       return;
     }
     final removed = await cubit.delete(goal.id);
-    navigator.pop();
-    if (removed != null) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(l10n.goalDeletedMessage),
-          action: SnackBarAction(
-            label: l10n.commonUndo,
-            onPressed: () => cubit.restore(removed),
-          ),
-        ),
-      );
+    if (removed == null) {
+      if (mounted) {
+        setState(() => _error = l10n.commonDeleteFailed);
+      }
+      return;
     }
+    if (mounted) {
+      navigator.pop();
+    }
+    showAppSnackOn(
+      messenger,
+      l10n,
+      l10n.goalDeletedMessage,
+      cue: FeedbackCue.removal,
+      onUndo: () => cubit.restore(removed),
+    );
   }
 
   Future<void> _showEntry(
@@ -498,6 +513,7 @@ class _GoalEntrySheetState extends State<_GoalEntrySheet> {
   final _noteController = TextEditingController();
   DateTime _date = DateTime.now();
   bool _saving = false;
+  String? _error;
 
   @override
   void dispose() {
@@ -511,6 +527,7 @@ class _GoalEntrySheetState extends State<_GoalEntrySheet> {
     final l10n = AppLocalizations.of(context);
     return FormSheetScaffold(
       formKey: _formKey,
+      error: _error,
       title: widget.withdraw ? l10n.goalWithdraw : l10n.goalContribute,
       action: FilledButton.icon(
         key: const ValueKey('goal-entry-save-button'),
@@ -556,7 +573,10 @@ class _GoalEntrySheetState extends State<_GoalEntrySheet> {
     final cubit = context.read<GoalsCubit>();
     final navigator = Navigator.of(context);
     final amount = Money.tryParse(_amountController.text)!;
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
     final ok = await cubit.addEntry(
       goalId: widget.goal.id,
       amount: widget.withdraw ? -amount : amount,
@@ -568,12 +588,25 @@ class _GoalEntrySheetState extends State<_GoalEntrySheet> {
     }
     setState(() => _saving = false);
     if (ok) {
+      final goal = widget.goal;
+      final reached =
+          !widget.withdraw &&
+          !goal.isReached &&
+          goal.saved + amount >= goal.target;
       navigator.pop();
-      showPlanSnack(context, l10n.goalSavedMessage);
-    } else {
-      showPlanSnack(
+      showAppSnack(
         context,
-        localizedPlanFailure(l10n, cubit.state.failure ?? PlanFailure.save),
+        reached
+            ? l10n.goalReachedCelebration(goal.name)
+            : l10n.goalSavedMessage,
+        cue: reached ? FeedbackCue.celebration : FeedbackCue.success,
+      );
+    } else {
+      setState(
+        () => _error = localizedPlanFailure(
+          l10n,
+          cubit.state.failure ?? PlanFailure.save,
+        ),
       );
     }
   }

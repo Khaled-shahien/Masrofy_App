@@ -19,19 +19,25 @@ class CalculateBudgetProgress {
     int firstWeekday = DateTime.monday,
   }) {
     final day = reference ?? DateTime.now();
-    final expenseTransactions = transactions.where(
-      (transaction) => transaction.type == TransactionType.expense,
-    );
+    final list = budgets.toList(growable: false);
+    if (list.isEmpty) {
+      return const [];
+    }
+    // One pass over the history; each budget then reads only its category.
+    final byCategory = <String, List<FinancialTransaction>>{
+      for (final budget in list) budget.categoryId: [],
+    };
+    for (final transaction in transactions) {
+      if (transaction.type == TransactionType.expense) {
+        byCategory[transaction.categoryId]?.add(transaction);
+      }
+    }
 
-    return budgets
+    return list
         .map((budget) {
           final window = budget.windowFor(day, firstWeekday: firstWeekday);
-          var spent = expenseTransactions
-              .where(
-                (transaction) =>
-                    transaction.categoryId == budget.categoryId &&
-                    window.contains(transaction.date),
-              )
+          var spent = byCategory[budget.categoryId]!
+              .where((transaction) => window.contains(transaction.date))
               .fold<Money>(
                 Money.zero,
                 (total, transaction) => total + transaction.expenseEffect,

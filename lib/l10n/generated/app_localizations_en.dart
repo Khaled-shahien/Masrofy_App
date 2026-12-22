@@ -2349,4 +2349,99 @@ class AppLocalizationsEn extends AppLocalizations {
   String dayNetSemantics(String amount) {
     return 'Day net $amount';
   }
+
+  @override
+  String iconOptionName(String icon) {
+    String _temp0 = intl.Intl.selectLogic(
+      icon,
+      {
+        'payments': 'Cash',
+        'phone_android': 'Phone',
+        'phone': 'Phone',
+        'bolt': 'Instant transfer',
+        'account_balance': 'Bank',
+        'credit_card': 'Card',
+        'savings': 'Piggy bank',
+        'wallet': 'Wallet',
+        'work': 'Work',
+        'home': 'Home',
+        'star': 'Star',
+        'laptop': 'Laptop',
+        'flight': 'Travel',
+        'shield': 'Emergency',
+        'ring': 'Occasion',
+        'school': 'Education',
+        'car': 'Car',
+        'other': 'Icon',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String colorOptionName(String color) {
+    String _temp0 = intl.Intl.selectLogic(
+      color,
+      {
+        'teal': 'Teal',
+        'red': 'Red',
+        'purple': 'Purple',
+        'green': 'Green',
+        'orange': 'Orange',
+        'violet': 'Violet',
+        'blue': 'Blue',
+        'cyan': 'Cyan',
+        'grey': 'Grey',
+        'brown': 'Brown',
+        'other': 'Color',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalReachedCelebration(String name) {
+    return 'Congratulations! You reached your goal: $name';
+  }
+
+  @override
+  String debtSettledCelebration(String name) {
+    return 'Debt with $name is fully settled';
+  }
+
+  @override
+  String get commonDeleteFailed =>
+      'Could not delete. Nothing changed, try again.';
+
+  @override
+  String get commonUndoFailed => 'Could not undo the deletion.';
+
+  @override
+  String budgetsCopyPrevious(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Copy $count budgets from last month',
+      one: 'Copy last month\'s budget',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String budgetsCopiedMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count budgets copied',
+      one: '1 budget copied',
+      zero: 'No budgets were copied',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get budgetFailureSave => 'Could not save the budget. Try again.';
+
+  @override
+  String get accountUnarchivedMessage => 'Account restored';
 }

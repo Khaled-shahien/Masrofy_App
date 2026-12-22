@@ -26,6 +26,7 @@ import '../presentation/screens/settings/csv_import_screen.dart';
 import '../presentation/screens/settings/settings_screen.dart';
 import '../presentation/shell/main_shell.dart';
 import '../presentation/widgets/categories/category_localization.dart';
+import '../presentation/widgets/day_change_builder.dart';
 import 'app_routes.dart';
 
 export 'app_routes.dart';
@@ -91,12 +92,19 @@ class AppRouter {
                             serviceLocator<GoalsCubit>()..load(),
                       ),
                     ],
-                    child: PlanScreen(
-                      initialIndex:
-                          int.tryParse(
-                            state.uri.queryParameters['tab'] ?? '',
-                          ) ??
-                          0,
+                    child: DayChangeBuilder(
+                      onDayChanged: (context, previousDay) => context
+                          .read<BudgetsCubit>()
+                          .refreshDay(previousDay: previousDay),
+                      builder: (context, today) => PlanScreen(
+                        initialIndex:
+                            int.tryParse(
+                              state.uri.queryParameters['tab'] ?? '',
+                            ) ??
+                            0,
+                        onTabChanged: (index) =>
+                            context.go('${AppRoutes.plan}?tab=$index'),
+                      ),
                     ),
                   ),
                 ),
@@ -111,7 +119,11 @@ class AppRouter {
                   state: state,
                   child: BlocProvider(
                     create: (context) => serviceLocator<ReportsCubit>()..load(),
-                    child: const ReportsScreen(),
+                    child: DayChangeBuilder(
+                      onDayChanged: (context, _) =>
+                          context.read<ReportsCubit>().refreshDay(),
+                      builder: (context, _) => const ReportsScreen(),
+                    ),
                   ),
                 ),
               ),

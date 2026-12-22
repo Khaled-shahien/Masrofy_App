@@ -170,11 +170,19 @@ class BudgetsCubit extends Cubit<BudgetsState> {
     }
   }
 
-  Future<void> delete(String id) async {
+  /// Deletes a budget and returns it for Undo; `null` when it failed.
+  Future<Budget?> delete(String id) async {
+    Budget? removed;
+    for (final budget in state.budgets) {
+      if (budget.id == id) {
+        removed = budget;
+      }
+    }
     emit(state.copyWith(isSaving: true, clearFailure: true));
     try {
       await _deleteBudget(id);
       emit(state.copyWith(isSaving: false, clearFailure: true));
+      return removed;
     } on Object catch (error, stackTrace) {
       AppLogger.instance.error('budgets', error, stackTrace: stackTrace);
       emit(
@@ -183,6 +191,97 @@ class BudgetsCubit extends Cubit<BudgetsState> {
           failure: BudgetsFailure.storage,
         ),
       );
+      return null;
+    }
+  }
+
+  /// Puts back a budget returned by [delete].
+  Future<bool> restore(Budget budget) async {
+    try {
+      await _saveBudget(
+        SaveBudgetInput(
+          id: budget.id,
+          categoryId: budget.categoryId,
+          amount: budget.amount,
+          period: budget.period,
+          note: budget.note,
+          cadence: budget.cadence,
+          startDate: budget.startDate,
+          endDate: budget.endDate,
+        ),
+      );
+      return true;
+    } on Object catch (error, stackTrace) {
+      AppLogger.instance.error('budgets', error, stackTrace: stackTrace);
+      return false;
+    }
+  }
+
+  /// Copies the previous month's monthly budgets into the selected month,
+  /// skipping categories that already have one or can no longer take one.
+  /// Returns how many were copied.
+  Future<int> copyPreviousMonth() async {
+    final target = state.selectedPeriod;
+    emit(state.copyWith(isSaving: true, clearFailure: true));
+    var copied = 0;
+    try {
+      for (final budget in await _previousMonthly(target)) {
+        try {
+          await _saveBudget(
+            SaveBudgetInput(
+              categoryId: budget.categoryId,
+              amount: budget.amount,
+              period: target,
+              note: budget.note,
+            ),
+          );
+          copied++;
+        } on DuplicateBudgetException {
+          continue;
+        } on BudgetCategoryException {
+          continue;
+        }
+      }
+    } on Object catch (error, stackTrace) {
+      AppLogger.instance.error('budgets', error, stackTrace: stackTrace);
+    }
+    if (!isClosed) {
+      emit(state.copyWith(isSaving: false));
+    }
+    return copied;
+  }
+
+  Future<List<Budget>> _previousMonthly(BudgetPeriod period) async => [
+    for (final budget in await _watchBudgets(period: period.previous).first)
+      if (budget.cadence == BudgetCadence.monthly) budget,
+  ];
+
+  Future<void> _refreshCopyable() async {
+    final period = state.selectedPeriod;
+    final hasOwn = state.budgets.any(
+      (budget) => budget.cadence == BudgetCadence.monthly,
+    );
+    var count = 0;
+    if (!hasOwn) {
+      try {
+        count = (await _previousMonthly(period)).length;
+      } on Object catch (error, stackTrace) {
+        AppLogger.instance.error('budgets', error, stackTrace: stackTrace);
+      }
+    }
+    if (!isClosed && state.selectedPeriod == period) {
+      emit(state.copyWith(copyableBudgets: count));
+    }
+  }
+
+  /// Moves on to the new day: a new month when the current one was shown.
+  void refreshDay({required DateTime previousDay}) {
+    final current = BudgetPeriod.fromDate(_now());
+    if (state.selectedPeriod == BudgetPeriod.fromDate(previousDay) &&
+        state.selectedPeriod != current) {
+      _selectPeriod(current);
+    } else {
+      _emitCalculatedState();
     }
   }
 
@@ -201,6 +300,7 @@ class BudgetsCubit extends Cubit<BudgetsState> {
         status: BudgetsStatus.loading,
         budgets: const [],
         progress: const [],
+        copyableBudgets: 0,
         clearFailure: true,
       ),
     );
@@ -214,6 +314,7 @@ class BudgetsCubit extends Cubit<BudgetsState> {
         _budgetsReady = true;
         emit(state.copyWith(budgets: budgets, clearFailure: true));
         _emitCalculatedState();
+        unawaited(_refreshCopyable());
       },
       onError: _emitStorageFailure,
     );

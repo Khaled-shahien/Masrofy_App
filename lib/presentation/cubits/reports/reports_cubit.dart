@@ -126,6 +126,9 @@ class ReportsCubit extends Cubit<ReportsState> {
     load();
   }
 
+  /// Report periods count from today; call when the day changes.
+  void refreshDay() => _emitReport();
+
   void _emitReport() {
     if (!_transactionsReady || !_categoriesReady) {
       return;

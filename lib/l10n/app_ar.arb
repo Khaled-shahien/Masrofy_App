@@ -1809,5 +1809,45 @@
     "placeholders": {
       "amount": {"type": "String"}
     }
-  }
+  },
+  "iconOptionName": "{icon, select, payments{نقود} phone_android{موبايل} phone{موبايل} bolt{تحويل سريع} account_balance{بنك} credit_card{بطاقة} savings{حصالة} wallet{محفظة} work{شغل} home{بيت} star{نجمة} laptop{لابتوب} flight{سفر} shield{طوارئ} ring{مناسبة} school{تعليم} car{عربية} other{أيقونة}}",
+  "@iconOptionName": {
+    "placeholders": {
+      "icon": {"type": "String"}
+    }
+  },
+  "colorOptionName": "{color, select, teal{فيروزي} red{أحمر} purple{بنفسجي} green{أخضر} orange{برتقالي} violet{بنفسجي غامق} blue{أزرق} cyan{سماوي} grey{رمادي} brown{بني} other{لون}}",
+  "@colorOptionName": {
+    "placeholders": {
+      "color": {"type": "String"}
+    }
+  },
+  "goalReachedCelebration": "مبروك! وصلت لهدفك: {name}",
+  "@goalReachedCelebration": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "debtSettledCelebration": "تم سداد الدين بالكامل مع {name}",
+  "@debtSettledCelebration": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "commonDeleteFailed": "تعذر الحذف. لم يتغير شيء، حاول مرة أخرى.",
+  "commonUndoFailed": "تعذر التراجع عن الحذف.",
+  "budgetsCopyPrevious": "{count, plural, one{انسخ ميزانية الشهر السابق} two{انسخ ميزانيتين من الشهر السابق} few{انسخ {count} ميزانيات من الشهر السابق} other{انسخ {count} ميزانية من الشهر السابق}}",
+  "@budgetsCopyPrevious": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "budgetsCopiedMessage": "{count, plural, =0{لم تُنسخ أي ميزانية} one{تم نسخ ميزانية واحدة} two{تم نسخ ميزانيتين} few{تم نسخ {count} ميزانيات} other{تم نسخ {count} ميزانية}}",
+  "@budgetsCopiedMessage": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "budgetFailureSave": "تعذر حفظ الميزانية. حاول مرة أخرى.",
+  "accountUnarchivedMessage": "تمت إعادة تفعيل الحساب"
 }

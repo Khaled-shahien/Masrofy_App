@@ -63,6 +63,13 @@ String formatDay(DateTime date, {String localeName = 'ar'}) {
       .format(date);
 }
 
+/// Whether [date] is on an earlier calendar day than now. Something due
+/// today is not overdue yet, whatever the time.
+bool isBeforeToday(DateTime date, {DateTime? now}) {
+  final today = now ?? DateTime.now();
+  return date.isBefore(DateTime(today.year, today.month, today.day));
+}
+
 String formatShortDate(DateTime date, {String localeName = 'ar'}) {
   final locale = _intlLocale(localeName);
   return _shortDateFormats

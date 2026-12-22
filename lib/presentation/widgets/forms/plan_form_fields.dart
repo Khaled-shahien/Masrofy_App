@@ -5,6 +5,7 @@ import '../../../domain/entities/account.dart';
 import '../../../domain/value_objects/money.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../accounts/account_visuals.dart';
+import '../feedback/inline_error.dart';
 import '../transactions/transaction_formatters.dart';
 
 /// Money input with exact parsing (Arabic digits accepted).
@@ -132,33 +133,40 @@ class DateField extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final date = value;
-    return InputDecorator(
-      decoration: InputDecoration(
-        labelText: label,
-        prefixIcon: const Icon(Icons.calendar_month_outlined),
-        suffixIcon: date != null && onCleared != null
-            ? IconButton(
-                tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
-                onPressed: onCleared,
-                icon: const Icon(Icons.close),
-              )
-            : null,
-      ),
+    Future<void> pick() async {
+      final now = DateTime.now();
+      final first = firstDate ?? DateTime(2000);
+      final initial = date ?? now;
+      final picked = await showDatePicker(
+        context: context,
+        // A deadline that has passed is before [firstDate]; the picker
+        // refuses to open on a day outside its range.
+        initialDate: initial.isBefore(first) ? first : initial,
+        firstDate: first,
+        lastDate: DateTime(now.year + 30),
+      );
+      if (picked != null) {
+        onChanged(picked);
+      }
+    }
+
+    return Semantics(
+      button: true,
       child: InkWell(
-        onTap: () async {
-          final now = DateTime.now();
-          final picked = await showDatePicker(
-            context: context,
-            initialDate: date ?? now,
-            firstDate: firstDate ?? DateTime(2000),
-            lastDate: DateTime(now.year + 30),
-          );
-          if (picked != null) {
-            onChanged(picked);
-          }
-        },
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
+        borderRadius: BorderRadius.circular(AppRadii.md),
+        onTap: pick,
+        child: InputDecorator(
+          decoration: InputDecoration(
+            labelText: label,
+            prefixIcon: const Icon(Icons.calendar_month_outlined),
+            suffixIcon: date != null && onCleared != null
+                ? IconButton(
+                    tooltip: l10n.commonClearDates,
+                    onPressed: onCleared,
+                    icon: const Icon(Icons.close),
+                  )
+                : null,
+          ),
           child: Text(
             date == null
                 ? emptyLabel ?? ''
@@ -197,9 +205,12 @@ class FormSheetScaffold extends StatelessWidget {
     required this.title,
     required this.children,
     required this.action,
+    this.error,
     super.key,
   });
 
+  /// Why the last save failed; shown above [action].
+  final String? error;
   final GlobalKey<FormState> formKey;
   final String title;
   final List<Widget> children;
@@ -237,6 +248,7 @@ class FormSheetScaffold extends StatelessWidget {
                   ),
                 ),
               ),
+              InlineError(error),
               const SizedBox(height: AppSpacing.xs),
               action,
             ],
@@ -291,23 +303,6 @@ class StatusChip extends StatelessWidget {
   }
 }
 
-/// Shows a snackbar; optionally with Undo.
-void showPlanSnack(
-  BuildContext context,
-  String message, {
-  VoidCallback? onUndo,
-}) {
-  final l10n = AppLocalizations.of(context);
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      content: Text(message),
-      action: onUndo == null
-          ? null
-          : SnackBarAction(label: l10n.commonUndo, onPressed: onUndo),
-    ),
-  );
-}
-
 /// Asks before deleting; returns true when confirmed.
 Future<bool> confirmDelete(
   BuildContext context, {
@@ -319,6 +314,7 @@ Future<bool> confirmDelete(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(title),
+      scrollable: true,
       content: Text(body),
       actions: [
         TextButton(

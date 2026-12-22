@@ -678,5 +678,15 @@
   "datePresetLastMonth": "Last month",
   "commonClearSearch": "Clear search",
   "commonClearDates": "Clear dates",
-  "dayNetSemantics": "Day net {amount}"
+  "dayNetSemantics": "Day net {amount}",
+  "iconOptionName": "{icon, select, payments{Cash} phone_android{Phone} phone{Phone} bolt{Instant transfer} account_balance{Bank} credit_card{Card} savings{Piggy bank} wallet{Wallet} work{Work} home{Home} star{Star} laptop{Laptop} flight{Travel} shield{Emergency} ring{Occasion} school{Education} car{Car} other{Icon}}",
+  "colorOptionName": "{color, select, teal{Teal} red{Red} purple{Purple} green{Green} orange{Orange} violet{Violet} blue{Blue} cyan{Cyan} grey{Grey} brown{Brown} other{Color}}",
+  "goalReachedCelebration": "Congratulations! You reached your goal: {name}",
+  "debtSettledCelebration": "Debt with {name} is fully settled",
+  "commonDeleteFailed": "Could not delete. Nothing changed, try again.",
+  "commonUndoFailed": "Could not undo the deletion.",
+  "budgetsCopyPrevious": "{count, plural, one{Copy last month''s budget} other{Copy {count} budgets from last month}}",
+  "budgetsCopiedMessage": "{count, plural, =0{No budgets were copied} one{1 budget copied} other{{count} budgets copied}}",
+  "budgetFailureSave": "Could not save the budget. Try again.",
+  "accountUnarchivedMessage": "Account restored"
 }

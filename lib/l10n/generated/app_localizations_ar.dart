@@ -2354,4 +2354,102 @@ class AppLocalizationsAr extends AppLocalizations {
   String dayNetSemantics(String amount) {
     return 'صافي اليوم $amount';
   }
+
+  @override
+  String iconOptionName(String icon) {
+    String _temp0 = intl.Intl.selectLogic(
+      icon,
+      {
+        'payments': 'نقود',
+        'phone_android': 'موبايل',
+        'phone': 'موبايل',
+        'bolt': 'تحويل سريع',
+        'account_balance': 'بنك',
+        'credit_card': 'بطاقة',
+        'savings': 'حصالة',
+        'wallet': 'محفظة',
+        'work': 'شغل',
+        'home': 'بيت',
+        'star': 'نجمة',
+        'laptop': 'لابتوب',
+        'flight': 'سفر',
+        'shield': 'طوارئ',
+        'ring': 'مناسبة',
+        'school': 'تعليم',
+        'car': 'عربية',
+        'other': 'أيقونة',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String colorOptionName(String color) {
+    String _temp0 = intl.Intl.selectLogic(
+      color,
+      {
+        'teal': 'فيروزي',
+        'red': 'أحمر',
+        'purple': 'بنفسجي',
+        'green': 'أخضر',
+        'orange': 'برتقالي',
+        'violet': 'بنفسجي غامق',
+        'blue': 'أزرق',
+        'cyan': 'سماوي',
+        'grey': 'رمادي',
+        'brown': 'بني',
+        'other': 'لون',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalReachedCelebration(String name) {
+    return 'مبروك! وصلت لهدفك: $name';
+  }
+
+  @override
+  String debtSettledCelebration(String name) {
+    return 'تم سداد الدين بالكامل مع $name';
+  }
+
+  @override
+  String get commonDeleteFailed => 'تعذر الحذف. لم يتغير شيء، حاول مرة أخرى.';
+
+  @override
+  String get commonUndoFailed => 'تعذر التراجع عن الحذف.';
+
+  @override
+  String budgetsCopyPrevious(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'انسخ $count ميزانية من الشهر السابق',
+      few: 'انسخ $count ميزانيات من الشهر السابق',
+      two: 'انسخ ميزانيتين من الشهر السابق',
+      one: 'انسخ ميزانية الشهر السابق',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String budgetsCopiedMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم نسخ $count ميزانية',
+      few: 'تم نسخ $count ميزانيات',
+      two: 'تم نسخ ميزانيتين',
+      one: 'تم نسخ ميزانية واحدة',
+      zero: 'لم تُنسخ أي ميزانية',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get budgetFailureSave => 'تعذر حفظ الميزانية. حاول مرة أخرى.';
+
+  @override
+  String get accountUnarchivedMessage => 'تمت إعادة تفعيل الحساب';
 }

@@ -71,9 +71,16 @@ class BillsCubit extends Cubit<BillsState> {
   List<RecurringPayment>? _ruleList;
   List<FinancialTransaction>? _transactionList;
 
+  /// Starts or restarts watching; also the retry after a failed load.
   void load() {
-    if (_subscriptions.isNotEmpty) {
-      return;
+    for (final subscription in _subscriptions) {
+      unawaited(subscription.cancel());
+    }
+    _subscriptions.clear();
+    _ruleList = null;
+    _transactionList = null;
+    if (state.status == PlanStatus.failure) {
+      emit(state.copyWith(status: PlanStatus.loading, clearFailure: true));
     }
     void onError(Object error, StackTrace stackTrace) {
       AppLogger.instance.error('bills', error, stackTrace: stackTrace);
@@ -96,6 +103,9 @@ class BillsCubit extends Cubit<BillsState> {
         }, onError: onError),
       );
   }
+
+  /// Due dates count from today; call when the day changes.
+  void refreshDay() => _recompute();
 
   void _recompute() {
     final rules = _ruleList;

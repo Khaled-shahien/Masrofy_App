@@ -4171,6 +4171,66 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'صافي اليوم {amount}'**
   String dayNetSemantics(String amount);
+
+  /// No description provided for @iconOptionName.
+  ///
+  /// In ar, this message translates to:
+  /// **'{icon, select, payments{نقود} phone_android{موبايل} phone{موبايل} bolt{تحويل سريع} account_balance{بنك} credit_card{بطاقة} savings{حصالة} wallet{محفظة} work{شغل} home{بيت} star{نجمة} laptop{لابتوب} flight{سفر} shield{طوارئ} ring{مناسبة} school{تعليم} car{عربية} other{أيقونة}}'**
+  String iconOptionName(String icon);
+
+  /// No description provided for @colorOptionName.
+  ///
+  /// In ar, this message translates to:
+  /// **'{color, select, teal{فيروزي} red{أحمر} purple{بنفسجي} green{أخضر} orange{برتقالي} violet{بنفسجي غامق} blue{أزرق} cyan{سماوي} grey{رمادي} brown{بني} other{لون}}'**
+  String colorOptionName(String color);
+
+  /// No description provided for @goalReachedCelebration.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبروك! وصلت لهدفك: {name}'**
+  String goalReachedCelebration(String name);
+
+  /// No description provided for @debtSettledCelebration.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم سداد الدين بالكامل مع {name}'**
+  String debtSettledCelebration(String name);
+
+  /// No description provided for @commonDeleteFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر الحذف. لم يتغير شيء، حاول مرة أخرى.'**
+  String get commonDeleteFailed;
+
+  /// No description provided for @commonUndoFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر التراجع عن الحذف.'**
+  String get commonUndoFailed;
+
+  /// No description provided for @budgetsCopyPrevious.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{انسخ ميزانية الشهر السابق} two{انسخ ميزانيتين من الشهر السابق} few{انسخ {count} ميزانيات من الشهر السابق} other{انسخ {count} ميزانية من الشهر السابق}}'**
+  String budgetsCopyPrevious(int count);
+
+  /// No description provided for @budgetsCopiedMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لم تُنسخ أي ميزانية} one{تم نسخ ميزانية واحدة} two{تم نسخ ميزانيتين} few{تم نسخ {count} ميزانيات} other{تم نسخ {count} ميزانية}}'**
+  String budgetsCopiedMessage(int count);
+
+  /// No description provided for @budgetFailureSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر حفظ الميزانية. حاول مرة أخرى.'**
+  String get budgetFailureSave;
+
+  /// No description provided for @accountUnarchivedMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت إعادة تفعيل الحساب'**
+  String get accountUnarchivedMessage;
 }
 
 class _AppLocalizationsDelegate

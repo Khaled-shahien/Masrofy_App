@@ -19,6 +19,7 @@ class BudgetsState extends Equatable {
     this.categories = const [],
     this.progress = const [],
     this.isSaving = false,
+    this.copyableBudgets = 0,
     this.failure,
   }) : selectedPeriod = selectedPeriod ?? BudgetPeriod.fromDate(DateTime.now());
 
@@ -29,6 +30,10 @@ class BudgetsState extends Equatable {
   final List<Category> categories;
   final List<BudgetProgress> progress;
   final bool isSaving;
+
+  /// Monthly budgets of the previous month, offered for copying while the
+  /// selected month has none of its own; 0 otherwise.
+  final int copyableBudgets;
   final BudgetsFailure? failure;
 
   bool get hasProgress => progress.isNotEmpty;
@@ -41,6 +46,7 @@ class BudgetsState extends Equatable {
     List<Category>? categories,
     List<BudgetProgress>? progress,
     bool? isSaving,
+    int? copyableBudgets,
     BudgetsFailure? failure,
     bool clearFailure = false,
   }) {
@@ -52,6 +58,7 @@ class BudgetsState extends Equatable {
       categories: categories ?? this.categories,
       progress: progress ?? this.progress,
       isSaving: isSaving ?? this.isSaving,
+      copyableBudgets: copyableBudgets ?? this.copyableBudgets,
       failure: clearFailure ? null : failure ?? this.failure,
     );
   }
@@ -65,6 +72,7 @@ class BudgetsState extends Equatable {
     categories,
     progress,
     isSaving,
+    copyableBudgets,
     failure,
   ];
 }
