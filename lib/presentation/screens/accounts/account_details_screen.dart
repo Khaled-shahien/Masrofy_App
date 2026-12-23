@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/feedback/app_feedback.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../core/theme/masrofy_theme_extension.dart';
 import '../../../domain/entities/account_movement.dart';
@@ -16,6 +17,8 @@ import '../../cubits/transactions/transactions_state.dart';
 import '../../widgets/accounts/account_failure_text.dart';
 import '../../widgets/accounts/account_visuals.dart';
 import '../../widgets/categories/category_localization.dart';
+import '../../widgets/feedback/app_snack.dart';
+import '../../widgets/loading_skeleton.dart';
 import '../../widgets/money_text.dart';
 import '../../widgets/transactions/add_transaction_sheet.dart';
 import '../../widgets/transactions/show_add_transaction_sheet.dart';
@@ -41,7 +44,7 @@ class AccountDetailsScreen extends StatelessWidget {
     if (balance == null) {
       return Scaffold(
         appBar: AppBar(),
-        body: const Center(child: CircularProgressIndicator()),
+        body: const LoadingSkeleton(),
       );
     }
     final account = balance.account;
@@ -53,6 +56,16 @@ class AccountDetailsScreen extends StatelessWidget {
       accounts: accounts,
       transactions: transactions,
     );
+    if (!account.openingBalance.isZero) {
+      items.add(
+        _ActivityItem(
+          date: account.createdAt,
+          title: l10n.accountOpeningEntry,
+          icon: Icons.flag_outlined,
+          amount: account.openingBalance,
+        ),
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -85,9 +98,10 @@ class AccountDetailsScreen extends StatelessWidget {
         ],
       ),
       body: LayoutBuilder(
-        builder: (context, constraints) => ListView(
+        builder: (context, constraints) => _ActivityList(
           padding: responsivePagePadding(constraints),
-          children: [
+          items: items,
+          header: [
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(AppSpacing.md),
@@ -168,16 +182,6 @@ class AccountDetailsScreen extends StatelessWidget {
                 child: Text(
                   l10n.accountActivityEmpty,
                   textAlign: TextAlign.center,
-                ),
-              ),
-            for (final item in items) _ActivityTile(item: item),
-            if (!account.openingBalance.isZero)
-              _ActivityTile(
-                item: _ActivityItem(
-                  date: account.createdAt,
-                  title: l10n.accountOpeningEntry,
-                  icon: Icons.flag_outlined,
-                  amount: account.openingBalance,
                 ),
               ),
           ],
@@ -273,11 +277,18 @@ class AccountDetailsScreen extends StatelessWidget {
           account.id,
           archived: !account.isArchived,
         );
-        if (ok && !account.isArchived) {
-          messenger.showSnackBar(
-            SnackBar(content: Text(l10n.accountArchivedMessage)),
-          );
+        if (!ok) {
+          _showFailure(messenger, l10n, cubit);
+          return;
         }
+        showAppSnackOn(
+          messenger,
+          l10n,
+          account.isArchived
+              ? l10n.accountUnarchivedMessage
+              : l10n.accountArchivedMessage,
+          cue: FeedbackCue.success,
+        );
       case _MenuAction.delete:
         final confirmed = await showDialog<bool>(
           context: context,
@@ -306,23 +317,28 @@ class AccountDetailsScreen extends StatelessWidget {
         final deleted = await cubit.deleteAccount(account.id);
         if (deleted) {
           navigator.pop();
-          messenger.showSnackBar(
-            SnackBar(content: Text(l10n.accountDeletedMessage)),
+          showAppSnackOn(
+            messenger,
+            l10n,
+            l10n.accountDeletedMessage,
+            cue: FeedbackCue.removal,
           );
         } else {
-          messenger.showSnackBar(
-            SnackBar(
-              content: Text(
-                localizedAccountFailure(
-                  l10n,
-                  cubit.state.failure ?? AccountsFailure.save,
-                ),
-              ),
-            ),
-          );
+          _showFailure(messenger, l10n, cubit);
         }
     }
   }
+
+  void _showFailure(
+    ScaffoldMessengerState messenger,
+    AppLocalizations l10n,
+    AccountsCubit cubit,
+  ) => showAppSnackOn(
+    messenger,
+    l10n,
+    localizedAccountFailure(l10n, cubit.state.failure ?? AccountsFailure.save),
+    cue: FeedbackCue.error,
+  );
 }
 
 String _debtEntryLabel(AppLocalizations l10n, Debt debt, DebtEntry entry) {
@@ -356,6 +372,44 @@ class _ActivityItem {
   final Money amount;
   final FinancialTransaction? transaction;
   final AccountMovement? movement;
+}
+
+/// Builds rows as they scroll into view: an account can hold years of
+/// activity.
+class _ActivityList extends StatelessWidget {
+  const _ActivityList({
+    required this.padding,
+    required this.header,
+    required this.items,
+  });
+
+  final EdgeInsets padding;
+  final List<Widget> header;
+  final List<_ActivityItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomScrollView(
+      slivers: [
+        SliverPadding(
+          padding: padding.copyWith(bottom: 0),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: header,
+            ),
+          ),
+        ),
+        SliverPadding(
+          padding: padding.copyWith(top: 0),
+          sliver: SliverList.builder(
+            itemCount: items.length,
+            itemBuilder: (context, index) => _ActivityTile(item: items[index]),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _ActivityTile extends StatelessWidget {
@@ -425,16 +479,12 @@ class _ActivityTile extends StatelessWidget {
       return;
     }
     final removed = await cubit.deleteMovement(movement.id);
-    if (removed != null) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(l10n.movementDeletedMessage),
-          action: SnackBarAction(
-            label: l10n.commonUndo,
-            onPressed: () => cubit.restoreMovement(removed),
-          ),
-        ),
-      );
-    }
+    showAppSnackOn(
+      messenger,
+      l10n,
+      removed == null ? l10n.commonDeleteFailed : l10n.movementDeletedMessage,
+      cue: removed == null ? FeedbackCue.error : FeedbackCue.removal,
+      onUndo: removed == null ? null : () => cubit.restoreMovement(removed),
+    );
   }
 }

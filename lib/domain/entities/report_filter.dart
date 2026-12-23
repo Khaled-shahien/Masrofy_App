@@ -90,6 +90,31 @@ class ReportFilter extends Equatable {
     };
   }
 
+  /// The range spending in [range] is compared with.
+  ///
+  /// Months are compared with the calendar month before, other periods with
+  /// the same number of days before. While [range] is in progress only its
+  /// first [elapsedDays] count, so the 5th of a month is compared with the
+  /// first five days of the last one, not with all of it.
+  ReportDateRange previousRange(ReportDateRange range, {int? elapsedDays}) {
+    final start = range.start;
+    final full =
+        periodType == ReportPeriodType.thisMonth ||
+            periodType == ReportPeriodType.previousMonth
+        ? ReportDateRange(
+            start: DateTime(start.year, start.month - 1),
+            endExclusive: start,
+          )
+        : range.previousEquivalent;
+    if (elapsedDays == null || elapsedDays >= full.dayCount) {
+      return full;
+    }
+    return ReportDateRange(
+      start: full.start,
+      endExclusive: full.dayAt(elapsedDays),
+    );
+  }
+
   ReportFilter copyWith({
     ReportPeriodType? periodType,
     DateTime? customStart,

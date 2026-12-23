@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/diagnostics/app_logger.dart';
+import '../../../core/feedback/app_feedback.dart';
+import '../../../core/text/localized_digits.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../data/demo/demo_data.dart';
 import '../../../di/service_locator.dart';
@@ -9,6 +11,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../cubits/accounts/accounts_cubit.dart';
 import '../../cubits/transactions/transactions_cubit.dart';
 import '../blocking_progress.dart';
+import '../feedback/app_snack.dart';
 
 /// Whether sample transactions or accounts are present. False in trees
 /// without those cubits (isolated screen tests).
@@ -47,7 +50,7 @@ Future<void> loadDemoData(BuildContext context) async {
   final messenger = ScaffoldMessenger.of(context);
   try {
     if (!await service.canLoad()) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.demoDataNotEmpty)));
+      showAppSnackOn(messenger, l10n, l10n.demoDataNotEmpty);
       return;
     }
     if (!context.mounted) {
@@ -58,10 +61,20 @@ Future<void> loadDemoData(BuildContext context) async {
       label: l10n.commonPleaseWait,
       task: service.load,
     );
-    messenger.showSnackBar(SnackBar(content: Text(l10n.demoDataLoaded)));
+    showAppSnackOn(
+      messenger,
+      l10n,
+      l10n.demoDataLoaded,
+      cue: FeedbackCue.success,
+    );
   } on Object catch (error, stackTrace) {
     AppLogger.instance.error('demo', error, stackTrace: stackTrace);
-    messenger.showSnackBar(SnackBar(content: Text(l10n.demoDataFailed)));
+    showAppSnackOn(
+      messenger,
+      l10n,
+      l10n.demoDataFailed,
+      cue: FeedbackCue.error,
+    );
   }
 }
 
@@ -99,16 +112,22 @@ Future<void> confirmRemoveDemoData(BuildContext context) async {
       label: l10n.commonPleaseWait,
       task: service.remove,
     );
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          kept > 0 ? l10n.demoDataRemovedKept(kept) : l10n.demoDataRemoved,
-        ),
-      ),
+    showAppSnackOn(
+      messenger,
+      l10n,
+      kept > 0
+          ? l10n.digits(l10n.demoDataRemovedKept(kept))
+          : l10n.demoDataRemoved,
+      cue: FeedbackCue.removal,
     );
   } on Object catch (error, stackTrace) {
     AppLogger.instance.error('demo', error, stackTrace: stackTrace);
-    messenger.showSnackBar(SnackBar(content: Text(l10n.demoDataFailed)));
+    showAppSnackOn(
+      messenger,
+      l10n,
+      l10n.demoDataFailed,
+      cue: FeedbackCue.error,
+    );
   }
 }
 
@@ -124,30 +143,33 @@ class DemoDataBanner extends StatelessWidget {
     }
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
-    return Card(
-      key: const ValueKey('demo-data-banner'),
-      color: scheme.tertiaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Row(
-          children: [
-            Icon(Icons.science_outlined, color: scheme.onTertiaryContainer),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Text(
-                l10n.demoDataBanner,
-                style: TextStyle(color: scheme.onTertiaryContainer),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Card(
+        key: const ValueKey('demo-data-banner'),
+        color: scheme.tertiaryContainer,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Row(
+            children: [
+              Icon(Icons.science_outlined, color: scheme.onTertiaryContainer),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  l10n.demoDataBanner,
+                  style: TextStyle(color: scheme.onTertiaryContainer),
+                ),
               ),
-            ),
-            TextButton(
-              key: const ValueKey('demo-remove-button'),
-              style: TextButton.styleFrom(
-                foregroundColor: scheme.onTertiaryContainer,
+              TextButton(
+                key: const ValueKey('demo-remove-button'),
+                style: TextButton.styleFrom(
+                  foregroundColor: scheme.onTertiaryContainer,
+                ),
+                onPressed: () => confirmRemoveDemoData(context),
+                child: Text(l10n.demoDataRemoveAction),
               ),
-              onPressed: () => confirmRemoveDemoData(context),
-              child: Text(l10n.demoDataRemoveAction),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -28,7 +28,7 @@ remaining testable and maintainable.
 
 ## Screenshots
 
-Captured from the app running on an Android emulator (profile build) with the app's built-in **sample data**; the banner on the dashboard says so. No real financial data is shown. Arabic is the default language.
+Captured from the app running on an Android emulator (release build) with the app's built-in **sample data**; the banner on the dashboard says so. No real financial data is shown. Arabic is the default language.
 
 | Onboarding | Dashboard | History | Accounts |
 |:---:|:---:|:---:|:---:|
@@ -64,6 +64,12 @@ Captured from the app running on an Android emulator (profile build) with the ap
 - Import transactions from a bank or wallet CSV export with column mapping and duplicate detection
 - Protect access with a PIN and supported biometric authentication
 - Hide sensitive financial values using privacy controls
+- Add transactions faster with the categories you use most
+- Compare spending with the same days of the previous period, and tap a
+  category to see its transactions
+- Copy last month's budgets, and undo deletions
+- Optional interface sounds and haptics; motion follows the system's
+  reduced-motion setting
 - Use Arabic and English interfaces with RTL support
 - Adapt layouts across compact and wider screens
 
@@ -162,8 +168,8 @@ after changing Freezed models, JSON mappings, or localization resources.
 
 ## Testing
 
-The suite has **365 unit, widget, accessibility and golden tests** (all passing
-on Flutter 3.47.9, verified 2026-12-03) plus **3 device integration tests**
+The suite has **416 unit, widget, accessibility and golden tests** (all passing
+on Flutter 3.47.9, verified 2026-12-23) plus **3 device integration tests**
 (onboarding flow, transaction journey, large-history benchmark):
 
 - Exact money arithmetic, Arabic-digit amount parsing and DST-safe date ranges
@@ -266,7 +272,9 @@ A production-readiness pass is documented in [`docs/`](docs/):
 [`AUDIT.md`](docs/AUDIT.md), [`DECISIONS.md`](docs/DECISIONS.md),
 [`CHANGELOG_PRODUCTION.md`](docs/CHANGELOG_PRODUCTION.md),
 [`FINAL_REPORT.md`](docs/FINAL_REPORT.md) and the owner's to-do list in
-[`HUMAN_ACTIONS.md`](docs/HUMAN_ACTIONS.md).
+[`HUMAN_ACTIONS.md`](docs/HUMAN_ACTIONS.md). The December 2026 redesign and repair
+pass is in
+[`COMPLETE_APP_TRANSFORMATION_REPORT.md`](docs/COMPLETE_APP_TRANSFORMATION_REPORT.md).
 
 Next steps:
 

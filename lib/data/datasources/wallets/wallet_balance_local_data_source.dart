@@ -5,6 +5,7 @@ import 'package:hive_ce/hive.dart';
 
 import '../../../domain/entities/wallet_type.dart';
 import '../../models/wallet_balance_model.dart';
+import '../replace_box.dart';
 
 abstract interface class WalletBalanceLocalDataSource {
   Stream<List<WalletBalanceModel>> watchWalletBalances();
@@ -43,8 +44,7 @@ class HiveWalletBalanceLocalDataSource implements WalletBalanceLocalDataSource {
   Future<void> replaceWalletBalances(
     Iterable<WalletBalanceModel> balances,
   ) async {
-    await _box.clear();
-    await _box.putAll(<String, String>{
+    await replaceBoxContents(_box, {
       for (final balance in balances)
         balance.walletType.name: jsonEncode(balance.toJson()),
     });

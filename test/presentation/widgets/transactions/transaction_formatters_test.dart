@@ -19,7 +19,7 @@ void main() {
     expect(formatMoney(Money.fromMajor(125), obscure: true), maskedAmountText);
     expect(
       formatTransactionAmount(transaction, obscure: true),
-      '- $maskedAmountText',
+      '-$maskedAmountText',
     );
     expect(transaction.amount, Money.fromMajor(125));
   });

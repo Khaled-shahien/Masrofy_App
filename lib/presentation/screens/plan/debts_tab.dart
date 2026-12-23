@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/feedback/app_feedback.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../core/theme/masrofy_theme_extension.dart';
 import '../../../domain/entities/debt.dart';
@@ -11,6 +12,8 @@ import '../../cubits/plan/debts_cubit.dart';
 import '../../cubits/plan/plan_failure.dart';
 import '../../widgets/accounts/account_visuals.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/feedback/app_snack.dart';
+import '../../widgets/feedback/inline_error.dart';
 import '../../widgets/forms/plan_form_fields.dart';
 import '../../widgets/load_error_view.dart';
 import '../../widgets/loading_skeleton.dart';
@@ -71,14 +74,21 @@ class DebtsTab extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
-              for (final debt in state.open) _DebtTile(debt: debt),
+              for (final debt in state.open) ...[
+                _DebtTile(debt: debt),
+                const SizedBox(height: AppSpacing.xs),
+              ],
               if (state.settled.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.md),
                 Text(
                   l10n.debtsSettledSection,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
-                for (final debt in state.settled) _DebtTile(debt: debt),
+                const SizedBox(height: AppSpacing.xs),
+                for (final debt in state.settled) ...[
+                  _DebtTile(debt: debt),
+                  const SizedBox(height: AppSpacing.xs),
+                ],
               ],
             ],
           ),
@@ -132,6 +142,7 @@ class _DebtTotals extends StatelessWidget {
           colors.income,
           Icons.call_received,
         ),
+        const SizedBox(width: AppSpacing.xs),
         cell(l10n.debtsIOweTotal, state.iOwe, colors.expense, Icons.call_made),
       ],
     );
@@ -149,8 +160,7 @@ class _DebtTile extends StatelessWidget {
     final colors = Theme.of(context).extension<MasrofyThemeExtension>()!;
     final owedToMe = debt.direction == DebtDirection.owedToMe;
     final due = debt.dueDate;
-    final overdue =
-        !debt.isSettled && due != null && due.isBefore(DateTime.now());
+    final overdue = !debt.isSettled && due != null && isBeforeToday(due);
     final progress = debt.repaid.ratioTo(debt.principal).clamp(0.0, 1.0);
     return Card(
       child: InkWell(
@@ -232,6 +242,7 @@ Future<void> _showDebtEditor(BuildContext context, {Debt? debt}) {
   final cubit = context.read<DebtsCubit>();
   return showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
@@ -246,6 +257,7 @@ Future<void> _showDebtDetails(BuildContext context, String debtId) {
   final cubit = context.read<DebtsCubit>();
   return showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
@@ -278,6 +290,7 @@ class _DebtEditorSheetState extends State<_DebtEditorSheet> {
   DateTime _date = DateTime.now();
   late DateTime? _dueDate = widget.debt?.dueDate;
   bool _saving = false;
+  String? _error;
 
   bool get _isEditing => widget.debt != null;
 
@@ -295,6 +308,7 @@ class _DebtEditorSheetState extends State<_DebtEditorSheet> {
     final accounts = watchActiveAccounts(context);
     return FormSheetScaffold(
       formKey: _formKey,
+      error: _error,
       title: _isEditing ? l10n.commonEdit : l10n.addDebt,
       action: FilledButton.icon(
         key: const ValueKey('debt-save-button'),
@@ -375,7 +389,10 @@ class _DebtEditorSheetState extends State<_DebtEditorSheet> {
     final l10n = AppLocalizations.of(context);
     final cubit = context.read<DebtsCubit>();
     final navigator = Navigator.of(context);
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
     final debt = widget.debt;
     final ok = debt == null
         ? await cubit.create(
@@ -399,26 +416,35 @@ class _DebtEditorSheetState extends State<_DebtEditorSheet> {
     setState(() => _saving = false);
     if (ok) {
       navigator.pop();
-      showPlanSnack(context, l10n.debtSavedMessage);
+      showAppSnack(context, l10n.debtSavedMessage, cue: FeedbackCue.success);
     } else {
-      showPlanSnack(
-        context,
-        localizedPlanFailure(l10n, cubit.state.failure ?? PlanFailure.save),
+      setState(
+        () => _error = localizedPlanFailure(
+          l10n,
+          cubit.state.failure ?? PlanFailure.save,
+        ),
       );
     }
   }
 }
 
-class _DebtDetailsSheet extends StatelessWidget {
+class _DebtDetailsSheet extends StatefulWidget {
   const _DebtDetailsSheet({required this.debtId});
 
   final String debtId;
 
   @override
+  State<_DebtDetailsSheet> createState() => _DebtDetailsSheetState();
+}
+
+class _DebtDetailsSheetState extends State<_DebtDetailsSheet> {
+  String? _error;
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final debt = context.select<DebtsCubit, Debt?>(
-      (cubit) => cubit.state.byId(debtId),
+      (cubit) => cubit.state.byId(widget.debtId),
     );
     if (debt == null) {
       return const SizedBox(height: 120);
@@ -437,9 +463,8 @@ class _DebtDetailsSheet extends StatelessWidget {
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(context).height * 0.8,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: ListView(
+          shrinkWrap: true,
           children: [
             Row(
               children: [
@@ -456,6 +481,7 @@ class _DebtDetailsSheet extends StatelessWidget {
                 ),
               ],
             ),
+            InlineError(_error),
             Text(
               debt.isSettled
                   ? l10n.debtSettled
@@ -492,48 +518,67 @@ class _DebtDetailsSheet extends StatelessWidget {
               l10n.debtHistoryTitle,
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            Flexible(
-              child: ListView(
-                shrinkWrap: true,
-                children: [
-                  for (final entry in entries)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: Icon(
-                        entry.kind == DebtEntryKind.repayment
-                            ? Icons.payments_outlined
-                            : Icons.handshake_outlined,
-                      ),
-                      title: Text(_entryLabel(l10n, debt, entry)),
-                      subtitle: Text(
-                        [
-                          formatShortDate(
-                            entry.date,
-                            localeName: l10n.localeName,
-                          ),
-                          if (entry.accountId case final id?)
-                            accountNameFor(l10n, accounts, id),
-                          ?entry.note,
-                        ].join(' · '),
-                      ),
-                      trailing: MoneyText(entry.amount),
-                      onLongPress: () async {
-                        final cubit = context.read<DebtsCubit>();
-                        if (await confirmDelete(
-                          context,
-                          title: _entryLabel(l10n, debt, entry),
-                          body: l10n.debtEntryDeleteConfirmBody,
-                        )) {
-                          await cubit.deleteEntry(debt.id, entry.id);
-                        }
-                      },
+            for (final entry in entries)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  entry.kind == DebtEntryKind.repayment
+                      ? Icons.payments_outlined
+                      : Icons.handshake_outlined,
+                ),
+                title: Text(_entryLabel(l10n, debt, entry)),
+                subtitle: Text(
+                  [
+                    formatShortDate(
+                      entry.date,
+                      localeName: l10n.localeName,
                     ),
-                ],
+                    if (entry.accountId case final id?)
+                      accountNameFor(l10n, accounts, id),
+                    ?entry.note,
+                  ].join(' · '),
+                ),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    MoneyText(entry.amount),
+                    IconButton(
+                      key: ValueKey('debt-entry-delete-${entry.id}'),
+                      tooltip: l10n.commonDelete,
+                      onPressed: () => _deleteEntry(debt, entry),
+                      icon: const Icon(Icons.delete_outline),
+                    ),
+                  ],
+                ),
               ),
-            ),
           ],
         ),
       ),
+    );
+  }
+
+  Future<void> _deleteEntry(Debt debt, DebtEntry entry) async {
+    final l10n = AppLocalizations.of(context);
+    final cubit = context.read<DebtsCubit>();
+    final confirmed = await confirmDelete(
+      context,
+      title: _entryLabel(l10n, debt, entry),
+      body: l10n.debtEntryDeleteConfirmBody,
+    );
+    if (!confirmed) {
+      return;
+    }
+    final ok = await cubit.deleteEntry(debt.id, entry.id);
+    if (!mounted) {
+      return;
+    }
+    if (ok) {
+      AppFeedback.instance.play(FeedbackCue.removal);
+    }
+    setState(
+      () => _error = ok
+          ? null
+          : localizedPlanFailure(l10n, cubit.state.failure ?? PlanFailure.save),
     );
   }
 
@@ -550,18 +595,22 @@ class _DebtDetailsSheet extends StatelessWidget {
       return;
     }
     final removed = await cubit.delete(debt.id);
-    navigator.pop();
-    if (removed != null) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(l10n.debtDeletedMessage),
-          action: SnackBarAction(
-            label: l10n.commonUndo,
-            onPressed: () => cubit.restore(removed),
-          ),
-        ),
-      );
+    if (removed == null) {
+      if (mounted) {
+        setState(() => _error = l10n.commonDeleteFailed);
+      }
+      return;
     }
+    if (mounted) {
+      navigator.pop();
+    }
+    showAppSnackOn(
+      messenger,
+      l10n,
+      l10n.debtDeletedMessage,
+      cue: FeedbackCue.removal,
+      onUndo: () => cubit.restore(removed),
+    );
   }
 
   Future<void> _showEntrySheet(
@@ -572,6 +621,7 @@ class _DebtDetailsSheet extends StatelessWidget {
     final cubit = context.read<DebtsCubit>();
     return showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
@@ -613,6 +663,7 @@ class _DebtEntrySheetState extends State<_DebtEntrySheet> {
   String? _accountId;
   DateTime _date = DateTime.now();
   bool _saving = false;
+  String? _error;
 
   @override
   void initState() {
@@ -636,6 +687,7 @@ class _DebtEntrySheetState extends State<_DebtEntrySheet> {
     final isRepayment = widget.kind == DebtEntryKind.repayment;
     return FormSheetScaffold(
       formKey: _formKey,
+      error: _error,
       title: isRepayment ? l10n.debtRecordRepayment : l10n.debtAddMore,
       action: FilledButton.icon(
         key: const ValueKey('debt-entry-save-button'),
@@ -683,11 +735,15 @@ class _DebtEntrySheetState extends State<_DebtEntrySheet> {
     final l10n = AppLocalizations.of(context);
     final cubit = context.read<DebtsCubit>();
     final navigator = Navigator.of(context);
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    final amount = Money.tryParse(_amountController.text)!;
     final ok = await cubit.addEntry(
       debtId: widget.debt.id,
       kind: widget.kind,
-      amount: Money.tryParse(_amountController.text)!,
+      amount: amount,
       date: _date,
       accountId: _accountId,
       note: _noteController.text,
@@ -697,12 +753,23 @@ class _DebtEntrySheetState extends State<_DebtEntrySheet> {
     }
     setState(() => _saving = false);
     if (ok) {
+      final settled =
+          widget.kind == DebtEntryKind.repayment &&
+          amount == widget.debt.remaining;
       navigator.pop();
-      showPlanSnack(context, l10n.debtSavedMessage);
-    } else {
-      showPlanSnack(
+      showAppSnack(
         context,
-        localizedPlanFailure(l10n, cubit.state.failure ?? PlanFailure.save),
+        settled
+            ? l10n.debtSettledCelebration(widget.debt.personName)
+            : l10n.debtSavedMessage,
+        cue: settled ? FeedbackCue.celebration : FeedbackCue.success,
+      );
+    } else {
+      setState(
+        () => _error = localizedPlanFailure(
+          l10n,
+          cubit.state.failure ?? PlanFailure.save,
+        ),
       );
     }
   }

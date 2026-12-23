@@ -27,6 +27,8 @@ class AppTheme {
       extension: MasrofyThemeExtension(
         income: _incomeColor,
         expense: _expenseColor,
+        chartIncome: const Color(0xFF00897B),
+        chartExpense: const Color(0xFFC2452A),
         savings: _savingsColor,
         warning: _warningColor,
         success: _successColor,
@@ -56,6 +58,8 @@ class AppTheme {
       extension: MasrofyThemeExtension(
         income: const Color(0xFF7DD3C7),
         expense: const Color(0xFFFFA08A),
+        chartIncome: const Color(0xFF1FA594),
+        chartExpense: const Color(0xFFE8704F),
         savings: const Color(0xFFA7C4B5),
         warning: const Color(0xFFF3D77C),
         success: const Color(0xFF81C784),
@@ -180,6 +184,12 @@ class AppTheme {
             top: Radius.circular(AppRadii.lg),
           ),
         ),
+      ),
+      // The default header is transparent, which Flutter reads as dark: the
+      // status bar icons turned white on the light date range picker.
+      datePickerTheme: DatePickerThemeData(
+        rangePickerBackgroundColor: colorScheme.surface,
+        rangePickerHeaderBackgroundColor: colorScheme.surface,
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: colorScheme.surface,

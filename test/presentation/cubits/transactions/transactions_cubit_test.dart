@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masrofy/data/datasources/categories/category_local_data_source.dart';
 import 'package:masrofy/data/datasources/transactions/transaction_local_data_source.dart';
@@ -180,6 +182,7 @@ void main() {
     TransactionsCubit build({
       TransactionRepositoryImpl? repo,
       bool withSplit = true,
+      String? deleteFailsFor,
     }) {
       final r = repo ?? repository;
       final c = TransactionsCubit(
@@ -189,7 +192,7 @@ void main() {
           repository: r,
           categoryRepository: categories,
         ),
-        deleteTransaction: DeleteTransaction(r),
+        deleteTransaction: _DeleteExcept(r, deleteFailsFor),
         restoreTransaction: RestoreTransaction(r),
         saveSplit: withSplit
             ? SaveSplitTransaction(
@@ -312,6 +315,45 @@ void main() {
       expect(await transactionDataSource.getTransactions(), hasLength(4));
     });
 
+    test('a split that cannot be fully deleted is put back whole', () async {
+      final c = build(deleteFailsFor: 'split_g1_p1');
+      await ready(c, 2);
+      final parts = c.stream.firstWhere((s) => s.transactions.length == 4);
+      expect(await c.saveSplit(split([('food', 30), ('food', 20)])), isTrue);
+      await parts;
+
+      expect(await c.deleteWithParts('split_g1_p0'), isEmpty);
+      expect(c.state.failure, TransactionsFailure.delete);
+      expect(
+        (await transactionDataSource.getTransactions()).map((t) => t.id),
+        containsAll(['split_g1_p0', 'split_g1_p1']),
+      );
+    });
+
+    test('is not ready before both transactions and categories load', () async {
+      final slow = StreamController<List<FinancialTransaction>>();
+      addTearDown(slow.close);
+      final c = TransactionsCubit(
+        watchTransactions: _StreamTransactions(repository, slow.stream),
+        watchCategories: WatchCategories(categories),
+        saveTransaction: SaveTransaction(
+          repository: repository,
+          categoryRepository: categories,
+        ),
+        deleteTransaction: DeleteTransaction(repository),
+        restoreTransaction: RestoreTransaction(repository),
+      );
+      addTearDown(c.close);
+      c.load();
+      await pumpEventQueue();
+      // Used to flash "no transactions yet" at people with years of history.
+      expect(c.state.status, TransactionsStatus.loading);
+
+      slow.add(const []);
+      await pumpEventQueue();
+      expect(c.state.status, TransactionsStatus.ready);
+    });
+
     test('without a split use case, splitting reports false', () async {
       final c = build(withSplit: false);
       expect(await c.saveSplit(split([('food', 1), ('food', 2)])), isFalse);
@@ -409,4 +451,23 @@ FinancialTransaction _transaction({
     createdAt: DateTime(2026, 7, 10),
     updatedAt: DateTime(2026, 7, 10),
   );
+}
+
+class _DeleteExcept extends DeleteTransaction {
+  const _DeleteExcept(super.repository, this.failingId);
+
+  final String? failingId;
+
+  @override
+  Future<void> call(String id) =>
+      id == failingId ? throw StateError('disk full') : super.call(id);
+}
+
+class _StreamTransactions extends WatchTransactions {
+  const _StreamTransactions(super.repository, this.stream);
+
+  final Stream<List<FinancialTransaction>> stream;
+
+  @override
+  Stream<List<FinancialTransaction>> call() => stream;
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/feedback/app_feedback.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../domain/usecases/accounts/account_balances.dart';
 import '../../../domain/value_objects/money.dart';
@@ -8,6 +9,8 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../cubits/accounts/accounts_cubit.dart';
 import '../../widgets/accounts/account_failure_text.dart';
 import '../../widgets/accounts/account_visuals.dart';
+import '../../widgets/feedback/app_snack.dart';
+import '../../widgets/feedback/inline_error.dart';
 
 /// Asks for the real balance and records the difference as an adjustment.
 Future<void> showReconcileDialog(BuildContext context, AccountBalance balance) {
@@ -33,6 +36,7 @@ class _ReconcileDialogState extends State<_ReconcileDialog> {
   );
   final _reasonController = TextEditingController();
   bool _saving = false;
+  String? _error;
 
   @override
   void dispose() {
@@ -88,6 +92,7 @@ class _ReconcileDialogState extends State<_ReconcileDialog> {
                   labelText: l10n.reconcileReasonLabel,
                 ),
               ),
+              InlineError(_error),
             ],
           ),
         ),
@@ -114,7 +119,10 @@ class _ReconcileDialogState extends State<_ReconcileDialog> {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     final cubit = context.read<AccountsCubit>();
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
     final result = await cubit.reconcile(
       accountId: widget.balance.account.id,
       actualBalance: Money.tryParse(
@@ -126,18 +134,22 @@ class _ReconcileDialogState extends State<_ReconcileDialog> {
     if (!mounted) {
       return;
     }
-    setState(() => _saving = false);
-    final message = switch (result) {
-      true => l10n.reconcileSavedMessage,
-      false => l10n.reconcileNoChange,
-      null => localizedAccountFailure(
-        l10n,
-        cubit.state.failure ?? AccountsFailure.save,
-      ),
-    };
-    if (result != null) {
-      navigator.pop();
+    if (result == null) {
+      setState(() {
+        _saving = false;
+        _error = localizedAccountFailure(
+          l10n,
+          cubit.state.failure ?? AccountsFailure.save,
+        );
+      });
+      return;
     }
-    messenger.showSnackBar(SnackBar(content: Text(message)));
+    navigator.pop();
+    showAppSnackOn(
+      messenger,
+      l10n,
+      result ? l10n.reconcileSavedMessage : l10n.reconcileNoChange,
+      cue: result ? FeedbackCue.success : null,
+    );
   }
 }

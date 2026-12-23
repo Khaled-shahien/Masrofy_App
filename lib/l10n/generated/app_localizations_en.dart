@@ -28,12 +28,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportsTab => 'Reports';
 
   @override
-  String get budgetsTab => 'Budgets';
-
-  @override
-  String get settingsTab => 'Settings';
-
-  @override
   String get dashboardEmptyTitle => 'No transactions yet';
 
   @override
@@ -259,9 +253,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactionDeleteConfirmation => 'Delete this transaction?';
 
   @override
-  String get transactionEditTooltip => 'Edit transaction';
-
-  @override
   String get transactionDetailsTitle => 'Transaction details';
 
   @override
@@ -308,19 +299,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactionDateLabel => 'Date';
 
   @override
-  String get transactionCreatedAtLabel => 'Created';
-
-  @override
-  String get transactionUpdatedAtLabel => 'Updated';
-
-  @override
   String get unknownCategory => 'Unknown category';
 
   @override
   String get dashboardStartHint => 'Tap Add to record your first expense.';
-
-  @override
-  String get dashboardSummaryTitle => 'Spending summary';
 
   @override
   String get dashboardRecentTransactionsTitle => 'Recent transactions';
@@ -341,11 +323,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get summaryIncome => 'Income';
 
   @override
-  String summaryNet(Object amount) {
-    return 'Net $amount';
-  }
-
-  @override
   String get historyStartHint => 'Start from the Add button at the bottom.';
 
   @override
@@ -356,52 +333,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportsTitle => 'Spending report';
-
-  @override
-  String reportsTotalExpense(Object amount) {
-    return 'Total expenses $amount';
-  }
-
-  @override
-  String reportsTotalIncome(Object amount) {
-    return 'Total income $amount';
-  }
-
-  @override
-  String reportsNetBalance(Object amount) {
-    return 'Net balance $amount';
-  }
-
-  @override
-  String reportsTransactionCount(Object count) {
-    return '$count transactions';
-  }
-
-  @override
-  String reportsAverageDailyExpense(Object amount) {
-    return 'Daily average $amount';
-  }
-
-  @override
-  String reportsHighestExpense(Object amount) {
-    return 'Highest expense $amount';
-  }
-
-  @override
-  String reportsHighestCategory(Object amount, Object categoryName) {
-    return 'Top category $categoryName · $amount';
-  }
-
-  @override
-  String get reportsNoHighestExpense => 'No expense transaction';
-
-  @override
-  String get reportsComparisonTitle => 'Compared with previous period';
-
-  @override
-  String reportsComparisonExpenseChange(Object amount, Object percentage) {
-    return '$amount ($percentage%)';
-  }
 
   @override
   String reportsExpenseRatio(Object percentage) {
@@ -424,7 +355,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportsPeriodCustom => 'Custom';
 
   @override
-  String reportsDateRange(Object endDate, Object startDate) {
+  String reportsDateRange(Object startDate, Object endDate) {
     return '$startDate - $endDate';
   }
 
@@ -453,16 +384,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportsClearFilters => 'Clear filters';
 
   @override
-  String get reportsCustomRangeAction => 'Choose range';
-
-  @override
   String get reportsDistributionTitle => 'Expense distribution';
 
   @override
   String get reportsTrendTitle => 'Trend over time';
-
-  @override
-  String get reportsIncomeVsExpenseTitle => 'Income vs expenses';
 
   @override
   String get reportsNoChartData => 'No chart data for the selected filters';
@@ -628,7 +553,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appLockIncorrectPin => 'Incorrect PIN';
 
   @override
-  String get appLockLockedOutMessage => 'Too many attempts. Try again later.';
+  String appLockLockedOutCountdown(String time) {
+    return 'Too many attempts. Try again in $time.';
+  }
 
   @override
   String get localPrivacyExplanation =>
@@ -887,7 +814,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingGetStarted => 'Get started';
 
   @override
-  String onboardingPageIndicator(Object count, Object page) {
+  String onboardingPageIndicator(int page, int count) {
     return 'Page $page of $count';
   }
 
@@ -1008,9 +935,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTooltip => 'Settings';
 
   @override
-  String get accountsTitle => 'Your accounts';
-
-  @override
   String get accountsAvailableLabel => 'Available money';
 
   @override
@@ -1044,9 +968,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountPresetsTitle => 'Start from';
-
-  @override
-  String get accountPresetCustom => 'Other account';
 
   @override
   String get accountNameLabel => 'Account name';
@@ -1235,22 +1156,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardTotalBalance => 'Total balance';
 
   @override
-  String get dashboardAccountsTitle => 'Your accounts';
-
-  @override
   String get dashboardSeeAll => 'See all';
 
   @override
   String get dashboardUpcomingTitle => 'Coming up';
 
   @override
-  String get dashboardNoUpcoming => 'Nothing due in the next 7 days';
-
-  @override
   String get dashboardDebtsTitle => 'Debts';
-
-  @override
-  String get debtsTitle => 'Debts & loans';
 
   @override
   String get debtsOwedToMeTotal => 'Owed to you';
@@ -1366,9 +1278,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debtDeletedMessage => 'Debt deleted';
 
   @override
-  String get goalsTitle => 'Savings goals';
-
-  @override
   String get goalsVirtualNote =>
       'Goals are virtual: adding to a goal doesn’t move money between your accounts.';
 
@@ -1442,9 +1351,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goalDeletedMessage => 'Goal deleted';
-
-  @override
-  String get billsTitle => 'Bills & recurring';
 
   @override
   String get billsExplanation =>
@@ -1604,7 +1510,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get activityTransactions => 'Transactions';
 
   @override
-  String get activityTransfers => 'Transfers & adjustments';
+  String get activityTransfers => 'Transfers';
 
   @override
   String get activityTransfersEmpty => 'No transfers or adjustments yet';
@@ -2284,4 +2190,209 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsLicensesSubtitle => 'Libraries Masrofy is built with';
+
+  @override
+  String get feedbackSectionTitle => 'Sound and vibration';
+
+  @override
+  String get feedbackSoundsTitle => 'Interface sounds';
+
+  @override
+  String get feedbackSoundsSubtitle =>
+      'A short sound when you save, delete or hit an error. Follows your device volume and silent mode.';
+
+  @override
+  String get feedbackHapticsTitle => 'Vibration';
+
+  @override
+  String get feedbackHapticsSubtitle =>
+      'A light tap with your choices and results.';
+
+  @override
+  String get deleteConfirmWord => 'DELETE';
+
+  @override
+  String get quickCategoriesLabel => 'Used most';
+
+  @override
+  String historyResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+      zero: 'No results',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyFiltersActive(int count) {
+    return 'Filters ($count)';
+  }
+
+  @override
+  String get datePresetThisWeek => 'This week';
+
+  @override
+  String get datePresetThisMonth => 'This month';
+
+  @override
+  String get datePresetLastMonth => 'Last month';
+
+  @override
+  String get commonClearSearch => 'Clear search';
+
+  @override
+  String get commonClearDates => 'Clear dates';
+
+  @override
+  String dayNetSemantics(String amount) {
+    return 'Day net $amount';
+  }
+
+  @override
+  String iconOptionName(String icon) {
+    String _temp0 = intl.Intl.selectLogic(
+      icon,
+      {
+        'payments': 'Cash',
+        'phone_android': 'Phone',
+        'phone': 'Phone',
+        'bolt': 'Instant transfer',
+        'account_balance': 'Bank',
+        'credit_card': 'Card',
+        'savings': 'Piggy bank',
+        'wallet': 'Wallet',
+        'work': 'Work',
+        'home': 'Home',
+        'star': 'Star',
+        'laptop': 'Laptop',
+        'flight': 'Travel',
+        'shield': 'Emergency',
+        'ring': 'Occasion',
+        'school': 'Education',
+        'car': 'Car',
+        'other': 'Icon',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String colorOptionName(String color) {
+    String _temp0 = intl.Intl.selectLogic(
+      color,
+      {
+        'teal': 'Teal',
+        'red': 'Red',
+        'purple': 'Purple',
+        'green': 'Green',
+        'orange': 'Orange',
+        'violet': 'Violet',
+        'blue': 'Blue',
+        'cyan': 'Cyan',
+        'grey': 'Grey',
+        'brown': 'Brown',
+        'other': 'Color',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalReachedCelebration(String name) {
+    return 'Congratulations! You reached your goal: $name';
+  }
+
+  @override
+  String debtSettledCelebration(String name) {
+    return 'Debt with $name is fully settled';
+  }
+
+  @override
+  String get commonDeleteFailed =>
+      'Could not delete. Nothing changed, try again.';
+
+  @override
+  String get commonUndoFailed => 'Could not undo the deletion.';
+
+  @override
+  String budgetsCopyPrevious(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Copy $count budgets from last month',
+      one: 'Copy last month\'s budget',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String budgetsCopiedMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count budgets copied',
+      one: '1 budget copied',
+      zero: 'No budgets were copied',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get budgetFailureSave => 'Could not save the budget. Try again.';
+
+  @override
+  String get accountUnarchivedMessage => 'Account restored';
+
+  @override
+  String get reportsOtherCategories => 'Other';
+
+  @override
+  String get reportsNetLabel => 'Net';
+
+  @override
+  String get reportsDailyAverageLabel => 'Daily average';
+
+  @override
+  String get reportsTransactionsLabel => 'Transactions';
+
+  @override
+  String get reportsHighestExpenseLabel => 'Highest expense';
+
+  @override
+  String get reportsTopCategoryLabel => 'Top category';
+
+  @override
+  String reportsMoreThanPrevious(int percent) {
+    return '$percent% more than the same days of the previous period';
+  }
+
+  @override
+  String reportsLessThanPrevious(int percent) {
+    return '$percent% less than the same days of the previous period';
+  }
+
+  @override
+  String get reportsSameAsPrevious => 'Same as the previous period';
+
+  @override
+  String get reportsNoPreviousSpending =>
+      'No spending in the previous period to compare with';
+
+  @override
+  String reportsIncomeRatio(int percentage) {
+    return '$percentage% of income';
+  }
+
+  @override
+  String budgetLeft(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String budgetOverBy(String amount) {
+    return 'Over by $amount';
+  }
 }

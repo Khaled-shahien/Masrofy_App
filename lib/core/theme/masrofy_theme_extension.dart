@@ -5,6 +5,8 @@ class MasrofyThemeExtension extends ThemeExtension<MasrofyThemeExtension> {
   const MasrofyThemeExtension({
     required this.income,
     required this.expense,
+    required this.chartIncome,
+    required this.chartExpense,
     required this.savings,
     required this.warning,
     required this.success,
@@ -23,6 +25,11 @@ class MasrofyThemeExtension extends ThemeExtension<MasrofyThemeExtension> {
 
   final Color income;
   final Color expense;
+
+  /// Chart marks for income and spending. Separate from the text colors:
+  /// this pair stays apart for color-blind readers on each surface.
+  final Color chartIncome;
+  final Color chartExpense;
   final Color savings;
   final Color warning;
   final Color success;
@@ -42,6 +49,8 @@ class MasrofyThemeExtension extends ThemeExtension<MasrofyThemeExtension> {
   MasrofyThemeExtension copyWith({
     Color? income,
     Color? expense,
+    Color? chartIncome,
+    Color? chartExpense,
     Color? savings,
     Color? warning,
     Color? success,
@@ -60,6 +69,8 @@ class MasrofyThemeExtension extends ThemeExtension<MasrofyThemeExtension> {
     return MasrofyThemeExtension(
       income: income ?? this.income,
       expense: expense ?? this.expense,
+      chartIncome: chartIncome ?? this.chartIncome,
+      chartExpense: chartExpense ?? this.chartExpense,
       savings: savings ?? this.savings,
       warning: warning ?? this.warning,
       success: success ?? this.success,
@@ -89,6 +100,8 @@ class MasrofyThemeExtension extends ThemeExtension<MasrofyThemeExtension> {
     return MasrofyThemeExtension(
       income: Color.lerp(income, other.income, t)!,
       expense: Color.lerp(expense, other.expense, t)!,
+      chartIncome: Color.lerp(chartIncome, other.chartIncome, t)!,
+      chartExpense: Color.lerp(chartExpense, other.chartExpense, t)!,
       savings: Color.lerp(savings, other.savings, t)!,
       warning: Color.lerp(warning, other.warning, t)!,
       success: Color.lerp(success, other.success, t)!,

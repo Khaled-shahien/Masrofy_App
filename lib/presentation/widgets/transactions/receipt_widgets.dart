@@ -8,6 +8,7 @@ import '../../../core/theme/app_design_tokens.dart';
 import '../../../data/receipts/receipt_service.dart';
 import '../../../data/receipts/receipt_store.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../feedback/inline_error.dart';
 
 /// The receipt service above [context], or `null` where receipts are not
 /// available (web, or a test tree without it).
@@ -39,12 +40,13 @@ class ReceiptField extends StatefulWidget {
 
 class _ReceiptFieldState extends State<ReceiptField> {
   var _busy = false;
+  String? _error;
 
   Future<void> _pick() async {
     final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     final source = await showModalBottomSheet<ReceiptSource>(
       context: context,
+      useRootNavigator: true,
       showDragHandle: true,
       builder: (sheetContext) => SafeArea(
         child: Column(
@@ -70,17 +72,20 @@ class _ReceiptFieldState extends State<ReceiptField> {
     if (source == null || !mounted) {
       return;
     }
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
     try {
       final id = await widget.service.pickAndStore(source);
       if (id != null) {
         widget.onChanged(id);
       }
     } on ReceiptTooLargeException {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.receiptTooLarge)));
+      _error = l10n.receiptTooLarge;
     } on Object catch (error, stackTrace) {
       AppLogger.instance.error('receipts', error, stackTrace: stackTrace);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.receiptSaveFailed)));
+      _error = l10n.receiptSaveFailed;
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -90,6 +95,13 @@ class _ReceiptFieldState extends State<ReceiptField> {
 
   @override
   Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [_buildField(context), InlineError(_error)],
+    );
+  }
+
+  Widget _buildField(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final id = widget.receiptId;
     if (id == null) {
@@ -135,7 +147,7 @@ class _ReceiptFieldState extends State<ReceiptField> {
 }
 
 /// A small preview that opens the full photo.
-class ReceiptThumbnail extends StatelessWidget {
+class ReceiptThumbnail extends StatefulWidget {
   const ReceiptThumbnail({
     required this.service,
     required this.receiptId,
@@ -148,12 +160,28 @@ class ReceiptThumbnail extends StatelessWidget {
   final double size;
 
   @override
+  State<ReceiptThumbnail> createState() => _ReceiptThumbnailState();
+}
+
+class _ReceiptThumbnailState extends State<ReceiptThumbnail> {
+  /// Read once: reading in `build` decrypted the photo again on every
+  /// keystroke in the form around it.
+  late Future<Uint8List?> _photo = widget.service.read(widget.receiptId);
+
+  @override
+  void didUpdateWidget(ReceiptThumbnail oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.receiptId != widget.receiptId) {
+      _photo = widget.service.read(widget.receiptId);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final size = widget.size;
     return FutureBuilder<Uint8List?>(
-      // Keyed by ID so a replaced photo reloads.
-      key: ValueKey(receiptId),
-      future: service.read(receiptId),
+      future: _photo,
       builder: (context, snapshot) {
         final scheme = Theme.of(context).colorScheme;
         if (snapshot.connectionState != ConnectionState.done) {

@@ -12,7 +12,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appName => 'مصروفي';
 
   @override
-  String get settingsAboutTitle => 'حول Masrofy';
+  String get settingsAboutTitle => 'حول مصروفي';
 
   @override
   String get settingsAboutDescription =>
@@ -26,12 +26,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reportsTab => 'التقارير';
-
-  @override
-  String get budgetsTab => 'الميزانيات';
-
-  @override
-  String get settingsTab => 'الإعدادات';
 
   @override
   String get dashboardEmptyTitle => 'لا توجد معاملات حتى الآن';
@@ -254,9 +248,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transactionDeleteConfirmation => 'هل تريد حذف هذه المعاملة؟';
 
   @override
-  String get transactionEditTooltip => 'تعديل المعاملة';
-
-  @override
   String get transactionDetailsTitle => 'تفاصيل المعاملة';
 
   @override
@@ -303,19 +294,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transactionDateLabel => 'التاريخ';
 
   @override
-  String get transactionCreatedAtLabel => 'تاريخ الإضافة';
-
-  @override
-  String get transactionUpdatedAtLabel => 'آخر تحديث';
-
-  @override
   String get unknownCategory => 'تصنيف غير معروف';
 
   @override
   String get dashboardStartHint => 'اضغط إضافة لتسجيل أول مصروف.';
-
-  @override
-  String get dashboardSummaryTitle => 'ملخص المصاريف';
 
   @override
   String get dashboardRecentTransactionsTitle => 'آخر المعاملات';
@@ -336,11 +318,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get summaryIncome => 'دخل';
 
   @override
-  String summaryNet(Object amount) {
-    return 'الصافي $amount';
-  }
-
-  @override
   String get historyStartHint => 'ابدأ من زر إضافة بالأسفل.';
 
   @override
@@ -351,52 +328,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reportsTitle => 'تقرير المصروفات';
-
-  @override
-  String reportsTotalExpense(Object amount) {
-    return 'إجمالي المصروفات $amount';
-  }
-
-  @override
-  String reportsTotalIncome(Object amount) {
-    return 'إجمالي الدخل $amount';
-  }
-
-  @override
-  String reportsNetBalance(Object amount) {
-    return 'الصافي $amount';
-  }
-
-  @override
-  String reportsTransactionCount(Object count) {
-    return '$count معاملة';
-  }
-
-  @override
-  String reportsAverageDailyExpense(Object amount) {
-    return 'متوسط اليوم $amount';
-  }
-
-  @override
-  String reportsHighestExpense(Object amount) {
-    return 'أكبر مصروف $amount';
-  }
-
-  @override
-  String reportsHighestCategory(Object amount, Object categoryName) {
-    return 'أعلى تصنيف $categoryName · $amount';
-  }
-
-  @override
-  String get reportsNoHighestExpense => 'لا توجد معاملة مصروف';
-
-  @override
-  String get reportsComparisonTitle => 'مقارنة بالفترة السابقة';
-
-  @override
-  String reportsComparisonExpenseChange(Object amount, Object percentage) {
-    return '$amount ($percentage%)';
-  }
 
   @override
   String reportsExpenseRatio(Object percentage) {
@@ -419,7 +350,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reportsPeriodCustom => 'مخصص';
 
   @override
-  String reportsDateRange(Object endDate, Object startDate) {
+  String reportsDateRange(Object startDate, Object endDate) {
     return '$startDate - $endDate';
   }
 
@@ -448,16 +379,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reportsClearFilters => 'مسح الفلاتر';
 
   @override
-  String get reportsCustomRangeAction => 'اختيار الفترة';
-
-  @override
   String get reportsDistributionTitle => 'توزيع المصروفات';
 
   @override
   String get reportsTrendTitle => 'الاتجاه عبر الوقت';
-
-  @override
-  String get reportsIncomeVsExpenseTitle => 'الدخل مقابل المصروفات';
 
   @override
   String get reportsNoChartData => 'لا توجد بيانات رسم للفلاتر المحددة';
@@ -566,7 +491,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get appLockPinHelper =>
-      'استخدم من 4 لـ 8 أرقام، و6 أرقام أو أكتر أصعب بكتير في التخمين';
+      'استخدم من ٤ لـ ٨ أرقام، و٦ أرقام أو أكتر أصعب بكتير في التخمين';
 
   @override
   String get appLockEnabledMessage => 'تم تفعيل قفل التطبيق';
@@ -593,7 +518,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appLockBiometricUnlockAction => 'استخدام البصمة أو الوجه';
 
   @override
-  String get appLockBiometricReason => 'فتح Masrofy';
+  String get appLockBiometricReason => 'فتح مصروفي';
 
   @override
   String get appLockBiometricUnavailable =>
@@ -621,7 +546,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appLockIncorrectPin => 'PIN غير صحيح';
 
   @override
-  String get appLockLockedOutMessage => 'محاولات كثيرة جدًا. حاول لاحقًا.';
+  String appLockLockedOutCountdown(String time) {
+    return 'محاولات كثيرة. حاول مرة أخرى بعد $time.';
+  }
 
   @override
   String get localPrivacyExplanation =>
@@ -632,7 +559,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backupImportInvalidFile =>
-      'اختر ملف نسخة احتياطية JSON صالحًا من Masrofy';
+      'اختر ملف نسخة احتياطية JSON صالحًا من مصروفي';
 
   @override
   String backupSelectedFile(Object fileName) {
@@ -669,7 +596,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'هيتم مسح المعاملات والحسابات والتحويلات والميزانيات والفواتير والأهداف والديون والإعدادات. التصنيفات الأساسية وحساب الكاش هيرجعوا.';
 
   @override
-  String get deleteAllDataConfirmHint => 'اكتب DELETE للتأكيد';
+  String get deleteAllDataConfirmHint => 'اكتب «حذف» للتأكيد';
 
   @override
   String get deleteAllDataFailed => 'تعذر حذف البيانات المحلية';
@@ -880,12 +807,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingGetStarted => 'ابدأ';
 
   @override
-  String onboardingPageIndicator(Object count, Object page) {
+  String onboardingPageIndicator(int page, int count) {
     return 'الصفحة $page من $count';
   }
 
   @override
-  String get onboardingWelcomeTitle => 'مرحبًا بك في Masrofy';
+  String get onboardingWelcomeTitle => 'مرحبًا بك في مصروفي';
 
   @override
   String get onboardingWelcomeBody =>
@@ -914,7 +841,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get startupUnreadableDataBody =>
-      'لا يمكن قراءة البيانات المحلية على هذا الجهاز. يحدث هذا غالبًا بعد نقل التطبيق من جهاز آخر أو استعادة نسخة احتياطية للجهاز بدون مفتاح التشفير. يمكنك إعادة ضبط البيانات المحلية ثم استعادة ملف نسخة احتياطية من Masrofy.';
+      'لا يمكن قراءة البيانات المحلية على هذا الجهاز. يحدث هذا غالبًا بعد نقل التطبيق من جهاز آخر أو استعادة نسخة احتياطية للجهاز بدون مفتاح التشفير. يمكنك إعادة ضبط البيانات المحلية ثم استعادة ملف نسخة احتياطية من مصروفي.';
 
   @override
   String get startupResetLocalDataAction => 'إعادة ضبط البيانات المحلية';
@@ -1000,9 +927,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsTooltip => 'الإعدادات';
 
   @override
-  String get accountsTitle => 'حساباتك';
-
-  @override
   String get accountsAvailableLabel => 'الفلوس المتاحة';
 
   @override
@@ -1038,13 +962,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accountPresetsTitle => 'ابدأ من';
 
   @override
-  String get accountPresetCustom => 'حساب آخر';
-
-  @override
   String get accountNameLabel => 'اسم الحساب';
 
   @override
-  String get accountNameRequired => 'اكتب اسم لحد 40 حرف';
+  String get accountNameRequired => 'اكتب اسم لحد ٤٠ حرف';
 
   @override
   String get accountKindFieldLabel => 'نوع الحساب';
@@ -1225,22 +1146,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dashboardTotalBalance => 'إجمالي رصيدك';
 
   @override
-  String get dashboardAccountsTitle => 'حساباتك';
-
-  @override
   String get dashboardSeeAll => 'عرض الكل';
 
   @override
   String get dashboardUpcomingTitle => 'مدفوعات جاية';
 
   @override
-  String get dashboardNoUpcoming => 'مفيش مدفوعات خلال الأسبوع الجاي';
-
-  @override
   String get dashboardDebtsTitle => 'الديون';
-
-  @override
-  String get debtsTitle => 'الديون والسلف';
 
   @override
   String get debtsOwedToMeTotal => 'ليك عند الناس';
@@ -1356,9 +1268,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get debtDeletedMessage => 'تم حذف الدين';
 
   @override
-  String get goalsTitle => 'أهداف الادخار';
-
-  @override
   String get goalsVirtualNote =>
       'الأهداف افتراضية: الإضافة للهدف مش بتنقل فلوس بين حساباتك.';
 
@@ -1434,9 +1343,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get goalDeletedMessage => 'تم حذف الهدف';
 
   @override
-  String get billsTitle => 'الفواتير والمدفوعات الدورية';
-
-  @override
   String get billsExplanation =>
       'التذكير مش بيسجل حاجة. لما تدفع، دوس «تم الدفع» وهتتسجل كمعاملة.';
 
@@ -1489,7 +1395,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get billOccurrenceLimitLabel => 'عدد الدفعات (للأقساط، اختياري)';
 
   @override
-  String get billOccurrenceLimitInvalid => 'اكتب رقم من 1 لـ 600';
+  String get billOccurrenceLimitInvalid => 'اكتب رقم من ١ لـ ٦٠٠';
 
   @override
   String get billDueToday => 'النهارده';
@@ -1597,7 +1503,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get activityTransactions => 'المعاملات';
 
   @override
-  String get activityTransfers => 'التحويلات والتسويات';
+  String get activityTransfers => 'التحويلات';
 
   @override
   String get activityTransfersEmpty => 'مفيش تحويلات أو تسويات لسه';
@@ -1688,7 +1594,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get backupPassphraseConfirmLabel => 'اكتب كلمة السر تاني';
 
   @override
-  String get backupPassphraseTooShort => '8 حروف على الأقل';
+  String get backupPassphraseTooShort => '٨ حروف على الأقل';
 
   @override
   String get backupPassphraseMismatch => 'كلمتين السر مش زي بعض';
@@ -1859,11 +1765,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get csvImportTooLarge => 'الملف كبير قوي (أقصى حاجة 2 ميجا).';
+  String get csvImportTooLarge => 'الملف كبير قوي (أقصى حاجة ٢ ميجا).';
 
   @override
   String get csvImportTooManyRows =>
-      'الملف فيه أكتر من 5,000 صف. قسّمه واستورد كل جزء لوحده.';
+      'الملف فيه أكتر من ٥٬٠٠٠ صف. قسّمه واستورد كل جزء لوحده.';
 
   @override
   String get csvImportInvalidFile => 'اختار ملف .csv.';
@@ -2026,7 +1932,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get budgetAlertsToggle => 'تنبيهات الميزانية';
 
   @override
-  String get budgetAlertsSubtitle => 'لما الميزانية توصل 80% ولما تعدّيها';
+  String get budgetAlertsSubtitle => 'لما الميزانية توصل ٨٠٪ ولما تعدّيها';
 
   @override
   String get notificationChannelBudgets => 'تنبيهات الميزانية';
@@ -2039,7 +1945,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String budgetAlertNearlyBody(String category) {
-    return '$category: اتصرف 80%';
+    return '$category: اتصرف ٨٠٪';
   }
 
   @override
@@ -2049,7 +1955,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get budgetAlertNearlyBodyGeneric =>
-      'واحدة من ميزانياتك اتصرف منها 80%';
+      'واحدة من ميزانياتك اتصرف منها ٨٠٪';
 
   @override
   String get budgetAlertExceededBodyGeneric => 'واحدة من ميزانياتك عدّت الحد';
@@ -2286,4 +2192,215 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsLicensesSubtitle => 'المكتبات اللي التطبيق مبني بيها';
+
+  @override
+  String get feedbackSectionTitle => 'الصوت والاهتزاز';
+
+  @override
+  String get feedbackSoundsTitle => 'أصوات الواجهة';
+
+  @override
+  String get feedbackSoundsSubtitle =>
+      'صوت قصير عند الحفظ أو الحذف أو حدوث خطأ. يتبع مستوى صوت الجهاز والوضع الصامت.';
+
+  @override
+  String get feedbackHapticsTitle => 'الاهتزاز';
+
+  @override
+  String get feedbackHapticsSubtitle =>
+      'اهتزاز خفيف مع اختياراتك ونتائج العمليات.';
+
+  @override
+  String get deleteConfirmWord => 'حذف';
+
+  @override
+  String get quickCategoriesLabel => 'الأكثر استخدامًا';
+
+  @override
+  String historyResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نتيجة',
+      many: '$count نتيجة',
+      few: '$count نتائج',
+      two: 'نتيجتان',
+      one: 'نتيجة واحدة',
+      zero: 'لا نتائج',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyFiltersActive(int count) {
+    return 'التصفية ($count)';
+  }
+
+  @override
+  String get datePresetThisWeek => 'هذا الأسبوع';
+
+  @override
+  String get datePresetThisMonth => 'هذا الشهر';
+
+  @override
+  String get datePresetLastMonth => 'الشهر الماضي';
+
+  @override
+  String get commonClearSearch => 'مسح البحث';
+
+  @override
+  String get commonClearDates => 'مسح الفترة';
+
+  @override
+  String dayNetSemantics(String amount) {
+    return 'صافي اليوم $amount';
+  }
+
+  @override
+  String iconOptionName(String icon) {
+    String _temp0 = intl.Intl.selectLogic(
+      icon,
+      {
+        'payments': 'نقود',
+        'phone_android': 'موبايل',
+        'phone': 'موبايل',
+        'bolt': 'تحويل سريع',
+        'account_balance': 'بنك',
+        'credit_card': 'بطاقة',
+        'savings': 'حصالة',
+        'wallet': 'محفظة',
+        'work': 'شغل',
+        'home': 'بيت',
+        'star': 'نجمة',
+        'laptop': 'لابتوب',
+        'flight': 'سفر',
+        'shield': 'طوارئ',
+        'ring': 'مناسبة',
+        'school': 'تعليم',
+        'car': 'عربية',
+        'other': 'أيقونة',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String colorOptionName(String color) {
+    String _temp0 = intl.Intl.selectLogic(
+      color,
+      {
+        'teal': 'فيروزي',
+        'red': 'أحمر',
+        'purple': 'بنفسجي',
+        'green': 'أخضر',
+        'orange': 'برتقالي',
+        'violet': 'بنفسجي غامق',
+        'blue': 'أزرق',
+        'cyan': 'سماوي',
+        'grey': 'رمادي',
+        'brown': 'بني',
+        'other': 'لون',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalReachedCelebration(String name) {
+    return 'مبروك! وصلت لهدفك: $name';
+  }
+
+  @override
+  String debtSettledCelebration(String name) {
+    return 'تم سداد الدين بالكامل مع $name';
+  }
+
+  @override
+  String get commonDeleteFailed => 'تعذر الحذف. لم يتغير شيء، حاول مرة أخرى.';
+
+  @override
+  String get commonUndoFailed => 'تعذر التراجع عن الحذف.';
+
+  @override
+  String budgetsCopyPrevious(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'انسخ $count ميزانية من الشهر السابق',
+      few: 'انسخ $count ميزانيات من الشهر السابق',
+      two: 'انسخ ميزانيتين من الشهر السابق',
+      one: 'انسخ ميزانية الشهر السابق',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String budgetsCopiedMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم نسخ $count ميزانية',
+      few: 'تم نسخ $count ميزانيات',
+      two: 'تم نسخ ميزانيتين',
+      one: 'تم نسخ ميزانية واحدة',
+      zero: 'لم تُنسخ أي ميزانية',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get budgetFailureSave => 'تعذر حفظ الميزانية. حاول مرة أخرى.';
+
+  @override
+  String get accountUnarchivedMessage => 'تمت إعادة تفعيل الحساب';
+
+  @override
+  String get reportsOtherCategories => 'تصنيفات أخرى';
+
+  @override
+  String get reportsNetLabel => 'الصافي';
+
+  @override
+  String get reportsDailyAverageLabel => 'متوسط المصروف اليومي';
+
+  @override
+  String get reportsTransactionsLabel => 'عدد المعاملات';
+
+  @override
+  String get reportsHighestExpenseLabel => 'أكبر مصروف';
+
+  @override
+  String get reportsTopCategoryLabel => 'أعلى تصنيف';
+
+  @override
+  String reportsMoreThanPrevious(int percent) {
+    return 'أكثر بنسبة $percent% من نفس المدة في الفترة السابقة';
+  }
+
+  @override
+  String reportsLessThanPrevious(int percent) {
+    return 'أقل بنسبة $percent% من نفس المدة في الفترة السابقة';
+  }
+
+  @override
+  String get reportsSameAsPrevious => 'مثل نفس المدة في الفترة السابقة';
+
+  @override
+  String get reportsNoPreviousSpending =>
+      'لا يوجد مصروف في الفترة السابقة للمقارنة';
+
+  @override
+  String reportsIncomeRatio(int percentage) {
+    return '$percentage% من الدخل';
+  }
+
+  @override
+  String budgetLeft(String amount) {
+    return 'متبقي $amount';
+  }
+
+  @override
+  String budgetOverBy(String amount) {
+    return 'تجاوزت بـ $amount';
+  }
 }

@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/feedback/app_feedback.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../domain/entities/account_movement.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../cubits/accounts/accounts_cubit.dart';
+import '../../widgets/accounts/account_failure_text.dart';
 import '../../widgets/accounts/account_visuals.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/feedback/app_snack.dart';
 import '../../widgets/money_text.dart';
 import '../../widgets/transactions/show_add_transaction_sheet.dart';
 import '../../widgets/transactions/transaction_formatters.dart';
@@ -33,6 +36,7 @@ class MovementsList extends StatelessWidget {
       children: [
         for (final movement in movements)
           Card(
+            margin: const EdgeInsets.only(bottom: AppSpacing.xs),
             child: ListTile(
               key: ValueKey('movement-${movement.id}'),
               leading: Icon(
@@ -107,16 +111,23 @@ class MovementsList extends StatelessWidget {
     final cubit = context.read<AccountsCubit>();
     final removed = await cubit.deleteMovement(movement.id);
     if (removed == null) {
+      showAppSnackOn(
+        messenger,
+        l10n,
+        localizedAccountFailure(
+          l10n,
+          cubit.state.failure ?? AccountsFailure.save,
+        ),
+        cue: FeedbackCue.error,
+      );
       return;
     }
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(l10n.movementDeletedMessage),
-        action: SnackBarAction(
-          label: l10n.commonUndo,
-          onPressed: () => cubit.restoreMovement(removed),
-        ),
-      ),
+    showAppSnackOn(
+      messenger,
+      l10n,
+      l10n.movementDeletedMessage,
+      onUndo: () => cubit.restoreMovement(removed),
+      cue: FeedbackCue.removal,
     );
   }
 }

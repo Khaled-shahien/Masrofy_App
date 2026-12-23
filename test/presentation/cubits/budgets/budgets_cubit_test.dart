@@ -129,6 +129,68 @@ void main() {
     expect(state.selectedPeriod, const BudgetPeriod(year: 2026, month: 8));
     expect(state.progress, isEmpty);
   });
+
+  test('delete returns the budget for undo, or null when it failed', () async {
+    final cubit = buildCubit();
+    addTearDown(cubit.close);
+    final loaded = cubit.stream.firstWhere(
+      (state) => state.status == BudgetsStatus.loaded,
+    );
+    cubit.load();
+    await loaded;
+
+    final removed = await cubit.delete('budget-1');
+    expect(removed?.id, 'budget-1');
+    expect(await budgetRepository.getBudgets(), isEmpty);
+    expect(await cubit.restore(removed!), isTrue);
+    final restored = (await budgetRepository.getBudgets()).single;
+    expect(restored.id, 'budget-1');
+    expect(restored.amount, Money.fromMajor(1000));
+
+    await budgetDataSource.close();
+    final failing = BudgetsCubit(
+      watchBudgets: WatchBudgets(budgetRepository),
+      watchTransactions: WatchTransactions(transactionRepository),
+      watchCategories: WatchCategories(categoryRepository),
+      saveBudget: SaveBudget(
+        budgetRepository: budgetRepository,
+        categoryRepository: categoryRepository,
+      ),
+      deleteBudget: _FailingDelete(budgetRepository),
+      calculateBudgetProgress: const CalculateBudgetProgress(),
+    );
+    addTearDown(failing.close);
+    expect(await failing.delete('budget-1'), isNull);
+    expect(failing.state.failure, BudgetsFailure.storage);
+  });
+
+  test('copies last month into an empty month, once', () async {
+    final cubit = buildCubit();
+    addTearDown(cubit.close);
+    final loaded = cubit.stream.firstWhere(
+      (state) => state.status == BudgetsStatus.loaded,
+    );
+    cubit.load();
+    await loaded;
+    expect(cubit.state.copyableBudgets, 0, reason: 'July has its own budget');
+
+    final offered = cubit.stream.firstWhere((s) => s.copyableBudgets == 1);
+    cubit.nextMonth();
+    await offered;
+
+    final copiedState = cubit.stream.firstWhere(
+      (state) => state.status == BudgetsStatus.loaded,
+    );
+    expect(await cubit.copyPreviousMonth(), 1);
+    await copiedState;
+    final august = cubit.state.progress.single.budget;
+    expect(august.period, const BudgetPeriod(year: 2026, month: 8));
+    expect(august.amount, Money.fromMajor(1000));
+    expect(august.id, isNot('budget-1'));
+    expect(await budgetRepository.getBudgets(), hasLength(2));
+
+    expect(await cubit.copyPreviousMonth(), 0, reason: 'nothing left to copy');
+  });
 }
 
 Budget _budget({required String id, required Money amount}) {
@@ -167,4 +229,11 @@ Category _category() {
     colorValue: 0xFF2A9D8F,
     sortOrder: 0,
   );
+}
+
+class _FailingDelete extends DeleteBudget {
+  const _FailingDelete(super.repository);
+
+  @override
+  Future<void> call(String id) => throw StateError('disk full');
 }

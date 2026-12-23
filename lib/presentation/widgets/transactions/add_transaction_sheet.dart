@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/feedback/app_feedback.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../domain/entities/account.dart';
 import '../../../domain/entities/account_movement.dart';
 import '../../../domain/entities/category.dart';
 import '../../../domain/entities/financial_transaction.dart';
 import '../../../domain/entities/transaction_type.dart';
+import '../../../domain/usecases/transactions/frequent_categories.dart';
 import '../../../domain/usecases/transactions/save_split_transaction.dart';
 import '../../../domain/usecases/transactions/save_transaction.dart';
 import '../../../domain/value_objects/money.dart';
@@ -18,6 +20,8 @@ import '../accounts/account_failure_text.dart';
 import '../accounts/account_visuals.dart';
 import '../categories/category_localization.dart';
 import '../categories/category_visual_registry.dart';
+import '../feedback/app_snack.dart';
+import '../feedback/inline_error.dart';
 import 'receipt_widgets.dart';
 import 'split_parts_editor.dart';
 import 'transaction_formatters.dart';
@@ -60,11 +64,18 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
 
   late TransactionEntryMode _mode = widget.initialMode;
   String? _categoryId;
+
+  /// Counts quick category picks. A form field keeps its own value, so each
+  /// pick replaces the category field with a new one showing it.
+  int _quickPicks = 0;
   late String? _accountId = widget.initialAccountId;
   String? _toAccountId;
   DateTime _date = DateTime.now();
   var _isTransferSaving = false;
   var _isRefund = false;
+
+  /// Shown inside the sheet: a snackbar would appear behind it.
+  String? _error;
 
   /// Only an edited transaction keeps its photo; a copy starts without one.
   late String? _receiptId = widget.initialTransaction?.receiptId;
@@ -180,12 +191,8 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
           previous.failure != current.failure && current.failure != null,
       listener: (context, state) {
         final l10n = AppLocalizations.of(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              localizedTransactionFailure(l10n, state.failure!),
-            ),
-          ),
+        setState(
+          () => _error = localizedTransactionFailure(l10n, state.failure!),
         );
       },
       builder: (context, state) {
@@ -202,6 +209,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
           _categoryId = categories.first.id;
         }
         final selectedCategory = _selectedCategory(categories);
+        final quickCategories = _quickCategories(state, categories);
         final accounts = watchActiveAccounts(context);
         final receipts = _isTransfer ? null : receiptServiceOf(context);
         if (_accountId == null && accounts.isNotEmpty && !_isEditing) {
@@ -331,47 +339,63 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                             ],
                             if (!_isTransfer && !_isSplit) ...[
                               const SizedBox(height: AppSpacing.md),
-                              DropdownButtonFormField<String>(
-                                key: const ValueKey(
-                                  'transaction_category_field',
-                                ),
-                                autovalidateMode:
-                                    AutovalidateMode.onUserInteraction,
-                                isExpanded: true,
-                                initialValue:
-                                    categories.any(
-                                      (category) => category.id == _categoryId,
-                                    )
-                                    ? _categoryId
-                                    : null,
-                                decoration: InputDecoration(
-                                  prefixIcon: const Icon(
-                                    Icons.category_outlined,
-                                  ),
-                                  labelText: l10n.transactionCategoryLabel,
-                                ),
-                                items: [
-                                  for (final category in categories)
-                                    DropdownMenuItem(
-                                      value: category.id,
-                                      child: _CategoryOption(
-                                        category: category,
-                                      ),
+                              if (quickCategories.isNotEmpty) ...[
+                                _QuickCategories(
+                                  categories: quickCategories,
+                                  selectedId: _categoryId,
+                                  onSelected: (id) => setState(
+                                    () => _selectCategory(
+                                      id,
+                                      categories,
+                                      accounts,
                                     ),
-                                ],
-                                onChanged: (value) => setState(() {
-                                  _categoryId = value;
-                                  final suggested = _selectedCategory(
-                                    categories,
-                                  )?.defaultAccountId;
-                                  if (suggested != null &&
-                                      accounts.any((a) => a.id == suggested)) {
-                                    _accountId = suggested;
-                                  }
-                                }),
-                                validator: (value) => value == null
-                                    ? l10n.transactionCategoryRequired
-                                    : null,
+                                  ),
+                                ),
+                                const SizedBox(height: AppSpacing.sm),
+                              ],
+                              KeyedSubtree(
+                                key: ValueKey(_quickPicks),
+                                child: DropdownButtonFormField<String>(
+                                  key: const ValueKey(
+                                    'transaction_category_field',
+                                  ),
+                                  autovalidateMode:
+                                      AutovalidateMode.onUserInteraction,
+                                  isExpanded: true,
+                                  initialValue:
+                                      categories.any(
+                                        (category) =>
+                                            category.id == _categoryId,
+                                      )
+                                      ? _categoryId
+                                      : null,
+                                  decoration: InputDecoration(
+                                    prefixIcon: const Icon(
+                                      Icons.category_outlined,
+                                    ),
+                                    labelText: l10n.transactionCategoryLabel,
+                                  ),
+                                  items: [
+                                    for (final category in categories)
+                                      DropdownMenuItem(
+                                        value: category.id,
+                                        child: _CategoryOption(
+                                          category: category,
+                                        ),
+                                      ),
+                                  ],
+                                  onChanged: (value) => setState(
+                                    () => _selectCategory(
+                                      value,
+                                      categories,
+                                      accounts,
+                                      quick: false,
+                                    ),
+                                  ),
+                                  validator: (value) => value == null
+                                      ? l10n.transactionCategoryRequired
+                                      : null,
+                                ),
                               ),
                             ],
                             const SizedBox(height: AppSpacing.xs),
@@ -491,6 +515,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                         ),
                       ),
                     ),
+                    InlineError(_error),
                     const SizedBox(height: AppSpacing.sm),
                     FilledButton.icon(
                       key: const ValueKey('save_transaction_button'),
@@ -532,6 +557,40 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
     return null;
   }
 
+  /// Nothing to offer while editing, or when the list is short anyway.
+  List<Category> _quickCategories(
+    TransactionsState state,
+    List<Category> categories,
+  ) {
+    if (_isEditing || _isTransfer || _isSplit || categories.length <= 4) {
+      return const [];
+    }
+    final ids = frequentCategoryIds(
+      state.transactions,
+      type: _type,
+      now: DateTime.now(),
+    );
+    final byId = {for (final category in categories) category.id: category};
+    final quick = [for (final id in ids) ?byId[id]];
+    return quick.length < 2 ? const [] : quick;
+  }
+
+  void _selectCategory(
+    String? id,
+    List<Category> categories,
+    List<Account> accounts, {
+    bool quick = true,
+  }) {
+    _categoryId = id;
+    if (quick) {
+      _quickPicks++;
+    }
+    final suggested = _selectedCategory(categories)?.defaultAccountId;
+    if (suggested != null && accounts.any((a) => a.id == suggested)) {
+      _accountId = suggested;
+    }
+  }
+
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
       context: context,
@@ -547,7 +606,9 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
   }
 
   Future<void> _save() async {
+    setState(() => _error = null);
     if (!_formKey.currentState!.validate()) {
+      AppFeedback.instance.play(FeedbackCue.error);
       return;
     }
     if (_isTransfer) {
@@ -576,14 +637,12 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
     if (saved && mounted) {
       final l10n = AppLocalizations.of(context);
       Navigator.of(context).pop();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            _isEditing
-                ? l10n.transactionUpdatedMessage
-                : l10n.transactionSavedMessage,
-          ),
-        ),
+      showAppSnack(
+        context,
+        _isEditing
+            ? l10n.transactionUpdatedMessage
+            : l10n.transactionSavedMessage,
+        cue: FeedbackCue.success,
       );
     }
   }
@@ -597,7 +656,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
         SplitPart(categoryId: part.categoryId!, amount: part.parsedAmount!),
     ];
     if (Money.sum(parts.map((p) => p.amount)) != total) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.splitMustMatch)));
+      setState(() => _error = l10n.splitMustMatch);
       return;
     }
     final cubit = context.read<TransactionsCubit>();
@@ -620,14 +679,13 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
       return;
     }
     Navigator.of(context).pop();
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          _isEditing
-              ? l10n.transactionUpdatedMessage
-              : l10n.transactionSavedMessage,
-        ),
-      ),
+    showAppSnackOn(
+      messenger,
+      l10n,
+      _isEditing
+          ? l10n.transactionUpdatedMessage
+          : l10n.transactionSavedMessage,
+      cue: FeedbackCue.success,
     );
   }
 
@@ -637,9 +695,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
     final from = _accountId;
     final to = _toAccountId;
     if (from == null || to == null) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.transferAccountsRequired)),
-      );
+      setState(() => _error = l10n.transferAccountsRequired);
       return;
     }
     final cubit = context.read<AccountsCubit>();
@@ -655,16 +711,21 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
     if (!mounted) {
       return;
     }
-    setState(() => _isTransferSaving = false);
+    final failure = cubit.state.failure ?? AccountsFailure.save;
+    setState(() {
+      _isTransferSaving = false;
+      _error = saved ? null : localizedAccountFailure(l10n, failure);
+    });
     if (!saved) {
-      final failure = cubit.state.failure ?? AccountsFailure.save;
-      messenger.showSnackBar(
-        SnackBar(content: Text(localizedAccountFailure(l10n, failure))),
-      );
       return;
     }
     Navigator.of(context).pop();
-    messenger.showSnackBar(SnackBar(content: Text(l10n.transferSavedMessage)));
+    showAppSnackOn(
+      messenger,
+      l10n,
+      l10n.transferSavedMessage,
+      cue: FeedbackCue.success,
+    );
   }
 }
 
@@ -708,6 +769,55 @@ class _CategoryOption extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
+        ),
+      ],
+    );
+  }
+}
+
+/// One-tap chips for the categories used most lately.
+class _QuickCategories extends StatelessWidget {
+  const _QuickCategories({
+    required this.categories,
+    required this.selectedId,
+    required this.onSelected,
+  });
+
+  final List<Category> categories;
+  final String? selectedId;
+  final ValueChanged<String> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.quickCategoriesLabel,
+          style: Theme.of(context).textTheme.labelLarge,
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Wrap(
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xs,
+          children: [
+            for (final category in categories)
+              ChoiceChip(
+                key: ValueKey('quick-category-${category.id}'),
+                avatar: Icon(
+                  categoryIconFor(category.iconKey),
+                  size: AppIconSizes.sm,
+                  color: Color(category.colorValue),
+                ),
+                label: Text(localizedCategoryName(l10n, category)),
+                selected: category.id == selectedId,
+                onSelected: (_) {
+                  AppFeedback.instance.play(FeedbackCue.selection);
+                  onSelected(category.id);
+                },
+              ),
+          ],
         ),
       ],
     );

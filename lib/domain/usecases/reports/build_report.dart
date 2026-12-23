@@ -28,10 +28,21 @@ class BuildReport {
       filter: filter,
       range: range,
     );
+    // While the period is still running, averages and the comparison cover
+    // the days so far (DECISIONS D-044).
+    final elapsed = range.contains(now)
+        ? ReportDateRange(
+            start: range.start,
+            endExclusive: DateTime(now.year, now.month, now.day + 1),
+          )
+        : range;
     final previousTransactions = _filterTransactions(
       transactions,
       filter: filter,
-      range: range.previousEquivalent,
+      range: filter.previousRange(
+        range,
+        elapsedDays: elapsed == range ? null : elapsed.dayCount,
+      ),
     );
     final totalIncome = _sumType(
       currentTransactions,
@@ -41,6 +52,12 @@ class BuildReport {
       currentTransactions,
       TransactionType.expense,
     );
+    final expenseSoFar = elapsed == range
+        ? totalExpense
+        : _sumType(
+            currentTransactions.where((t) => elapsed.contains(t.date)),
+            TransactionType.expense,
+          );
     final previousExpense = _sumType(
       previousTransactions,
       TransactionType.expense,
@@ -52,9 +69,9 @@ class BuildReport {
     );
     final comparison = ReportComparisonSummary(
       previousExpense: previousExpense,
-      changeAmount: totalExpense - previousExpense,
+      changeAmount: expenseSoFar - previousExpense,
       changePercentage: _changePercentage(
-        current: totalExpense,
+        current: expenseSoFar,
         previous: previousExpense,
       ),
     );
@@ -69,7 +86,7 @@ class BuildReport {
         netBalance: totalIncome - totalExpense,
         transactionCount: currentTransactions.length,
         averageDailyExpense: Money.minor(
-          (totalExpense.minorUnits / range.dayCount).round(),
+          (expenseSoFar.minorUnits / elapsed.dayCount).round(),
         ),
         highestExpenseTransaction: _highestExpense(currentTransactions),
         highestSpendingCategory: categorySummaries
@@ -78,7 +95,7 @@ class BuildReport {
         comparison: comparison,
       ),
       categorySummaries: categorySummaries,
-      timeSeries: _buildTimeSeries(currentTransactions, range),
+      timeSeries: _buildTimeSeries(currentTransactions, range, elapsed),
     );
   }
 
@@ -141,6 +158,7 @@ class BuildReport {
   List<TimeSeriesPoint> _buildTimeSeries(
     Iterable<FinancialTransaction> transactions,
     ReportDateRange range,
+    ReportDateRange elapsed,
   ) {
     final totalsByDay = <DateTime, ({Money income, Money expense})>{};
     for (final transaction in transactions) {
@@ -157,7 +175,16 @@ class BuildReport {
       );
     }
 
-    return List<TimeSeriesPoint>.generate(range.dayCount, (index) {
+    // Days that have not come yet would draw as days without spending; they
+    // appear only up to the last transaction planned ahead.
+    final last = range.dayAt(elapsed.dayCount - 1);
+    final end = totalsByDay.keys.fold(last, (a, b) => b.isAfter(a) ? b : a);
+    final dayCount = ReportDateRange(
+      start: range.start,
+      endExclusive: DateTime(end.year, end.month, end.day + 1),
+    ).dayCount;
+
+    return List<TimeSeriesPoint>.generate(dayCount, (index) {
       final day = range.dayAt(index);
       final totals =
           totalsByDay[day] ?? (income: Money.zero, expense: Money.zero);

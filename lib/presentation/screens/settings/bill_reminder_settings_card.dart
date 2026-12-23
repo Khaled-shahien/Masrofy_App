@@ -2,12 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/feedback/app_feedback.dart';
 import '../../../core/notifications/bill_reminder_planner.dart';
 import '../../../core/notifications/budget_alert_service.dart';
 import '../../../core/notifications/notification_gateway.dart';
 import '../../../core/notifications/reminder_settings_store.dart';
+import '../../../core/text/localized_digits.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../widgets/feedback/app_snack.dart';
 
 /// Turns bill reminders on/off and picks when they fire. Permission is
 /// requested only at the moment the user enables reminders.
@@ -49,8 +52,11 @@ class _BillReminderSettingsCardState extends State<BillReminderSettingsCard> {
     if (mounted) {
       setState(() => _busy = false);
       if (!granted) {
-        messenger.showSnackBar(
-          SnackBar(content: Text(l10n.billRemindersPermissionDenied)),
+        showAppSnackOn(
+          messenger,
+          l10n,
+          l10n.billRemindersPermissionDenied,
+          cue: FeedbackCue.error,
         );
       }
     }
@@ -128,7 +134,9 @@ class _BillReminderSettingsCardState extends State<BillReminderSettingsCard> {
                             in BillReminderSettings.daysBeforeOptions)
                           DropdownMenuItem(
                             value: days,
-                            child: Text(l10n.billReminderDaysOption(days)),
+                            child: Text(
+                              l10n.digits(l10n.billReminderDaysOption(days)),
+                            ),
                           ),
                       ],
                       onChanged: (days) => unawaited(

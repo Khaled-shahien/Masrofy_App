@@ -5,6 +5,7 @@ import 'package:hive_ce/hive.dart';
 
 import '../../models/financial_transaction_model.dart';
 import '../decode_cache.dart';
+import '../replace_box.dart';
 
 abstract interface class TransactionLocalDataSource {
   Stream<List<FinancialTransactionModel>> watchTransactions();
@@ -64,8 +65,7 @@ class HiveTransactionLocalDataSource implements TransactionLocalDataSource {
   Future<void> replaceTransactions(
     Iterable<FinancialTransactionModel> transactions,
   ) async {
-    await _box.clear();
-    await _box.putAll(<String, String>{
+    await replaceBoxContents(_box, {
       for (final transaction in transactions)
         transaction.id: jsonEncode(transaction.toJson()),
     });

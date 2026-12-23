@@ -5,6 +5,7 @@ import 'package:hive_ce/hive.dart';
 
 import '../../../domain/repositories/record_store.dart';
 import '../decode_cache.dart';
+import '../replace_box.dart';
 import 'record_codec.dart';
 
 /// [RecordStore] backed by an (encrypted) Hive box of JSON strings.
@@ -33,11 +34,10 @@ class HiveRecordStore<T> implements RecordStore<T> {
   Future<void> delete(String id) => _box.delete(id);
 
   @override
-  Future<void> replaceAll(Iterable<T> records) async {
-    await _box.clear();
-    _cache.clear();
-    await saveAll(records);
-  }
+  Future<void> replaceAll(Iterable<T> records) => replaceBoxContents(_box, {
+    for (final record in records)
+      _codec.idOf(record): jsonEncode(_codec.toJson(record)),
+  });
 
   @override
   Stream<List<T>> watchAll() =>
@@ -101,6 +101,9 @@ Stream<List<T>> watchRecordSnapshots<T>({
   late final StreamController<List<T>> controller;
   StreamSubscription<Object?>? subscription;
 
+  // A batch write reports every key on its own; one snapshot covers them.
+  var scheduled = false;
+
   Future<void> emitSnapshot() async {
     try {
       final snapshot = await load();
@@ -114,10 +117,21 @@ Stream<List<T>> watchRecordSnapshots<T>({
     }
   }
 
+  void scheduleSnapshot() {
+    if (scheduled) {
+      return;
+    }
+    scheduled = true;
+    scheduleMicrotask(() {
+      scheduled = false;
+      unawaited(emitSnapshot());
+    });
+  }
+
   controller = StreamController<List<T>>(
     onListen: () {
       subscription = changes.listen(
-        (_) => unawaited(emitSnapshot()),
+        (_) => scheduleSnapshot(),
         onError: controller.addError,
         onDone: controller.close,
       );

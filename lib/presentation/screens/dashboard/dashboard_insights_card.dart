@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/text/localized_digits.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../core/theme/masrofy_theme_extension.dart';
 import '../../../domain/entities/category.dart';
@@ -37,38 +38,41 @@ class DashboardInsightsCard extends StatelessWidget {
     if (insights.isEmpty) {
       return const SizedBox.shrink();
     }
-    return Card(
-      key: const ValueKey('dashboard-insights-card'),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.lightbulb_outline),
-                const SizedBox(width: AppSpacing.xs),
-                Expanded(
-                  child: Text(
-                    l10n.insightsTitle,
-                    style: Theme.of(context).textTheme.titleMedium,
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      child: Card(
+        key: const ValueKey('dashboard-insights-card'),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.lightbulb_outline),
+                  const SizedBox(width: AppSpacing.xs),
+                  Expanded(
+                    child: Text(
+                      l10n.insightsTitle,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => context.go(AppRoutes.reports),
+                    child: Text(l10n.insightsSeeReports),
+                  ),
+                ],
+              ),
+              for (final insight in insights)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.xs),
+                  child: _InsightRow(
+                    insight: insight,
+                    categoryName: _categoryName(l10n, insight.categoryId),
                   ),
                 ),
-                TextButton(
-                  onPressed: () => context.go(AppRoutes.reports),
-                  child: Text(l10n.insightsSeeReports),
-                ),
-              ],
-            ),
-            for (final insight in insights)
-              Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.xs),
-                child: _InsightRow(
-                  insight: insight,
-                  categoryName: _categoryName(l10n, insight.categoryId),
-                ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -98,22 +102,22 @@ class _InsightRow extends StatelessWidget {
       InsightKind.categoryUp => (
         Icons.trending_up,
         colors.expense,
-        l10n.insightCategoryUp(categoryName, percent),
+        l10n.digits(l10n.insightCategoryUp(categoryName, percent)),
       ),
       InsightKind.categoryDown => (
         Icons.trending_down,
         colors.income,
-        l10n.insightCategoryDown(categoryName, percent),
+        l10n.digits(l10n.insightCategoryDown(categoryName, percent)),
       ),
       InsightKind.paceUp => (
         Icons.speed,
         colors.expense,
-        l10n.insightPaceUp(percent),
+        l10n.digits(l10n.insightPaceUp(percent)),
       ),
       InsightKind.paceDown => (
         Icons.savings_outlined,
         colors.income,
-        l10n.insightPaceDown(percent),
+        l10n.digits(l10n.insightPaceDown(percent)),
       ),
       InsightKind.topCategoryWeek => (
         Icons.leaderboard_outlined,
@@ -126,7 +130,7 @@ class _InsightRow extends StatelessWidget {
       InsightKind.noSpendDays => (
         Icons.celebration_outlined,
         colors.success,
-        l10n.insightNoSpendDays(insight.count ?? 0),
+        l10n.digits(l10n.insightNoSpendDays(insight.count ?? 0)),
       ),
     };
     return Row(

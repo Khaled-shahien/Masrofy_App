@@ -1,82 +1,142 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_design_tokens.dart';
+import '../../l10n/generated/app_localizations.dart';
 
-class LoadingSkeleton extends StatelessWidget {
-  const LoadingSkeleton({
-    this.itemCount = 4,
-    super.key,
-  });
+/// Placeholder rows while a screen's first data loads.
+///
+/// A soft highlight sweeps across the rows; it stays still when the system
+/// asks for reduced motion.
+class LoadingSkeleton extends StatefulWidget {
+  const LoadingSkeleton({this.itemCount = 4, super.key});
+
+  final int itemCount;
+
+  @override
+  State<LoadingSkeleton> createState() => _LoadingSkeletonState();
+}
+
+class _LoadingSkeletonState extends State<LoadingSkeleton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _sweep = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _sweep.stop();
+    } else if (!_sweep.isAnimating) {
+      _sweep.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _sweep.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final rows = _SkeletonRows(itemCount: widget.itemCount);
+    return Semantics(
+      label: AppLocalizations.of(context).commonPleaseWait,
+      liveRegion: true,
+      child: ExcludeSemantics(
+        child: RepaintBoundary(
+          child: AnimatedBuilder(
+            animation: _sweep,
+            child: rows,
+            builder: (context, child) {
+              if (!_sweep.isAnimating) {
+                return child!;
+              }
+              // From just outside one edge to just outside the other, in
+              // reading direction.
+              final position = _sweep.value * 4 - 2;
+              final x = rtl ? -position : position;
+              return ShaderMask(
+                blendMode: BlendMode.srcATop,
+                shaderCallback: LinearGradient(
+                  begin: Alignment(x - 1, 0),
+                  end: Alignment(x + 1, 0),
+                  colors: [
+                    scheme.surface.withValues(alpha: 0),
+                    scheme.surface.withValues(alpha: 0.55),
+                    scheme.surface.withValues(alpha: 0),
+                  ],
+                ).createShader,
+                child: child,
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SkeletonRows extends StatelessWidget {
+  const _SkeletonRows({required this.itemCount});
 
   final int itemCount;
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final baseColor = colorScheme.surfaceContainerHighest;
-    final highlightColor = colorScheme.surfaceContainerHigh;
-
+    final scheme = Theme.of(context).colorScheme;
+    final block = scheme.surfaceContainerHigh;
     return LayoutBuilder(
       builder: (context, constraints) {
         final padding = responsivePagePadding(constraints);
         return ListView.separated(
-          padding: EdgeInsets.fromLTRB(
-            padding.left,
-            AppSpacing.md,
-            padding.right,
-            padding.bottom,
-          ),
+          physics: const NeverScrollableScrollPhysics(),
+          padding: padding.copyWith(top: AppSpacing.md),
           itemCount: itemCount,
           separatorBuilder: (context, index) =>
               const SizedBox(height: AppSpacing.sm),
-          itemBuilder: (context, index) {
-            return DecoratedBox(
-              decoration: BoxDecoration(
-                color: baseColor,
-                borderRadius: AppRadii.card,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: Row(
-                  children: [
-                    // Flexible so the placeholder never overflows, even in
-                    // very narrow layouts or at large text scales.
-                    Flexible(
-                      child: _SkeletonBlock(
-                        width: 48,
-                        height: 48,
-                        color: highlightColor,
-                        radius: AppRadii.pill,
-                      ),
+          itemBuilder: (context, index) => DecoratedBox(
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerHighest,
+              borderRadius: AppRadii.card,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Row(
+                children: [
+                  // Flexible so the placeholder never overflows in very
+                  // narrow layouts.
+                  Flexible(
+                    child: _SkeletonBlock(
+                      width: 48,
+                      height: 48,
+                      color: block,
+                      radius: AppRadii.pill,
                     ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _SkeletonBlock(
-                            width: double.infinity,
-                            height: 16,
-                            color: highlightColor,
-                          ),
-                          const SizedBox(height: AppSpacing.xs),
-                          FractionallySizedBox(
-                            widthFactor: 0.55,
-                            alignment: AlignmentDirectional.centerStart,
-                            child: _SkeletonBlock(
-                              width: double.infinity,
-                              height: 12,
-                              color: highlightColor,
-                            ),
-                          ),
-                        ],
-                      ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _SkeletonBlock(height: 16, color: block),
+                        const SizedBox(height: AppSpacing.xs),
+                        FractionallySizedBox(
+                          widthFactor: 0.55,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: _SkeletonBlock(height: 12, color: block),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            );
-          },
+            ),
+          ),
         );
       },
     );
@@ -85,9 +145,9 @@ class LoadingSkeleton extends StatelessWidget {
 
 class _SkeletonBlock extends StatelessWidget {
   const _SkeletonBlock({
-    required this.width,
     required this.height,
     required this.color,
+    this.width = double.infinity,
     this.radius,
   });
 
@@ -98,14 +158,12 @@ class _SkeletonBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: AppDurations.emphasized,
-      curve: AppCurves.emphasized,
+    return Container(
       width: width,
       height: height,
       decoration: BoxDecoration(
         color: color,
-        borderRadius: radius ?? AppRadii.card,
+        borderRadius: radius ?? BorderRadius.circular(AppRadii.sm),
       ),
     );
   }

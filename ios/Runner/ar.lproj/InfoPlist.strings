@@ -1,0 +1,4 @@
+/* Permission texts; keep in step with Info.plist. */
+"NSCameraUsageDescription" = "يستخدم مصروفي الكاميرا فقط عندما تصوّر إيصالًا. تبقى الصورة على هاتفك.";
+"NSPhotoLibraryUsageDescription" = "يفتح مصروفي صورك فقط عندما تختار صورة إيصال. تبقى الصورة على هاتفك.";
+"NSFaceIDUsageDescription" = "يستخدم مصروفي بصمة الوجه فقط إذا فعّلت فتح قفل التطبيق بها.";

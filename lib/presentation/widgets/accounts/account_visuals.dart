@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../data/catalog/account_presets.dart';
 import '../../../domain/entities/account.dart';
+import '../../../domain/usecases/accounts/account_balances.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../cubits/accounts/accounts_cubit.dart';
 
@@ -79,6 +80,20 @@ List<Account> watchActiveAccounts(BuildContext context) =>
     context.select<AccountsCubit, List<Account>>(
       (cubit) => cubit.state.activeAccounts,
     );
+
+/// Every account, archived ones last: past activity can still be filtered by
+/// an account that is no longer in use.
+List<Account> watchAllAccounts(BuildContext context) {
+  final balances = context.select<AccountsCubit, List<AccountBalance>>(
+    (cubit) => cubit.state.overview.balances,
+  );
+  return [
+    for (final balance in balances)
+      if (!balance.account.isArchived) balance.account,
+    for (final balance in balances)
+      if (balance.account.isArchived) balance.account,
+  ];
+}
 
 /// Round tinted avatar for an account.
 class AccountAvatar extends StatelessWidget {

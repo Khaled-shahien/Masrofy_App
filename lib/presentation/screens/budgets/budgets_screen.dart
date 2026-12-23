@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 
+import '../../../core/feedback/app_feedback.dart';
+import '../../../core/text/localized_digits.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../core/theme/masrofy_theme_extension.dart';
 import '../../../domain/entities/budget.dart';
@@ -14,9 +16,13 @@ import '../../cubits/budgets/budgets_state.dart';
 import '../../widgets/categories/category_localization.dart';
 import '../../widgets/categories/category_visual_registry.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/feedback/app_snack.dart';
+import '../../widgets/feedback/inline_error.dart';
 import '../../widgets/loading_skeleton.dart';
 import '../../widgets/privacy/financial_privacy.dart';
 import '../../widgets/transactions/transaction_formatters.dart';
+
+part 'budget_editor_sheet.dart';
 
 class BudgetsScreen extends StatelessWidget {
   const BudgetsScreen({super.key});
@@ -27,12 +33,15 @@ class BudgetsScreen extends StatelessWidget {
 
     return BlocConsumer<BudgetsCubit, BudgetsState>(
       listenWhen: (previous, current) =>
-          previous.failure != current.failure && current.failure != null,
-      listener: (context, state) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(_failureMessage(localizations, state))),
-        );
-      },
+          // Save and delete report their own failures where they started.
+          previous.status != current.status &&
+          current.status == BudgetsStatus.failure &&
+          current.hasProgress,
+      listener: (context, state) => showAppSnack(
+        context,
+        localizations.budgetsLoadError,
+        cue: FeedbackCue.error,
+      ),
       builder: (context, state) {
         return switch (state.status) {
           BudgetsStatus.initial || BudgetsStatus.loading
@@ -283,6 +292,19 @@ class _BudgetMonthHeader extends StatelessWidget {
                   icon: const Icon(Icons.add),
                   label: Text(localizations.addBudget),
                 ),
+                if (state.copyableBudgets > 0)
+                  OutlinedButton.icon(
+                    key: const ValueKey('copy-budgets-button'),
+                    onPressed: state.isSaving ? null : () => _copy(context),
+                    icon: const Icon(Icons.content_copy_outlined),
+                    label: Text(
+                      localizations.digits(
+                        localizations.budgetsCopyPrevious(
+                          state.copyableBudgets,
+                        ),
+                      ),
+                    ),
+                  ),
               ],
             );
 
@@ -308,6 +330,18 @@ class _BudgetMonthHeader extends StatelessWidget {
       ),
     );
   }
+}
+
+Future<void> _copy(BuildContext context) async {
+  final localizations = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final copied = await context.read<BudgetsCubit>().copyPreviousMonth();
+  showAppSnackOn(
+    messenger,
+    localizations,
+    localizations.digits(localizations.budgetsCopiedMessage(copied)),
+    cue: copied > 0 ? FeedbackCue.success : FeedbackCue.error,
+  );
 }
 
 class _BudgetCard extends StatelessWidget {
@@ -397,9 +431,11 @@ class _BudgetCard extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.md),
             Semantics(
-              label: localizations.budgetProgressSemantics(
-                categoryName,
-                progress.progressPercentage,
+              label: localizations.digits(
+                localizations.budgetProgressSemantics(
+                  categoryName,
+                  progress.progressPercentage,
+                ),
               ),
               child: TweenAnimationBuilder<double>(
                 duration: AppDurations.standard,
@@ -463,12 +499,34 @@ class _BudgetCard extends StatelessWidget {
     if (confirmed != true || !context.mounted) {
       return;
     }
-    await context.read<BudgetsCubit>().delete(budget.id);
-    if (!context.mounted) {
+    final cubit = context.read<BudgetsCubit>();
+    // The card disappears with the budget, so its context cannot be used.
+    final messenger = ScaffoldMessenger.of(context);
+    final removed = await cubit.delete(budget.id);
+    if (removed == null) {
+      showAppSnackOn(
+        messenger,
+        localizations,
+        localizations.commonDeleteFailed,
+        cue: FeedbackCue.error,
+      );
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(localizations.budgetDeletedMessage)),
+    showAppSnackOn(
+      messenger,
+      localizations,
+      localizations.budgetDeletedMessage,
+      cue: FeedbackCue.removal,
+      onUndo: () async {
+        if (!await cubit.restore(removed)) {
+          showAppSnackOn(
+            messenger,
+            localizations,
+            localizations.commonUndoFailed,
+            cue: FeedbackCue.error,
+          );
+        }
+      },
     );
   }
 }
@@ -562,275 +620,6 @@ class _BudgetStatusChip extends StatelessWidget {
   }
 }
 
-class _BudgetEditorSheet extends StatefulWidget {
-  const _BudgetEditorSheet({
-    required this.state,
-    this.budget,
-  });
-
-  final BudgetsState state;
-  final Budget? budget;
-
-  @override
-  State<_BudgetEditorSheet> createState() => _BudgetEditorSheetState();
-}
-
-class _BudgetEditorSheetState extends State<_BudgetEditorSheet> {
-  final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _amountController;
-  late final TextEditingController _noteController;
-  String? _categoryId;
-  late BudgetCadence _cadence = widget.budget?.cadence ?? BudgetCadence.monthly;
-  late DateTimeRange? _range = _initialRange();
-  var _rangeMissing = false;
-
-  DateTimeRange? _initialRange() {
-    final budget = widget.budget;
-    if (budget?.cadence == BudgetCadence.custom) {
-      return DateTimeRange(start: budget!.startDate!, end: budget.endDate!);
-    }
-    return null;
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _categoryId = widget.budget?.categoryId;
-    _amountController = TextEditingController(
-      text: widget.budget?.amount.toInputString() ?? '',
-    );
-    _noteController = TextEditingController(text: widget.budget?.note ?? '');
-  }
-
-  @override
-  void dispose() {
-    _amountController.dispose();
-    _noteController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context);
-    final categories = _editorCategories(widget.state, widget.budget);
-
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.only(
-          left: AppSpacing.md,
-          top: AppSpacing.md,
-          right: AppSpacing.md,
-          bottom: MediaQuery.viewInsetsOf(context).bottom + AppSpacing.md,
-        ),
-        child: Form(
-          key: _formKey,
-          child: ListView(
-            key: const ValueKey('budget-editor-sheet'),
-            shrinkWrap: true,
-            children: [
-              Text(
-                widget.budget == null
-                    ? localizations.addBudget
-                    : localizations.editBudget,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              SegmentedButton<BudgetCadence>(
-                key: const ValueKey('budget-cadence-field'),
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(
-                    value: BudgetCadence.monthly,
-                    label: Text(localizations.budgetCadenceMonthly),
-                  ),
-                  ButtonSegment(
-                    value: BudgetCadence.weekly,
-                    label: Text(localizations.budgetCadenceWeekly),
-                  ),
-                  ButtonSegment(
-                    value: BudgetCadence.custom,
-                    label: Text(localizations.budgetCadenceCustom),
-                  ),
-                ],
-                selected: {_cadence},
-                // Editing keeps the budget's kind; its history depends on it.
-                onSelectionChanged: widget.budget != null
-                    ? null
-                    : (selection) => setState(() => _cadence = selection.first),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                switch (_cadence) {
-                  BudgetCadence.monthly =>
-                    localizations.budgetCadenceMonthlyHint,
-                  BudgetCadence.weekly => localizations.budgetCadenceWeeklyHint,
-                  BudgetCadence.custom => localizations.budgetCadenceCustomHint,
-                },
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              if (_cadence == BudgetCadence.custom) ...[
-                const SizedBox(height: AppSpacing.sm),
-                OutlinedButton.icon(
-                  key: const ValueKey('budget-dates-button'),
-                  onPressed: _pickRange,
-                  icon: const Icon(Icons.date_range_outlined),
-                  label: Text(
-                    _range == null
-                        ? localizations.budgetPickDates
-                        : _rangeText(localizations, _range!.start, _range!.end),
-                  ),
-                ),
-                if (_rangeMissing)
-                  Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.xxs),
-                    child: Text(
-                      localizations.budgetDatesRequired,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                    ),
-                  ),
-              ],
-              const SizedBox(height: AppSpacing.md),
-              if (categories.isEmpty)
-                Text(localizations.budgetNoExpenseCategories)
-              else
-                DropdownButtonFormField<String>(
-                  key: const ValueKey('budget-category-field'),
-                  initialValue: _categoryId,
-                  decoration: InputDecoration(
-                    labelText: localizations.budgetCategoryLabel,
-                    prefixIcon: const Icon(Icons.category_outlined),
-                  ),
-                  items: [
-                    for (final category in categories)
-                      DropdownMenuItem(
-                        value: category.id,
-                        child: Text(
-                          localizedCategoryName(
-                            localizations,
-                            category,
-                          ),
-                        ),
-                      ),
-                  ],
-                  validator: (value) => value == null
-                      ? localizations.budgetCategoryRequired
-                      : null,
-                  onChanged: (value) => setState(() => _categoryId = value),
-                ),
-              const SizedBox(height: AppSpacing.sm),
-              TextFormField(
-                key: const ValueKey('budget-amount-field'),
-                controller: _amountController,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                decoration: InputDecoration(
-                  labelText: localizations.budgetAmountLabel,
-                  prefixIcon: const Icon(Icons.payments_outlined),
-                ),
-                validator: (value) {
-                  final amount = Money.tryParse(value);
-                  if (amount == null || amount < Money.minInput) {
-                    return localizations.budgetAmountRequired;
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              TextFormField(
-                key: const ValueKey('budget-note-field'),
-                controller: _noteController,
-                minLines: 1,
-                maxLines: 3,
-                decoration: InputDecoration(
-                  labelText: localizations.budgetNoteLabel,
-                  prefixIcon: const Icon(Icons.notes_outlined),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text(localizations.commonCancel),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: FilledButton(
-                      key: const ValueKey('budget-editor-save'),
-                      onPressed: categories.isEmpty ? null : _save,
-                      child: Text(localizations.commonSave),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Future<void> _pickRange() async {
-    final now = DateTime.now();
-    final picked = await showDateRangePicker(
-      context: context,
-      initialDateRange: _range,
-      firstDate: DateTime(now.year - 1),
-      lastDate: DateTime(now.year + 2),
-    );
-    if (picked != null) {
-      setState(() {
-        _range = picked;
-        _rangeMissing = false;
-      });
-    }
-  }
-
-  Future<void> _save() async {
-    final validForm = _formKey.currentState!.validate();
-    if (_cadence == BudgetCadence.custom && _range == null) {
-      setState(() => _rangeMissing = true);
-      return;
-    }
-    if (!validForm) {
-      return;
-    }
-    final categoryId = _categoryId;
-    final amount = Money.tryParse(_amountController.text);
-    if (categoryId == null || amount == null) {
-      return;
-    }
-
-    final cubit = context.read<BudgetsCubit>();
-    final saved = await cubit.save(
-      id: widget.budget?.id,
-      categoryId: categoryId,
-      amount: amount,
-      note: _noteController.text,
-      cadence: _cadence,
-      startDate: switch (_cadence) {
-        BudgetCadence.monthly => null,
-        BudgetCadence.weekly => widget.budget?.startDate ?? cubit.referenceDay,
-        BudgetCadence.custom => _range!.start,
-      },
-      endDate: _cadence == BudgetCadence.custom ? _range!.end : null,
-    );
-    if (!saved || !mounted) {
-      return;
-    }
-    final localizations = AppLocalizations.of(context);
-    Navigator.of(context).pop();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(localizations.budgetSavedMessage)),
-    );
-  }
-}
-
 class _BudgetsErrorBody extends StatelessWidget {
   const _BudgetsErrorBody({required this.onRetry});
 
@@ -853,38 +642,16 @@ class _BudgetsErrorBody extends StatelessWidget {
   }
 }
 
-Future<void> _showBudgetEditor(
-  BuildContext context,
-  BudgetsState state, {
-  Budget? budget,
-}) {
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    builder: (sheetContext) => BlocProvider.value(
-      value: context.read<BudgetsCubit>(),
-      child: _BudgetEditorSheet(state: state, budget: budget),
-    ),
-  );
-}
-
-List<Category> _editorCategories(BudgetsState state, Budget? budget) {
-  return state.categories
-      .where(
-        (category) => !category.isHidden || category.id == budget?.categoryId,
-      )
-      .toList(growable: false);
-}
-
-String _failureMessage(AppLocalizations localizations, BudgetsState state) {
-  return switch (state.failure) {
+String _failureMessage(
+  AppLocalizations localizations,
+  BudgetsFailure? failure,
+) {
+  return switch (failure) {
     BudgetsFailure.validation => localizations.budgetAmountRequired,
     BudgetsFailure.duplicate => localizations.budgetDuplicateValidation,
     BudgetsFailure.invalidCategory =>
       localizations.budgetExpenseCategoryValidation,
-    BudgetsFailure.storage => localizations.budgetsLoadError,
-    null => localizations.budgetsLoadError,
+    BudgetsFailure.storage || null => localizations.budgetFailureSave,
   };
 }
 

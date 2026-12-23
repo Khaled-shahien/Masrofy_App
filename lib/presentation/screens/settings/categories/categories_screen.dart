@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/feedback/app_feedback.dart';
 import '../../../../core/theme/app_design_tokens.dart';
 import '../../../../domain/entities/category.dart';
 import '../../../../domain/entities/transaction_type.dart';
@@ -10,6 +11,7 @@ import '../../../widgets/categories/category_card.dart';
 import '../../../widgets/categories/category_editor_sheet.dart';
 import '../../../widgets/categories/category_localization.dart';
 import '../../../widgets/categories/category_visual_registry.dart';
+import '../../../widgets/feedback/app_snack.dart';
 
 part 'categories_content.dart';
 part 'categories_status_views.dart';
@@ -62,9 +64,7 @@ class CategoriesScreen extends StatelessWidget {
       CategoriesFailure.validation => localizations.categoryNameAlreadyExists,
       CategoriesFailure.storage || null => localizations.categoriesSaveError,
     };
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    showAppSnack(context, message, cue: FeedbackCue.error);
   }
 
   static Future<void> _openEditor(
@@ -78,6 +78,7 @@ class CategoriesScreen extends StatelessWidget {
         .map((item) => item.name);
     final didSave = await showModalBottomSheet<bool>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
@@ -111,8 +112,6 @@ class CategoriesScreen extends StatelessWidget {
     final message = category == null
         ? localizations.categoryCreatedMessage
         : localizations.categoryUpdatedMessage;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    showAppSnack(context, message, cue: FeedbackCue.success);
   }
 }

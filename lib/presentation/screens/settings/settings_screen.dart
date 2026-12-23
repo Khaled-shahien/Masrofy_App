@@ -8,6 +8,8 @@ import 'package:intl/intl.dart' as intl;
 import '../../../core/app_info.dart';
 import '../../../core/branding/brand_assets.dart';
 import '../../../core/diagnostics/app_logger.dart';
+import '../../../core/feedback/app_feedback.dart';
+import '../../../core/feedback/feedback_settings_store.dart';
 import '../../../core/notifications/budget_alert_service.dart';
 import '../../../core/notifications/notification_gateway.dart';
 import '../../../core/notifications/reminder_settings_store.dart';
@@ -29,8 +31,13 @@ import '../../security/pin_input.dart';
 import '../../tour/guided_tour_controller.dart';
 import '../../widgets/blocking_progress.dart';
 import '../../widgets/demo/demo_data_actions.dart';
+import '../../widgets/feedback/app_snack.dart';
 import 'backup_passphrase_dialogs.dart';
 import 'bill_reminder_settings_card.dart';
+import 'feedback_settings_card.dart';
+
+part 'settings_dialogs.dart';
+part 'settings_tiles.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -232,6 +239,15 @@ class SettingsScreen extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: AppSpacing.sm),
+                      _SettingsSection(
+                        title: l10n.feedbackSectionTitle,
+                        children: [
+                          FeedbackSettingsCard(
+                            store: serviceLocator<FeedbackSettingsStore>(),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
                       _SettingsTile(
                         key: const ValueKey('settings-categories-tile'),
                         icon: Icons.category_outlined,
@@ -249,8 +265,10 @@ class SettingsScreen extends StatelessWidget {
                           AppRoutes.onboardingPreview,
                         ),
                       ),
-                      if (serviceLocator.isRegistered<GuidedTourController>())
-                        _SettingsActionTile(
+                      if (serviceLocator
+                          .isRegistered<GuidedTourController>()) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        _SettingsTile(
                           key: const ValueKey('settings-replay-tour-tile'),
                           icon: Icons.tour_outlined,
                           title: l10n.tourReplayTitle,
@@ -262,6 +280,7 @@ class SettingsScreen extends StatelessWidget {
                             );
                           },
                         ),
+                      ],
                       const SizedBox(height: AppSpacing.sm),
                       _SettingsSection(
                         title: l10n.settingsDataManagementTitle,
@@ -465,11 +484,19 @@ class SettingsScreen extends StatelessWidget {
       if (location == null || !context.mounted) {
         return;
       }
-      _showSnackBar(context, l10n.exportSavedMessage(file.fileName));
+      showAppSnack(
+        context,
+        l10n.exportSavedMessage(file.fileName),
+        cue: FeedbackCue.success,
+      );
     } on Object catch (error, stackTrace) {
       AppLogger.instance.error('settings', error, stackTrace: stackTrace);
       if (context.mounted) {
-        _showSnackBar(context, l10n.exportFailedMessage);
+        showAppSnack(
+          context,
+          l10n.exportFailedMessage,
+          cue: FeedbackCue.error,
+        );
       }
     }
   }
@@ -482,7 +509,11 @@ class SettingsScreen extends StatelessWidget {
       pickedFile = await controller.pickBackup();
     } on BackupFilePickerException {
       if (context.mounted) {
-        _showSnackBar(context, l10n.backupImportInvalidFile);
+        showAppSnack(
+          context,
+          l10n.backupImportInvalidFile,
+          cue: FeedbackCue.error,
+        );
       }
       return;
     }
@@ -540,7 +571,11 @@ class SettingsScreen extends StatelessWidget {
           return;
         }
         context.read<AppSettingsCubit>().reload();
-        _showSnackBar(context, l10n.backupImportSuccess);
+        showAppSnack(
+          context,
+          l10n.backupImportSuccess,
+          cue: FeedbackCue.success,
+        );
         return;
       } on BackupRestoreException catch (error) {
         if (error.reason == BackupRestoreFailureReason.wrongPassphrase &&
@@ -550,13 +585,21 @@ class SettingsScreen extends StatelessWidget {
         }
         AppLogger.instance.error('settings', error);
         if (context.mounted) {
-          _showSnackBar(context, l10n.backupImportFailed);
+          showAppSnack(
+            context,
+            l10n.backupImportFailed,
+            cue: FeedbackCue.error,
+          );
         }
         return;
       } on Object catch (error, stackTrace) {
         AppLogger.instance.error('settings', error, stackTrace: stackTrace);
         if (context.mounted) {
-          _showSnackBar(context, l10n.backupImportFailed);
+          showAppSnack(
+            context,
+            l10n.backupImportFailed,
+            cue: FeedbackCue.error,
+          );
         }
         return;
       }
@@ -598,7 +641,11 @@ class SettingsScreen extends StatelessWidget {
     } on Object catch (error, stackTrace) {
       AppLogger.instance.error('settings', error, stackTrace: stackTrace);
       if (context.mounted) {
-        _showSnackBar(context, l10n.exportFailedMessage);
+        showAppSnack(
+          context,
+          l10n.exportFailedMessage,
+          cue: FeedbackCue.error,
+        );
       }
     }
   }
@@ -638,19 +685,21 @@ class SettingsScreen extends StatelessWidget {
         return;
       }
       context.read<AppSettingsCubit>().reload();
-      _showSnackBar(context, l10n.deleteAllDataSuccess);
+      showAppSnack(
+        context,
+        l10n.deleteAllDataSuccess,
+        cue: FeedbackCue.removal,
+      );
     } on Object catch (error, stackTrace) {
       AppLogger.instance.error('settings', error, stackTrace: stackTrace);
       if (context.mounted) {
-        _showSnackBar(context, l10n.deleteAllDataFailed);
+        showAppSnack(
+          context,
+          l10n.deleteAllDataFailed,
+          cue: FeedbackCue.error,
+        );
       }
     }
-  }
-
-  void _showSnackBar(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _enableAppLock(BuildContext context) async {
@@ -665,12 +714,20 @@ class SettingsScreen extends StatelessWidget {
     try {
       await context.read<AppLockCubit>().setupPin(pin);
       if (context.mounted) {
-        _showSnackBar(context, l10n.appLockEnabledMessage);
+        showAppSnack(
+          context,
+          l10n.appLockEnabledMessage,
+          cue: FeedbackCue.success,
+        );
       }
     } on Object catch (error, stackTrace) {
       AppLogger.instance.error('settings', error, stackTrace: stackTrace);
       if (context.mounted) {
-        _showSnackBar(context, l10n.appLockOperationFailed);
+        showAppSnack(
+          context,
+          l10n.appLockOperationFailed,
+          cue: FeedbackCue.error,
+        );
       }
     }
   }
@@ -693,12 +750,20 @@ class SettingsScreen extends StatelessWidget {
         newPin: request.newPin,
       );
       if (context.mounted) {
-        _showSnackBar(context, l10n.appLockPinChangedMessage);
+        showAppSnack(
+          context,
+          l10n.appLockPinChangedMessage,
+          cue: FeedbackCue.success,
+        );
       }
     } on Object catch (error, stackTrace) {
       AppLogger.instance.error('settings', error, stackTrace: stackTrace);
       if (context.mounted) {
-        _showSnackBar(context, l10n.appLockOperationFailed);
+        showAppSnack(
+          context,
+          l10n.appLockOperationFailed,
+          cue: FeedbackCue.error,
+        );
       }
     }
   }
@@ -715,12 +780,20 @@ class SettingsScreen extends StatelessWidget {
     try {
       await context.read<AppLockCubit>().disable(currentPin: pin);
       if (context.mounted) {
-        _showSnackBar(context, l10n.appLockDisabledMessage);
+        showAppSnack(
+          context,
+          l10n.appLockDisabledMessage,
+          cue: FeedbackCue.success,
+        );
       }
     } on Object catch (error, stackTrace) {
       AppLogger.instance.error('settings', error, stackTrace: stackTrace);
       if (context.mounted) {
-        _showSnackBar(context, l10n.appLockOperationFailed);
+        showAppSnack(
+          context,
+          l10n.appLockOperationFailed,
+          cue: FeedbackCue.error,
+        );
       }
     }
   }
@@ -749,481 +822,14 @@ class SettingsScreen extends StatelessWidget {
     if (!context.mounted) {
       return;
     }
-    _showSnackBar(
+    showAppSnack(
       context,
       success
           ? enabled
                 ? l10n.appLockBiometricEnabledMessage
                 : l10n.appLockBiometricDisabledMessage
           : l10n.appLockOperationFailed,
-    );
-  }
-}
-
-class _SettingsSection extends StatelessWidget {
-  const _SettingsSection({
-    required this.title,
-    required this.children,
-  });
-
-  final String title;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<MasrofyThemeExtension>()!;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.elevatedSurface,
-        borderRadius: AppRadii.card,
-        border: Border.all(color: colors.cardBorder),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(title, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: AppSpacing.sm),
-            ...children,
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SettingsTile extends StatelessWidget {
-  const _SettingsTile({
-    required this.icon,
-    required this.title,
-    this.subtitle,
-    this.onTap,
-    super.key,
-  });
-
-  final IconData icon;
-  final String title;
-  final String? subtitle;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context).extension<MasrofyThemeExtension>()!;
-
-    return Material(
-      color: Colors.transparent,
-      child: ListTile(
-        leading: _SettingsIcon(icon: icon),
-        title: Text(title),
-        subtitle: subtitle == null ? null : Text(subtitle!),
-        trailing: onTap == null ? null : Icon(_chevronIcon(context)),
-        onTap: onTap,
-        tileColor: theme.elevatedSurface,
-        shape: RoundedRectangleBorder(
-          borderRadius: AppRadii.card,
-          side: BorderSide(color: theme.cardBorder),
-        ),
-      ),
-    );
-  }
-
-  IconData _chevronIcon(BuildContext context) {
-    return switch (Directionality.of(context)) {
-      TextDirection.rtl => Icons.chevron_left,
-      TextDirection.ltr => Icons.chevron_right,
-    };
-  }
-}
-
-class _SettingsActionTile extends StatelessWidget {
-  const _SettingsActionTile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-    super.key,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context).extension<MasrofyThemeExtension>()!;
-
-    return Material(
-      color: Colors.transparent,
-      child: ListTile(
-        contentPadding: EdgeInsets.zero,
-        leading: _SettingsIcon(icon: icon),
-        title: Text(title),
-        subtitle: Text(subtitle),
-        trailing: Icon(_chevronIcon(context)),
-        onTap: onTap,
-        tileColor: theme.elevatedSurface,
-        shape: RoundedRectangleBorder(
-          borderRadius: AppRadii.card,
-          side: BorderSide(color: theme.cardBorder),
-        ),
-      ),
-    );
-  }
-
-  IconData _chevronIcon(BuildContext context) {
-    return switch (Directionality.of(context)) {
-      TextDirection.rtl => Icons.chevron_left,
-      TextDirection.ltr => Icons.chevron_right,
-    };
-  }
-}
-
-class _SettingsIcon extends StatelessWidget {
-  const _SettingsIcon({required this.icon});
-
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colorScheme.primaryContainer,
-        borderRadius: AppRadii.card,
-      ),
-      child: SizedBox.square(
-        dimension: 42,
-        child: Icon(icon, color: colorScheme.onPrimaryContainer),
-      ),
-    );
-  }
-}
-
-class _PinChangeRequest {
-  const _PinChangeRequest({
-    required this.currentPin,
-    required this.newPin,
-  });
-
-  final String currentPin;
-  final String newPin;
-}
-
-class _PinSetupDialog extends StatefulWidget {
-  const _PinSetupDialog({
-    required this.localizations,
-    this.requireCurrentPin = false,
-  });
-
-  final AppLocalizations localizations;
-  final bool requireCurrentPin;
-
-  @override
-  State<_PinSetupDialog> createState() => _PinSetupDialogState();
-}
-
-class _PinSetupDialogState extends State<_PinSetupDialog> {
-  final TextEditingController _currentController = TextEditingController();
-  final TextEditingController _pinController = TextEditingController();
-  final TextEditingController _confirmController = TextEditingController();
-
-  bool get _isValid {
-    final pin = _pinController.text.trim();
-    final current = _currentController.text.trim();
-    return isValidPinInput(pin) &&
-        AppLockService.normalizePin(pin) ==
-            AppLockService.normalizePin(_confirmController.text) &&
-        (!widget.requireCurrentPin || isValidPinInput(current));
-  }
-
-  @override
-  void dispose() {
-    _currentController.dispose();
-    _pinController.dispose();
-    _confirmController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = widget.localizations;
-    return AlertDialog(
-      title: Text(
-        widget.requireCurrentPin
-            ? l10n.appLockChangePinTitle
-            : l10n.appLockEnableTitle,
-      ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (widget.requireCurrentPin) ...[
-            TextField(
-              controller: _currentController,
-              obscureText: true,
-              keyboardType: TextInputType.number,
-              inputFormatters: pinInputFormatters,
-              decoration: InputDecoration(
-                labelText: l10n.appLockCurrentPinLabel,
-                prefixIcon: const Icon(Icons.lock_outline),
-              ),
-              onChanged: (_) => setState(() {}),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-          ],
-          TextField(
-            controller: _pinController,
-            obscureText: true,
-            keyboardType: TextInputType.number,
-            inputFormatters: pinInputFormatters,
-            decoration: InputDecoration(
-              labelText: l10n.appLockPinLabel,
-              helperText: l10n.appLockPinHelper,
-              helperMaxLines: 3,
-              prefixIcon: const Icon(Icons.pin_outlined),
-            ),
-            onChanged: (_) => setState(() {}),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          TextField(
-            controller: _confirmController,
-            obscureText: true,
-            keyboardType: TextInputType.number,
-            inputFormatters: pinInputFormatters,
-            decoration: InputDecoration(
-              labelText: l10n.appLockConfirmPinLabel,
-              prefixIcon: const Icon(Icons.verified_user_outlined),
-            ),
-            onChanged: (_) => setState(() {}),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.commonCancel),
-        ),
-        FilledButton(
-          onPressed: _isValid
-              ? () {
-                  final pin = _pinController.text.trim();
-                  if (widget.requireCurrentPin) {
-                    Navigator.of(context).pop(
-                      _PinChangeRequest(
-                        currentPin: _currentController.text.trim(),
-                        newPin: pin,
-                      ),
-                    );
-                  } else {
-                    Navigator.of(context).pop(pin);
-                  }
-                }
-              : null,
-          child: Text(l10n.commonSave),
-        ),
-      ],
-    );
-  }
-}
-
-class _CurrentPinDialog extends StatefulWidget {
-  const _CurrentPinDialog({
-    required this.localizations,
-    this.title,
-  });
-
-  final AppLocalizations localizations;
-  final String? title;
-
-  @override
-  State<_CurrentPinDialog> createState() => _CurrentPinDialogState();
-}
-
-class _CurrentPinDialogState extends State<_CurrentPinDialog> {
-  final TextEditingController _controller = TextEditingController();
-
-  bool get _isValid => isValidPinInput(_controller.text);
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = widget.localizations;
-    return AlertDialog(
-      title: Text(widget.title ?? l10n.appLockDisableTitle),
-      content: TextField(
-        controller: _controller,
-        autofocus: true,
-        obscureText: true,
-        keyboardType: TextInputType.number,
-        inputFormatters: pinInputFormatters,
-        decoration: InputDecoration(
-          labelText: l10n.appLockCurrentPinLabel,
-          prefixIcon: const Icon(Icons.lock_outline),
-        ),
-        onChanged: (_) => setState(() {}),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.commonCancel),
-        ),
-        FilledButton(
-          onPressed: _isValid
-              ? () => Navigator.of(context).pop(_controller.text.trim())
-              : null,
-          child: Text(l10n.commonConfirm),
-        ),
-      ],
-    );
-  }
-}
-
-class _BackupImportModeDialog extends StatefulWidget {
-  const _BackupImportModeDialog({
-    required this.localizations,
-    required this.fileName,
-  });
-
-  final AppLocalizations localizations;
-  final String fileName;
-
-  @override
-  State<_BackupImportModeDialog> createState() =>
-      _BackupImportModeDialogState();
-}
-
-class _BackupImportModeDialogState extends State<_BackupImportModeDialog> {
-  BackupImportMode _mode = BackupImportMode.merge;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = widget.localizations;
-
-    return AlertDialog(
-      title: Text(l10n.backupImportDialogTitle),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(l10n.backupSelectedFile(widget.fileName)),
-          const SizedBox(height: AppSpacing.md),
-          DropdownButtonFormField<BackupImportMode>(
-            initialValue: _mode,
-            decoration: InputDecoration(
-              labelText: l10n.backupImportModeLabel,
-              prefixIcon: const Icon(Icons.merge_type_outlined),
-            ),
-            items: [
-              DropdownMenuItem(
-                value: BackupImportMode.merge,
-                child: Text(l10n.backupImportMerge),
-              ),
-              DropdownMenuItem(
-                value: BackupImportMode.replace,
-                child: Text(l10n.backupImportReplace),
-              ),
-            ],
-            onChanged: (value) {
-              if (value != null) {
-                setState(() => _mode = value);
-              }
-            },
-          ),
-          if (_mode == BackupImportMode.replace) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              l10n.backupImportReplaceWarning,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
-          ],
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.commonCancel),
-        ),
-        FilledButton.icon(
-          onPressed: () => Navigator.of(context).pop(_mode),
-          icon: const Icon(Icons.restore_outlined),
-          label: Text(l10n.backupImportAction),
-        ),
-      ],
-    );
-  }
-}
-
-class _DangerConfirmDialog extends StatefulWidget {
-  const _DangerConfirmDialog({
-    required this.title,
-    required this.body,
-    required this.hintText,
-    required this.actionLabel,
-    required this.localizations,
-  });
-
-  final String title;
-  final String body;
-  final String hintText;
-  final String actionLabel;
-  final AppLocalizations localizations;
-
-  @override
-  State<_DangerConfirmDialog> createState() => _DangerConfirmDialogState();
-}
-
-class _DangerConfirmDialogState extends State<_DangerConfirmDialog> {
-  final TextEditingController _controller = TextEditingController();
-
-  bool get _isConfirmed => _controller.text.trim() == 'DELETE';
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(widget.title),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(widget.body),
-          const SizedBox(height: AppSpacing.md),
-          TextField(
-            controller: _controller,
-            autofocus: true,
-            decoration: InputDecoration(
-              labelText: widget.hintText,
-              prefixIcon: const Icon(Icons.warning_amber_outlined),
-            ),
-            onChanged: (_) => setState(() {}),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(widget.localizations.commonCancel),
-        ),
-        FilledButton(
-          onPressed: _isConfirmed
-              ? () => Navigator.of(context).pop(true)
-              : null,
-          child: Text(widget.actionLabel),
-        ),
-      ],
+      cue: success ? FeedbackCue.success : FeedbackCue.error,
     );
   }
 }

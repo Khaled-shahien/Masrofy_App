@@ -15,6 +15,7 @@ void main() {
   Future<AppLockCubit> pumpGate(
     WidgetTester tester, {
     required bool lockEnabled,
+    Widget child = const Text('balance 1,000', key: ValueKey('content')),
   }) async {
     final service = AppLockService(
       secureStore: InMemorySecureValueStore(),
@@ -38,9 +39,7 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: BlocProvider.value(
           value: cubit,
-          child: const AppLockGate(
-            child: Text('balance 1,000', key: ValueKey('content')),
-          ),
+          child: AppLockGate(child: child),
         ),
       ),
     );
@@ -75,5 +74,88 @@ void main() {
 
     expect(find.byKey(const ValueKey('app-privacy-cover')), findsNothing);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+  });
+
+  testWidgets('never builds the content before the first unlock', (
+    tester,
+  ) async {
+    await pumpGate(tester, lockEnabled: true);
+
+    expect(
+      find.byKey(const ValueKey('content'), skipOffstage: false),
+      findsNothing,
+    );
+    expect(find.byKey(const ValueKey('app-lock-pin-field')), findsOneWidget);
+  });
+
+  testWidgets('locking hides an open form but keeps what was typed', (
+    tester,
+  ) async {
+    final cubit = await pumpGate(
+      tester,
+      lockEnabled: true,
+      child: const Material(
+        child: TextField(key: ValueKey('draft'), autofocus: true),
+      ),
+    );
+    await tester.runAsync(() => cubit.unlock('1234'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('draft')), 'lunch 120');
+
+    cubit.lock();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('draft')), findsNothing);
+    expect(find.text('lunch 120'), findsNothing);
+    expect(find.byKey(const ValueKey('app-lock-pin-field')), findsOneWidget);
+
+    await tester.runAsync(() => cubit.unlock('1234'));
+    await tester.pumpAndSettle();
+    expect(find.text('lunch 120'), findsOneWidget);
+    expect(find.byKey(const ValueKey('app-lock-pin-field')), findsNothing);
+  });
+
+  testWidgets('locked content is hidden from screen readers', (tester) async {
+    final handle = tester.ensureSemantics();
+    final cubit = await pumpGate(tester, lockEnabled: true);
+    await tester.runAsync(() => cubit.unlock('1234'));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('balance 1,000'), findsOneWidget);
+
+    cubit.lock();
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('balance 1,000'), findsNothing);
+    handle.dispose();
+  });
+
+  testWidgets('a lockout counts down and then allows trying again', (
+    tester,
+  ) async {
+    final cubit = await pumpGate(tester, lockEnabled: true);
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(() => cubit.unlock('9999'));
+    }
+    await tester.pump();
+
+    TextField field() => tester.widget(
+      find.byKey(const ValueKey('app-lock-pin-field')),
+    );
+    expect(field().enabled, isFalse);
+    expect(find.textContaining('Try again in'), findsOneWidget);
+
+    // Leaves the tree cleanly: the countdown timer must be cancelled.
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('the lock screen scrolls on a short screen with large text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(640, 480);
+    tester.view.devicePixelRatio = 2;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await pumpGate(tester, lockEnabled: true);
+    expect(tester.takeException(), isNull);
   });
 }

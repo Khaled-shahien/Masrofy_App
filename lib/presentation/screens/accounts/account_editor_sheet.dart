@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/feedback/app_feedback.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../data/catalog/account_presets.dart';
 import '../../../domain/entities/account.dart';
@@ -10,10 +11,14 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../cubits/accounts/accounts_cubit.dart';
 import '../../widgets/accounts/account_failure_text.dart';
 import '../../widgets/accounts/account_visuals.dart';
+import '../../widgets/feedback/app_snack.dart';
+import '../../widgets/feedback/inline_error.dart';
+import '../../widgets/forms/visual_option_pickers.dart';
 
 Future<void> showAccountEditorSheet(BuildContext context, {Account? account}) {
   return showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
@@ -44,6 +49,7 @@ class _AccountEditorSheetState extends State<AccountEditorSheet> {
   int _colorValue = accountColorValues.first;
   bool _includeInTotal = true;
   bool _saving = false;
+  String? _error;
 
   bool get _isEditing => widget.account != null;
 
@@ -236,33 +242,18 @@ class _AccountEditorSheetState extends State<AccountEditorSheet> {
                       const SizedBox(height: AppSpacing.sm),
                       Text(l10n.accountIconLabel, style: textTheme.labelLarge),
                       const SizedBox(height: AppSpacing.xs),
-                      Wrap(
-                        spacing: AppSpacing.xs,
-                        runSpacing: AppSpacing.xs,
-                        children: [
-                          for (final MapEntry(key: key, value: icon)
-                              in accountIconOptions.entries)
-                            ChoiceChip(
-                              label: Icon(icon, semanticLabel: key),
-                              selected: _iconKey == key,
-                              onSelected: (_) => setState(() => _iconKey = key),
-                            ),
-                        ],
+                      IconOptionPicker(
+                        options: accountIconOptions,
+                        selected: _iconKey,
+                        onChanged: (key) => setState(() => _iconKey = key),
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       Text(l10n.accountColorLabel, style: textTheme.labelLarge),
                       const SizedBox(height: AppSpacing.xs),
-                      Wrap(
-                        spacing: AppSpacing.xs,
-                        runSpacing: AppSpacing.xs,
-                        children: [
-                          for (final color in accountColorValues)
-                            _ColorSwatch(
-                              color: Color(color),
-                              selected: _colorValue == color,
-                              onTap: () => setState(() => _colorValue = color),
-                            ),
-                        ],
+                      ColorOptionPicker(
+                        selected: _colorValue,
+                        onChanged: (color) =>
+                            setState(() => _colorValue = color),
                       ),
                       const SizedBox(height: AppSpacing.md),
                       TextFormField(
@@ -278,6 +269,7 @@ class _AccountEditorSheetState extends State<AccountEditorSheet> {
                   ),
                 ),
               ),
+              InlineError(_error),
               const SizedBox(height: AppSpacing.sm),
               FilledButton.icon(
                 key: const ValueKey('account-save-button'),
@@ -303,10 +295,16 @@ class _AccountEditorSheetState extends State<AccountEditorSheet> {
     final opening = _openingController.text.trim().isEmpty
         ? Money.zero
         : Money.tryParse(_openingController.text, allowNegative: true)!;
-    final limit = _limitController.text.trim().isEmpty
+    // The field is hidden for other kinds; what was typed before switching
+    // must not turn into a credit limit on, say, a cash account.
+    final limit =
+        _kind != AccountKind.creditCard || _limitController.text.trim().isEmpty
         ? null
         : Money.tryParse(_limitController.text);
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
     final saved = await cubit.saveAccount(
       id: widget.account?.id,
       name: _nameController.text,
@@ -322,67 +320,22 @@ class _AccountEditorSheetState extends State<AccountEditorSheet> {
     if (!mounted) {
       return;
     }
-    setState(() => _saving = false);
     if (saved == null) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            localizedAccountFailure(
-              l10n,
-              cubit.state.failure ?? AccountsFailure.save,
-            ),
-          ),
-        ),
-      );
+      setState(() {
+        _saving = false;
+        _error = localizedAccountFailure(
+          l10n,
+          cubit.state.failure ?? AccountsFailure.save,
+        );
+      });
       return;
     }
     navigator.pop();
-    messenger.showSnackBar(SnackBar(content: Text(l10n.accountSavedMessage)));
-  }
-}
-
-class _ColorSwatch extends StatelessWidget {
-  const _ColorSwatch({
-    required this.color,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final Color color;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: selected,
-      child: InkWell(
-        onTap: onTap,
-        customBorder: const CircleBorder(),
-        child: SizedBox.square(
-          dimension: 48,
-          child: Center(
-            child: Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: color,
-                shape: BoxShape.circle,
-                border: selected
-                    ? Border.all(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        width: 3,
-                      )
-                    : null,
-              ),
-              child: selected
-                  ? const Icon(Icons.check, color: Colors.white, size: 18)
-                  : null,
-            ),
-          ),
-        ),
-      ),
+    showAppSnackOn(
+      messenger,
+      l10n,
+      l10n.accountSavedMessage,
+      cue: FeedbackCue.success,
     );
   }
 }

@@ -57,109 +57,113 @@ class TransactionListTile extends StatelessWidget {
       obscure: obscureAmount,
     );
 
-    return Semantics(
-      button: onTap != null,
-      label: '$categoryName, $amountText',
-      // A custom row instead of ListTile: ListTile rejects trailing content
-      // wider than its slot, which long amounts hit at large text sizes.
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: AppRadii.card,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.only(
-            start: AppSpacing.xs,
-            end: AppSpacing.xxs,
-            top: AppSpacing.sm,
-            bottom: AppSpacing.sm,
-          ),
-          child: Row(
-            children: [
-              _leading(category, color),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      categoryName,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.xxs),
-                      child: Text(
-                        _transactionSubtitle(
-                          transaction,
-                          localizations,
-                          accountName,
-                        ),
+    // One node per row: category, date, account, note, then the amount.
+    return MergeSemantics(
+      child: Semantics(
+        button: onTap != null,
+        // A custom row instead of ListTile: ListTile rejects trailing content
+        // wider than its slot, which long amounts hit at large text sizes.
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: AppRadii.card,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: AppSpacing.xs,
+              end: AppSpacing.xxs,
+              top: AppSpacing.sm,
+              bottom: AppSpacing.sm,
+            ),
+            child: Row(
+              children: [
+                _leading(category, color),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        categoryName,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.xxs),
+                        child: Text(
+                          _transactionSubtitle(
+                            transaction,
+                            localizations,
+                            accountName,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Flexible(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      amountText,
-                      textDirection: TextDirection.ltr,
-                      textAlign: TextAlign.end,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: amountColor,
-                        fontWeight: FontWeight.w800,
+                const SizedBox(width: AppSpacing.xs),
+                Flexible(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        amountText,
+                        textDirection: TextDirection.ltr,
+                        textAlign: TextAlign.end,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
+                              color: amountColor,
+                              fontWeight: FontWeight.w800,
+                            ),
                       ),
-                    ),
-                    const SizedBox(height: AppSpacing.xxs),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (transaction.isSplit) ...[
-                          Icon(
-                            Icons.call_split,
-                            size: 14,
-                            semanticLabel: localizations.splitBadge,
-                            color: colorScheme.onSurfaceVariant,
+                      const SizedBox(height: AppSpacing.xxs),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (transaction.isSplit) ...[
+                            Icon(
+                              Icons.call_split,
+                              size: 14,
+                              semanticLabel: localizations.splitBadge,
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: AppSpacing.xxs),
+                          ],
+                          if (transaction.receiptId != null) ...[
+                            Icon(
+                              Icons.receipt_long_outlined,
+                              size: 14,
+                              semanticLabel: localizations.receiptAttached,
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: AppSpacing.xxs),
+                          ],
+                          Flexible(
+                            child: _TransactionTypeBadge(
+                              transaction: transaction,
+                              color: amountColor,
+                            ),
                           ),
-                          const SizedBox(width: AppSpacing.xxs),
                         ],
-                        if (transaction.receiptId != null) ...[
-                          Icon(
-                            Icons.receipt_long_outlined,
-                            size: 14,
-                            semanticLabel: localizations.receiptAttached,
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                          const SizedBox(width: AppSpacing.xxs),
-                        ],
-                        Flexible(
-                          child: _TransactionTypeBadge(
-                            transaction: transaction,
-                            color: amountColor,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              if (onDelete != null)
-                IconButton(
-                  tooltip: localizations.transactionDeleteTooltip,
-                  onPressed: () => _confirmDelete(context),
-                  icon: const Icon(Icons.delete_outline),
-                ),
-            ],
+                if (onDelete != null)
+                  IconButton(
+                    tooltip: localizations.transactionDeleteTooltip,
+                    onPressed: () => _confirmDelete(context),
+                    icon: const Icon(Icons.delete_outline),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

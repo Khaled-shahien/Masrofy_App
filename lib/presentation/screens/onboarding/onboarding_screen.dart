@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/branding/brand_assets.dart';
+import '../../../core/text/localized_digits.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../core/theme/masrofy_theme_extension.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -294,7 +295,9 @@ class _PageIndicators extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
 
     return Semantics(
-      label: l10n.onboardingPageIndicator(selectedIndex + 1, count),
+      label: l10n.digits(
+        l10n.onboardingPageIndicator(selectedIndex + 1, count),
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [

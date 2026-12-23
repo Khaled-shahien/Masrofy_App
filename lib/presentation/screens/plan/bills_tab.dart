@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/feedback/app_feedback.dart';
+import '../../../core/text/localized_digits.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../core/theme/masrofy_theme_extension.dart';
 import '../../../domain/entities/category.dart';
@@ -15,6 +17,7 @@ import '../../cubits/transactions/transactions_cubit.dart';
 import '../../widgets/accounts/account_visuals.dart';
 import '../../widgets/categories/category_localization.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/feedback/app_snack.dart';
 import '../../widgets/forms/plan_form_fields.dart';
 import '../../widgets/load_error_view.dart';
 import '../../widgets/loading_skeleton.dart';
@@ -73,14 +76,21 @@ class BillsTab extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
-              for (final bill in state.active) BillCard(bill: bill),
+              for (final bill in state.active) ...[
+                BillCard(bill: bill),
+                const SizedBox(height: AppSpacing.xs),
+              ],
               if (state.inactive.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.md),
                 Text(
                   l10n.billsInactiveSection,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
-                for (final bill in state.inactive) BillCard(bill: bill),
+                const SizedBox(height: AppSpacing.xs),
+                for (final bill in state.inactive) ...[
+                  BillCard(bill: bill),
+                  const SizedBox(height: AppSpacing.xs),
+                ],
               ],
             ],
           ),
@@ -100,7 +110,7 @@ class BillsTab extends StatelessWidget {
   final days = bill.daysUntilDue ?? 0;
   return switch (bill.status) {
     BillStatus.overdue => (
-      label: l10n.billOverdueBy(-days),
+      label: l10n.digits(l10n.billOverdueBy(-days)),
       icon: Icons.error_outline,
       color: colors.danger,
     ),
@@ -110,7 +120,7 @@ class BillsTab extends StatelessWidget {
       color: colors.warning,
     ),
     BillStatus.dueSoon => (
-      label: l10n.billDueIn(days),
+      label: l10n.digits(l10n.billDueIn(days)),
       icon: Icons.schedule,
       color: colors.info,
     ),
@@ -180,7 +190,7 @@ class BillCard extends StatelessWidget {
                     ),
                     if (!compact)
                       Text(
-                        l10n.billPaidCount(bill.paidCount),
+                        l10n.digits(l10n.billPaidCount(bill.paidCount)),
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                   ],
@@ -229,8 +239,17 @@ class BillCard extends StatelessWidget {
                           rule.id,
                           bill.nextDue!,
                         );
-                        if (ok && context.mounted) {
-                          showPlanSnack(context, l10n.billSkippedMessage);
+                        if (!context.mounted) {
+                          return;
+                        }
+                        if (ok) {
+                          showAppSnack(
+                            context,
+                            l10n.billSkippedMessage,
+                            cue: FeedbackCue.success,
+                          );
+                        } else {
+                          _showFailure(context);
                         }
                       },
                       child: Text(l10n.billSkip),
@@ -251,7 +270,13 @@ class BillCard extends StatelessWidget {
       case _BillAction.edit:
         await showBillEditor(context, rule: bill.rule);
       case _BillAction.pause:
-        await cubit.setPaused(bill.rule.id, paused: !bill.rule.isPaused);
+        final ok = await cubit.setPaused(
+          bill.rule.id,
+          paused: !bill.rule.isPaused,
+        );
+        if (!ok && context.mounted) {
+          _showFailure(context);
+        }
       case _BillAction.delete:
         final messenger = ScaffoldMessenger.of(context);
         if (!await confirmDelete(
@@ -262,24 +287,42 @@ class BillCard extends StatelessWidget {
           return;
         }
         final removed = await cubit.delete(bill.rule.id);
-        if (removed != null) {
-          messenger.showSnackBar(
-            SnackBar(
-              content: Text(l10n.billDeletedMessage),
-              action: SnackBarAction(
-                label: l10n.commonUndo,
-                onPressed: () => cubit.restore(removed),
-              ),
-            ),
+        if (removed == null) {
+          showAppSnackOn(
+            messenger,
+            l10n,
+            l10n.commonDeleteFailed,
+            cue: FeedbackCue.error,
+          );
+        } else {
+          showAppSnackOn(
+            messenger,
+            l10n,
+            l10n.billDeletedMessage,
+            cue: FeedbackCue.removal,
+            onUndo: () => cubit.restore(removed),
           );
         }
     }
+  }
+
+  void _showFailure(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    showAppSnack(
+      context,
+      localizedPlanFailure(
+        l10n,
+        context.read<BillsCubit>().state.failure ?? PlanFailure.save,
+      ),
+      cue: FeedbackCue.error,
+    );
   }
 
   Future<void> _showPaySheet(BuildContext context, BillView bill) {
     final cubit = context.read<BillsCubit>();
     return showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
@@ -297,6 +340,7 @@ Future<void> showBillEditor(BuildContext context, {RecurringPayment? rule}) {
   final cubit = context.read<BillsCubit>();
   return showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
@@ -324,6 +368,7 @@ class _PayBillSheetState extends State<_PayBillSheet> {
   late String? _accountId = widget.bill.rule.accountId;
   DateTime _paidOn = DateTime.now();
   bool _saving = false;
+  String? _error;
 
   @override
   void dispose() {
@@ -337,6 +382,7 @@ class _PayBillSheetState extends State<_PayBillSheet> {
     final rule = widget.bill.rule;
     return FormSheetScaffold(
       formKey: _formKey,
+      error: _error,
       title: l10n.billPayTitle(rule.title),
       action: FilledButton.icon(
         key: const ValueKey('bill-pay-save-button'),
@@ -377,7 +423,10 @@ class _PayBillSheetState extends State<_PayBillSheet> {
     final l10n = AppLocalizations.of(context);
     final cubit = context.read<BillsCubit>();
     final navigator = Navigator.of(context);
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
     final ok = await cubit.markPaid(
       ruleId: widget.bill.rule.id,
       dueDate: widget.bill.nextDue!,
@@ -391,11 +440,13 @@ class _PayBillSheetState extends State<_PayBillSheet> {
     setState(() => _saving = false);
     if (ok) {
       navigator.pop();
-      showPlanSnack(context, l10n.billPaidMessage);
+      showAppSnack(context, l10n.billPaidMessage, cue: FeedbackCue.success);
     } else {
-      showPlanSnack(
-        context,
-        localizedPlanFailure(l10n, cubit.state.failure ?? PlanFailure.save),
+      setState(
+        () => _error = localizedPlanFailure(
+          l10n,
+          cubit.state.failure ?? PlanFailure.save,
+        ),
       );
     }
   }
@@ -427,6 +478,7 @@ class _BillEditorSheetState extends State<_BillEditorSheet> {
   late DateTime _startDate = widget.rule?.startDate ?? DateTime.now();
   late bool _variable = widget.rule?.isVariableAmount ?? false;
   bool _saving = false;
+  String? _error;
 
   @override
   void dispose() {
@@ -452,6 +504,7 @@ class _BillEditorSheetState extends State<_BillEditorSheet> {
     }
     return FormSheetScaffold(
       formKey: _formKey,
+      error: _error,
       title: widget.rule == null ? l10n.addBill : l10n.editBill,
       action: FilledButton.icon(
         key: const ValueKey('bill-save-button'),
@@ -579,7 +632,10 @@ class _BillEditorSheetState extends State<_BillEditorSheet> {
     final l10n = AppLocalizations.of(context);
     final cubit = context.read<BillsCubit>();
     final navigator = Navigator.of(context);
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
     final limitText = _limitController.text.trim();
     final ok = await cubit.save(
       id: widget.rule?.id,
@@ -599,11 +655,13 @@ class _BillEditorSheetState extends State<_BillEditorSheet> {
     setState(() => _saving = false);
     if (ok) {
       navigator.pop();
-      showPlanSnack(context, l10n.billSavedMessage);
+      showAppSnack(context, l10n.billSavedMessage, cue: FeedbackCue.success);
     } else {
-      showPlanSnack(
-        context,
-        localizedPlanFailure(l10n, cubit.state.failure ?? PlanFailure.save),
+      setState(
+        () => _error = localizedPlanFailure(
+          l10n,
+          cubit.state.failure ?? PlanFailure.save,
+        ),
       );
     }
   }
