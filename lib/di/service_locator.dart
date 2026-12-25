@@ -18,6 +18,7 @@ import '../core/security/boot_clock.dart';
 import '../core/security/screen_privacy_service.dart';
 import '../core/security/secure_value_store.dart';
 import '../core/settings/app_settings_store.dart';
+import '../core/settings/backup_history_store.dart';
 import '../core/storage/local_storage_bootstrap.dart';
 import '../core/storage/storage_schema.dart';
 import '../data/backup/backup_file_picker.dart';
@@ -343,6 +344,7 @@ Future<void> configureDependencies({
       categoryRepository: serviceLocator<CategoryRepository>(),
       buildReport: serviceLocator<BuildReport>(),
       receipts: serviceLocator<ReceiptStore>(),
+      backupHistory: serviceLocator<BackupHistoryStore>(),
     ),
   );
   _registerFactoryIfAbsent<CategoriesCubit>(
@@ -429,6 +431,13 @@ Future<void> configureDependencies({
             Hive.box<String>(LocalStorageBootstrap.settingsBoxName),
           )
         : InMemoryReminderSettingsStore(),
+  );
+  _registerSingletonIfAbsent<BackupHistoryStore>(
+    Hive.isBoxOpen(LocalStorageBootstrap.settingsBoxName)
+        ? HiveBackupHistoryStore(
+            Hive.box<String>(LocalStorageBootstrap.settingsBoxName),
+          )
+        : InMemoryBackupHistoryStore(),
   );
   _registerSingletonIfAbsent<FeedbackSettingsStore>(
     Hive.isBoxOpen(LocalStorageBootstrap.settingsBoxName)

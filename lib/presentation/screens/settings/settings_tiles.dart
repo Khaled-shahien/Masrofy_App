@@ -92,3 +92,31 @@ class _SettingsActionTile extends StatelessWidget {
     );
   }
 }
+
+/// Saves a backup, and says when that was last done on this phone.
+class _BackupTile extends StatelessWidget {
+  const _BackupTile();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    Widget tile(DateTime? last) => _SettingsActionTile(
+      key: const ValueKey('settings-export-backup-tile'),
+      icon: Icons.backup_outlined,
+      title: l10n.settingsExportBackupTitle,
+      subtitle: last == null
+          ? l10n.settingsExportBackupSubtitle
+          : l10n.backupLastSaved(
+              formatDay(last, localeName: l10n.localeName),
+            ),
+      onTap: () => exportBackup(context),
+    );
+    if (!serviceLocator.isRegistered<BackupHistoryStore>()) {
+      return tile(null);
+    }
+    return ValueListenableBuilder(
+      valueListenable: serviceLocator<BackupHistoryStore>().history,
+      builder: (context, history, _) => tile(history.lastBackupAt),
+    );
+  }
+}

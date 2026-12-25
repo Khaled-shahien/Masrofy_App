@@ -14,18 +14,20 @@ import '../../../core/notifications/budget_alert_service.dart';
 import '../../../core/notifications/notification_gateway.dart';
 import '../../../core/notifications/reminder_settings_store.dart';
 import '../../../core/security/app_lock_service.dart';
+import '../../../core/settings/backup_history_store.dart';
 import '../../../core/text/localized_digits.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../data/backup/backup_file_picker.dart';
 import '../../../data/backup/backup_restore_service.dart';
 import '../../../di/service_locator.dart';
-import '../../../domain/entities/exported_file.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../cubits/security/app_lock_cubit.dart';
 import '../../cubits/security/app_lock_state.dart';
 import '../../cubits/settings/app_settings_cubit.dart';
+import '../../data_management/backup_passphrase_dialogs.dart';
 import '../../data_management/data_management_controller.dart';
+import '../../data_management/export_actions.dart';
 import '../../data_management/export_labels_l10n.dart';
 import '../../security/pin_input.dart';
 import '../../tour/guided_tour_controller.dart';
@@ -34,7 +36,7 @@ import '../../widgets/demo/demo_data_actions.dart';
 import '../../widgets/feedback/app_snack.dart';
 import '../../widgets/layout/app_segmented_control.dart';
 import '../../widgets/layout/icon_badge.dart';
-import 'backup_passphrase_dialogs.dart';
+import '../../widgets/transactions/transaction_formatters.dart';
 import 'bill_reminder_settings_card.dart';
 import 'feedback_settings_card.dart';
 import 'settings_icon.dart';
@@ -273,13 +275,7 @@ class SettingsScreen extends StatelessWidget {
   List<Widget> _dataRows(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return [
-      _SettingsActionTile(
-        key: const ValueKey('settings-export-backup-tile'),
-        icon: Icons.backup_outlined,
-        title: l10n.settingsExportBackupTitle,
-        subtitle: l10n.settingsExportBackupSubtitle,
-        onTap: () => _exportBackup(context),
-      ),
+      const _BackupTile(),
       const _SettingsDivider(),
       _SettingsActionTile(
         key: const ValueKey('settings-import-backup-tile'),
@@ -354,60 +350,6 @@ class SettingsScreen extends StatelessWidget {
 
   void _setThemeMode(BuildContext context, ThemeMode value) {
     unawaited(context.read<AppSettingsCubit>().setThemeMode(value));
-  }
-
-  Future<void> _exportBackup(BuildContext context) async {
-    // Password protection is offered first and recommended (D-032); a
-    // plain export still shows the explicit "not encrypted" warning.
-    final choice = await showBackupProtectDialog(context);
-    if (choice == null || !context.mounted) {
-      return;
-    }
-    final controller = context.read<DataManagementController>();
-    await _saveExport(
-      context,
-      build: () => controller.buildBackup(
-        passphrase: switch (choice) {
-          EncryptBackup(:final passphrase) => passphrase,
-          PlainBackup() => null,
-        },
-      ),
-    );
-  }
-
-  /// Builds an export behind a progress dialog, then lets the user choose
-  /// where to save it. Cancelling the save dialog is not an error.
-  Future<void> _saveExport(
-    BuildContext context, {
-    required Future<ExportedFile> Function() build,
-  }) async {
-    final l10n = AppLocalizations.of(context);
-    final controller = context.read<DataManagementController>();
-    try {
-      final file = await runWithBlockingProgress(
-        context,
-        label: l10n.commonPleaseWait,
-        task: build,
-      );
-      final location = await controller.save(file);
-      if (location == null || !context.mounted) {
-        return;
-      }
-      showAppSnack(
-        context,
-        l10n.exportSavedMessage(file.fileName),
-        cue: FeedbackCue.success,
-      );
-    } on Object catch (error, stackTrace) {
-      AppLogger.instance.error('settings', error, stackTrace: stackTrace);
-      if (context.mounted) {
-        showAppSnack(
-          context,
-          l10n.exportFailedMessage,
-          cue: FeedbackCue.error,
-        );
-      }
-    }
   }
 
   Future<void> _importBackup(BuildContext context) async {
@@ -518,7 +460,7 @@ class SettingsScreen extends StatelessWidget {
   Future<void> _exportAllTransactions(BuildContext context) async {
     final localeName = Localizations.localeOf(context).toLanguageTag();
     final controller = context.read<DataManagementController>();
-    await _saveExport(
+    await exportFile(
       context,
       build: () => controller.buildTransactionsExcel(
         localeName: localeName,
@@ -532,36 +474,27 @@ class SettingsScreen extends StatelessWidget {
     final localeName = Localizations.localeOf(context).toLanguageTag();
     final controller = context.read<DataManagementController>();
     final dateFormat = intl.DateFormat.yMMMd(localeName);
-    try {
-      final file = await runWithBlockingProgress(
-        context,
-        label: l10n.commonPleaseWait,
-        task: () => controller.buildMonthReportPdf(
-          labels: exportLabelsOf(context),
-          title: l10n.reportsTitle,
-          rangeLabel: (start, end) => l10n.reportsDateRange(
-            dateFormat.format(start),
-            dateFormat.format(end),
-          ),
-          localeName: localeName,
+    await exportFile(
+      context,
+      build: () => controller.buildMonthReportPdf(
+        labels: exportLabelsOf(context),
+        title: l10n.reportsTitle,
+        rangeLabel: (start, end) => l10n.reportsDateRange(
+          dateFormat.format(start),
+          dateFormat.format(end),
         ),
-      );
-      await controller.sharePdf(file);
-    } on Object catch (error, stackTrace) {
-      AppLogger.instance.error('settings', error, stackTrace: stackTrace);
-      if (context.mounted) {
-        showAppSnack(
-          context,
-          l10n.exportFailedMessage,
-          cue: FeedbackCue.error,
-        );
-      }
-    }
+        localeName: localeName,
+      ),
+      deliver: (file) async {
+        await controller.sharePdf(file);
+        return null;
+      },
+    );
   }
 
   Future<void> _exportDiagnostics(BuildContext context) async {
     final controller = context.read<DataManagementController>();
-    await _saveExport(
+    await exportFile(
       context,
       build: () async => controller.buildDiagnostics(),
     );

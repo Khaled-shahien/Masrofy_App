@@ -25,6 +25,7 @@ import '../../widgets/loading_skeleton.dart';
 import '../../widgets/transactions/show_add_transaction_sheet.dart';
 import '../../widgets/transactions/transaction_details_sheet.dart';
 import '../../widgets/transactions/transaction_list_tile.dart';
+import 'dashboard_backup_card.dart';
 import 'dashboard_budgets_card.dart';
 import 'dashboard_insights_card.dart';
 import 'dashboard_money_sections.dart';
@@ -133,6 +134,10 @@ class DashboardScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: AppSpacing.sm),
                               DashboardPeriodCard(summary: summary),
+                              DashboardBackupCard(
+                                transactions: state.transactions,
+                                today: today,
+                              ),
                               const DashboardUpcomingSection(),
                               // A new day may be a new budget period.
                               DashboardBudgetsCard(key: ValueKey(today)),
