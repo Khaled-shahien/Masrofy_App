@@ -13,15 +13,12 @@ import '../../widgets/accounts/account_failure_text.dart';
 import '../../widgets/accounts/account_visuals.dart';
 import '../../widgets/feedback/app_snack.dart';
 import '../../widgets/feedback/inline_error.dart';
+import '../../widgets/forms/form_sheet.dart';
 import '../../widgets/forms/visual_option_pickers.dart';
 
 Future<void> showAccountEditorSheet(BuildContext context, {Account? account}) {
-  return showModalBottomSheet<void>(
+  return showFormSheet<void>(
     context: context,
-    useRootNavigator: true,
-    isScrollControlled: true,
-    useSafeArea: true,
-    showDragHandle: true,
     builder: (_) => AccountEditorSheet(account: account),
   );
 }
@@ -105,6 +102,7 @@ class _AccountEditorSheetState extends State<AccountEditorSheet> {
       ),
       child: Form(
         key: _formKey,
+        onChanged: () => UnsavedChanges.mark(context),
         child: ConstrainedBox(
           constraints: BoxConstraints(
             maxHeight: MediaQuery.sizeOf(context).height * 0.86,
@@ -113,13 +111,7 @@ class _AccountEditorSheetState extends State<AccountEditorSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                _isEditing ? l10n.editAccount : l10n.addAccount,
-                style: textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
+              SheetTitle(_isEditing ? l10n.editAccount : l10n.addAccount),
               Flexible(
                 child: SingleChildScrollView(
                   child: Column(

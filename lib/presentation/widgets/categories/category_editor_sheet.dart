@@ -7,6 +7,7 @@ import '../../../domain/entities/transaction_type.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../accounts/account_visuals.dart';
 import '../feedback/inline_error.dart';
+import '../forms/form_sheet.dart';
 import 'category_visual_registry.dart';
 
 part 'category_editor_pickers.dart';
@@ -83,15 +84,15 @@ class _CategoryEditorSheetState extends State<CategoryEditorSheet> {
           ),
           child: Form(
             key: _formKey,
+            onChanged: () => UnsavedChanges.mark(context),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _EditorHeader(
-                  title: widget.category == null
+                SheetTitle(
+                  widget.category == null
                       ? localizations.addCategory
                       : localizations.editCategory,
                 ),
-                const SizedBox(height: AppSpacing.md),
                 TextFormField(
                   key: const ValueKey('category-name-field'),
                   controller: _nameController,
@@ -207,33 +208,6 @@ class _CategoryEditorSheetState extends State<CategoryEditorSheet> {
       _isSubmitting = false;
       _error = AppLocalizations.of(context).categoriesSaveError;
     });
-  }
-}
-
-class _EditorHeader extends StatelessWidget {
-  const _EditorHeader({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            title,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-        IconButton(
-          tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-          onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.close),
-        ),
-      ],
-    );
   }
 }
 

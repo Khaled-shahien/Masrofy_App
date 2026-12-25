@@ -15,6 +15,7 @@ import '../../widgets/accounts/account_visuals.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/feedback/app_snack.dart';
 import '../../widgets/feedback/inline_error.dart';
+import '../../widgets/forms/form_sheet.dart';
 import '../../widgets/forms/plan_form_fields.dart';
 import '../../widgets/layout/app_segmented_control.dart';
 import '../../widgets/layout/icon_badge.dart';
@@ -273,12 +274,8 @@ class _DebtTile extends StatelessWidget {
 
 Future<void> _showDebtEditor(BuildContext context, {Debt? debt}) {
   final cubit = context.read<DebtsCubit>();
-  return showModalBottomSheet<void>(
+  return showFormSheet<void>(
     context: context,
-    useRootNavigator: true,
-    isScrollControlled: true,
-    useSafeArea: true,
-    showDragHandle: true,
     builder: (_) => BlocProvider.value(
       value: cubit,
       child: _DebtEditorSheet(debt: debt),
@@ -651,12 +648,8 @@ class _DebtDetailsSheetState extends State<_DebtDetailsSheet> {
     DebtEntryKind kind,
   ) {
     final cubit = context.read<DebtsCubit>();
-    return showModalBottomSheet<void>(
+    return showFormSheet<void>(
       context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
       builder: (_) => BlocProvider.value(
         value: cubit,
         child: _DebtEntrySheet(debt: debt, kind: kind),

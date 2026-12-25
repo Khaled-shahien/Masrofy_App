@@ -18,6 +18,7 @@ import '../../widgets/categories/category_visual_registry.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/feedback/app_snack.dart';
 import '../../widgets/feedback/inline_error.dart';
+import '../../widgets/forms/form_sheet.dart';
 import '../../widgets/layout/app_segmented_control.dart';
 import '../../widgets/layout/hero_card.dart';
 import '../../widgets/layout/icon_badge.dart';

@@ -127,6 +127,20 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('the PIN field is announced as the PIN, not the whole screen', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pumpGate(tester, lockEnabled: true);
+    await tester.pumpAndSettle();
+
+    final field = tester.getSemantics(
+      find.byKey(const ValueKey('app-lock-pin-field')),
+    );
+    expect(field.label, isNot(contains('\n')));
+    handle.dispose();
+  });
+
   testWidgets('a lockout counts down and then allows trying again', (
     tester,
   ) async {

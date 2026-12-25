@@ -13,6 +13,7 @@ import '../../../widgets/categories/category_row.dart';
 import '../../../widgets/categories/category_visual_registry.dart';
 import '../../../widgets/empty_state.dart';
 import '../../../widgets/feedback/app_snack.dart';
+import '../../../widgets/forms/form_sheet.dart';
 import '../../../widgets/layout/app_segmented_control.dart';
 import '../../../widgets/layout/grouped_row.dart';
 
@@ -79,12 +80,8 @@ class CategoriesScreen extends StatelessWidget {
     final existingNames = state.categories
         .where((item) => item.id != category?.id)
         .map((item) => item.name);
-    final didSave = await showModalBottomSheet<bool>(
+    final didSave = await showFormSheet<bool>(
       context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
       builder: (context) => CategoryEditorSheet(
         type: category?.type ?? state.selectedType,
         category: category,

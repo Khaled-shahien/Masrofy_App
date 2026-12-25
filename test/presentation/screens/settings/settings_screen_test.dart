@@ -69,6 +69,13 @@ void main() {
       find.byKey(const ValueKey('settings-enable-app-lock-tile')),
       findsOneWidget,
     );
+    // The privacy note below the row is not part of the button's name.
+    expect(
+      find.semantics.byLabel(
+        RegExp(r'^Enable app lock\nRequire a PIN when opening Masrofy$'),
+      ),
+      findsOne,
+    );
     await tester.scrollUntilVisible(
       find.text('Data management'),
       500,

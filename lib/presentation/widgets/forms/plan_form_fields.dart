@@ -7,6 +7,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../accounts/account_visuals.dart';
 import '../feedback/inline_error.dart';
 import '../transactions/transaction_formatters.dart';
+import 'form_sheet.dart';
 
 /// Money input with exact parsing (Arabic digits accepted).
 class AmountField extends StatelessWidget {
@@ -178,24 +179,6 @@ class DateField extends StatelessWidget {
   }
 }
 
-/// Consistent header for sheets.
-class SheetTitle extends StatelessWidget {
-  const SheetTitle(this.text, {super.key});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: Semantics(
-        header: true,
-        child: Text(text, style: Theme.of(context).textTheme.headlineSmall),
-      ),
-    );
-  }
-}
-
 /// Scrollable sheet body with the keyboard inset and a bottom action.
 class FormSheetScaffold extends StatelessWidget {
   const FormSheetScaffold({
@@ -226,6 +209,7 @@ class FormSheetScaffold extends StatelessWidget {
       ),
       child: Form(
         key: formKey,
+        onChanged: () => UnsavedChanges.mark(context),
         child: ConstrainedBox(
           constraints: BoxConstraints(
             maxHeight: MediaQuery.sizeOf(context).height * 0.86,

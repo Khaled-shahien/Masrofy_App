@@ -455,6 +455,15 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('45.5'), findsOneWidget);
+    // The keyboard covers the rest of the form, so the line itself says what
+    // it understood.
+    final understood = tester
+        .widget<TextField>(find.byKey(const ValueKey('quick-entry-field')))
+        .decoration!
+        .helperText!;
+    for (final part in ['45.50', 'Home goods', 'إنستاباي', 'Yesterday']) {
+      expect(understood, contains(part));
+    }
 
     await tester.tap(find.byKey(const ValueKey('save_transaction_button')));
     await tester.pumpAndSettle();

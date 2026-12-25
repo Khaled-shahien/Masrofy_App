@@ -1,10 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../core/feedback/app_feedback.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../domain/entities/category.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../forms/plan_form_fields.dart';
+import '../forms/form_sheet.dart';
 import '../layout/icon_badge.dart';
 import 'category_localization.dart';
 import 'category_visual_registry.dart';
@@ -113,7 +115,11 @@ class _CategoryGrid extends StatelessWidget {
       builder: (context, constraints) {
         // Fewer, wider tiles as the text grows.
         final minWidth = MediaQuery.textScalerOf(context).scale(76);
-        final columns = (constraints.maxWidth / minWidth).floor().clamp(2, 8);
+        final fitting = (constraints.maxWidth / minWidth).floor();
+        // A wide form has room to spare, so names need not break mid-word.
+        final columns = fitting <= 4
+            ? math.max(fitting, 2)
+            : (fitting * 76 / 96).floor().clamp(4, 8);
         final width = (constraints.maxWidth / columns).floorToDouble();
         final places = rows == null ? categories.length : rows! * columns;
         final overflows = categories.length > places;

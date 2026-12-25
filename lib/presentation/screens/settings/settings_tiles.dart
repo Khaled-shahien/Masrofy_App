@@ -44,8 +44,11 @@ class _SettingsPadding extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) =>
-      Padding(padding: const EdgeInsets.all(AppSpacing.md), child: child);
+  Widget build(BuildContext context) => Semantics(
+    // Its own node: otherwise it is read as part of the row above it.
+    container: true,
+    child: Padding(padding: const EdgeInsets.all(AppSpacing.md), child: child),
+  );
 }
 
 class _SettingsDivider extends StatelessWidget {

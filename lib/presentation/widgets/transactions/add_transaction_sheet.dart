@@ -22,9 +22,11 @@ import '../../cubits/transactions/transactions_cubit.dart';
 import '../../cubits/transactions/transactions_state.dart';
 import '../accounts/account_failure_text.dart';
 import '../accounts/account_visuals.dart';
+import '../categories/category_localization.dart';
 import '../categories/category_picker.dart';
 import '../feedback/app_snack.dart';
 import '../feedback/inline_error.dart';
+import '../forms/form_sheet.dart';
 import '../layout/app_segmented_control.dart';
 import '../layout/icon_badge.dart';
 import '../money_text.dart';
@@ -241,6 +243,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
             ),
             child: Form(
               key: _formKey,
+              onChanged: () => UnsavedChanges.mark(context),
               // Each field validates after its own edit (and all fields on
               // save), so a fresh empty split row is not flagged early.
               child: ConstrainedBox(
@@ -264,13 +267,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                             ),
                           ),
                         ),
-                        IconButton(
-                          tooltip: MaterialLocalizations.of(
-                            context,
-                          ).closeButtonTooltip,
-                          onPressed: () => Navigator.of(context).pop(),
-                          icon: const Icon(Icons.close),
-                        ),
+                        const SheetCloseButton(),
                       ],
                     ),
                     const SizedBox(height: AppSpacing.xs),
@@ -307,11 +304,18 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                             if (_offersLine)
                               _LineEntry(
                                 controller: _lineController,
+                                understood: _understoodLine(
+                                  state.categories,
+                                  accounts,
+                                ),
                                 repeats: _repeats(state),
                                 onFocused: _rememberForm,
-                                onChanged: (line) => setState(
-                                  () => _applyLine(line, state, accounts),
-                                ),
+                                onChanged: (line) {
+                                  UnsavedChanges.mark(context);
+                                  setState(
+                                    () => _applyLine(line, state, accounts),
+                                  );
+                                },
                                 onRepeat: (entry) => setState(
                                   () => _applyRepeat(entry, accounts),
                                 ),
@@ -664,6 +668,32 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
     _afterLine = _formValues;
   }
 
+  /// What the typed line filled in, once it holds an amount: the keyboard
+  /// covers the fields below it on a phone.
+  String? _understoodLine(List<Category> categories, List<Account> accounts) {
+    final amount = Money.tryParse(_amountController.text);
+    if (_lineController.text.trim().isEmpty || amount == null) {
+      return null;
+    }
+    final l10n = AppLocalizations.of(context);
+    final category = categories
+        .where((category) => category.id == _categoryId)
+        .firstOrNull;
+    final account = accounts
+        .where((account) => account.id == _accountId)
+        .firstOrNull;
+    return l10n.details([
+      formatMoney(
+        amount,
+        localeName: l10n.localeName,
+        currencySymbol: l10n.currencySymbol,
+      ),
+      if (category != null) localizedCategoryName(l10n, category),
+      if (account != null) localizedAccountName(l10n, account),
+      _dayName(l10n, _date),
+    ]);
+  }
+
   QuickEntryVocabulary? _vocabulary;
 
   /// The category last used with the same note, unless the user chose one.
@@ -896,6 +926,7 @@ class _AmountEntry extends StatelessWidget {
 class _LineEntry extends StatelessWidget {
   const _LineEntry({
     required this.controller,
+    required this.understood,
     required this.repeats,
     required this.onFocused,
     required this.onChanged,
@@ -903,6 +934,7 @@ class _LineEntry extends StatelessWidget {
   });
 
   final TextEditingController controller;
+  final String? understood;
   final List<FinancialTransaction> repeats;
   final VoidCallback onFocused;
   final ValueChanged<String> onChanged;
@@ -930,6 +962,8 @@ class _LineEntry extends StatelessWidget {
               prefixIcon: const Icon(Icons.auto_awesome_outlined),
               labelText: l10n.quickEntryLabel,
               hintText: l10n.quickEntryHint,
+              helperText: understood,
+              helperMaxLines: 2,
             ),
             onChanged: onChanged,
           ),
@@ -963,6 +997,20 @@ class _LineEntry extends StatelessWidget {
       ],
     );
   }
+}
+
+String _dayName(AppLocalizations l10n, DateTime date) {
+  final now = DateTime.now();
+  return switch (date) {
+    _ when DateUtils.isSameDay(date, now) => l10n.relativeToday,
+    _
+        when DateUtils.isSameDay(
+          date,
+          DateTime(now.year, now.month, now.day - 1),
+        ) =>
+      l10n.relativeYesterday,
+    _ => formatDay(date, localeName: l10n.localeName),
+  };
 }
 
 /// Today, yesterday, or any day from the calendar.
