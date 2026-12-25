@@ -181,7 +181,7 @@ after changing Freezed models, JSON mappings, or localization resources.
 
 ## Testing
 
-The suite has **533 unit, widget, accessibility and golden tests** (all passing
+The suite has **535 unit, widget, accessibility and golden tests** (all passing
 on Flutter 3.47.9, verified 2026-12-26) plus **3 device integration tests**
 (onboarding flow, transaction journey, large-history benchmark):
 
