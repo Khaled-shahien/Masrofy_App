@@ -127,16 +127,23 @@ class _AppLockScreenState extends State<AppLockScreen> {
                             ),
                           ),
                           const SizedBox(height: AppSpacing.md),
-                          Text(
-                            l10n.appLockUnlockTitle,
-                            style: Theme.of(context).textTheme.headlineSmall,
-                            textAlign: TextAlign.center,
+                          Semantics(
+                            container: true,
+                            header: true,
+                            child: Text(
+                              l10n.appLockUnlockTitle,
+                              style: Theme.of(context).textTheme.headlineSmall,
+                              textAlign: TextAlign.center,
+                            ),
                           ),
                           const SizedBox(height: AppSpacing.xs),
-                          Text(
-                            l10n.appLockUnlockBody,
-                            style: Theme.of(context).textTheme.bodyMedium,
-                            textAlign: TextAlign.center,
+                          Semantics(
+                            container: true,
+                            child: Text(
+                              l10n.appLockUnlockBody,
+                              style: Theme.of(context).textTheme.bodyMedium,
+                              textAlign: TextAlign.center,
+                            ),
                           ),
                           const SizedBox(height: AppSpacing.lg),
                           TextField(
