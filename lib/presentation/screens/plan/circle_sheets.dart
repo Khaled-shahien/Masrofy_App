@@ -182,11 +182,20 @@ class _CircleEditorSheetState extends State<_CircleEditorSheet> {
   late int _myTurn = widget.debt?.circle?.myTurn ?? 1;
   var _paid = 0;
   var _frequency = RecurrenceFrequency.monthly;
-  DateTime _start = DateTime.now();
+  DateTime? _pickedStart;
   var _saving = false;
   String? _error;
 
   bool get _isEditing => widget.debt != null;
+
+  /// Until the user picks a day, the turn after the paid ones is due today.
+  DateTime get _start =>
+      _pickedStart ??
+      circleStartDate(
+        next: DateTime.now(),
+        turnsPaid: _paid,
+        frequency: _frequency,
+      );
 
   @override
   void initState() {
@@ -297,11 +306,6 @@ class _CircleEditorSheetState extends State<_CircleEditorSheet> {
             ],
             onChanged: (value) => setState(() => _frequency = value!),
           ),
-          DateField(
-            label: l10n.circleStartLabel,
-            value: _start,
-            onChanged: (date) => setState(() => _start = date),
-          ),
           _NumberField(
             key: const ValueKey('circle-paid-field'),
             label: l10n.circleTurnsPaidLabel,
@@ -311,6 +315,11 @@ class _CircleEditorSheetState extends State<_CircleEditorSheet> {
             to: _turns,
             value: _paid,
             onChanged: (value) => setState(() => _paid = value),
+          ),
+          DateField(
+            label: l10n.circleStartLabel,
+            value: _start,
+            onChanged: (date) => setState(() => _pickedStart = date),
           ),
           if (circle != null)
             Text(

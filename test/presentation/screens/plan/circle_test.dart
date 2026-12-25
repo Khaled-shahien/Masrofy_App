@@ -87,6 +87,31 @@ void main() {
     expect(circle.myTurn, 5);
   });
 
+  testWidgets('a running circle has no payment in the future', (tester) async {
+    await openDebts(tester);
+    await tap(tester, key('circles-add-button'));
+    await tester.enterText(key('circle-name-field'), 'Office');
+    await tester.enterText(key('circle-amount-field'), '1000');
+    await tap(tester, key('circle-my-turn-field'));
+    await tap(tester, find.text('6').last);
+    await tap(tester, key('circle-paid-field'));
+    await tap(tester, find.text('4').last);
+    await tap(tester, key('circle-save-button'));
+
+    final circle = await stored();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    expect(circle.turnsPaid, 4);
+    for (final entry in circle.entries) {
+      expect(entry.date.isBefore(today), isTrue);
+    }
+    // Four turns are over, so the first one was four months ago.
+    expect(
+      today.month - circle.circle!.startDate.month,
+      anyOf(4, 4 - DateTime.monthsPerYear),
+    );
+  });
+
   testWidgets('deleting a circle can be undone', (tester) async {
     await openDebts(tester);
     await tap(tester, key('circles-add-button'));

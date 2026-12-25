@@ -3,6 +3,7 @@ import '../../entities/debt.dart';
 import '../../repositories/record_store.dart';
 import '../../value_objects/money.dart';
 import '../plan/plan_validation.dart';
+import '../recurring/recurrence_schedule.dart';
 import 'circle_schedule.dart';
 
 /// Debt write operations. Entries never create income or expense; when an
@@ -82,6 +83,7 @@ class DebtService {
   /// Starts following a money circle, possibly one that is already running:
   /// the first [turnsPaid] turns, and the pot if its turn is among them, are
   /// recorded without an account, since the balances have them already.
+  /// Turns that were paid early are dated today, never in the future.
   Future<Debt> createCircle({
     required String name,
     required MoneyCircle circle,
@@ -95,6 +97,12 @@ class DebtService {
     }
     requireAmount(circle.payout);
     final now = _now();
+    final today = RecurrenceSchedule.dateOnly(now);
+    DateTime paidOn(int turn) {
+      final due = circleTurnDate(circle, turn);
+      return due.isAfter(today) ? today : due;
+    }
+
     final debt = Debt(
       id: _generateId(),
       personName: validName,
@@ -107,14 +115,14 @@ class DebtService {
             id: _generateId(),
             kind: DebtEntryKind.principal,
             amount: circle.installment,
-            date: circleTurnDate(circle, turn),
+            date: paidOn(turn),
           ),
           if (turn == circle.myTurn)
             DebtEntry(
               id: _generateId(),
               kind: DebtEntryKind.repayment,
               amount: circle.payout,
-              date: circleTurnDate(circle, turn),
+              date: paidOn(turn),
             ),
         ],
       ],

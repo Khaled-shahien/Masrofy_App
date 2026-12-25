@@ -138,6 +138,25 @@ void main() {
     expect(circle.isPayoutReceived, isTrue);
     expect(circle.net, Money.fromMajor(-2000));
     expect(await cash(), Money.fromMajor(5000));
+    // The third turn is due on 31 December and was paid early.
+    expect(circle.entries.map((entry) => entry.date), [
+      DateTime(2026, 10, 31),
+      DateTime(2026, 11, 30),
+      _now,
+      _now,
+    ]);
+  });
+
+  test('a running circle started as many turns ago as were paid', () {
+    DateTime start(int paid, RecurrenceFrequency frequency) => circleStartDate(
+      next: _now,
+      turnsPaid: paid,
+      frequency: frequency,
+    );
+    expect(start(0, RecurrenceFrequency.monthly), _now);
+    expect(start(4, RecurrenceFrequency.monthly), DateTime(2026, 8, 25));
+    expect(start(14, RecurrenceFrequency.monthly), DateTime(2025, 10, 25));
+    expect(start(2, RecurrenceFrequency.weekly), DateTime(2026, 12, 11));
   });
 
   test('deleting an entry corrects a mistake, even the only one', () async {
