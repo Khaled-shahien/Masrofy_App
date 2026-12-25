@@ -1,7 +1,9 @@
 import '../../domain/entities/financial_transaction.dart';
 import '../../domain/entities/recurring_payment.dart';
+import '../../domain/usecases/debts/circle_schedule.dart';
 import '../diagnostics/app_logger.dart';
 import 'bill_reminder_planner.dart';
+import 'daily_reminder_planner.dart';
 import 'notification_gateway.dart';
 import 'reminder_settings_store.dart';
 
@@ -14,9 +16,10 @@ typedef BillReminderText =
       required bool showName,
     });
 
-/// The single reconcile entrypoint for bill reminders. Every trigger (app
-/// start, resume, bill/payment changes, settings, restore) calls [sync];
-/// nothing else schedules or cancels notifications.
+/// The single reconcile entrypoint for scheduled reminders: bills and the
+/// daily one. Every trigger (app start, resume, bill/payment changes,
+/// settings, restore) calls [sync]; nothing else schedules or cancels
+/// notifications.
 class BillReminderSync {
   BillReminderSync({
     required NotificationGateway gateway,
@@ -25,6 +28,7 @@ class BillReminderSync {
     required Future<List<FinancialTransaction>> Function() transactions,
     required Future<bool> Function() hideNames,
     required BillReminderText text,
+    required ({String title, String body}) Function() dailyText,
     DateTime Function()? now,
   }) : _gateway = gateway,
        _settings = settings,
@@ -32,6 +36,7 @@ class BillReminderSync {
        _transactions = transactions,
        _hideNames = hideNames,
        _text = text,
+       _dailyText = dailyText,
        _now = now ?? DateTime.now;
 
   final NotificationGateway _gateway;
@@ -40,6 +45,7 @@ class BillReminderSync {
   final Future<List<FinancialTransaction>> Function() _transactions;
   final Future<bool> Function() _hideNames;
   final BillReminderText _text;
+  final ({String title, String body}) Function() _dailyText;
   final DateTime Function() _now;
 
   Future<void>? _running;
@@ -90,7 +96,44 @@ class BillReminderSync {
   }
 
   /// What the OS should hold right now (pure apart from reading data).
-  Future<List<ScheduledNotification>> desiredNotifications() async {
+  Future<List<ScheduledNotification>> desiredNotifications() async => [
+    ...await _desiredBills(),
+    ...await _desiredDaily(),
+  ];
+
+  Future<List<ScheduledNotification>> _desiredDaily() async {
+    final settings = _settings.dailyReminder;
+    if (!settings.enabled) {
+      return const [];
+    }
+    DateTime? lastRecordedAt;
+    for (final transaction in await _transactions()) {
+      if (lastRecordedAt == null ||
+          transaction.createdAt.isAfter(lastRecordedAt)) {
+        lastRecordedAt = transaction.createdAt;
+      }
+    }
+    final text = _dailyText();
+    return [
+      for (final fireAt in planDailyReminders(
+        settings: settings,
+        lastRecordedAt: lastRecordedAt,
+        now: _now(),
+      ))
+        ScheduledNotification(
+          id: stableNotificationId(
+            'daily|${fireAt.toIso8601String()}|${text.title}|${text.body}',
+          ),
+          fireAt: fireAt,
+          title: text.title,
+          body: text.body,
+          payload: dailyPayload,
+          channel: ReminderChannel.daily,
+        ),
+    ];
+  }
+
+  Future<List<ScheduledNotification>> _desiredBills() async {
     final settings = _settings.billReminders;
     if (!settings.enabled) {
       return const [];
@@ -114,7 +157,9 @@ class BillReminderSync {
             fireAt: reminder.fireAt,
             title: text.title,
             body: text.body,
-            payload: billsPayload,
+            payload: isCircleRule(reminder.rule)
+                ? circlesPayload
+                : billsPayload,
           );
         }(),
     ];
@@ -122,4 +167,10 @@ class BillReminderSync {
 
   /// Tap payload that opens Plan → Bills.
   static const billsPayload = 'bills';
+
+  /// Tap payload that opens Plan → Debts, where money circles are.
+  static const circlesPayload = 'circles';
+
+  /// Tap payload that opens the add sheet.
+  static const dailyPayload = 'add';
 }

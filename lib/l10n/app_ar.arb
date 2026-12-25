@@ -1,7 +1,6 @@
 {
   "@@locale": "ar",
   "appName": "مصروفي",
-  "settingsAboutTitle": "حول مصروفي",
   "settingsAboutDescription": "متتبع فلوس محلي وخاص: حسابات، مصاريف، ميزانيات، فواتير، أهداف، ديون وتقارير.",
   "@appName": {
     "description": "Application name."
@@ -54,7 +53,6 @@
   "addBudget": "إضافة ميزانية",
   "editBudget": "تعديل الميزانية",
   "deleteBudget": "حذف الميزانية",
-  "monthlyBudget": "ميزانية شهرية",
   "budgetMonthLabel": "{month}",
   "budgetPreviousMonth": "الشهر السابق",
   "budgetNextMonth": "الشهر التالي",
@@ -63,7 +61,6 @@
   "budgetAmountLabel": "مبلغ الميزانية",
   "budgetAmountRequired": "أدخل مبلغ ميزانية أكبر من صفر",
   "budgetNoteLabel": "ملاحظة",
-  "budgetSpent": "المصروف",
   "budgetRemaining": "المتبقي",
   "budgetExceeded": "تم تجاوز الميزانية",
   "budgetApproachingLimit": "قريب من الحد",
@@ -167,7 +164,6 @@
   "summaryExpense": "مصروف",
   "summaryIncome": "دخل",
   "historyStartHint": "ابدأ من زر إضافة بالأسفل.",
-  "historyTitle": "السجل",
   "reportsStartHint": "سجل مصروفًا واحدًا لترى التوزيع.",
   "reportsTitle": "تقرير المصروفات",
   "reportsExpenseRatio": "{percentage}% من المصروفات",
@@ -539,14 +535,14 @@
       }
     }
   },
-  "onboardingWelcomeTitle": "مرحبًا بك في مصروفي",
-  "onboardingWelcomeBody": "تابع دخلك ومصاريفك اليومية بوضوح مع بقاء بياناتك على هذا الجهاز.",
-  "onboardingBudgetsTitle": "ميزانيات وتقارير",
-  "onboardingBudgetsBody": "حدد ميزانيات شهرية للتصنيفات، تابع تقدمك، وراجع رسومًا توضح أين تذهب الأموال.",
-  "onboardingPrivacyTitle": "خصوصية من البداية",
-  "onboardingPrivacyBody": "أخفِ المبالغ، واستخدم قفل PIN، ويمكنك الفتح بالبصمة أو الوجه عندما يدعم جهازك ذلك.",
+  "onboardingWelcomeTitle": "أهلًا بيك في مصروفي",
+  "onboardingWelcomeBody": "اكتب المصروف زي ما بتقوله، ومصروفي يطلّع منه المبلغ والتصنيف والحساب واليوم.",
+  "onboardingBudgetsTitle": "اعرف هتوصل لآخر الشهر بكام",
+  "onboardingBudgetsBody": "ميزانيات لكل تصنيف، وتوقّع للرصيد بعد الفواتير الجاية، وتقارير توضّح فلوسك بتروح فين.",
+  "onboardingPrivacyTitle": "بياناتك على موبايلك بس",
+  "onboardingPrivacyBody": "من غير حساب ولا إنترنت. اقفل التطبيق برقم سري أو بصمة، واخفي المبالغ وقت ما تحب.",
   "onboardingBackupTitle": "نسخ احتياطي وتصدير",
-  "onboardingBackupBody": "أنشئ نسخًا احتياطية محلية وصدّر التقارير عندما تحتاج للاحتفاظ بسجلاتك أو مشاركتها.",
+  "onboardingBackupBody": "احفظ نسخة بكلمة سر في المكان اللي تختاره، وصدّر تقاريرك PDF أو Excel.",
   "startupUnreadableDataBody": "لا يمكن قراءة البيانات المحلية على هذا الجهاز. يحدث هذا غالبًا بعد نقل التطبيق من جهاز آخر أو استعادة نسخة احتياطية للجهاز بدون مفتاح التشفير. يمكنك إعادة ضبط البيانات المحلية ثم استعادة ملف نسخة احتياطية من مصروفي.",
   "@startupUnreadableDataBody": {
     "description": "Startup failure body when encrypted local data exists but its key is missing."
@@ -730,7 +726,6 @@
   "transferToLabel": "إلى حساب",
   "transferAccountsRequired": "اختار الحسابين",
   "transferSavedMessage": "تم حفظ التحويل",
-  "transferAction": "تحويل بين حساباتك",
   "movementTransferTo": "تحويل إلى {name}",
   "@movementTransferTo": {
     "placeholders": {
@@ -963,7 +958,7 @@
   "notificationChannelBills": "تذكيرات الفواتير",
   "settingsRemindersTitle": "التذكيرات",
   "billRemindersToggle": "تذكير بالفواتير",
-  "billRemindersSubtitle": "إشعار قبل ميعاد كل فاتورة. المبالغ مش بتظهر في الإشعار.",
+  "billRemindersSubtitle": "إشعار قبل ميعاد كل فاتورة أو دور جمعية. المبالغ مش بتظهر في الإشعار.",
   "billReminderDaysLabel": "إمتى",
   "billReminderDaysOption": "{days, plural, =0{يوم الميعاد} =1{قبلها بيوم} =2{قبلها بيومين} few{قبلها بـ {days} أيام} other{قبلها بـ {days} يوم}}",
   "@billReminderDaysOption": {
@@ -1347,7 +1342,7 @@
   "@budgetDatesRequired": {
     "description": "Budget periods: budgetDatesRequired"
   },
-  "budgetWeeklyWindow": "أسبوعية · {range}",
+  "budgetWeeklyWindow": "أسبوعية: {range}",
   "@budgetWeeklyWindow": {
     "description": "Budget periods: budgetWeeklyWindow",
     "placeholders": {
@@ -1356,7 +1351,7 @@
       }
     }
   },
-  "budgetCustomWindow": "فترة · {range}",
+  "budgetCustomWindow": "فترة: {range}",
   "@budgetCustomWindow": {
     "description": "Budget periods: budgetCustomWindow",
     "placeholders": {
@@ -1755,7 +1750,6 @@
   "feedbackHapticsTitle": "الاهتزاز",
   "feedbackHapticsSubtitle": "اهتزاز خفيف مع اختياراتك ونتائج العمليات.",
   "deleteConfirmWord": "حذف",
-  "quickCategoriesLabel": "الأكثر استخدامًا",
   "historyResultCount": "{count, plural, =0{لا نتائج} =1{نتيجة واحدة} =2{نتيجتان} few{{count} نتائج} many{{count} نتيجة} other{{count} نتيجة}}",
   "@historyResultCount": {
     "placeholders": {
@@ -1881,6 +1875,416 @@
   "@budgetOverBy": {
     "placeholders": {
       "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "relativeToday": "النهارده",
+  "relativeYesterday": "امبارح",
+  "outlookTodayTitle": "تقدر تصرف النهارده",
+  "outlookUntil": "عشان اللي معاك يكفّي لحد {date}",
+  "@outlookUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "outlookOfToday": "من {amount} نصيب اليوم",
+  "@outlookOfToday": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "outlookOverToday": "عدّيت نصيب النهارده بـ {amount}",
+  "@outlookOverToday": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "outlookShortTitle": "الفواتير الجاية أكتر من اللي معاك",
+  "outlookShortBody": "ناقص {amount} لحد {date}",
+  "@outlookShortBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "outlookPageTitle": "فلوسك في الأيام الجاية",
+  "outlookHowTitle": "اتحسبت إزاي؟",
+  "outlookSpendable": "معاك للصرف",
+  "outlookSpendableHint": "من غير حسابات التوفير وكروت الائتمان",
+  "outlookCommitted": "مدفوعات جاية لسه ما اتدفعتش",
+  "outlookFree": "الباقي ليك",
+  "outlookDaysLeft": "{count, plural, =1{على يوم واحد} =2{على يومين} few{على {count} أيام} other{على {count} يوم}}",
+  "@outlookDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "outlookUntilIncome": "لحد قبل {title} الجاي",
+  "@outlookUntilIncome": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "outlookUntilMonthEnd": "لحد آخر الشهر",
+  "outlookDailyShare": "نصيب اليوم",
+  "outlookSpentToday": "اتصرف النهارده",
+  "outlookExpectedLeft": "لو كمّلت على المتوسط ده، هيفضل معاك حوالي {amount} يوم {date}",
+  "@outlookExpectedLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "outlookExpectedShort": "لو كمّلت على المتوسط ده، هينقصك حوالي {amount} لحد {date}",
+  "@outlookExpectedShort": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "outlookTimelineTitle": "اللي جاي في ٣٠ يوم",
+  "outlookTimelineHint": "الرصيد بعد كل فاتورة أو دخل، من غير المصاريف اليومية.",
+  "outlookTimelineEmpty": "ضيف فواتيرك ومرتبك عشان الحسبة تبقى أدق.",
+  "outlookBalanceAfter": "يتبقى {amount}",
+  "@outlookBalanceAfter": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "outlookShortageWarning": "يوم {date} مش هيكون معاك اللي يكفّي {title}",
+  "@outlookShortageWarning": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "outlookOverdue": "متأخرة",
+  "historyShowResults": "{count, plural, =0{مفيش نتايج} =1{اعرض نتيجة واحدة} =2{اعرض نتيجتين} few{اعرض {count} نتايج} other{اعرض {count} نتيجة}}",
+  "@historyShowResults": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetSpentOf": "اتصرف {spent} من {budget}",
+  "@budgetSpentOf": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "budget": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsHelpTitle": "المساعدة",
+  "settingsVersion": "الإصدار {version}",
+  "@settingsVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "quickEntryLabel": "اكتبها في سطر",
+  "quickEntryHint": "قهوة ٤٥ كاش امبارح",
+  "categoryPickerAll": "الكل",
+  "categoryPickerTitle": "اختار التصنيف",
+  "repeatEntriesLabel": "كرّر",
+  "transactionOtherDay": "يوم تاني",
+  "dailyReminderTitle": "صرفت حاجة النهارده؟",
+  "dailyReminderBody": "اكتبها في سطر قبل ما تنساها، زي \"قهوة 45 كاش\".",
+  "dailyReminderToggle": "تذكير يومي بالتسجيل",
+  "dailyReminderSubtitle": "في الأيام اللي ما سجّلتش فيها حاجة بس.",
+  "notificationChannelDaily": "التذكير اليومي",
+  "backupLastSaved": "آخر نسخة: {date}",
+  "@backupLastSaved": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReminderTitle": "{count, plural, few{{count} معاملات موجودة على الموبايل ده بس} many{{count} معاملة موجودة على الموبايل ده بس} other{{count} معاملة موجودة على الموبايل ده بس}}",
+  "@backupReminderTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupReminderBody": "لو الموبايل ضاع أو اتغيّر، مفيش نسخة تانية منها. احفظ ملف في مكان آمن.",
+  "backupReminderSave": "احفظ نسخة",
+  "backupReminderLater": "بعدين",
+  "balanceHistoryTitle": "فلوسك على مدار الشهور",
+  "balanceHistoryUp": "زادت {amount} من {month}",
+  "@balanceHistoryUp": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "balanceHistoryDown": "قلّت {amount} من {month}",
+  "@balanceHistoryDown": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "balanceHistorySame": "زي ما هي من {month}",
+  "@balanceHistorySame": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "monthReviewTitle": "ملخص الشهر",
+  "monthReviewReady": "ملخص شهر {month} جاهز",
+  "@monthReviewReady": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "monthReviewReadyHint": "صرفت كام، وعلى إيه، وإيه اللي اتغيّر",
+  "monthReviewEmptyTitle": "مفيش ملخص للشهر ده",
+  "monthReviewEmptyBody": "المعاملات المسجّلة فيه قليلة. الملخص بيظهر لما يكون فيه خمس معاملات على الأقل.",
+  "monthReviewSpent": "صرفت في الشهر",
+  "monthReviewMoreThanBefore": "أكتر من الشهر اللي قبله بـ {amount}",
+  "@monthReviewMoreThanBefore": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "monthReviewLessThanBefore": "أقل من الشهر اللي قبله بـ {amount}",
+  "@monthReviewLessThanBefore": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "monthReviewSameAsBefore": "زي الشهر اللي قبله بالظبط",
+  "monthReviewKept": "وفّرت {left} من دخل {income}",
+  "@monthReviewKept": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      },
+      "income": {
+        "type": "String"
+      }
+    }
+  },
+  "monthReviewOverIncome": "صرفت {over} أكتر من دخلك ({income})",
+  "@monthReviewOverIncome": {
+    "placeholders": {
+      "over": {
+        "type": "String"
+      },
+      "income": {
+        "type": "String"
+      }
+    }
+  },
+  "monthReviewWhere": "فلوسك راحت فين",
+  "monthReviewMoments": "أبرز ما حصل",
+  "monthReviewBiggestExpense": "أكبر مصروف",
+  "monthReviewBiggestDay": "أكتر يوم صرفت فيه",
+  "monthReviewRisen": "{category} زادت",
+  "@monthReviewRisen": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "monthReviewFallen": "{category} قلّت",
+  "@monthReviewFallen": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "monthReviewQuietDays": "{count, plural, =1{يوم واحد من غير صرف} =2{يومين من غير صرف} few{{count} أيام من غير صرف} other{{count} يوم من غير صرف}}",
+  "@monthReviewQuietDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "monthReviewQuietDaysHint": "أيام ما سجّلتش فيها أي مصروف",
+  "shortcutAddExpense": "سجّل مصروف",
+  "shortcutAddIncome": "سجّل دخل",
+  "addCircle": "إضافة جمعية",
+  "circleExplanation": "الجمعية مش مصروف ولا دخل: كل دور بتدفعه فلوس ليك عندهم لحد ما تقبضها.",
+  "circleNameLabel": "اسم الجمعية",
+  "circleNameRequired": "اكتب اسم الجمعية",
+  "circleInstallmentLabel": "هتدفع كام كل دور",
+  "circleTurnCountLabel": "عدد الأدوار",
+  "circleMyTurnLabel": "دورك رقم كام",
+  "circleStartLabel": "ميعاد أول دور",
+  "circleTurnsPaidLabel": "دفعت كام دور قبل كده",
+  "circleTurnsPaidHint": "بيتسجّلوا من غير ما يغيّروا أرصدة حساباتك.",
+  "circlePayoutOn": "هتقبض {amount} يوم {date}",
+  "@circlePayoutOn": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "circleCollected": "قبضت {amount}",
+  "@circleCollected": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "circleProgress": "دفعت {paid} من {total}",
+  "@circleProgress": {
+    "placeholders": {
+      "paid": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "circleNextTurn": "الدور الجاي {date}",
+  "@circleNextTurn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "circleTurnLate": "متأخر من {date}",
+  "@circleTurnLate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "circlePayTurn": "سجّل دفع الدور {turn}",
+  "@circlePayTurn": {
+    "placeholders": {
+      "turn": {
+        "type": "int"
+      }
+    }
+  },
+  "circleCollect": "قبضت الجمعية",
+  "circleHoldsYours": "ليك فيها {amount}",
+  "@circleHoldsYours": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "circleYouOwe": "عليك ليها {amount}",
+  "@circleYouOwe": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "circleFinished": "خلصت",
+  "circleEntryPayment": "دفع دور جمعية",
+  "circleEntryPayout": "قبض جمعية",
+  "circleTurnsSemantics": "دفعت {paid} من {total}، ودورك رقم {mine}",
+  "@circleTurnsSemantics": {
+    "placeholders": {
+      "paid": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "mine": {
+        "type": "int"
+      }
+    }
+  },
+  "circleSavedMessage": "الجمعية اتحفظت",
+  "circleDeletedMessage": "الجمعية اتمسحت",
+  "circleDeleteConfirmBody": "هتتشال الجمعية وسجلها وأي تأثير ليها على أرصدة حساباتك.",
+  "circleReminderTitle": "تذكير بالجمعية",
+  "circleReminderPayout": "{name}: هتقبض {when}",
+  "@circleReminderPayout": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "circleReminderGeneric": "ليك ميعاد في الجمعية {when}",
+  "@circleReminderGeneric": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "outlookUntilCircle": "لحد قبل ما تقبض {title}",
+  "@outlookUntilCircle": {
+    "placeholders": {
+      "title": {
         "type": "String"
       }
     }

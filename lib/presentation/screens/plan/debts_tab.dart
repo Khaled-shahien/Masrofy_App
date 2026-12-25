@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/feedback/app_feedback.dart';
+import '../../../core/text/localized_digits.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../core/theme/masrofy_theme_extension.dart';
 import '../../../domain/entities/debt.dart';
@@ -15,10 +16,14 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/feedback/app_snack.dart';
 import '../../widgets/feedback/inline_error.dart';
 import '../../widgets/forms/plan_form_fields.dart';
+import '../../widgets/layout/app_segmented_control.dart';
+import '../../widgets/layout/icon_badge.dart';
+import '../../widgets/layout/progress_bar.dart';
 import '../../widgets/load_error_view.dart';
 import '../../widgets/loading_skeleton.dart';
 import '../../widgets/money_text.dart';
 import '../../widgets/transactions/transaction_formatters.dart';
+import 'circle_sheets.dart';
 
 /// People-based debts: who owes the user and whom the user owes.
 class DebtsTab extends StatelessWidget {
@@ -45,12 +50,7 @@ class DebtsTab extends StatelessWidget {
             icon: Icons.handshake_outlined,
             title: l10n.debtsEmptyTitle,
             body: l10n.debtsEmptyBody,
-            action: FilledButton.icon(
-              key: const ValueKey('debts-add-button'),
-              onPressed: () => _showDebtEditor(context),
-              icon: const Icon(Icons.add),
-              label: Text(l10n.addDebt),
-            ),
+            action: const _AddButtons(),
           );
         }
         return LayoutBuilder(
@@ -64,18 +64,10 @@ class DebtsTab extends StatelessWidget {
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: AppSpacing.sm),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: FilledButton.tonalIcon(
-                  key: const ValueKey('debts-add-button'),
-                  onPressed: () => _showDebtEditor(context),
-                  icon: const Icon(Icons.add),
-                  label: Text(l10n.addDebt),
-                ),
-              ),
+              const _AddButtons(),
               const SizedBox(height: AppSpacing.sm),
               for (final debt in state.open) ...[
-                _DebtTile(debt: debt),
+                _tile(debt),
                 const SizedBox(height: AppSpacing.xs),
               ],
               if (state.settled.isNotEmpty) ...[
@@ -86,7 +78,7 @@ class DebtsTab extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 for (final debt in state.settled) ...[
-                  _DebtTile(debt: debt),
+                  _tile(debt),
                   const SizedBox(height: AppSpacing.xs),
                 ],
               ],
@@ -94,6 +86,36 @@ class DebtsTab extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+Widget _tile(Debt debt) =>
+    debt.circle == null ? _DebtTile(debt: debt) : CircleTile(debt: debt);
+
+class _AddButtons extends StatelessWidget {
+  const _AddButtons();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Wrap(
+      spacing: AppSpacing.xs,
+      runSpacing: AppSpacing.xs,
+      children: [
+        FilledButton.tonalIcon(
+          key: const ValueKey('debts-add-button'),
+          onPressed: () => _showDebtEditor(context),
+          icon: const Icon(Icons.add),
+          label: Text(l10n.addDebt),
+        ),
+        OutlinedButton.icon(
+          key: const ValueKey('circles-add-button'),
+          onPressed: () => showCircleEditor(context),
+          icon: const Icon(Icons.groups_outlined),
+          label: Text(l10n.addCircle),
+        ),
+      ],
     );
   }
 }
@@ -119,14 +141,21 @@ class _DebtTotals extends StatelessWidget {
                     children: [
                       Icon(icon, color: color, size: AppIconSizes.sm),
                       const SizedBox(width: AppSpacing.xxs),
-                      Expanded(child: Text(label)),
+                      Expanded(
+                        child: Text(
+                          label,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.xxs),
-                  MoneyText(
-                    value,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: MoneyText(
+                      value,
+                      style: Theme.of(context).textTheme.titleLarge,
                     ),
                   ),
                 ],
@@ -164,17 +193,16 @@ class _DebtTile extends StatelessWidget {
     final progress = debt.repaid.ratioTo(debt.principal).clamp(0.0, 1.0);
     return Card(
       child: InkWell(
-        borderRadius: AppRadii.card,
         onTap: () => _showDebtDetails(context, debt.id),
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.all(AppSpacing.sm),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Icon(
-                    owedToMe ? Icons.call_received : Icons.call_made,
+                  IconBadge(
+                    icon: owedToMe ? Icons.call_received : Icons.call_made,
                     color: owedToMe ? colors.income : colors.expense,
                   ),
                   const SizedBox(width: AppSpacing.sm),
@@ -206,19 +234,24 @@ class _DebtTile extends StatelessWidget {
                       l10n.debtRemaining(
                         formatMoneyIn(context, debt.remaining),
                       ),
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                      style: Theme.of(context).textTheme.titleSmall,
                     ),
                 ],
               ),
               if (!debt.isSettled) ...[
                 const SizedBox(height: AppSpacing.sm),
-                LinearProgressIndicator(value: progress),
+                ProgressBar(
+                  value: progress,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
                 if (due != null) ...[
                   const SizedBox(height: AppSpacing.xs),
                   overdue
                       ? StatusChip(
-                          label:
-                              '${l10n.debtOverdue} · ${formatShortDate(due, localeName: l10n.localeName)}',
+                          label: l10n.details([
+                            l10n.debtOverdue,
+                            formatShortDate(due, localeName: l10n.localeName),
+                          ]),
                           icon: Icons.error_outline,
                           color: colors.danger,
                         )
@@ -318,22 +351,21 @@ class _DebtEditorSheetState extends State<_DebtEditorSheet> {
       ),
       children: [
         if (!_isEditing)
-          SegmentedButton<DebtDirection>(
-            showSelectedIcon: false,
+          AppSegmentedControl<DebtDirection>(
             segments: [
-              ButtonSegment(
+              AppSegment(
                 value: DebtDirection.owedToMe,
-                icon: const Icon(Icons.call_received),
-                label: Text(l10n.debtDirectionOwedToMe),
+                icon: Icons.call_received,
+                label: l10n.debtDirectionOwedToMe,
               ),
-              ButtonSegment(
+              AppSegment(
                 value: DebtDirection.iOwe,
-                icon: const Icon(Icons.call_made),
-                label: Text(l10n.debtDirectionIOwe),
+                icon: Icons.call_made,
+                label: l10n.debtDirectionIOwe,
               ),
             ],
-            selected: {_direction},
-            onSelectionChanged: (s) => setState(() => _direction = s.first),
+            selected: _direction,
+            onChanged: (direction) => setState(() => _direction = direction),
           ),
         TextFormField(
           key: const ValueKey('debt-person-field'),
@@ -528,7 +560,7 @@ class _DebtDetailsSheetState extends State<_DebtDetailsSheet> {
                 ),
                 title: Text(_entryLabel(l10n, debt, entry)),
                 subtitle: Text(
-                  [
+                  l10n.details([
                     formatShortDate(
                       entry.date,
                       localeName: l10n.localeName,
@@ -536,7 +568,7 @@ class _DebtDetailsSheetState extends State<_DebtDetailsSheet> {
                     if (entry.accountId case final id?)
                       accountNameFor(l10n, accounts, id),
                     ?entry.note,
-                  ].join(' · '),
+                  ]),
                 ),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,

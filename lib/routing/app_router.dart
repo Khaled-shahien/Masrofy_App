@@ -19,8 +19,10 @@ import '../presentation/screens/dashboard/dashboard_screen.dart';
 import '../presentation/screens/history/history_screen.dart';
 import '../presentation/screens/not_found_screen.dart';
 import '../presentation/screens/onboarding/onboarding_screen.dart';
+import '../presentation/screens/outlook/outlook_screen.dart';
 import '../presentation/screens/plan/plan_screen.dart';
 import '../presentation/screens/reports/reports_screen.dart';
+import '../presentation/screens/review/month_review_screen.dart';
 import '../presentation/screens/settings/categories/categories_screen.dart';
 import '../presentation/screens/settings/csv_import_screen.dart';
 import '../presentation/screens/settings/settings_screen.dart';
@@ -137,6 +139,16 @@ class AppRouter {
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: AppRoutes.outlook,
+        pageBuilder: (context, state) =>
+            _fadeThroughPage(state: state, child: const OutlookScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.monthReview,
+        pageBuilder: (context, state) =>
+            _fadeThroughPage(state: state, child: const MonthReviewScreen()),
       ),
       GoRoute(
         path: AppRoutes.settings,

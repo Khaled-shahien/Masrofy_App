@@ -50,15 +50,29 @@ String formatCompactNumber(double value, {String localeName = 'ar'}) {
       .format(value);
 }
 
+/// The balance effect of [transaction], always signed: `-1,200 ج.م`.
 String formatTransactionAmount(
   FinancialTransaction transaction, {
   String localeName = 'ar',
   String currencySymbol = 'ج.م',
   bool obscure = false,
+}) => formatSignedMoney(
+  transaction.balanceEffect,
+  localeName: localeName,
+  currencySymbol: currencySymbol,
+  obscure: obscure,
+);
+
+/// [value] with its sign shown even when positive.
+String formatSignedMoney(
+  Money value, {
+  String localeName = 'ar',
+  String currencySymbol = 'ج.م',
+  bool obscure = false,
 }) {
-  final sign = transaction.balanceEffect.isNegative ? '-' : '+';
+  final sign = value.isNegative ? '-' : '+';
   final amount = formatMoney(
-    transaction.amount,
+    value.abs(),
     localeName: localeName,
     currencySymbol: currencySymbol,
     obscure: obscure,

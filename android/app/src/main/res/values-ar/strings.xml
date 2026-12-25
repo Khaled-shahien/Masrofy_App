@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">مصروفي</string>
+
+    <string name="quick_add_widget_label">تسجيل سريع</string>
+    <string name="quick_add_widget_description">سجّل مصروف أو دخل من غير ما تدوّر على التطبيق. مش بيظهر فيه أي مبالغ.</string>
+    <string name="quick_add_expense">سجّل مصروف</string>
+    <string name="quick_add_income">دخل</string>
 </resources>

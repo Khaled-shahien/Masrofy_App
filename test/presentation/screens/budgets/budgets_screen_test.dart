@@ -67,6 +67,8 @@ void main() {
     expect(find.text('Food'), findsOneWidget);
     expect(find.text('Exceeded'), findsOneWidget);
 
+    await tester.tap(find.byKey(const ValueKey('budget-menu-budget-1')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('budget-delete-budget-1')));
     await tester.pumpAndSettle();
 

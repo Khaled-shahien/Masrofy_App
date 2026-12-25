@@ -5,6 +5,7 @@ import 'package:masrofy/app/masrofy_app.dart';
 import 'package:masrofy/core/security/biometric_authentication_service.dart';
 import 'package:masrofy/core/security/secure_value_store.dart';
 import 'package:masrofy/core/settings/app_settings_store.dart';
+import 'package:masrofy/core/theme/app_theme.dart';
 import 'package:masrofy/di/service_locator.dart';
 import 'package:masrofy/domain/entities/financial_transaction.dart';
 import 'package:masrofy/domain/entities/transaction_type.dart';
@@ -110,6 +111,7 @@ void main() {
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
+          theme: AppTheme.light(),
           home: Scaffold(
             body: BlocProvider.value(
               value: cubit,
@@ -160,17 +162,19 @@ Future<void> _addExpense(WidgetTester tester, String amount) async {
     amount,
   );
 
+  // Any category, picked from the full list.
+  final showAll = find.byKey(const ValueKey('category-show-all'));
+  await tester.ensureVisible(showAll);
+  await tester.tap(showAll);
+  await tester.pumpAndSettle();
   await tester.tap(
-    find.byKey(const ValueKey('transaction_category_field')).last,
+    find.descendant(
+      of: find.byKey(const ValueKey('category-picker-sheet')),
+      matching: find.byKey(const ValueKey('category-tile-expense_other')),
+    ),
   );
   await tester.pumpAndSettle();
-  final categoryItems = find.byWidgetPredicate(
-    (widget) => widget is DropdownMenuItem<String>,
-  );
-  if (tester.any(categoryItems)) {
-    await tester.tap(categoryItems.last);
-    await tester.pumpAndSettle();
-  }
+  expect(find.byKey(const ValueKey('category-picker-sheet')), findsNothing);
 
   FocusManager.instance.primaryFocus?.unfocus();
   await tester.pumpAndSettle();

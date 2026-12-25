@@ -19,9 +19,13 @@ import '../../cubits/transactions/transactions_cubit.dart';
 import '../../cubits/transactions/transactions_state.dart';
 import '../../models/date_presets.dart';
 import '../../models/transaction_day_group.dart';
+import '../../models/transaction_row.dart';
 import '../../widgets/accounts/account_visuals.dart';
 import '../../widgets/categories/category_localization.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/forms/plan_form_fields.dart';
+import '../../widgets/layout/app_segmented_control.dart';
+import '../../widgets/layout/grouped_row.dart';
 import '../../widgets/load_error_view.dart';
 import '../../widgets/loading_skeleton.dart';
 import '../../widgets/money_text.dart';
@@ -113,7 +117,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
         // One lazy list: a sliver per day made years of history expensive to
         // lay out.
         final rows = <Object>[
-          for (final group in groups) ...[group, ...group.transactions],
+          for (final group in groups) ...[
+            group,
+            ..._rowsOf(group),
+          ],
         ];
 
         return LayoutBuilder(
@@ -126,54 +133,35 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 SliverPadding(
                   padding: EdgeInsets.fromLTRB(
                     padding.left,
-                    AppSpacing.md,
+                    AppSpacing.xs,
                     padding.right,
                     AppSpacing.sm,
                   ),
                   sliver: SliverToBoxAdapter(
-                    child: Text(
-                      l10n.historyTitle,
-                      style: Theme.of(context).textTheme.headlineMedium,
-                    ),
-                  ),
-                ),
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(
-                    padding.left,
-                    0,
-                    padding.right,
-                    AppSpacing.sm,
-                  ),
-                  sliver: SliverToBoxAdapter(
-                    child: SegmentedButton<ActivityView>(
+                    child: AppSegmentedControl<ActivityView>(
                       key: const ValueKey('activity-kind-toggle'),
-                      showSelectedIcon: false,
                       segments: [
-                        ButtonSegment(
+                        AppSegment(
                           value: ActivityView.list,
-                          icon: showIcons
-                              ? const Icon(Icons.receipt_long_outlined)
-                              : null,
-                          label: _SegmentLabel(l10n.activityTransactions),
+                          icon: showIcons ? Icons.receipt_long_outlined : null,
+                          label: l10n.activityTransactions,
                         ),
-                        ButtonSegment(
+                        AppSegment(
                           value: ActivityView.calendar,
                           icon: showIcons
-                              ? const Icon(Icons.calendar_month_outlined)
+                              ? Icons.calendar_month_outlined
                               : null,
-                          label: _SegmentLabel(l10n.activityCalendar),
+                          label: l10n.activityCalendar,
                         ),
                         if (hasMovements)
-                          ButtonSegment(
+                          AppSegment(
                             value: ActivityView.transfers,
-                            icon: showIcons
-                                ? const Icon(Icons.swap_horiz)
-                                : null,
-                            label: _SegmentLabel(l10n.activityTransfers),
+                            icon: showIcons ? Icons.swap_horiz : null,
+                            label: l10n.activityTransfers,
                           ),
                       ],
-                      selected: {view},
-                      onSelectionChanged: (selection) => _show(selection.first),
+                      selected: view,
+                      onChanged: _show,
                     ),
                   ),
                 ),
@@ -214,10 +202,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       padding.left,
                       0,
                       padding.right,
-                      AppSpacing.sm,
+                      0,
                     ),
                     sliver: SliverToBoxAdapter(
-                      child: _TransactionFilters(state: state),
+                      child: _ActivitySearch(state: state),
                     ),
                   ),
                   if (transactions.isEmpty)
@@ -245,31 +233,23 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           final TransactionDayGroup group => _DayHeader(
                             group: group,
                           ),
-                          final FinancialTransaction transaction => Padding(
-                            key: ValueKey('activity-${transaction.id}'),
-                            padding: const EdgeInsets.only(
-                              bottom: AppSpacing.xs,
-                            ),
-                            child: Card(
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: AppSpacing.sm,
-                                ),
-                                child: TransactionListTile(
-                                  transaction: transaction,
-                                  category:
-                                      categoriesById[transaction.categoryId],
-                                  onTap: () => showTransactionDetails(
-                                    context,
-                                    transaction,
-                                    categoriesById[transaction.categoryId],
-                                  ),
-                                  onDelete: () => unawaited(
-                                    deleteTransactionWithUndo(
-                                      context,
-                                      transaction,
-                                    ),
-                                  ),
+                          final _ActivityRow row => GroupedRow(
+                            key: ValueKey('activity-${row.entry.first.id}'),
+                            isFirst: row.isFirst,
+                            isLast: row.isLast,
+                            child: TransactionListTile.row(
+                              row.entry,
+                              categoriesById: categoriesById,
+                              showDate: false,
+                              onTap: () => showTransactionDetails(
+                                context,
+                                row.entry.first,
+                                categoriesById[row.entry.first.categoryId],
+                              ),
+                              onDelete: () => unawaited(
+                                deleteTransactionWithUndo(
+                                  context,
+                                  row.entry.first,
                                 ),
                               ),
                             ),
@@ -290,6 +270,16 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 }
 
+typedef _ActivityRow = ({TransactionRow entry, bool isFirst, bool isLast});
+
+List<_ActivityRow> _rowsOf(TransactionDayGroup group) {
+  final rows = groupSplitParts(group.transactions);
+  return [
+    for (final (index, row) in rows.indexed)
+      (entry: row, isFirst: index == 0, isLast: index == rows.length - 1),
+  ];
+}
+
 /// The day and what it added up to.
 class _DayHeader extends StatelessWidget {
   const _DayHeader({required this.group});
@@ -299,19 +289,36 @@ class _DayHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
     final totals = netTotals(group.transactions);
     final net = totals.income - totals.expense;
+    final day = group.transactions.first.date;
+    final now = DateTime.now();
+    final relative = isSameDay(day, now)
+        ? l10n.relativeToday
+        : isSameDay(day, DateTime(now.year, now.month, now.day - 1))
+        ? l10n.relativeYesterday
+        : null;
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xs),
+      padding: const EdgeInsets.only(top: AppSpacing.ml, bottom: AppSpacing.xs),
       child: Row(
         children: [
           Expanded(
             child: Semantics(
               header: true,
-              child: Text(
-                group.dayLabel,
-                style: Theme.of(context).textTheme.titleMedium,
+              child: Wrap(
+                spacing: AppSpacing.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (relative != null)
+                    Text(relative, style: textTheme.titleSmall),
+                  Text(
+                    group.dayLabel,
+                    style: relative == null
+                        ? textTheme.titleSmall
+                        : textTheme.bodySmall,
+                  ),
+                ],
               ),
             ),
           ),
@@ -319,26 +326,10 @@ class _DayHeader extends StatelessWidget {
           Semantics(
             label: l10n.dayNetSemantics(formatMoneyIn(context, net)),
             excludeSemantics: true,
-            child: MoneyText(
-              net,
-              style: Theme.of(
-                context,
-              ).textTheme.labelLarge?.copyWith(color: scheme.onSurfaceVariant),
-            ),
+            child: MoneyText(net, style: textTheme.bodySmall),
           ),
         ],
       ),
     );
   }
-}
-
-/// A one-line segment label that shrinks rather than breaking a word.
-class _SegmentLabel extends StatelessWidget {
-  const _SegmentLabel(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) =>
-      FittedBox(fit: BoxFit.scaleDown, child: Text(text, maxLines: 1));
 }

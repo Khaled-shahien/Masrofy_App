@@ -1,6 +1,6 @@
 # Masrofy Privacy Policy
 
-_Last updated: 2 December 2026_
+_Last updated: 25 December 2026_
 
 Masrofy is a personal expense tracker that works entirely on your device.
 
@@ -27,7 +27,7 @@ When you export a backup, an Excel file or a PDF report, the file is saved or sh
 
 - **Biometrics** (Face ID / fingerprint) — only if you enable biometric unlock.
 - **Camera and photos** — only when you attach a receipt photo to a transaction. The photo is resized, stored encrypted inside the app on your phone, and never uploaded. Receipt photos are **not included in backups**, so they do not move to a new phone with a backup file.
-- **Notifications** — only if you turn on bill reminders or budget alerts. Budget alerts say a budget is 80 % used or exceeded, never the amount. Reminders are scheduled on your device; they never include amounts, and bill names are hidden when app lock or "hide amounts" is on. Restarting the device re-arms them (Android "run at startup" permission).
+- **Notifications** — only if you turn on bill reminders, the daily reminder or budget alerts. The daily reminder is a fixed sentence without any of your data. Budget alerts say a budget is 80 % used or exceeded, never the amount. Reminders are scheduled on your device; they never include amounts, and the names of bills and money circles are hidden when app lock or "hide amounts" is on. Restarting the device re-arms them (Android "run at startup" permission).
 - On Android, photos are taken and chosen through the system camera and photo picker, so Masrofy itself holds no camera or storage permission. On iOS, the system asks your permission the first time you take or choose a receipt photo.
 - No location, contacts, microphone, internet or advertising permissions are requested, and there are no analytics, ads or crash-reporting services.
 

@@ -98,6 +98,8 @@ void main() {
     await tester.pumpAndSettle();
     final replay = find.byKey(const ValueKey('settings-replay-tour-tile'));
     await tester.scrollUntilVisible(replay, 200);
+    await tester.ensureVisible(replay);
+    await tester.pumpAndSettle();
     await tester.tap(replay);
     await tester.pumpAndSettle();
     expect(

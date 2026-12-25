@@ -14,6 +14,7 @@ import 'package:masrofy/domain/usecases/categories/watch_categories.dart';
 import 'package:masrofy/l10n/generated/app_localizations.dart';
 import 'package:masrofy/presentation/cubits/categories/categories_cubit.dart';
 import 'package:masrofy/presentation/screens/settings/categories/categories_screen.dart';
+import 'package:masrofy/presentation/widgets/layout/app_segmented_control.dart';
 import '../../../../support/accounts_test_support.dart';
 
 void main() {
@@ -79,10 +80,19 @@ void main() {
 
     expect(find.text('صادر'), findsOneWidget);
     expect(find.text('وارد'), findsOneWidget);
-    final segmentedButton = tester.widget<SegmentedButton<TransactionType>>(
+    final control = tester.widget<AppSegmentedControl<TransactionType>>(
       find.byKey(const ValueKey('category-type-segment')),
     );
-    expect(segmentedButton.selected, hasLength(1));
+    expect(control.selected, TransactionType.expense);
+
+    await tester.tap(find.text('وارد'));
+    // The cubit was created outside the fake clock, in setUp.
+    for (var i = 0; i < 5 && !tester.any(find.text('راتب')); i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('راتب'), findsOneWidget);
+    expect(find.text('أكل وشرب'), findsNothing);
   });
 
   testWidgets('validates and saves a custom category', (tester) async {

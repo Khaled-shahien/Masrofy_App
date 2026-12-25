@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import '../../entities/financial_transaction.dart';
 import '../../entities/recurring_payment.dart';
 import '../../value_objects/money.dart';
+import '../debts/circle_schedule.dart';
 import '../recurring/recurrence_schedule.dart';
 
 /// Where one due date of a recurring payment stands.
@@ -168,7 +169,10 @@ MonthCalendar buildMonthCalendar({
       final state = paid
           ? CalendarDueState.paid
           : skipped.contains(date)
-          ? CalendarDueState.skipped
+          // The turns of a money circle that were paid are not due either.
+          ? (isCircleRule(rule)
+                ? CalendarDueState.paid
+                : CalendarDueState.skipped)
           : date.isBefore(todayDate)
           ? CalendarDueState.overdue
           : CalendarDueState.due;

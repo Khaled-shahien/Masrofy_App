@@ -36,14 +36,18 @@ Captured from the app running on an Android emulator (release build) with the ap
 
 | Add transaction | Reports | Dark theme | English dashboard |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/05-add-transaction-ar.png" width="200" alt="Add transaction sheet with expense, income and transfer modes"> | <img src="docs/screenshots/06-reports-ar.png" width="200" alt="Reports screen with spending distribution donut chart"> | <img src="docs/screenshots/07-dashboard-dark-ar.png" width="200" alt="Dashboard in dark theme"> | <img src="docs/screenshots/08-dashboard-en.png" width="200" alt="Dashboard in English"> |
+| <img src="docs/screenshots/05-add-transaction-en.png" width="200" alt="Add transaction sheet filled in from the line coffee 45 cash"> | <img src="docs/screenshots/06-reports-ar.png" width="200" alt="Reports screen with spending distribution donut chart"> | <img src="docs/screenshots/07-dashboard-dark-ar.png" width="200" alt="Dashboard in dark theme"> | <img src="docs/screenshots/08-dashboard-en.png" width="200" alt="Dashboard in English"> |
 
-| Budgets (English) |
-|:---:|
-| <img src="docs/screenshots/09-budgets-en.png" width="200" alt="Monthly budgets screen in English"> |
+| Budgets (English) | Safe to spend | Money circle | Month in review |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/09-budgets-en.png" width="200" alt="Monthly budgets screen in English"> | <img src="docs/screenshots/10-safe-to-spend-ar.png" width="200" alt="What is safe to spend today and how it was worked out"> | <img src="docs/screenshots/11-money-circle-en.png" width="200" alt="A money circle with its turns, the next payment and the date of the pot"> | <img src="docs/screenshots/12-month-review-ar.png" width="200" alt="Month in review: spent, saved and where the money went"> |
 
 ## Features
 
+- Know what is safe to spend today, after the bills that are still due, with the
+  next 30 days laid out
+- Write an expense in one line ("coffee 45 cash yesterday"); it is read on the
+  phone and shown for checking before saving
 - Record, edit, search, filter, and delete income and expense transactions
 - Organize transactions with built-in and custom categories
 - Manage accounts — cash, Vodafone Cash, e& Cash, Orange Cash, WE Pay,
@@ -51,13 +55,18 @@ Captured from the app running on an Android emulator (release build) with the ap
 - Transfer between your own accounts and reconcile balances with recorded
   adjustments (neither counts as income or spending)
 - Track money lent and borrowed, with partial repayments
+- Follow a money circle (جمعية) from the first turn to collecting the pot
 - Plan bills, subscriptions, installments and salary; mark each payment once
 - Save toward virtual goals with progress and a monthly target
 - Create monthly category budgets and monitor their progress
-- Review daily, weekly, monthly, and custom-period reports
+- Review daily, weekly, monthly, and custom-period reports, a month in review,
+  and your money over time
 - Visualize spending with charts, trends, and category breakdowns
 - Export financial data to Excel and reports to PDF
-- Create, validate, merge, replace, and restore local backups
+- Create, validate, merge, replace, and restore local backups, with a reminder
+  when the last one is old
+- Add from an Android launcher shortcut or home-screen widget, and get an
+  optional daily reminder
 - See a month calendar of spending, income and bill due dates in Activity
 - Mark refunds, duplicate transactions, set weekly or date-range budgets, and attach an encrypted receipt photo
 - Split one purchase across categories, get budget alerts and spending insights, and explore with sample data and a guided tour
@@ -168,8 +177,8 @@ after changing Freezed models, JSON mappings, or localization resources.
 
 ## Testing
 
-The suite has **416 unit, widget, accessibility and golden tests** (all passing
-on Flutter 3.47.9, verified 2026-12-23) plus **3 device integration tests**
+The suite has **527 unit, widget, accessibility and golden tests** (all passing
+on Flutter 3.47.9, verified 2026-12-25) plus **3 device integration tests**
 (onboarding flow, transaction journey, large-history benchmark):
 
 - Exact money arithmetic, Arabic-digit amount parsing and DST-safe date ranges

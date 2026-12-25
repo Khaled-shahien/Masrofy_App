@@ -12,13 +12,18 @@ import 'package:masrofy/domain/entities/financial_transaction.dart';
 import 'package:masrofy/domain/entities/report_filter.dart';
 import 'package:masrofy/domain/entities/transaction_type.dart';
 import 'package:masrofy/domain/usecases/accounts/account_balances.dart';
+import 'package:masrofy/domain/usecases/accounts/balance_history.dart';
 import 'package:masrofy/domain/usecases/budgets/calculate_budget_progress.dart';
 import 'package:masrofy/domain/usecases/calendar/month_calendar.dart';
 import 'package:masrofy/domain/usecases/dashboard/build_dashboard_summary.dart';
+import 'package:masrofy/domain/usecases/insights/month_review.dart';
 import 'package:masrofy/domain/usecases/insights/spending_insights.dart';
+import 'package:masrofy/domain/usecases/outlook/spending_outlook.dart';
 import 'package:masrofy/domain/usecases/reports/build_report.dart';
+import 'package:masrofy/domain/usecases/transactions/quick_entry.dart';
 import 'package:masrofy/domain/value_objects/money.dart';
 import 'package:masrofy/presentation/models/transaction_day_group.dart';
+import 'package:masrofy/presentation/models/transaction_row.dart';
 
 /// Timing guard for a heavy user: 10,000 transactions (about 5 years of
 /// daily entries). Budgets are generous (CI machines vary); the printed
@@ -154,5 +159,40 @@ void main() {
       'history day groups',
       () => groupTransactionsByDay(transactions, localeName: 'ar'),
     );
+  });
+
+  test('outlook, month review, balance history, split rows, learning', () {
+    // Every third entry has one of 300 notes, as someone with habits.
+    final noted = [
+      for (final (i, t) in transactions.indexed)
+        i % 3 == 0 ? t.copyWith(note: 'note ${i % 900}') : t,
+    ];
+    final overview = buildAccountsOverview(
+      accounts: accounts,
+      transactions: transactions,
+    );
+    measure(
+      'spending outlook',
+      () => buildSpendingOutlook(
+        overview: overview,
+        rules: const [],
+        transactions: transactions,
+        now: now,
+      ),
+    );
+    measure(
+      'month review',
+      () => buildMonthReview(transactions: transactions, month: now),
+    );
+    measure(
+      'balance history',
+      () => buildBalanceHistory(
+        accounts: accounts,
+        transactions: transactions,
+        now: now,
+      ),
+    );
+    measure('split rows', () => groupSplitParts(transactions));
+    measure('learned categories', () => learnedCategories(noted));
   });
 }

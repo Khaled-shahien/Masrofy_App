@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:hive_ce/hive.dart';
 
 import 'bill_reminder_planner.dart';
+import 'daily_reminder_planner.dart';
 
 /// Device-local reminder preferences. Not part of backups: notification
 /// permission and delivery belong to the device, not to the data.
@@ -12,7 +13,11 @@ abstract interface class ReminderSettingsStore {
 
   Future<void> saveBillReminders(BillReminderSettings settings);
 
-  /// Emits after every save.
+  DailyReminderSettings get dailyReminder;
+
+  Future<void> saveDailyReminder(DailyReminderSettings settings);
+
+  /// Emits after every save of either reminder.
   Stream<BillReminderSettings> watch();
 
   /// Budget alerts (DECISIONS D-038); off by default.
@@ -32,6 +37,8 @@ class HiveReminderSettingsStore implements ReminderSettingsStore {
   static const _enabledKey = 'billRemindersEnabled';
   static const _daysKey = 'billReminderDaysBefore';
   static const _hourKey = 'billReminderHour';
+  static const _dailyEnabledKey = 'dailyReminderEnabled';
+  static const _dailyHourKey = 'dailyReminderHour';
   static const _budgetAlertsKey = 'budgetAlertsEnabled';
   static const _sentBudgetAlertsKey = 'budgetAlertsSent';
 
@@ -58,6 +65,26 @@ class HiveReminderSettingsStore implements ReminderSettingsStore {
       _enabledKey: settings.enabled.toString(),
       _daysKey: settings.daysBefore.toString(),
       _hourKey: settings.hour.toString(),
+    });
+    _changes.add(billReminders);
+  }
+
+  @override
+  DailyReminderSettings get dailyReminder {
+    final hour = int.tryParse(_box.get(_dailyHourKey) ?? '');
+    return DailyReminderSettings(
+      enabled: _box.get(_dailyEnabledKey) == 'true',
+      hour: hour != null && hour >= 0 && hour < 24
+          ? hour
+          : const DailyReminderSettings().hour,
+    );
+  }
+
+  @override
+  Future<void> saveDailyReminder(DailyReminderSettings settings) async {
+    await _box.putAll({
+      _dailyEnabledKey: settings.enabled.toString(),
+      _dailyHourKey: settings.hour.toString(),
     });
     _changes.add(billReminders);
   }
@@ -106,6 +133,15 @@ class InMemoryReminderSettingsStore implements ReminderSettingsStore {
   Future<void> saveBillReminders(BillReminderSettings settings) async {
     _settings = settings;
     _changes.add(settings);
+  }
+
+  @override
+  DailyReminderSettings dailyReminder = const DailyReminderSettings();
+
+  @override
+  Future<void> saveDailyReminder(DailyReminderSettings settings) async {
+    dailyReminder = settings;
+    _changes.add(_settings);
   }
 
   @override

@@ -2,13 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/text/localized_digits.dart';
 import '../../../core/theme/app_design_tokens.dart';
-import '../../../domain/entities/account.dart';
+import '../../../core/theme/masrofy_theme_extension.dart';
 import '../../../domain/usecases/accounts/account_balances.dart';
+import '../../../domain/usecases/accounts/balance_history.dart';
+import '../../../domain/value_objects/money.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../cubits/accounts/accounts_cubit.dart';
+import '../../cubits/transactions/transactions_cubit.dart';
 import '../../widgets/accounts/account_visuals.dart';
+import '../../widgets/charts/balance_history_card.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/layout/grouped_row.dart';
+import '../../widgets/layout/hero_card.dart';
+import '../../widgets/layout/section_header.dart';
 import '../../widgets/load_error_view.dart';
 import '../../widgets/loading_skeleton.dart';
 import '../../widgets/money_text.dart';
@@ -62,68 +70,100 @@ class _AccountsContent extends StatelessWidget {
     final archived = overview.balances
         .where((balance) => balance.account.isArchived)
         .toList(growable: false);
-    final groups = <AccountKind, List<AccountBalance>>{};
-    for (final balance in active) {
-      groups.putIfAbsent(balance.account.kind, () => []).add(balance);
-    }
-
     return LayoutBuilder(
       builder: (context, constraints) => ListView(
         padding: responsivePagePadding(constraints),
         children: [
           _TotalsCard(overview: overview),
-          // Directly under the totals it explains. At the end of a short
-          // list the floating Add button covered it and nothing scrolled.
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            l10n.accountsManualNote,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
           const SizedBox(height: AppSpacing.sm),
-          Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
+          Row(
             children: [
-              FilledButton.tonalIcon(
-                key: const ValueKey('accounts-add-button'),
-                onPressed: () => showAccountEditorSheet(context),
-                icon: const Icon(Icons.add),
-                label: Text(l10n.addAccount),
-              ),
-              if (active.length >= 2)
-                OutlinedButton.icon(
-                  key: const ValueKey('accounts-transfer-button'),
-                  onPressed: () => showAddTransactionSheet(
-                    context,
-                    mode: TransactionEntryMode.transfer,
-                  ),
-                  icon: const Icon(Icons.swap_horiz),
-                  label: Text(l10n.transferAction),
+              Expanded(
+                child: FilledButton.tonalIcon(
+                  key: const ValueKey('accounts-add-button'),
+                  onPressed: () => showAccountEditorSheet(context),
+                  icon: const Icon(Icons.add),
+                  label: Text(l10n.addAccount, textAlign: TextAlign.center),
                 ),
+              ),
+              if (active.length >= 2) ...[
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    key: const ValueKey('accounts-transfer-button'),
+                    onPressed: () => showAddTransactionSheet(
+                      context,
+                      mode: TransactionEntryMode.transfer,
+                    ),
+                    icon: const Icon(Icons.swap_horiz),
+                    label: Text(
+                      l10n.transferModeLabel,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
-          for (final MapEntry(key: kind, value: balances)
-              in groups.entries) ...[
-            const SizedBox(height: AppSpacing.md),
-            _SectionTitle(accountKindLabel(l10n, kind)),
-            for (final balance in balances)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                child: AccountTile(balance: balance),
-              ),
-          ],
+          const SizedBox(height: AppSpacing.md),
+          if (active.isNotEmpty)
+            GroupedCard(
+              children: [
+                for (final balance in active) AccountTile(balance: balance),
+              ],
+            ),
+          const _BalanceHistory(),
+          // Not at the very end: the floating Add button would cover it and
+          // a short list does not scroll.
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+            child: Text(
+              l10n.accountsManualNote,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
           if (archived.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.md),
-            _SectionTitle(l10n.accountsArchivedSection),
-            for (final balance in archived)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                child: AccountTile(balance: balance),
-              ),
+            SectionHeader(
+              l10n.accountsArchivedSection,
+              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+            ),
+            GroupedCard(
+              children: [
+                for (final balance in archived) AccountTile(balance: balance),
+              ],
+            ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// Hidden until there are two months to compare.
+class _BalanceHistory extends StatelessWidget {
+  const _BalanceHistory();
+
+  @override
+  Widget build(BuildContext context) {
+    final transactions = context.select(
+      (TransactionsCubit cubit) => cubit.state.transactions,
+    );
+    final state = context.watch<AccountsCubit>().state;
+    final points = buildBalanceHistory(
+      accounts: state.overview.balances.map((balance) => balance.account),
+      transactions: transactions,
+      movements: state.movements,
+      debts: state.debts,
+      now: DateTime.now(),
+    );
+    if (points.length < 2) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      child: BalanceHistoryCard(
+        key: const ValueKey('balance-history-card'),
+        points: points,
       ),
     );
   }
@@ -138,44 +178,89 @@ class _TotalsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
-    return Card(
-      color: colorScheme.primaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.accountsAvailableLabel,
-              style: textTheme.titleSmall?.copyWith(
-                color: colorScheme.onPrimaryContainer,
-              ),
+    final colors = context.appColors;
+    return HeroCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.accountsAvailableLabel,
+            style: textTheme.bodyMedium?.copyWith(color: colors.onHeroMuted),
+          ),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: AnimatedMoneyText(
+              overview.available,
+              style: textTheme.displaySmall?.copyWith(color: colors.onHero),
             ),
-            const SizedBox(height: AppSpacing.xxs),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.centerStart,
-              child: AnimatedMoneyText(
-                overview.available,
-                style: textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: colorScheme.onPrimaryContainer,
-                ),
-              ),
+          ),
+          _MoneySplitBar(overview: overview),
+          if (overview.creditCardDebt.isPositive) ...[
+            const SizedBox(height: AppSpacing.sm),
+            _TotalsRow(
+              label: l10n.accountsCardDebtLabel,
+              value: overview.creditCardDebt,
             ),
-            if (overview.creditCardDebt.isPositive) ...[
-              const SizedBox(height: AppSpacing.sm),
-              _TotalsRow(
-                label: l10n.accountsCardDebtLabel,
-                child: MoneyText(overview.creditCardDebt),
-              ),
-              _TotalsRow(
-                label: l10n.accountsNetLabel,
-                child: MoneyText(overview.netPosition),
-              ),
-            ],
+            _TotalsRow(
+              label: l10n.accountsNetLabel,
+              value: overview.netPosition,
+            ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// How the available money is divided between accounts. Decoration: the same
+/// figures are in the list below.
+class _MoneySplitBar extends StatelessWidget {
+  const _MoneySplitBar({required this.overview});
+
+  final AccountsOverview overview;
+
+  @override
+  Widget build(BuildContext context) {
+    final parts = [
+      for (final balance in overview.active)
+        if (!balance.account.kind.isLiability &&
+            balance.account.includeInTotal &&
+            balance.balance.isPositive)
+          balance,
+    ];
+    if (parts.length < 2) {
+      return const SizedBox.shrink();
+    }
+    final total = parts.fold(0, (sum, b) => sum + b.balance.minorUnits);
+    final colors = context.appColors;
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      child: ClipRRect(
+        borderRadius: AppRadii.pill,
+        child: SizedBox(
+          height: 8,
+          child: Row(
+            spacing: 2,
+            children: [
+              for (final (index, part) in parts.indexed)
+                Expanded(
+                  // A tiny account still gets a visible sliver.
+                  flex: (part.balance.minorUnits * 1000 ~/ total).clamp(
+                    12,
+                    1000,
+                  ),
+                  child: ColoredBox(
+                    color: Color.lerp(
+                      colors.heroAccent,
+                      colors.onHero.withValues(alpha: 0.35),
+                      index / (parts.length - 1),
+                    )!,
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -183,42 +268,23 @@ class _TotalsCard extends StatelessWidget {
 }
 
 class _TotalsRow extends StatelessWidget {
-  const _TotalsRow({required this.label, required this.child});
+  const _TotalsRow({required this.label, required this.value});
 
   final String label;
-  final Widget child;
+  final Money value;
 
   @override
   Widget build(BuildContext context) {
+    final style = Theme.of(
+      context,
+    ).textTheme.bodyMedium?.copyWith(color: context.appColors.onHero);
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.xxs),
       child: Row(
         children: [
-          Expanded(child: Text(label)),
-          child,
+          Expanded(child: Text(label, style: style)),
+          MoneyText(value, style: style?.copyWith(fontWeight: FontWeight.w700)),
         ],
-      ),
-    );
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-      child: Semantics(
-        header: true,
-        child: Text(
-          text,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-        ),
       ),
     );
   }
@@ -235,7 +301,11 @@ class AccountTile extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final account = balance.account;
     final available = balance.availableCredit;
+    final kind = accountKindLabel(l10n, account.kind);
+    final name = localizedAccountName(l10n, account);
     final subtitle = <String>[
+      // "Cash · Cash" says nothing.
+      if (kind != name) kind,
       if (account.kind.isLiability && balance.balance.isNegative)
         l10n.accountOwedLabel(formatMoneyIn(context, -balance.balance)),
       if (available != null)
@@ -243,24 +313,20 @@ class AccountTile extends StatelessWidget {
       if (!account.includeInTotal && !account.kind.isLiability)
         l10n.accountExcludedFromTotal,
     ];
-    return Card(
-      child: ListTile(
-        key: ValueKey('account-tile-${account.id}'),
-        leading: AccountAvatar(account: account),
-        title: Text(
-          localizedAccountName(AppLocalizations.of(context), account),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        subtitle: subtitle.isEmpty ? null : Text(subtitle.join(' · ')),
-        trailing: MoneyText(
-          balance.balance,
-          style: Theme.of(
-            context,
-          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-        ),
-        onTap: () => context.push('/accounts/${account.id}'),
+    return ListTile(
+      key: ValueKey('account-tile-${account.id}'),
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xxs,
       ),
+      leading: AccountAvatar(account: account),
+      title: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: subtitle.isEmpty ? null : Text(l10n.details(subtitle)),
+      trailing: MoneyText(
+        balance.balance,
+        style: Theme.of(context).textTheme.titleMedium,
+      ),
+      onTap: () => context.push('/accounts/${account.id}'),
     );
   }
 }

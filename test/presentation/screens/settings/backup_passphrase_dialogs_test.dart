@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masrofy/l10n/generated/app_localizations.dart';
-import 'package:masrofy/presentation/screens/settings/backup_passphrase_dialogs.dart';
+import 'package:masrofy/presentation/data_management/backup_passphrase_dialogs.dart';
 
 void main() {
   Future<void> pumpLauncher(

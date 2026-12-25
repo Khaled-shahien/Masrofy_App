@@ -24,6 +24,7 @@ class FlnNotificationGateway
 
   static const _channelId = 'bill_reminders';
   static const _budgetChannelId = 'budget_alerts';
+  static const _dailyChannelId = 'daily_reminder';
 
   /// Sets the local time zone (the timezone package defaults to UTC) and
   /// registers the tap handler. [onTap] receives the serializable payload.
@@ -32,6 +33,7 @@ class FlnNotificationGateway
     required String channelName,
     required void Function(String? payload) onTap,
     String? budgetChannelName,
+    String? dailyChannelName,
   }) async {
     tz_data.initializeTimeZones();
     try {
@@ -49,9 +51,11 @@ class FlnNotificationGateway
     }
     _channelName = channelName;
     _budgetChannelName = budgetChannelName ?? _budgetChannelName;
+    _dailyChannelName = dailyChannelName ?? _dailyChannelName;
     await _plugin.initialize(
       settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        // Also listed in res/raw/keep.xml, or release builds drop it.
+        android: AndroidInitializationSettings('ic_notification'),
         // Permission is requested only when the user enables reminders.
         iOS: DarwinInitializationSettings(
           requestAlertPermission: false,
@@ -70,6 +74,7 @@ class FlnNotificationGateway
 
   String _channelName = 'Bill reminders';
   String _budgetChannelName = 'Budget alerts';
+  String _dailyChannelName = 'Daily reminder';
 
   @override
   Future<void> show(InstantNotification notification) async {
@@ -120,6 +125,10 @@ class FlnNotificationGateway
       return;
     }
     final at = notification.fireAt;
+    final (channelId, channelName) = switch (notification.channel) {
+      ReminderChannel.bills => (_channelId, _channelName),
+      ReminderChannel.daily => (_dailyChannelId, _dailyChannelName),
+    };
     await _plugin.zonedSchedule(
       id: notification.id,
       scheduledDate: tz.TZDateTime(
@@ -136,8 +145,8 @@ class FlnNotificationGateway
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
-          _channelId,
-          _channelName,
+          channelId,
+          channelName,
           // Lock screens show only that a notification exists.
           visibility: NotificationVisibility.private,
         ),

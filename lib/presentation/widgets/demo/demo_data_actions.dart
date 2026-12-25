@@ -149,15 +149,26 @@ class DemoDataBanner extends StatelessWidget {
         key: const ValueKey('demo-data-banner'),
         color: scheme.tertiaryContainer,
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsetsDirectional.only(
+            start: AppSpacing.md,
+            end: AppSpacing.xxs,
+            top: AppSpacing.xxs,
+            bottom: AppSpacing.xxs,
+          ),
           child: Row(
             children: [
-              Icon(Icons.science_outlined, color: scheme.onTertiaryContainer),
+              Icon(
+                Icons.science_outlined,
+                size: AppIconSizes.ml,
+                color: scheme.onTertiaryContainer,
+              ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
                   l10n.demoDataBanner,
-                  style: TextStyle(color: scheme.onTertiaryContainer),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: scheme.onTertiaryContainer,
+                  ),
                 ),
               ),
               TextButton(

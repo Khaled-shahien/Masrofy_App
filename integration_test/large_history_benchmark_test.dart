@@ -5,12 +5,17 @@ import 'package:integration_test/integration_test.dart';
 import 'package:masrofy/data/catalog/default_category_catalog.dart';
 import 'package:masrofy/data/datasources/decode_cache.dart';
 import 'package:masrofy/data/models/financial_transaction_model.dart';
+import 'package:masrofy/domain/entities/account.dart';
 import 'package:masrofy/domain/entities/financial_transaction.dart';
 import 'package:masrofy/domain/entities/report_filter.dart';
 import 'package:masrofy/domain/entities/transaction_type.dart';
+import 'package:masrofy/domain/usecases/accounts/account_balances.dart';
+import 'package:masrofy/domain/usecases/accounts/balance_history.dart';
 import 'package:masrofy/domain/usecases/calendar/month_calendar.dart';
 import 'package:masrofy/domain/usecases/dashboard/build_dashboard_summary.dart';
+import 'package:masrofy/domain/usecases/insights/month_review.dart';
 import 'package:masrofy/domain/usecases/insights/spending_insights.dart';
+import 'package:masrofy/domain/usecases/outlook/spending_outlook.dart';
 import 'package:masrofy/domain/usecases/reports/build_report.dart';
 import 'package:masrofy/domain/value_objects/money.dart';
 
@@ -81,6 +86,47 @@ void main() {
         transactions: transactions,
         rules: const [],
         today: now,
+      ),
+    );
+    final accounts = [
+      Account(
+        id: 'a',
+        name: 'a',
+        kind: AccountKind.cash,
+        openingBalance: Money.zero,
+        colorValue: 0,
+        iconKey: 'payments',
+        createdAt: now,
+        updatedAt: now,
+      ),
+    ];
+    late final AccountsOverview overview;
+    measure(
+      'account balances',
+      () => overview = buildAccountsOverview(
+        accounts: accounts,
+        transactions: transactions,
+      ),
+    );
+    measure(
+      'spending outlook',
+      () => buildSpendingOutlook(
+        overview: overview,
+        rules: const [],
+        transactions: transactions,
+        now: now,
+      ),
+    );
+    measure(
+      'month review',
+      () => buildMonthReview(transactions: transactions, month: now),
+    );
+    measure(
+      'balance history',
+      () => buildBalanceHistory(
+        accounts: accounts,
+        transactions: transactions,
+        now: now,
       ),
     );
     // ignore: avoid_print

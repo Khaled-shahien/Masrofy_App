@@ -5,6 +5,8 @@ abstract final class AppRoutes {
   static const accounts = '/accounts';
   static const plan = '/plan';
   static const reports = '/reports';
+  static const outlook = '/outlook';
+  static const monthReview = '/month-review';
   static const settings = '/settings';
   static const categories = '/settings/categories';
   static const onboardingPreview = '/settings/onboarding';

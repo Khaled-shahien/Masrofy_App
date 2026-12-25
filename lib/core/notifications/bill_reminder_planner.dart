@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../domain/entities/recurring_payment.dart';
 import '../../domain/usecases/recurring/recurrence_schedule.dart';
+import 'notification_gateway.dart';
 
 /// User choices for bill reminders (device-local, not backed up).
 class BillReminderSettings extends Equatable {
@@ -54,7 +55,8 @@ class PlannedBillReminder extends Equatable {
 
 /// Pure planning of bill reminders: no plugin calls, no clock reads.
 abstract final class BillReminderPlanner {
-  /// Headroom under iOS's silent 64 pending-notification cap.
+  /// Headroom under iOS's silent 64 pending-notification cap, with the
+  /// daily reminders on top.
   static const budget = 50;
 
   /// Upcoming occurrences planned per bill (refilled on every sync).
@@ -123,17 +125,12 @@ abstract final class BillReminderPlanner {
 
   /// Stable 31-bit ID from the rule, due date, fire time and visible
   /// content: an edit produces a new ID (old one cancelled), an unchanged
-  /// reminder keeps its ID (reconcile is a no-op). FNV-1a.
+  /// reminder keeps its ID (reconcile is a no-op).
   static int notificationId(PlannedBillReminder reminder, String content) {
-    final key =
-        '${reminder.rule.id}|${_stamp(reminder.dueDate)}|'
-        '${_stamp(reminder.fireAt)}T${reminder.fireAt.hour}|$content';
-    var hash = 0x811c9dc5;
-    for (final unit in key.codeUnits) {
-      hash ^= unit;
-      hash = (hash * 0x01000193) & 0xFFFFFFFF;
-    }
-    return hash & 0x7FFFFFFF;
+    return stableNotificationId(
+      '${reminder.rule.id}|${_stamp(reminder.dueDate)}|'
+      '${_stamp(reminder.fireAt)}T${reminder.fireAt.hour}|$content',
+    );
   }
 
   static String _stamp(DateTime d) => '${d.year}-${d.month}-${d.day}';

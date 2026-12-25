@@ -106,6 +106,45 @@ void main() {
     expect(store.themeMode, ThemeMode.dark);
   });
 
+  test('a money circle keeps its turns through a backup', () async {
+    // The pot was collected early, so more came out than was paid in; a
+    // plain debt could never look like that.
+    final day = DateTime(2026, 7);
+    final circle = Debt(
+      id: 'circle-1',
+      personName: 'Family',
+      direction: DebtDirection.owedToMe,
+      circle: MoneyCircle(
+        installment: Money.fromMajor(1000),
+        turnCount: 10,
+        myTurn: 1,
+        startDate: day,
+      ),
+      entries: [
+        DebtEntry(
+          id: 'turn-1',
+          kind: DebtEntryKind.principal,
+          amount: Money.fromMajor(1000),
+          date: day,
+        ),
+        DebtEntry(
+          id: 'pot',
+          kind: DebtEntryKind.repayment,
+          amount: Money.fromMajor(10000),
+          date: day,
+        ),
+      ],
+      createdAt: day,
+      updatedAt: day,
+    );
+    final backup = await _Fixture(debts: [circle]).service().buildBackupFile();
+    for (final mode in BackupImportMode.values) {
+      final target = _Fixture(debts: const []);
+      await target.service().restoreBackupBytes(backup.bytes, mode: mode);
+      expect((await target.debts.getAll()).single, circle);
+    }
+  });
+
   test('newer fields survive a backup round trip unchanged', () async {
     // Refunds, split parts, receipt links and weekly/custom budgets were
     // added after format v3; they ride along as optional keys.

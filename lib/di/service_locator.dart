@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import '../core/feedback/app_feedback.dart';
 import '../core/feedback/feedback_settings_store.dart';
 import '../core/feedback/sound_player.dart';
+import '../core/launcher/launcher_quick_add.dart';
 import '../core/notifications/bill_reminder_coordinator.dart';
 import '../core/notifications/bill_reminder_sync.dart';
 import '../core/notifications/budget_alert_service.dart';
@@ -18,6 +19,7 @@ import '../core/security/boot_clock.dart';
 import '../core/security/screen_privacy_service.dart';
 import '../core/security/secure_value_store.dart';
 import '../core/settings/app_settings_store.dart';
+import '../core/settings/backup_history_store.dart';
 import '../core/storage/local_storage_bootstrap.dart';
 import '../core/storage/storage_schema.dart';
 import '../data/backup/backup_file_picker.dart';
@@ -63,6 +65,7 @@ import '../domain/usecases/categories/set_category_default_wallet.dart';
 import '../domain/usecases/categories/set_category_visibility.dart';
 import '../domain/usecases/categories/watch_categories.dart';
 import '../domain/usecases/dashboard/build_dashboard_summary.dart';
+import '../domain/usecases/debts/circle_schedule.dart';
 import '../domain/usecases/debts/debt_service.dart';
 import '../domain/usecases/goals/goal_service.dart';
 import '../domain/usecases/recurring/recurring_service.dart';
@@ -87,6 +90,7 @@ import '../presentation/cubits/transactions/transactions_cubit.dart';
 import '../presentation/data_management/data_management_controller.dart';
 import '../presentation/notifications/bill_reminder_text.dart';
 import '../presentation/notifications/budget_alert_text.dart';
+import '../presentation/quick_add/quick_add_requests.dart';
 import '../presentation/tour/guided_tour_controller.dart';
 import '../routing/app_router.dart';
 
@@ -343,6 +347,7 @@ Future<void> configureDependencies({
       categoryRepository: serviceLocator<CategoryRepository>(),
       buildReport: serviceLocator<BuildReport>(),
       receipts: serviceLocator<ReceiptStore>(),
+      backupHistory: serviceLocator<BackupHistoryStore>(),
     ),
   );
   _registerFactoryIfAbsent<CategoriesCubit>(
@@ -430,6 +435,17 @@ Future<void> configureDependencies({
           )
         : InMemoryReminderSettingsStore(),
   );
+  _registerSingletonIfAbsent<BackupHistoryStore>(
+    Hive.isBoxOpen(LocalStorageBootstrap.settingsBoxName)
+        ? HiveBackupHistoryStore(
+            Hive.box<String>(LocalStorageBootstrap.settingsBoxName),
+          )
+        : InMemoryBackupHistoryStore(),
+  );
+  _registerLazySingletonIfAbsent<QuickAddRequests>(QuickAddRequests.new);
+  _registerLazySingletonIfAbsent<LauncherQuickAddService>(
+    MethodChannelLauncherQuickAddService.new,
+  );
   _registerSingletonIfAbsent<FeedbackSettingsStore>(
     Hive.isBoxOpen(LocalStorageBootstrap.settingsBoxName)
         ? HiveFeedbackSettingsStore(
@@ -454,7 +470,10 @@ Future<void> configureDependencies({
     () => BillReminderSync(
       gateway: serviceLocator<NotificationGateway>(),
       settings: serviceLocator<ReminderSettingsStore>(),
-      rules: serviceLocator<RecordStore<RecurringPayment>>().getAll,
+      rules: () async => [
+        ...await serviceLocator<RecordStore<RecurringPayment>>().getAll(),
+        ...circleRules(await serviceLocator<RecordStore<Debt>>().getAll()),
+      ],
       transactions: serviceLocator<TransactionRepository>().getTransactions,
       hideNames: () async =>
           serviceLocator<AppSettingsStore>().hideFinancialAmounts ||
@@ -464,6 +483,8 @@ Future<void> configureDependencies({
         reminder,
         showName: showName,
       ),
+      dailyText: () =>
+          dailyReminderText(serviceLocator<AppSettingsStore>().localeCode),
     ),
   );
   _registerLazySingletonIfAbsent<BillReminderCoordinator>(
@@ -471,6 +492,7 @@ Future<void> configureDependencies({
       sync: serviceLocator<BillReminderSync>(),
       changes: [
         serviceLocator<RecordStore<RecurringPayment>>().watchAll(),
+        serviceLocator<RecordStore<Debt>>().watchAll(),
         serviceLocator<TransactionRepository>().watchTransactions(),
         serviceLocator<ReminderSettingsStore>().watch(),
       ],

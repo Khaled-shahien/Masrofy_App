@@ -18,6 +18,8 @@ import '../accounts/account_visuals.dart';
 import '../categories/category_localization.dart';
 import '../categories/category_visual_registry.dart';
 import '../feedback/app_snack.dart';
+import '../layout/icon_badge.dart';
+import '../layout/quick_action.dart';
 import '../money_text.dart';
 import '../privacy/financial_privacy.dart';
 import 'add_transaction_sheet.dart';
@@ -44,207 +46,173 @@ class _TransactionDetailsSheet extends StatelessWidget {
         ? l10n.unknownCategory
         : localizedCategoryName(l10n, category!);
     final obscureAmount = financialAmountsObscured(context);
-    final colors = Theme.of(context).extension<MasrofyThemeExtension>()!;
-    final amountColor = transaction.balanceEffect.isNegative
-        ? colors.expense
-        : colors.income;
-    final categoryColor = category == null
-        ? Theme.of(context).colorScheme.primary
-        : Color(category!.colorValue);
+    final textTheme = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final typeName = transaction.isRefund
+        ? l10n.transactionTypeRefund
+        : localizedTransactionType(l10n, transaction.type);
 
-    return SafeArea(
-      // Scrolls: a split with a photo and note is taller than small screens.
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.md,
-          0,
-          AppSpacing.md,
-          AppSpacing.md,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              l10n.transactionDetailsTitle,
-              style: Theme.of(context).textTheme.labelLarge,
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Row(
-              children: [
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: categoryColor.withValues(alpha: 0.14),
-                    borderRadius: AppRadii.card,
-                  ),
-                  child: SizedBox.square(
-                    dimension: 52,
-                    child: Icon(
-                      category == null
-                          ? Icons.category_outlined
-                          : categoryIconFor(category!.iconKey),
-                      color: categoryColor,
-                    ),
-                  ),
+    return Semantics(
+      key: const ValueKey('transaction-details-sheet'),
+      container: true,
+      explicitChildNodes: true,
+      label: l10n.transactionDetailsTitle,
+      child: SafeArea(
+        // Scrolls: a split with a photo and note is taller than small screens.
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            0,
+            AppSpacing.md,
+            AppSpacing.md,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Align(
+                child: IconBadge(
+                  icon: category == null
+                      ? Icons.category_outlined
+                      : categoryIconFor(category!.iconKey),
+                  color: category == null
+                      ? scheme.outline
+                      : Color(category!.colorValue),
+                  size: 64,
                 ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                formatTransactionAmount(
+                  transaction,
+                  localeName: l10n.localeName,
+                  currencySymbol: l10n.currencySymbol,
+                  obscure: obscureAmount,
+                ),
+                textDirection: TextDirection.ltr,
+                textAlign: TextAlign.center,
+                style: textTheme.displaySmall?.copyWith(
+                  color: transaction.balanceEffect.isNegative
+                      ? null
+                      : context.appColors.income,
+                ),
+              ),
+              Text(
+                categoryName,
+                textAlign: TextAlign.center,
+                style: textTheme.titleMedium,
+              ),
+              Text(
+                typeName,
+                textAlign: TextAlign.center,
+                style: textTheme.bodySmall,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Card(
+                color: scheme.surfaceContainer,
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.md),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        categoryName,
-                        style: Theme.of(context).textTheme.titleLarge,
+                      _DetailRow(
+                        label: l10n.transactionDateLabel,
+                        value: formatDay(
+                          transaction.date,
+                          localeName: l10n.localeName,
+                        ),
                       ),
-                      const SizedBox(height: AppSpacing.xxs),
-                      Text(
-                        transaction.isRefund
-                            ? l10n.transactionTypeRefund
-                            : localizedTransactionType(l10n, transaction.type),
-                        style: Theme.of(
-                          context,
-                        ).textTheme.labelLarge?.copyWith(color: amountColor),
-                      ),
+                      if (transaction.accountId case final accountId?)
+                        _DetailRow(
+                          label: l10n.transactionWalletLabel,
+                          value: accountNameFor(
+                            l10n,
+                            context.watch<AccountsCubit>().state,
+                            accountId,
+                          ),
+                        ),
+                      if (transaction.personName?.trim().isNotEmpty ?? false)
+                        _DetailRow(
+                          label: l10n.transactionPersonLabel,
+                          value: transaction.personName!,
+                        ),
+                      if (transaction.note?.trim().isNotEmpty ?? false)
+                        _DetailRow(
+                          label: l10n.transactionNoteLabel,
+                          value: transaction.note!,
+                        ),
+                      if (transaction.splitGroupId case final group?)
+                        _SplitDetails(group: group),
+                      if (transaction.receiptId case final receiptId?)
+                        if (receiptServiceOf(context) case final receipts?)
+                          Padding(
+                            padding: const EdgeInsets.only(top: AppSpacing.sm),
+                            child: Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: ReceiptThumbnail(
+                                service: receipts,
+                                receiptId: receiptId,
+                                size: 96,
+                              ),
+                            ),
+                          ),
                     ],
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              formatTransactionAmount(
-                transaction,
-                localeName: l10n.localeName,
-                currencySymbol: l10n.currencySymbol,
-                obscure: obscureAmount,
               ),
-              textDirection: TextDirection.ltr,
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                color: amountColor,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: Column(
-                  children: [
-                    _DetailRow(
-                      label: l10n.transactionDateLabel,
-                      value: formatDay(
-                        transaction.date,
-                        localeName: l10n.localeName,
-                      ),
+              const SizedBox(height: AppSpacing.md),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final action in [
+                    QuickAction(
+                      icon: Icons.edit_outlined,
+                      label: l10n.editTransactionTitle,
+                      onTap: () => _reopen(context, transaction),
                     ),
-                    if (transaction.accountId case final accountId?)
-                      _DetailRow(
-                        label: l10n.transactionWalletLabel,
-                        value: accountNameFor(
-                          l10n,
-                          context.watch<AccountsCubit>().state,
-                          accountId,
-                        ),
-                      ),
-                    if (transaction.personName?.trim().isNotEmpty ?? false)
-                      _DetailRow(
-                        label: l10n.transactionPersonLabel,
-                        value: transaction.personName!,
-                      ),
-                    if (transaction.note?.trim().isNotEmpty ?? false)
-                      _DetailRow(
-                        label: l10n.transactionNoteLabel,
-                        value: transaction.note!,
-                      ),
-                    if (transaction.splitGroupId case final group?)
-                      _SplitDetails(group: group),
-                    if (transaction.receiptId case final receiptId?)
-                      if (receiptServiceOf(context) case final receipts?)
-                        Padding(
-                          padding: const EdgeInsets.only(top: AppSpacing.sm),
-                          child: Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: ReceiptThumbnail(
-                              service: receipts,
-                              receiptId: receiptId,
-                              size: 96,
-                            ),
-                          ),
-                        ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              children: [
-                OutlinedButton.icon(
-                  key: const ValueKey('transaction-duplicate-button'),
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                    unawaited(
-                      _showEditTransaction(
-                        parentContext,
-                        transaction,
-                        asTemplate: true,
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.copy_outlined),
-                  label: Text(l10n.transactionDuplicate),
-                ),
-                if (transaction.type == TransactionType.expense &&
-                    !transaction.isRefund)
-                  OutlinedButton.icon(
-                    key: const ValueKey('transaction-refund-button'),
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                      unawaited(
-                        _showEditTransaction(
-                          parentContext,
+                    QuickAction(
+                      key: const ValueKey('transaction-duplicate-button'),
+                      icon: Icons.copy_outlined,
+                      label: l10n.transactionDuplicate,
+                      onTap: () =>
+                          _reopen(context, transaction, asTemplate: true),
+                    ),
+                    if (transaction.type == TransactionType.expense &&
+                        !transaction.isRefund)
+                      QuickAction(
+                        key: const ValueKey('transaction-refund-button'),
+                        icon: Icons.undo,
+                        label: l10n.transactionRecordRefund,
+                        onTap: () => _reopen(
+                          context,
                           transaction.copyWith(isRefund: true),
                           asTemplate: true,
                         ),
-                      );
-                    },
-                    icon: const Icon(Icons.undo),
-                    label: Text(l10n.transactionRecordRefund),
-                  ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Row(
-              children: [
-                Expanded(
-                  child: FilledButton.icon(
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                      unawaited(
-                        _showEditTransaction(parentContext, transaction),
-                      );
-                    },
-                    icon: const Icon(Icons.edit_outlined),
-                    label: Text(l10n.editTransactionTitle),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Theme.of(context).colorScheme.error,
+                      ),
+                    QuickAction(
+                      icon: Icons.delete_outline,
+                      label: l10n.transactionDeleteTooltip,
+                      destructive: true,
+                      onTap: () => _confirmDelete(context, l10n),
                     ),
-                    onPressed: () => _confirmDelete(context, l10n),
-                    icon: const Icon(Icons.delete_outline),
-                    label: Text(l10n.transactionDeleteTooltip),
-                  ),
-                ),
-              ],
-            ),
-          ],
+                  ])
+                    Expanded(child: action),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
+    );
+  }
+
+  void _reopen(
+    BuildContext context,
+    FinancialTransaction transaction, {
+    bool asTemplate = false,
+  }) {
+    Navigator.of(context).pop();
+    unawaited(
+      _showEditTransaction(parentContext, transaction, asTemplate: asTemplate),
     );
   }
 
@@ -356,11 +324,24 @@ class _DetailRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 110,
-            child: Text(label, style: Theme.of(context).textTheme.labelLarge),
+          Expanded(
+            flex: 2,
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
           ),
-          Expanded(child: Text(value)),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            flex: 3,
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+          ),
         ],
       ),
     );

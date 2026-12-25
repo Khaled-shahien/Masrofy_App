@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../core/feedback/app_feedback.dart';
 import '../../../core/feedback/feedback_settings_store.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import 'settings_icon.dart';
 
 /// Switches for interface sounds and vibration. Turning one on plays a
 /// sample, so the choice can be judged right away.
@@ -40,8 +41,7 @@ class _FeedbackSettingsCardState extends State<FeedbackSettingsCard> {
         children: [
           SwitchListTile(
             key: const ValueKey('feedback-sounds-switch'),
-            contentPadding: EdgeInsets.zero,
-            secondary: const Icon(Icons.volume_up_outlined),
+            secondary: const SettingsIcon(Icons.volume_up_outlined),
             title: Text(l10n.feedbackSoundsTitle),
             subtitle: Text(l10n.feedbackSoundsSubtitle),
             value: _settings.sounds,
@@ -51,8 +51,7 @@ class _FeedbackSettingsCardState extends State<FeedbackSettingsCard> {
           ),
           SwitchListTile(
             key: const ValueKey('feedback-haptics-switch'),
-            contentPadding: EdgeInsets.zero,
-            secondary: const Icon(Icons.vibration),
+            secondary: const SettingsIcon(Icons.vibration),
             title: Text(l10n.feedbackHapticsTitle),
             subtitle: Text(l10n.feedbackHapticsSubtitle),
             value: _settings.haptics,

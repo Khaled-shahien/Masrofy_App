@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/feedback/app_feedback.dart';
+import '../../../core/text/fold_text.dart';
+import '../../../core/text/localized_digits.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../domain/entities/account.dart';
 import '../../../domain/entities/account_movement.dart';
@@ -9,6 +11,8 @@ import '../../../domain/entities/category.dart';
 import '../../../domain/entities/financial_transaction.dart';
 import '../../../domain/entities/transaction_type.dart';
 import '../../../domain/usecases/transactions/frequent_categories.dart';
+import '../../../domain/usecases/transactions/frequent_entries.dart';
+import '../../../domain/usecases/transactions/quick_entry.dart';
 import '../../../domain/usecases/transactions/save_split_transaction.dart';
 import '../../../domain/usecases/transactions/save_transaction.dart';
 import '../../../domain/value_objects/money.dart';
@@ -18,10 +22,13 @@ import '../../cubits/transactions/transactions_cubit.dart';
 import '../../cubits/transactions/transactions_state.dart';
 import '../accounts/account_failure_text.dart';
 import '../accounts/account_visuals.dart';
-import '../categories/category_localization.dart';
-import '../categories/category_visual_registry.dart';
+import '../categories/category_picker.dart';
 import '../feedback/app_snack.dart';
 import '../feedback/inline_error.dart';
+import '../layout/app_segmented_control.dart';
+import '../layout/icon_badge.dart';
+import '../money_text.dart';
+import 'quick_entry_vocabulary.dart';
 import 'receipt_widgets.dart';
 import 'split_parts_editor.dart';
 import 'transaction_formatters.dart';
@@ -65,9 +72,13 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
   late TransactionEntryMode _mode = widget.initialMode;
   String? _categoryId;
 
-  /// Counts quick category picks. A form field keeps its own value, so each
-  /// pick replaces the category field with a new one showing it.
-  int _quickPicks = 0;
+  /// Set once the user picks a category, so nothing replaces their choice.
+  var _categoryChosen = false;
+
+  /// The one-line entry, and the form as it was before it was typed.
+  final _lineController = TextEditingController();
+  _FormValues? _beforeLine;
+  _FormValues? _afterLine;
   late String? _accountId = widget.initialAccountId;
   String? _toAccountId;
   DateTime _date = DateTime.now();
@@ -178,6 +189,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
     _amountController.dispose();
     _noteController.dispose();
     _personController.dispose();
+    _lineController.dispose();
     for (final part in _parts) {
       part.dispose();
     }
@@ -205,11 +217,11 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                       category.id == widget.initialTransaction?.categoryId),
             )
             .toList(growable: false);
-        if (_categoryId == null && categories.isNotEmpty) {
-          _categoryId = categories.first.id;
+        final offered = _byUse(state, categories);
+        if (_categoryId == null && offered.isNotEmpty) {
+          _categoryId = offered.first.id;
         }
         final selectedCategory = _selectedCategory(categories);
-        final quickCategories = _quickCategories(state, categories);
         final accounts = watchActiveAccounts(context);
         final receipts = _isTransfer ? null : receiptServiceOf(context);
         if (_accountId == null && accounts.isNotEmpty && !_isEditing) {
@@ -242,12 +254,14 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(
-                            _isEditing
-                                ? l10n.editTransactionTitle
-                                : l10n.addTransactionTitle,
-                            style: Theme.of(context).textTheme.headlineSmall
-                                ?.copyWith(fontWeight: FontWeight.w800),
+                          child: Semantics(
+                            header: true,
+                            child: Text(
+                              _isEditing
+                                  ? l10n.editTransactionTitle
+                                  : l10n.addTransactionTitle,
+                              style: Theme.of(context).textTheme.headlineSmall,
+                            ),
                           ),
                         ),
                         IconButton(
@@ -259,207 +273,94 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: AppSpacing.md),
+                    const SizedBox(height: AppSpacing.xs),
                     Flexible(
                       child: SingleChildScrollView(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: AppSpacing.md,
                           children: [
-                            SegmentedButton<TransactionEntryMode>(
-                              showSelectedIcon: false,
+                            AppSegmentedControl<TransactionEntryMode>(
                               segments: [
-                                ButtonSegment(
+                                AppSegment(
                                   value: TransactionEntryMode.expense,
-                                  icon: const Icon(Icons.arrow_downward),
-                                  label: Text(
-                                    l10n.transactionTypeExpenseForm,
-                                  ),
+                                  icon: Icons.arrow_upward,
+                                  label: l10n.transactionTypeExpenseForm,
                                 ),
-                                ButtonSegment(
+                                AppSegment(
                                   value: TransactionEntryMode.income,
-                                  icon: const Icon(Icons.arrow_upward),
-                                  label: Text(l10n.transactionTypeIncomeForm),
+                                  icon: Icons.arrow_downward,
+                                  label: l10n.transactionTypeIncomeForm,
                                 ),
-                                ButtonSegment(
+                                AppSegment(
                                   value: TransactionEntryMode.transfer,
-                                  icon: const Icon(Icons.swap_horiz),
-                                  label: Text(l10n.transferModeLabel),
+                                  icon: Icons.swap_horiz,
+                                  label: l10n.transferModeLabel,
                                 ),
                               ],
-                              selected: {_mode},
+                              selected: _mode,
                               // Editing keeps the record's kind.
-                              onSelectionChanged: _isEditing
+                              onChanged: _isEditing
                                   ? null
-                                  : (selection) {
-                                      setState(() {
-                                        _mode = selection.first;
-                                        _categoryId = null;
-                                        _isRefund = false;
-                                      });
-                                    },
+                                  : (mode) => setState(() => _setMode(mode)),
                             ),
-                            const SizedBox(height: AppSpacing.md),
-                            TextFormField(
-                              key: const ValueKey('transaction_amount_field'),
-                              autovalidateMode:
-                                  AutovalidateMode.onUserInteraction,
-                              controller: _amountController,
-                              textDirection: TextDirection.ltr,
-                              style: Theme.of(context).textTheme.headlineSmall
-                                  ?.copyWith(fontWeight: FontWeight.w800),
-                              keyboardType:
-                                  const TextInputType.numberWithOptions(
-                                    decimal: true,
-                                  ),
-                              decoration: InputDecoration(
-                                prefixIcon: const Icon(Icons.payments_outlined),
-                                suffixText: l10n.currencySymbol,
-                                labelText: l10n.transactionAmountLabel,
+                            if (_offersLine)
+                              _LineEntry(
+                                controller: _lineController,
+                                repeats: _repeats(state),
+                                onFocused: _rememberForm,
+                                onChanged: (line) => setState(
+                                  () => _applyLine(line, state, accounts),
+                                ),
+                                onRepeat: (entry) => setState(
+                                  () => _applyRepeat(entry, accounts),
+                                ),
                               ),
-                              textInputAction: TextInputAction.next,
+                            _AmountEntry(
+                              controller: _amountController,
                               onChanged: _isSplit
                                   ? (_) => setState(() {})
                                   : null,
-                              validator: (value) {
-                                final amount = Money.tryParse(value);
-                                if (amount == null || amount < Money.minInput) {
-                                  return l10n.transactionAmountRequired;
-                                }
-                                return null;
-                              },
                             ),
-                            if (!_isTransfer && _isSplit) ...[
-                              const SizedBox(height: AppSpacing.md),
+                            if (!_isTransfer && _isSplit)
                               SplitPartsEditor(
                                 parts: _parts,
                                 categories: categories,
                                 total: Money.tryParse(_amountController.text),
                                 onChanged: () => setState(() {}),
                               ),
-                            ],
-                            if (!_isTransfer && !_isSplit) ...[
-                              const SizedBox(height: AppSpacing.md),
-                              if (quickCategories.isNotEmpty) ...[
-                                _QuickCategories(
-                                  categories: quickCategories,
+                            if (!_isTransfer && !_isSplit)
+                              FormField<String>(
+                                key: const ValueKey(
+                                  'transaction_category_field',
+                                ),
+                                validator: (_) => _categoryId == null
+                                    ? l10n.transactionCategoryRequired
+                                    : null,
+                                builder: (field) => CategoryPicker(
+                                  categories: offered,
                                   selectedId: _categoryId,
-                                  onSelected: (id) => setState(
-                                    () => _selectCategory(
-                                      id,
-                                      categories,
-                                      accounts,
-                                    ),
-                                  ),
+                                  errorText: field.errorText,
+                                  onSelected: (id) => setState(() {
+                                    _categoryChosen = true;
+                                    _selectCategory(id, categories, accounts);
+                                  }),
                                 ),
-                                const SizedBox(height: AppSpacing.sm),
-                              ],
-                              KeyedSubtree(
-                                key: ValueKey(_quickPicks),
-                                child: DropdownButtonFormField<String>(
-                                  key: const ValueKey(
-                                    'transaction_category_field',
-                                  ),
-                                  autovalidateMode:
-                                      AutovalidateMode.onUserInteraction,
-                                  isExpanded: true,
-                                  initialValue:
-                                      categories.any(
-                                        (category) =>
-                                            category.id == _categoryId,
-                                      )
-                                      ? _categoryId
-                                      : null,
-                                  decoration: InputDecoration(
-                                    prefixIcon: const Icon(
-                                      Icons.category_outlined,
-                                    ),
-                                    labelText: l10n.transactionCategoryLabel,
-                                  ),
-                                  items: [
-                                    for (final category in categories)
-                                      DropdownMenuItem(
-                                        value: category.id,
-                                        child: _CategoryOption(
-                                          category: category,
-                                        ),
-                                      ),
-                                  ],
-                                  onChanged: (value) => setState(
-                                    () => _selectCategory(
-                                      value,
-                                      categories,
-                                      accounts,
-                                      quick: false,
-                                    ),
-                                  ),
-                                  validator: (value) => value == null
-                                      ? l10n.transactionCategoryRequired
-                                      : null,
-                                ),
-                              ),
-                            ],
-                            const SizedBox(height: AppSpacing.xs),
-                            if (_mode == TransactionEntryMode.expense)
-                              SwitchListTile(
-                                key: const ValueKey(
-                                  'transaction-split-switch',
-                                ),
-                                contentPadding: EdgeInsets.zero,
-                                secondary: const Icon(Icons.call_split),
-                                title: Text(l10n.splitToggle),
-                                subtitle: Text(
-                                  _isBillPayment
-                                      ? l10n.splitBillPaymentHint
-                                      : l10n.splitToggleHint,
-                                ),
-                                value: _isSplit,
-                                // An existing split stays a split; delete it
-                                // to record it as one transaction. A bill
-                                // payment stays one transaction.
-                                onChanged: _splitGroup != null || _isBillPayment
-                                    ? null
-                                    : _toggleSplit,
-                              ),
-                            if (_mode == TransactionEntryMode.expense &&
-                                !_isSplit)
-                              SwitchListTile(
-                                key: const ValueKey(
-                                  'transaction-refund-switch',
-                                ),
-                                contentPadding: EdgeInsets.zero,
-                                secondary: const Icon(Icons.undo),
-                                title: Text(l10n.transactionRefundToggle),
-                                subtitle: Text(l10n.transactionRefundHint),
-                                value: _isRefund,
-                                onChanged: (value) =>
-                                    setState(() => _isRefund = value),
                               ),
                             if (!_isTransfer &&
                                 !_isSplit &&
                                 selectedCategory?.behavior ==
-                                    CategoryBehavior.personTransfer) ...[
-                              const SizedBox(height: AppSpacing.md),
-                              AnimatedSwitcher(
-                                duration: AppDurations.standard,
-                                child: TextFormField(
-                                  key: const ValueKey(
-                                    'transaction-person-field',
-                                  ),
-                                  controller: _personController,
-                                  decoration: InputDecoration(
-                                    prefixIcon: const Icon(
-                                      Icons.person_outline,
-                                    ),
-                                    labelText: l10n.transactionPersonLabel,
-                                  ),
+                                    CategoryBehavior.personTransfer)
+                              TextFormField(
+                                key: const ValueKey('transaction-person-field'),
+                                controller: _personController,
+                                decoration: InputDecoration(
+                                  prefixIcon: const Icon(Icons.person_outline),
+                                  labelText: l10n.transactionPersonLabel,
                                 ),
                               ),
-                            ],
-                            const SizedBox(height: AppSpacing.md),
-                            _AccountChoiceGroup(
-                              fieldKey: const ValueKey(
-                                'transaction-account-field',
-                              ),
+                            _AccountChoices(
+                              key: const ValueKey('transaction-account-field'),
                               label: _isTransfer
                                   ? l10n.transferFromLabel
                                   : l10n.transactionWalletLabel,
@@ -468,10 +369,9 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                               onChanged: (value) =>
                                   setState(() => _accountId = value),
                             ),
-                            if (_isTransfer) ...[
-                              const SizedBox(height: AppSpacing.md),
-                              _AccountChoiceGroup(
-                                fieldKey: const ValueKey(
+                            if (_isTransfer)
+                              _AccountChoices(
+                                key: const ValueKey(
                                   'transfer-to-account-field',
                                 ),
                                 label: l10n.transferToLabel,
@@ -481,36 +381,83 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                                 onChanged: (value) =>
                                     setState(() => _toAccountId = value),
                               ),
-                            ],
-                            const SizedBox(height: AppSpacing.md),
+                            _DateChoices(
+                              date: _date,
+                              onChanged: (date) => setState(() => _date = date),
+                              onPick: _pickDate,
+                            ),
                             TextFormField(
+                              key: const ValueKey('transaction-note-field'),
                               controller: _noteController,
                               decoration: InputDecoration(
                                 prefixIcon: const Icon(Icons.notes_outlined),
                                 labelText: l10n.transactionNoteLabel,
                               ),
-                              maxLines: 2,
-                            ),
-                            const SizedBox(height: AppSpacing.sm),
-                            OutlinedButton.icon(
-                              onPressed: _pickDate,
-                              icon: const Icon(Icons.calendar_month_outlined),
-                              label: Text(
-                                formatDay(
-                                  _date,
-                                  localeName: l10n.localeName,
+                              minLines: 1,
+                              maxLines: 3,
+                              onChanged: (note) => setState(
+                                () => _applyLearnedCategory(
+                                  note,
+                                  state,
+                                  categories,
+                                  accounts,
                                 ),
                               ),
                             ),
-                            if (receipts != null) ...[
-                              const SizedBox(height: AppSpacing.sm),
+                            if (receipts != null)
                               ReceiptField(
                                 service: receipts,
                                 receiptId: _receiptId,
                                 onChanged: (id) =>
                                     setState(() => _receiptId = id),
                               ),
-                            ],
+                            if (_mode == TransactionEntryMode.expense)
+                              Card(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.surfaceContainer,
+                                child: Column(
+                                  children: [
+                                    SwitchListTile(
+                                      key: const ValueKey(
+                                        'transaction-split-switch',
+                                      ),
+                                      secondary: const Icon(Icons.call_split),
+                                      title: Text(l10n.splitToggle),
+                                      subtitle: Text(
+                                        _isBillPayment
+                                            ? l10n.splitBillPaymentHint
+                                            : l10n.splitToggleHint,
+                                      ),
+                                      value: _isSplit,
+                                      // An existing split stays a split;
+                                      // delete it to record it as one
+                                      // transaction. A bill payment stays one
+                                      // transaction.
+                                      onChanged:
+                                          _splitGroup != null || _isBillPayment
+                                          ? null
+                                          : _toggleSplit,
+                                    ),
+                                    if (!_isSplit)
+                                      SwitchListTile(
+                                        key: const ValueKey(
+                                          'transaction-refund-switch',
+                                        ),
+                                        secondary: const Icon(Icons.undo),
+                                        title: Text(
+                                          l10n.transactionRefundToggle,
+                                        ),
+                                        subtitle: Text(
+                                          l10n.transactionRefundHint,
+                                        ),
+                                        value: _isRefund,
+                                        onChanged: (value) =>
+                                            setState(() => _isRefund = value),
+                                      ),
+                                  ],
+                                ),
+                              ),
                           ],
                         ),
                       ),
@@ -557,39 +504,186 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
     return null;
   }
 
-  /// Nothing to offer while editing, or when the list is short anyway.
-  List<Category> _quickCategories(
-    TransactionsState state,
-    List<Category> categories,
-  ) {
-    if (_isEditing || _isTransfer || _isSplit || categories.length <= 4) {
-      return const [];
-    }
-    final ids = frequentCategoryIds(
+  /// [categories] with the ones used most lately first.
+  List<Category> _byUse(TransactionsState state, List<Category> categories) {
+    final ids = _frequent[_type] ??= frequentCategoryIds(
       state.transactions,
       type: _type,
       now: DateTime.now(),
+      limit: 8,
     );
     final byId = {for (final category in categories) category.id: category};
-    final quick = [for (final id in ids) ?byId[id]];
-    return quick.length < 2 ? const [] : quick;
+    final frequent = {for (final id in ids) ?byId[id]};
+    return [
+      ...frequent,
+      for (final category in categories)
+        if (!frequent.contains(category)) category,
+    ];
+  }
+
+  /// Worked out once per sheet: tiles must not move under the finger.
+  final _frequent = <TransactionType, List<String>>{};
+
+  void _setMode(TransactionEntryMode mode) {
+    _mode = mode;
+    _categoryId = null;
+    _categoryChosen = false;
+    _isRefund = false;
+    _isSplit = _isSplit && mode == TransactionEntryMode.expense;
   }
 
   void _selectCategory(
-    String? id,
+    String id,
     List<Category> categories,
-    List<Account> accounts, {
-    bool quick = true,
-  }) {
+    List<Account> accounts,
+  ) {
     _categoryId = id;
-    if (quick) {
-      _quickPicks++;
-    }
     final suggested = _selectedCategory(categories)?.defaultAccountId;
     if (suggested != null && accounts.any((a) => a.id == suggested)) {
       _accountId = suggested;
     }
   }
+
+  // One-line entry ----------------------------------------------------------
+
+  bool get _offersLine =>
+      !_isEditing && widget.template == null && !_isTransfer && !_isSplit;
+
+  /// Entries of the chosen type that the user keeps recording; only before
+  /// anything is filled in.
+  List<FinancialTransaction> _repeats(TransactionsState state) {
+    if (_lineController.text.isNotEmpty || _amountController.text.isNotEmpty) {
+      return const [];
+    }
+    final known = {
+      for (final category in state.categories)
+        if (!category.isHidden) category.id,
+    };
+    return [
+      for (final entry in frequentEntries(
+        state.transactions.where((entry) => entry.type == _type),
+        now: DateTime.now(),
+      ))
+        if (known.contains(entry.categoryId)) entry,
+    ];
+  }
+
+  void _applyRepeat(FinancialTransaction entry, List<Account> accounts) {
+    _mode = entry.type == TransactionType.income
+        ? TransactionEntryMode.income
+        : TransactionEntryMode.expense;
+    _amountController.text = entry.amount.toInputString();
+    _noteController.text = entry.note ?? '';
+    _categoryId = entry.categoryId;
+    _categoryChosen = true;
+    if (accounts.any((account) => account.id == entry.accountId)) {
+      _accountId = entry.accountId;
+    }
+  }
+
+  _FormValues get _formValues => (
+    mode: _mode,
+    amount: _amountController.text,
+    categoryId: _categoryId,
+    categoryChosen: _categoryChosen,
+    accountId: _accountId,
+    date: _date,
+    note: _noteController.text,
+  );
+
+  /// What the user filled in without the line. Coming back to a line that
+  /// was typed earlier, that is what they changed by hand since.
+  void _rememberForm() {
+    final now = _formValues;
+    final before = _beforeLine;
+    final after = _afterLine;
+    if (before == null || after == null || _lineController.text.isEmpty) {
+      _beforeLine = now;
+      return;
+    }
+    T own<T>(T current, T fromLine, T earlier) =>
+        current == fromLine ? earlier : current;
+    _beforeLine = (
+      mode: own(now.mode, after.mode, before.mode),
+      amount: own(now.amount, after.amount, before.amount),
+      categoryId: own(now.categoryId, after.categoryId, before.categoryId),
+      categoryChosen: own(
+        now.categoryChosen,
+        after.categoryChosen,
+        before.categoryChosen,
+      ),
+      accountId: own(now.accountId, after.accountId, before.accountId),
+      date: own(now.date, after.date, before.date),
+      note: own(now.note, after.note, before.note),
+    );
+  }
+
+  /// Shows what [line] says in the form. Fields it does not mention go back
+  /// to what they were, so correcting the line never leaves an old value.
+  void _applyLine(
+    String line,
+    TransactionsState state,
+    List<Account> accounts,
+  ) {
+    if (_beforeLine == null) {
+      _rememberForm();
+    }
+    final before = _beforeLine!;
+    final l10n = AppLocalizations.of(context);
+    final entry = parseQuickEntry(
+      line,
+      vocabulary: _vocabulary ??= quickEntryVocabularyOf(
+        l10n,
+        categories: state.categories,
+        accounts: accounts,
+        transactions: state.transactions,
+      ),
+      now: DateTime.now(),
+    );
+    _mode = switch (entry.type) {
+      TransactionType.income => TransactionEntryMode.income,
+      TransactionType.expense => TransactionEntryMode.expense,
+      null => before.mode,
+    };
+    _amountController.text = entry.amount?.toInputString() ?? before.amount;
+    _noteController.text = entry.note ?? before.note;
+    _date = entry.date ?? before.date;
+    final category = state.categories
+        .where((category) => category.id == entry.categoryId)
+        .firstOrNull;
+    _categoryId =
+        category?.id ?? (_mode == before.mode ? before.categoryId : null);
+    _categoryChosen = category != null || before.categoryChosen;
+    _accountId =
+        entry.accountId ??
+        accounts
+            .where((account) => account.id == category?.defaultAccountId)
+            .firstOrNull
+            ?.id ??
+        before.accountId;
+    _afterLine = _formValues;
+  }
+
+  QuickEntryVocabulary? _vocabulary;
+
+  /// The category last used with the same note, unless the user chose one.
+  void _applyLearnedCategory(
+    String note,
+    TransactionsState state,
+    List<Category> categories,
+    List<Account> accounts,
+  ) {
+    if (_categoryChosen || _isEditing || _isTransfer || _isSplit) {
+      return;
+    }
+    final learned = _learned ??= learnedCategories(state.transactions);
+    final id = learned[foldText(note).trim()];
+    if (id != null && categories.any((category) => category.id == id)) {
+      _selectCategory(id, categories, accounts);
+    }
+  }
+
+  Map<String, String>? _learned;
 
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
@@ -748,75 +842,186 @@ String localizedTransactionFailure(
   };
 }
 
-class _CategoryOption extends StatelessWidget {
-  const _CategoryOption({required this.category});
+/// The form's values before the one-line entry changed them.
+typedef _FormValues = ({
+  TransactionEntryMode mode,
+  String amount,
+  String? categoryId,
+  bool categoryChosen,
+  String? accountId,
+  DateTime date,
+  String note,
+});
 
-  final Category category;
+/// The amount in large digits: the one thing every entry needs.
+class _AmountEntry extends StatelessWidget {
+  const _AmountEntry({required this.controller, required this.onChanged});
+
+  final TextEditingController controller;
+  final ValueChanged<String>? onChanged;
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context);
-    return Row(
-      children: [
-        Icon(
-          categoryIconFor(category.iconKey),
-          color: Color(category.colorValue),
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return TextFormField(
+      key: const ValueKey('transaction_amount_field'),
+      autovalidateMode: AutovalidateMode.onUserInteraction,
+      controller: controller,
+      textDirection: TextDirection.ltr,
+      textAlign: TextAlign.center,
+      style: theme.textTheme.displaySmall,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      decoration: InputDecoration(
+        labelText: l10n.transactionAmountLabel,
+        hintText: l10n.digits('0'),
+        suffixText: l10n.currencySymbol,
+        suffixStyle: theme.textTheme.titleMedium?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
         ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            localizedCategoryName(localizations, category),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      ],
+      ),
+      textInputAction: TextInputAction.done,
+      onChanged: onChanged,
+      validator: (value) {
+        final amount = Money.tryParse(value);
+        return amount == null || amount < Money.minInput
+            ? l10n.transactionAmountRequired
+            : null;
+      },
     );
   }
 }
 
-/// One-tap chips for the categories used most lately.
-class _QuickCategories extends StatelessWidget {
-  const _QuickCategories({
-    required this.categories,
-    required this.selectedId,
-    required this.onSelected,
+/// "coffee 45 cash yesterday" in one field, and the entries recorded often.
+class _LineEntry extends StatelessWidget {
+  const _LineEntry({
+    required this.controller,
+    required this.repeats,
+    required this.onFocused,
+    required this.onChanged,
+    required this.onRepeat,
   });
 
-  final List<Category> categories;
-  final String? selectedId;
-  final ValueChanged<String> onSelected;
+  final TextEditingController controller;
+  final List<FinancialTransaction> repeats;
+  final VoidCallback onFocused;
+  final ValueChanged<String> onChanged;
+  final ValueChanged<FinancialTransaction> onRepeat;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.xs,
+      children: [
+        Focus(
+          skipTraversal: true,
+          onFocusChange: (focused) {
+            if (focused) {
+              onFocused();
+            }
+          },
+          child: TextField(
+            key: const ValueKey('quick-entry-field'),
+            controller: controller,
+            textInputAction: TextInputAction.done,
+            decoration: InputDecoration(
+              prefixIcon: const Icon(Icons.auto_awesome_outlined),
+              labelText: l10n.quickEntryLabel,
+              hintText: l10n.quickEntryHint,
+            ),
+            onChanged: onChanged,
+          ),
+        ),
+        if (repeats.isNotEmpty)
+          Wrap(
+            spacing: AppSpacing.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                l10n.repeatEntriesLabel,
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+              for (final entry in repeats)
+                ActionChip(
+                  key: ValueKey('repeat-entry-${entry.id}'),
+                  avatar: const Icon(Icons.replay, size: AppIconSizes.sm),
+                  label: Text(
+                    l10n.details([
+                      entry.note!,
+                      formatMoneyIn(context, entry.amount),
+                    ]),
+                  ),
+                  onPressed: () {
+                    AppFeedback.instance.play(FeedbackCue.selection);
+                    onRepeat(entry);
+                  },
+                ),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+/// Today, yesterday, or any day from the calendar.
+class _DateChoices extends StatelessWidget {
+  const _DateChoices({
+    required this.date,
+    required this.onChanged,
+    required this.onPick,
+  });
+
+  final DateTime date;
+  final ValueChanged<DateTime> onChanged;
+  final VoidCallback onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final yesterday = DateTime(now.year, now.month, now.day - 1);
+    final isToday = DateUtils.isSameDay(date, today);
+    final isYesterday = DateUtils.isSameDay(date, yesterday);
+    final other = !isToday && !isYesterday;
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          l10n.quickCategoriesLabel,
+          l10n.transactionDateLabel,
           style: Theme.of(context).textTheme.labelLarge,
         ),
-        const SizedBox(height: AppSpacing.xs),
         Wrap(
           spacing: AppSpacing.xs,
-          runSpacing: AppSpacing.xs,
           children: [
-            for (final category in categories)
-              ChoiceChip(
-                key: ValueKey('quick-category-${category.id}'),
-                avatar: Icon(
-                  categoryIconFor(category.iconKey),
-                  size: AppIconSizes.sm,
-                  color: Color(category.colorValue),
-                ),
-                label: Text(localizedCategoryName(l10n, category)),
-                selected: category.id == selectedId,
-                onSelected: (_) {
-                  AppFeedback.instance.play(FeedbackCue.selection);
-                  onSelected(category.id);
-                },
+            ChoiceChip(
+              key: const ValueKey('transaction-date-today'),
+              label: Text(l10n.relativeToday),
+              selected: isToday,
+              onSelected: (_) => onChanged(today),
+            ),
+            ChoiceChip(
+              key: const ValueKey('transaction-date-yesterday'),
+              label: Text(l10n.relativeYesterday),
+              selected: isYesterday,
+              onSelected: (_) => onChanged(yesterday),
+            ),
+            ChoiceChip(
+              key: const ValueKey('transaction-date-pick'),
+              avatar: const Icon(
+                Icons.calendar_month_outlined,
+                size: AppIconSizes.sm,
               ),
+              label: Text(
+                other
+                    ? formatDay(date, localeName: l10n.localeName)
+                    : l10n.transactionOtherDay,
+              ),
+              selected: other,
+              onSelected: (_) => onPick(),
+            ),
           ],
         ),
       ],
@@ -824,17 +1029,16 @@ class _QuickCategories extends StatelessWidget {
   }
 }
 
-class _AccountChoiceGroup extends StatelessWidget {
-  const _AccountChoiceGroup({
-    required this.fieldKey,
+class _AccountChoices extends StatelessWidget {
+  const _AccountChoices({
     required this.label,
     required this.accounts,
     required this.selectedId,
     required this.onChanged,
     this.disabledId,
+    super.key,
   });
 
-  final Key fieldKey;
   final String label;
   final List<Account> accounts;
   final String? selectedId;
@@ -843,33 +1047,30 @@ class _AccountChoiceGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InputDecorator(
-      key: fieldKey,
-      decoration: InputDecoration(
-        labelText: label,
-        prefixIcon: const Icon(Icons.account_balance_wallet_outlined),
-      ),
-      child: Wrap(
-        spacing: AppSpacing.xs,
-        runSpacing: AppSpacing.xs,
-        children: [
-          for (final account in accounts)
-            ChoiceChip(
-              avatar: Icon(
-                accountIcon(account.iconKey),
-                size: AppIconSizes.sm,
-                color: Color(account.colorValue),
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: Theme.of(context).textTheme.labelLarge),
+        Wrap(
+          spacing: AppSpacing.xs,
+          children: [
+            for (final account in accounts)
+              ChoiceChip(
+                avatar: Icon(
+                  accountIcon(account.iconKey),
+                  size: AppIconSizes.sm,
+                  color: readableOn(context, Color(account.colorValue)),
+                ),
+                label: Text(localizedAccountName(l10n, account)),
+                selected: selectedId == account.id,
+                onSelected: account.id == disabledId
+                    ? null
+                    : (_) => onChanged(account.id),
               ),
-              label: Text(
-                localizedAccountName(AppLocalizations.of(context), account),
-              ),
-              selected: selectedId == account.id,
-              onSelected: account.id == disabledId
-                  ? null
-                  : (_) => onChanged(account.id),
-            ),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 }

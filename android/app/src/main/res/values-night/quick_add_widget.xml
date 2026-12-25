@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Quick-add widget; the same values as AppPalette. -->
+    <color name="quick_add_surface">#FF162120</color>
+    <color name="quick_add_primary">#FF86D9DC</color>
+    <color name="quick_add_on_primary">#FF00343A</color>
+    <color name="quick_add_secondary">#FF124A50</color>
+    <color name="quick_add_on_secondary">#FFCFECEC</color>
+</resources>

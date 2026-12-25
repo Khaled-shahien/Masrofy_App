@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Quick-add widget; the same values as AppPalette. -->
+    <color name="quick_add_surface">#FFFFFFFF</color>
+    <color name="quick_add_primary">#FF00606A</color>
+    <color name="quick_add_on_primary">#FFFFFFFF</color>
+    <color name="quick_add_secondary">#FFCFECEC</color>
+    <color name="quick_add_on_secondary">#FF00343A</color>
+    <dimen name="quick_add_outer_radius">20dp</dimen>
+    <dimen name="quick_add_inner_radius">14dp</dimen>
+</resources>

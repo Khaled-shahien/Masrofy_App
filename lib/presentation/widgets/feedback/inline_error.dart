@@ -47,7 +47,7 @@ class _InlineErrorState extends State<InlineError> {
                 padding: const EdgeInsets.all(AppSpacing.sm),
                 decoration: BoxDecoration(
                   color: scheme.errorContainer,
-                  borderRadius: AppRadii.card,
+                  borderRadius: AppRadii.control,
                 ),
                 child: Row(
                   children: [

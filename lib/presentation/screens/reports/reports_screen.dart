@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
@@ -6,8 +7,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 
-import '../../../core/diagnostics/app_logger.dart';
-import '../../../core/feedback/app_feedback.dart';
 import '../../../core/text/localized_digits.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../core/theme/masrofy_theme_extension.dart';
@@ -19,16 +18,24 @@ import '../../../domain/entities/transaction_type.dart';
 import '../../../domain/value_objects/money.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../routing/app_routes.dart';
+import '../../cubits/accounts/accounts_cubit.dart';
 import '../../cubits/reports/reports_cubit.dart';
 import '../../cubits/reports/reports_state.dart';
 import '../../cubits/transactions/transactions_cubit.dart';
 import '../../data_management/data_management_controller.dart';
+import '../../data_management/export_actions.dart';
 import '../../data_management/export_labels_l10n.dart';
 import '../../widgets/accounts/account_visuals.dart';
-import '../../widgets/blocking_progress.dart';
 import '../../widgets/categories/category_localization.dart';
+import '../../widgets/categories/category_visual_registry.dart';
+import '../../widgets/charts/chart_support.dart';
 import '../../widgets/empty_state.dart';
-import '../../widgets/feedback/app_snack.dart';
+import '../../widgets/forms/plan_form_fields.dart';
+import '../../widgets/insights/month_review_tile.dart';
+import '../../widgets/layout/grouped_row.dart';
+import '../../widgets/layout/hero_card.dart';
+import '../../widgets/layout/icon_badge.dart';
+import '../../widgets/layout/progress_bar.dart';
 import '../../widgets/loading_skeleton.dart';
 import '../../widgets/money_text.dart';
 import '../../widgets/privacy/financial_privacy.dart';
@@ -95,11 +102,21 @@ class _ReportsBody extends StatelessWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               SliverPadding(
+                padding: const EdgeInsets.only(top: AppSpacing.xs),
+                sliver: SliverToBoxAdapter(
+                  child: _ReportFilters(
+                    filter: state.filter,
+                    categories: state.categories,
+                    sidePadding: padding.left,
+                  ),
+                ),
+              ),
+              SliverPadding(
                 padding: EdgeInsets.fromLTRB(
                   padding.left,
-                  AppSpacing.md,
-                  padding.right,
                   AppSpacing.sm,
+                  padding.right,
+                  0,
                 ),
                 sliver: SliverToBoxAdapter(
                   child: _ReportHero(
@@ -111,9 +128,8 @@ class _ReportsBody extends StatelessWidget {
               SliverPadding(
                 padding: EdgeInsets.symmetric(horizontal: padding.left),
                 sliver: SliverToBoxAdapter(
-                  child: _ReportFilters(
-                    filter: state.filter,
-                    categories: state.categories,
+                  child: MonthReviewTile(
+                    today: DateTime.now(),
                   ),
                 ),
               ),
@@ -171,16 +187,18 @@ class _ReportsBody extends StatelessWidget {
                     padding.right,
                     padding.bottom,
                   ),
-                  sliver: SliverList.separated(
+                  sliver: SliverList.builder(
                     itemCount: report.categorySummaries.length,
-                    separatorBuilder: (context, index) =>
-                        const SizedBox(height: AppSpacing.xs),
                     itemBuilder: (context, index) {
                       final summary = report.categorySummaries[index];
-                      return _CategoryReportRow(
-                        summary: summary,
-                        category: categoriesById[summary.categoryId],
-                        report: report,
+                      return GroupedRow(
+                        isFirst: index == 0,
+                        isLast: index == report.categorySummaries.length - 1,
+                        child: _CategoryReportRow(
+                          summary: summary,
+                          category: categoriesById[summary.categoryId],
+                          report: report,
+                        ),
                       );
                     },
                   ),

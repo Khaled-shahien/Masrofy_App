@@ -32,6 +32,7 @@ import 'package:masrofy/presentation/cubits/transactions/transactions_cubit.dart
 import 'package:masrofy/presentation/cubits/transactions/transactions_state.dart';
 import 'package:masrofy/presentation/screens/history/history_screen.dart';
 import 'package:masrofy/presentation/widgets/transactions/show_add_transaction_sheet.dart';
+import 'package:masrofy/presentation/widgets/transactions/transaction_list_tile.dart';
 
 import '../../../support/accounts_test_support.dart';
 
@@ -75,7 +76,7 @@ void main() {
 
     await tester.tap(find.text('Food'));
     await tester.pumpAndSettle();
-    expect(find.text('Transaction details'), findsOneWidget);
+    expect(find.bySemanticsLabel('Transaction details'), findsOneWidget);
 
     await tester.tap(find.text('Edit transaction'));
     await tester.pumpAndSettle();
@@ -214,6 +215,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Edit transaction'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('transaction-split-switch')),
+    );
     await tester.tap(find.byKey(const ValueKey('transaction-split-switch')));
     await tester.pumpAndSettle();
     expect(
@@ -222,6 +226,7 @@ void main() {
     );
 
     // Part 1 starts as Food 120; make it 70 and give 50 to Home goods.
+    await tester.ensureVisible(find.byKey(const ValueKey('split-amount-0')));
     await tester.enterText(find.byKey(const ValueKey('split-amount-0')), '70');
     await tester.pumpAndSettle();
     expect(find.textContaining('Left to assign'), findsOneWidget);
@@ -253,8 +258,17 @@ void main() {
       Money.fromMajor(120),
     );
 
-    // Details of one part show the whole purchase.
-    await tester.tap(find.text('Home goods'));
+    // The purchase is one row with its total; its details show the parts.
+    expect(find.text('Home goods'), findsNothing);
+    final row = find.ancestor(
+      of: find.text('Food · Home goods'),
+      matching: find.byType(TransactionListTile),
+    );
+    expect(
+      find.descendant(of: row, matching: find.textContaining('120')),
+      findsOneWidget,
+    );
+    await tester.tap(row);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('split-details')), findsOneWidget);
     expect(find.text('Split into 2 categories'), findsOneWidget);
@@ -317,10 +331,8 @@ void main() {
     final minAmount = find.byKey(
       const ValueKey('transaction-min-amount-field'),
     );
-    if (!tester.any(minAmount)) {
-      await tester.tap(find.byType(ExpansionTile));
-      await tester.pumpAndSettle();
-    }
+    await tester.tap(find.byKey(const ValueKey('history-filters-button')));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(minAmount);
     // Parsing "12." and writing it back used to eat the decimal point.
     await tester.enterText(minAmount, '12.');
@@ -338,6 +350,11 @@ void main() {
       '12.',
     );
     expect(harness.cubit.state.filter.minAmount, Money.fromMajor(12));
+    final show = find.byKey(const ValueKey('filters-show-button'));
+    await tester.ensureVisible(show);
+    await tester.tap(show);
+    await tester.pumpAndSettle();
+    expect(minAmount, findsNothing);
     await tester.scrollUntilVisible(
       find.byKey(const ValueKey('filter-result-summary')),
       200,
@@ -421,6 +438,66 @@ void main() {
     }
   });
 
+  testWidgets('one written line fills the whole form', (tester) async {
+    final harness = _HistoryHarness();
+    addTearDown(harness.close);
+    harness.cubit.load();
+    await tester.pumpAndSettle();
+    await _pumpScreen(tester, harness.cubit);
+    showAddTransactionSheet(
+      tester.element(find.byType(HistoryScreen)),
+    ).ignore();
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const ValueKey('quick-entry-field')),
+      'home goods 45.5 إنستاباي yesterday',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('45.5'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('save_transaction_button')));
+    await tester.pumpAndSettle();
+
+    final saved = harness.cubit.state.transactions.singleWhere(
+      (t) => !['food-1', 'salary-1'].contains(t.id),
+    );
+    expect(saved.type, TransactionType.expense);
+    expect(saved.amount, Money.tryParse('45.5'));
+    expect(saved.categoryId, 'home');
+    expect(saved.accountId, LegacyAccountIds.instaPay);
+    final yesterday = DateUtils.dateOnly(
+      DateTime.now(),
+    ).subtract(const Duration(hours: 1));
+    expect(DateUtils.isSameDay(saved.date, yesterday), isTrue);
+  });
+
+  testWidgets('a line without an amount asks for one', (tester) async {
+    final harness = _HistoryHarness();
+    addTearDown(harness.close);
+    harness.cubit.load();
+    await tester.pumpAndSettle();
+    await _pumpScreen(tester, harness.cubit);
+    showAddTransactionSheet(
+      tester.element(find.byType(HistoryScreen)),
+    ).ignore();
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const ValueKey('quick-entry-field')),
+      'home goods',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('save_transaction_button')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey('transaction_amount_field')),
+      findsOneWidget,
+    );
+    expect(harness.cubit.state.transactions, hasLength(2));
+  });
+
   testWidgets('a new transaction offers the categories used most', (
     tester,
   ) async {
@@ -454,9 +531,14 @@ void main() {
       find.byKey(const ValueKey('transaction_amount_field')),
       '9',
     );
-    expect(find.byKey(const ValueKey('quick-category-gifts')), findsOneWidget);
-    expect(find.byKey(const ValueKey('quick-category-health')), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('quick-category-home')));
+    // Most used first; the unused ones follow in their usual order.
+    double x(String id) =>
+        tester.getTopLeft(find.byKey(ValueKey('category-tile-$id'))).dx;
+    expect(x('home'), lessThan(x('gifts')));
+    for (final unused in ['clothes', 'health', 'food']) {
+      expect(x('gifts'), lessThan(x(unused)));
+    }
+    await tester.tap(find.byKey(const ValueKey('category-tile-home')));
     await tester.pumpAndSettle();
     final save = find.byKey(const ValueKey('save_transaction_button'));
     await tester.ensureVisible(save);

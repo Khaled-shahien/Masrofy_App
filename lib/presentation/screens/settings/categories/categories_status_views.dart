@@ -7,11 +7,7 @@ class _NoCustomCategoriesCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
     final colorScheme = Theme.of(context).colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHighest,
-        borderRadius: AppRadii.card,
-      ),
+    return Card(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Row(
@@ -24,9 +20,7 @@ class _NoCustomCategoriesCard extends StatelessWidget {
                 children: [
                   Text(
                     localizations.noCustomCategoriesTitle,
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: Theme.of(context).textTheme.titleSmall,
                   ),
                   const SizedBox(height: AppSpacing.xxs),
                   Text(
@@ -46,46 +40,15 @@ class _NoCustomCategoriesCard extends StatelessWidget {
 }
 
 class _NoCategoriesBody extends StatelessWidget {
-  const _NoCategoriesBody({required this.horizontalPadding});
-
-  final double horizontalPadding;
+  const _NoCategoriesBody();
 
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        horizontalPadding,
-        AppSpacing.lg,
-        horizontalPadding,
-        AppSpacing.bottomNavigationClearance,
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.category_outlined,
-            size: 44,
-            color: Theme.of(context).colorScheme.primary,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            localizations.noCategoriesTitle,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            localizations.noCategoriesBody,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ],
-      ),
+    return EmptyState(
+      icon: Icons.category_outlined,
+      title: localizations.noCategoriesTitle,
+      body: localizations.noCategoriesBody,
     );
   }
 }
@@ -111,37 +74,15 @@ class _ErrorBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 360),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.error_outline,
-                size: 44,
-                color: Theme.of(context).colorScheme.error,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                localizations.categoriesLoadError,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              FilledButton.tonalIcon(
-                key: const ValueKey('categories-retry-button'),
-                onPressed: onRetry,
-                icon: const Icon(Icons.refresh),
-                label: Text(localizations.commonRetry),
-              ),
-            ],
-          ),
-        ),
+    return EmptyState(
+      icon: Icons.error_outline,
+      title: localizations.categoriesLoadError,
+      body: localizations.commonLoadErrorBody,
+      action: FilledButton.tonalIcon(
+        key: const ValueKey('categories-retry-button'),
+        onPressed: onRetry,
+        icon: const Icon(Icons.refresh),
+        label: Text(localizations.commonRetry),
       ),
     );
   }

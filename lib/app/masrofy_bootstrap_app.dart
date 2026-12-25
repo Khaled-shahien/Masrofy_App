@@ -8,6 +8,7 @@ import '../core/branding/brand_assets.dart';
 import '../core/diagnostics/app_logger.dart';
 import '../core/diagnostics/file_log_sink.dart';
 import '../core/feedback/app_feedback.dart';
+import '../core/launcher/launcher_quick_add.dart';
 import '../core/notifications/bill_reminder_coordinator.dart';
 import '../core/notifications/bill_reminder_sync.dart';
 import '../core/notifications/budget_alert_service.dart';
@@ -20,7 +21,9 @@ import '../data/receipts/receipt_store.dart';
 import '../di/service_locator.dart';
 import '../domain/repositories/transaction_repository.dart';
 import '../l10n/generated/app_localizations.dart';
+import '../presentation/quick_add/quick_add_requests.dart';
 import '../presentation/screens/startup/startup_failure_screen.dart';
+import '../presentation/widgets/transactions/add_transaction_sheet.dart';
 import '../routing/app_routes.dart';
 import 'masrofy_app.dart';
 
@@ -174,6 +177,16 @@ Future<void> _defaultBootstrap() async {
     existingInstallation: storageResult.existingInstallation,
   );
   AppFeedback.instance = serviceLocator<AppFeedback>();
+  unawaited(
+    serviceLocator<LauncherQuickAddService>().start(
+      (request) => serviceLocator<QuickAddRequests>().request(
+        switch (request) {
+          LauncherQuickAdd.expense => TransactionEntryMode.expense,
+          LauncherQuickAdd.income => TransactionEntryMode.income,
+        },
+      ),
+    ),
+  );
   unawaited(_startBillReminders());
   unawaited(_cleanUpReceipts());
 }
@@ -207,11 +220,15 @@ Future<void> _startBillReminders() async {
     final l10n = lookupAppLocalizations(
       Locale(serviceLocator<AppSettingsStore>().localeCode),
     );
-    void openBills(String? payload) {
+    void openPayload(String? payload) {
       if (payload == BillReminderSync.billsPayload) {
         serviceLocator<GoRouter>().go('${AppRoutes.plan}?tab=1');
+      } else if (payload == BillReminderSync.circlesPayload) {
+        serviceLocator<GoRouter>().go('${AppRoutes.plan}?tab=3');
       } else if (payload == BudgetAlertService.payload) {
         serviceLocator<GoRouter>().go('${AppRoutes.plan}?tab=0');
+      } else if (payload == BillReminderSync.dailyPayload) {
+        serviceLocator<QuickAddRequests>().request();
       }
     }
 
@@ -219,13 +236,14 @@ Future<void> _startBillReminders() async {
         .initialize(
           channelName: l10n.notificationChannelBills,
           budgetChannelName: l10n.notificationChannelBudgets,
-          onTap: openBills,
+          dailyChannelName: l10n.notificationChannelDaily,
+          onTap: openPayload,
         );
     await serviceLocator<BillReminderCoordinator>().start();
     await serviceLocator<BudgetAlertCoordinator>().start();
     if (launchPayload != null) {
       WidgetsBinding.instance.addPostFrameCallback(
-        (_) => openBills(launchPayload),
+        (_) => openPayload(launchPayload),
       );
     }
   } on Object catch (error, stackTrace) {

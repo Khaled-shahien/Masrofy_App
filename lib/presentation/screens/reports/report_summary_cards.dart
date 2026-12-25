@@ -13,98 +13,71 @@ class _ReportHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final onColor = Theme.of(context).colorScheme.onPrimaryContainer;
+    final colors = context.appColors;
     final summary = report.summary;
     final rangeLabel = _formatRange(localizations, report.range);
+    final muted = textTheme.bodyMedium?.copyWith(color: colors.onHeroMuted);
 
-    return Card(
-      color: Theme.of(context).colorScheme.primaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        localizations.reportsTitle,
-                        style: textTheme.titleLarge?.copyWith(
-                          color: onColor,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      Text(
-                        rangeLabel,
-                        style: textTheme.bodyMedium?.copyWith(color: onColor),
-                      ),
-                    ],
+    return HeroCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(rangeLabel, style: muted)),
+              PopupMenuButton<_ReportExportAction>(
+                key: const ValueKey('reports-export-menu'),
+                tooltip: localizations.reportsExportMenu,
+                icon: const Icon(Icons.ios_share),
+                iconColor: colors.onHero,
+                onSelected: (action) => _export(context, action, rangeLabel),
+                itemBuilder: (context) => [
+                  PopupMenuItem(
+                    value: _ReportExportAction.pdf,
+                    child: Text(localizations.exportReportPdf),
                   ),
-                ),
-                PopupMenuButton<_ReportExportAction>(
-                  key: const ValueKey('reports-export-menu'),
-                  tooltip: localizations.reportsExportMenu,
-                  icon: const Icon(Icons.ios_share),
-                  iconColor: onColor,
-                  onSelected: (action) => _export(context, action, rangeLabel),
-                  itemBuilder: (context) => [
-                    PopupMenuItem(
-                      value: _ReportExportAction.pdf,
-                      child: Text(localizations.exportReportPdf),
-                    ),
-                    PopupMenuItem(
-                      value: _ReportExportAction.excel,
-                      child: Text(localizations.exportTransactionsExcel),
-                    ),
-                  ],
-                ),
-              ],
+                  PopupMenuItem(
+                    value: _ReportExportAction.excel,
+                    child: Text(localizations.exportTransactionsExcel),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          Text(localizations.summaryExpense, style: muted),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: AnimatedMoneyText(
+              summary.totalExpense,
+              style: textTheme.displaySmall?.copyWith(color: colors.onHero),
             ),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              localizations.summaryExpense,
-              style: textTheme.labelLarge?.copyWith(color: onColor),
-            ),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.centerStart,
-              child: AnimatedMoneyText(
-                summary.totalExpense,
-                style: textTheme.headlineLarge?.copyWith(
-                  color: onColor,
-                  fontWeight: FontWeight.w800,
+          ),
+          const SizedBox(height: AppSpacing.xxs),
+          _ComparisonLine(
+            comparison: summary.comparison,
+            color: colors.heroAccent,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _HeroFigure(
+                  label: localizations.summaryIncome,
+                  value: summary.totalIncome,
                 ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.xxs),
-            _ComparisonLine(comparison: summary.comparison, color: onColor),
-            const SizedBox(height: AppSpacing.md),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: _HeroFigure(
-                    label: localizations.summaryIncome,
-                    value: summary.totalIncome,
-                    color: onColor,
-                  ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: _HeroFigure(
+                  label: localizations.reportsNetLabel,
+                  value: summary.netBalance,
                 ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: _HeroFigure(
-                    label: localizations.reportsNetLabel,
-                    value: summary.netBalance,
-                    color: onColor,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -117,49 +90,31 @@ class _ReportHero extends StatelessWidget {
     final localizations = AppLocalizations.of(context);
     final service = context.read<DataManagementController>();
     final labels = exportLabelsOf(context);
-    try {
-      final file = await runWithBlockingProgress(
-        context,
-        label: localizations.commonPleaseWait,
-        task: () async => switch (action) {
-          _ReportExportAction.excel => service.buildExcelFrom(
-            labels: labels,
-            transactions: report.transactions,
-            categoriesById: categoriesById,
-            localeName: localizations.localeName,
-          ),
-          _ReportExportAction.pdf => await service.buildPdfFrom(
-            labels: labels,
-            report: report,
-            categoriesById: categoriesById,
-            title: localizations.reportsTitle,
-            dateRangeLabel: rangeLabel,
-            localeName: localizations.localeName,
-          ),
-        },
-      );
-      if (action == _ReportExportAction.pdf) {
-        await service.sharePdf(file);
-        return;
-      }
-      final location = await service.save(file);
-      if (location != null && context.mounted) {
-        showAppSnack(
-          context,
-          localizations.exportSavedMessage(file.fileName),
-          cue: FeedbackCue.success,
-        );
-      }
-    } on Object catch (error, stackTrace) {
-      AppLogger.instance.error('reports', error, stackTrace: stackTrace);
-      if (context.mounted) {
-        showAppSnack(
-          context,
-          localizations.exportFailedMessage,
-          cue: FeedbackCue.error,
-        );
-      }
-    }
+    await exportFile(
+      context,
+      build: () async => switch (action) {
+        _ReportExportAction.excel => service.buildExcelFrom(
+          labels: labels,
+          transactions: report.transactions,
+          categoriesById: categoriesById,
+          localeName: localizations.localeName,
+        ),
+        _ReportExportAction.pdf => await service.buildPdfFrom(
+          labels: labels,
+          report: report,
+          categoriesById: categoriesById,
+          title: localizations.reportsTitle,
+          dateRangeLabel: rangeLabel,
+          localeName: localizations.localeName,
+        ),
+      },
+      deliver: action == _ReportExportAction.pdf
+          ? (file) async {
+              await service.sharePdf(file);
+              return null;
+            }
+          : null,
+    );
   }
 }
 
@@ -210,32 +165,28 @@ class _ComparisonLine extends StatelessWidget {
 }
 
 class _HeroFigure extends StatelessWidget {
-  const _HeroFigure({
-    required this.label,
-    required this.value,
-    required this.color,
-  });
+  const _HeroFigure({required this.label, required this.value});
 
   final String label;
   final Money value;
-  final Color color;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final colors = context.appColors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: textTheme.labelLarge?.copyWith(color: color)),
+        Text(
+          label,
+          style: textTheme.bodySmall?.copyWith(color: colors.onHeroMuted),
+        ),
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: AlignmentDirectional.centerStart,
           child: AnimatedMoneyText(
             value,
-            style: textTheme.titleMedium?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w700,
-            ),
+            style: textTheme.titleMedium?.copyWith(color: colors.onHero),
           ),
         ),
       ],
@@ -349,7 +300,7 @@ class _FigureCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       label,
-                      style: textTheme.labelLarge?.copyWith(color: muted),
+                      style: textTheme.bodySmall,
                     ),
                   ),
                 ],
@@ -357,9 +308,7 @@ class _FigureCard extends StatelessWidget {
               const SizedBox(height: AppSpacing.xs),
               Text(
                 value,
-                style: textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+                style: textTheme.titleMedium,
               ),
               if (detail case final detail?)
                 Text(
@@ -396,62 +345,59 @@ class _CategoryReportRow extends StatelessWidget {
     final ratio = isIncome ? summary.incomeRatio : summary.expenseRatio;
     final percent = (ratio * 100).round();
 
-    return Card(
-      child: InkWell(
-        key: ValueKey('report-category-${summary.categoryId}'),
-        borderRadius: AppRadii.card,
-        onTap: () => _openActivity(context),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      spacing: AppSpacing.xs,
-                      children: [
-                        Text(
-                          _categoryName(localizations, category),
-                          style: textTheme.titleMedium,
-                        ),
-                        MoneyText(
-                          amount,
-                          style: textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    ExcludeSemantics(
-                      child: LinearProgressIndicator(
-                        minHeight: 8,
-                        value: ratio.clamp(0, 1).toDouble(),
-                        color: _categoryColor(context, category),
-                        borderRadius: AppRadii.pill,
+    return InkWell(
+      key: ValueKey('report-category-${summary.categoryId}'),
+      onTap: () => _openActivity(context),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        child: Row(
+          children: [
+            IconBadge(
+              icon: categoryIconFor(category?.iconKey ?? 'category'),
+              color: _categoryColor(context, category),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: AppSpacing.xs,
+                    children: [
+                      Text(
+                        _categoryName(localizations, category),
+                        style: textTheme.titleMedium,
                       ),
+                      MoneyText(amount, style: textTheme.titleMedium),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.xxs),
+                  ProgressBar(
+                    value: ratio,
+                    height: 6,
+                    color: readableOn(
+                      context,
+                      _categoryColor(context, category),
                     ),
-                    const SizedBox(height: AppSpacing.xxs),
-                    Text(
-                      isIncome
-                          ? localizations.digits(
-                              localizations.reportsIncomeRatio(percent),
-                            )
-                          : localizations.digits(
-                              localizations.reportsExpenseRatio(percent),
-                            ),
-                      style: textTheme.bodySmall,
-                    ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: AppSpacing.xxs),
+                  Text(
+                    isIncome
+                        ? localizations.digits(
+                            localizations.reportsIncomeRatio(percent),
+                          )
+                        : localizations.digits(
+                            localizations.reportsExpenseRatio(percent),
+                          ),
+                    style: textTheme.bodySmall,
+                  ),
+                ],
               ),
-              const SizedBox(width: AppSpacing.xs),
-              const Icon(Icons.chevron_right),
-            ],
-          ),
+            ),
+            const SizedBox(width: AppSpacing.xxs),
+            const Icon(Icons.chevron_right),
+          ],
         ),
       ),
     );

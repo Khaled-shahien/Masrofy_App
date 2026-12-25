@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/diagnostics/app_logger.dart';
 import '../../../domain/entities/category.dart';
 import '../../../domain/entities/transaction_type.dart';
 import '../../../domain/usecases/categories/category_usecase_exception.dart';
@@ -108,9 +109,9 @@ class CategoriesCubit extends Cubit<CategoriesState> {
       _subscription = _watchCategories(
         type: type,
         includeHidden: true,
-      ).listen(_categoriesChanged, onError: _watchFailed);
-    } on Object catch (error) {
-      _emitFailure(error);
+      ).listen(_categoriesChanged, onError: _emitFailure);
+    } on Object catch (error, stackTrace) {
+      _emitFailure(error, stackTrace);
     }
   }
 
@@ -127,10 +128,6 @@ class CategoriesCubit extends Cubit<CategoriesState> {
     );
   }
 
-  void _watchFailed(Object error, StackTrace _) {
-    _emitFailure(error);
-  }
-
   Future<void> _mutate(Future<Object?> Function() operation) async {
     emit(
       state.copyWith(
@@ -142,17 +139,22 @@ class CategoriesCubit extends Cubit<CategoriesState> {
     try {
       await operation();
       emit(state.copyWith(isSaving: false, error: null));
-    } on Object catch (error) {
-      _emitFailure(error);
+    } on Object catch (error, stackTrace) {
+      _emitFailure(error, stackTrace);
     }
   }
 
-  void _emitFailure(Object error) {
+  void _emitFailure(Object error, StackTrace stackTrace) {
+    final failure = _mapFailure(error);
+    // A refused name is the user's to fix; anything else is a defect.
+    if (failure == CategoriesFailure.storage) {
+      AppLogger.instance.error('categories', error, stackTrace: stackTrace);
+    }
     emit(
       state.copyWith(
         status: CategoriesStatus.failure,
         isSaving: false,
-        error: _mapFailure(error),
+        error: failure,
       ),
     );
   }

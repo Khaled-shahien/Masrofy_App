@@ -188,11 +188,9 @@ class SheetTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: Text(
-        text,
-        style: Theme.of(
-          context,
-        ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+      child: Semantics(
+        header: true,
+        child: Text(text, style: Theme.of(context).textTheme.headlineSmall),
       ),
     );
   }
@@ -201,17 +199,19 @@ class SheetTitle extends StatelessWidget {
 /// Scrollable sheet body with the keyboard inset and a bottom action.
 class FormSheetScaffold extends StatelessWidget {
   const FormSheetScaffold({
-    required this.formKey,
     required this.title,
     required this.children,
     required this.action,
+    this.formKey,
     this.error,
     super.key,
   });
 
   /// Why the last save failed; shown above [action].
   final String? error;
-  final GlobalKey<FormState> formKey;
+
+  /// Left out by sheets that have nothing to validate.
+  final GlobalKey<FormState>? formKey;
   final String title;
   final List<Widget> children;
   final Widget action;

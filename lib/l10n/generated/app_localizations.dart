@@ -104,12 +104,6 @@ abstract class AppLocalizations {
   /// **'مصروفي'**
   String get appName;
 
-  /// No description provided for @settingsAboutTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'حول مصروفي'**
-  String get settingsAboutTitle;
-
   /// No description provided for @settingsAboutDescription.
   ///
   /// In ar, this message translates to:
@@ -206,12 +200,6 @@ abstract class AppLocalizations {
   /// **'حذف الميزانية'**
   String get deleteBudget;
 
-  /// No description provided for @monthlyBudget.
-  ///
-  /// In ar, this message translates to:
-  /// **'ميزانية شهرية'**
-  String get monthlyBudget;
-
   /// No description provided for @budgetMonthLabel.
   ///
   /// In ar, this message translates to:
@@ -259,12 +247,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ملاحظة'**
   String get budgetNoteLabel;
-
-  /// No description provided for @budgetSpent.
-  ///
-  /// In ar, this message translates to:
-  /// **'المصروف'**
-  String get budgetSpent;
 
   /// No description provided for @budgetRemaining.
   ///
@@ -697,12 +679,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ابدأ من زر إضافة بالأسفل.'**
   String get historyStartHint;
-
-  /// No description provided for @historyTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'السجل'**
-  String get historyTitle;
 
   /// No description provided for @reportsStartHint.
   ///
@@ -1601,37 +1577,37 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingWelcomeTitle.
   ///
   /// In ar, this message translates to:
-  /// **'مرحبًا بك في مصروفي'**
+  /// **'أهلًا بيك في مصروفي'**
   String get onboardingWelcomeTitle;
 
   /// No description provided for @onboardingWelcomeBody.
   ///
   /// In ar, this message translates to:
-  /// **'تابع دخلك ومصاريفك اليومية بوضوح مع بقاء بياناتك على هذا الجهاز.'**
+  /// **'اكتب المصروف زي ما بتقوله، ومصروفي يطلّع منه المبلغ والتصنيف والحساب واليوم.'**
   String get onboardingWelcomeBody;
 
   /// No description provided for @onboardingBudgetsTitle.
   ///
   /// In ar, this message translates to:
-  /// **'ميزانيات وتقارير'**
+  /// **'اعرف هتوصل لآخر الشهر بكام'**
   String get onboardingBudgetsTitle;
 
   /// No description provided for @onboardingBudgetsBody.
   ///
   /// In ar, this message translates to:
-  /// **'حدد ميزانيات شهرية للتصنيفات، تابع تقدمك، وراجع رسومًا توضح أين تذهب الأموال.'**
+  /// **'ميزانيات لكل تصنيف، وتوقّع للرصيد بعد الفواتير الجاية، وتقارير توضّح فلوسك بتروح فين.'**
   String get onboardingBudgetsBody;
 
   /// No description provided for @onboardingPrivacyTitle.
   ///
   /// In ar, this message translates to:
-  /// **'خصوصية من البداية'**
+  /// **'بياناتك على موبايلك بس'**
   String get onboardingPrivacyTitle;
 
   /// No description provided for @onboardingPrivacyBody.
   ///
   /// In ar, this message translates to:
-  /// **'أخفِ المبالغ، واستخدم قفل PIN، ويمكنك الفتح بالبصمة أو الوجه عندما يدعم جهازك ذلك.'**
+  /// **'من غير حساب ولا إنترنت. اقفل التطبيق برقم سري أو بصمة، واخفي المبالغ وقت ما تحب.'**
   String get onboardingPrivacyBody;
 
   /// No description provided for @onboardingBackupTitle.
@@ -1643,7 +1619,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBackupBody.
   ///
   /// In ar, this message translates to:
-  /// **'أنشئ نسخًا احتياطية محلية وصدّر التقارير عندما تحتاج للاحتفاظ بسجلاتك أو مشاركتها.'**
+  /// **'احفظ نسخة بكلمة سر في المكان اللي تختاره، وصدّر تقاريرك PDF أو Excel.'**
   String get onboardingBackupBody;
 
   /// Startup failure body when encrypted local data exists but its key is missing.
@@ -2143,12 +2119,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تم حفظ التحويل'**
   String get transferSavedMessage;
-
-  /// No description provided for @transferAction.
-  ///
-  /// In ar, this message translates to:
-  /// **'تحويل بين حساباتك'**
-  String get transferAction;
 
   /// No description provided for @movementTransferTo.
   ///
@@ -2879,7 +2849,7 @@ abstract class AppLocalizations {
   /// No description provided for @billRemindersSubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'إشعار قبل ميعاد كل فاتورة. المبالغ مش بتظهر في الإشعار.'**
+  /// **'إشعار قبل ميعاد كل فاتورة أو دور جمعية. المبالغ مش بتظهر في الإشعار.'**
   String get billRemindersSubtitle;
 
   /// No description provided for @billReminderDaysLabel.
@@ -3431,13 +3401,13 @@ abstract class AppLocalizations {
   /// Budget periods: budgetWeeklyWindow
   ///
   /// In ar, this message translates to:
-  /// **'أسبوعية · {range}'**
+  /// **'أسبوعية: {range}'**
   String budgetWeeklyWindow(String range);
 
   /// Budget periods: budgetCustomWindow
   ///
   /// In ar, this message translates to:
-  /// **'فترة · {range}'**
+  /// **'فترة: {range}'**
   String budgetCustomWindow(String range);
 
   /// Receipts: receiptAdd
@@ -3956,12 +3926,6 @@ abstract class AppLocalizations {
   /// **'حذف'**
   String get deleteConfirmWord;
 
-  /// No description provided for @quickCategoriesLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأكثر استخدامًا'**
-  String get quickCategoriesLabel;
-
   /// No description provided for @historyResultCount.
   ///
   /// In ar, this message translates to:
@@ -4147,6 +4111,618 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تجاوزت بـ {amount}'**
   String budgetOverBy(String amount);
+
+  /// No description provided for @relativeToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'النهارده'**
+  String get relativeToday;
+
+  /// No description provided for @relativeYesterday.
+  ///
+  /// In ar, this message translates to:
+  /// **'امبارح'**
+  String get relativeYesterday;
+
+  /// No description provided for @outlookTodayTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدر تصرف النهارده'**
+  String get outlookTodayTitle;
+
+  /// No description provided for @outlookUntil.
+  ///
+  /// In ar, this message translates to:
+  /// **'عشان اللي معاك يكفّي لحد {date}'**
+  String outlookUntil(String date);
+
+  /// No description provided for @outlookOfToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {amount} نصيب اليوم'**
+  String outlookOfToday(String amount);
+
+  /// No description provided for @outlookOverToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدّيت نصيب النهارده بـ {amount}'**
+  String outlookOverToday(String amount);
+
+  /// No description provided for @outlookShortTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفواتير الجاية أكتر من اللي معاك'**
+  String get outlookShortTitle;
+
+  /// No description provided for @outlookShortBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ناقص {amount} لحد {date}'**
+  String outlookShortBody(String amount, String date);
+
+  /// No description provided for @outlookPageTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'فلوسك في الأيام الجاية'**
+  String get outlookPageTitle;
+
+  /// No description provided for @outlookHowTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحسبت إزاي؟'**
+  String get outlookHowTitle;
+
+  /// No description provided for @outlookSpendable.
+  ///
+  /// In ar, this message translates to:
+  /// **'معاك للصرف'**
+  String get outlookSpendable;
+
+  /// No description provided for @outlookSpendableHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير حسابات التوفير وكروت الائتمان'**
+  String get outlookSpendableHint;
+
+  /// No description provided for @outlookCommitted.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدفوعات جاية لسه ما اتدفعتش'**
+  String get outlookCommitted;
+
+  /// No description provided for @outlookFree.
+  ///
+  /// In ar, this message translates to:
+  /// **'الباقي ليك'**
+  String get outlookFree;
+
+  /// No description provided for @outlookDaysLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{على يوم واحد} =2{على يومين} few{على {count} أيام} other{على {count} يوم}}'**
+  String outlookDaysLeft(int count);
+
+  /// No description provided for @outlookUntilIncome.
+  ///
+  /// In ar, this message translates to:
+  /// **'لحد قبل {title} الجاي'**
+  String outlookUntilIncome(String title);
+
+  /// No description provided for @outlookUntilMonthEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'لحد آخر الشهر'**
+  String get outlookUntilMonthEnd;
+
+  /// No description provided for @outlookDailyShare.
+  ///
+  /// In ar, this message translates to:
+  /// **'نصيب اليوم'**
+  String get outlookDailyShare;
+
+  /// No description provided for @outlookSpentToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصرف النهارده'**
+  String get outlookSpentToday;
+
+  /// No description provided for @outlookExpectedLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو كمّلت على المتوسط ده، هيفضل معاك حوالي {amount} يوم {date}'**
+  String outlookExpectedLeft(String amount, String date);
+
+  /// No description provided for @outlookExpectedShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو كمّلت على المتوسط ده، هينقصك حوالي {amount} لحد {date}'**
+  String outlookExpectedShort(String amount, String date);
+
+  /// No description provided for @outlookTimelineTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي جاي في ٣٠ يوم'**
+  String get outlookTimelineTitle;
+
+  /// No description provided for @outlookTimelineHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد بعد كل فاتورة أو دخل، من غير المصاريف اليومية.'**
+  String get outlookTimelineHint;
+
+  /// No description provided for @outlookTimelineEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف فواتيرك ومرتبك عشان الحسبة تبقى أدق.'**
+  String get outlookTimelineEmpty;
+
+  /// No description provided for @outlookBalanceAfter.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتبقى {amount}'**
+  String outlookBalanceAfter(String amount);
+
+  /// No description provided for @outlookShortageWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم {date} مش هيكون معاك اللي يكفّي {title}'**
+  String outlookShortageWarning(String date, String title);
+
+  /// No description provided for @outlookOverdue.
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخرة'**
+  String get outlookOverdue;
+
+  /// No description provided for @historyShowResults.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{مفيش نتايج} =1{اعرض نتيجة واحدة} =2{اعرض نتيجتين} few{اعرض {count} نتايج} other{اعرض {count} نتيجة}}'**
+  String historyShowResults(int count);
+
+  /// No description provided for @budgetSpentOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصرف {spent} من {budget}'**
+  String budgetSpentOf(String spent, String budget);
+
+  /// No description provided for @settingsHelpTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساعدة'**
+  String get settingsHelpTitle;
+
+  /// No description provided for @settingsVersion.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإصدار {version}'**
+  String settingsVersion(String version);
+
+  /// No description provided for @quickEntryLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتبها في سطر'**
+  String get quickEntryLabel;
+
+  /// No description provided for @quickEntryHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'قهوة ٤٥ كاش امبارح'**
+  String get quickEntryHint;
+
+  /// No description provided for @categoryPickerAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get categoryPickerAll;
+
+  /// No description provided for @categoryPickerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار التصنيف'**
+  String get categoryPickerTitle;
+
+  /// No description provided for @repeatEntriesLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كرّر'**
+  String get repeatEntriesLabel;
+
+  /// No description provided for @transactionOtherDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم تاني'**
+  String get transactionOtherDay;
+
+  /// No description provided for @dailyReminderTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صرفت حاجة النهارده؟'**
+  String get dailyReminderTitle;
+
+  /// No description provided for @dailyReminderBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتبها في سطر قبل ما تنساها، زي \"قهوة 45 كاش\".'**
+  String get dailyReminderBody;
+
+  /// No description provided for @dailyReminderToggle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير يومي بالتسجيل'**
+  String get dailyReminderToggle;
+
+  /// No description provided for @dailyReminderSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الأيام اللي ما سجّلتش فيها حاجة بس.'**
+  String get dailyReminderSubtitle;
+
+  /// No description provided for @notificationChannelDaily.
+  ///
+  /// In ar, this message translates to:
+  /// **'التذكير اليومي'**
+  String get notificationChannelDaily;
+
+  /// No description provided for @backupLastSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر نسخة: {date}'**
+  String backupLastSaved(String date);
+
+  /// No description provided for @backupReminderTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, few{{count} معاملات موجودة على الموبايل ده بس} many{{count} معاملة موجودة على الموبايل ده بس} other{{count} معاملة موجودة على الموبايل ده بس}}'**
+  String backupReminderTitle(int count);
+
+  /// No description provided for @backupReminderBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو الموبايل ضاع أو اتغيّر، مفيش نسخة تانية منها. احفظ ملف في مكان آمن.'**
+  String get backupReminderBody;
+
+  /// No description provided for @backupReminderSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ نسخة'**
+  String get backupReminderSave;
+
+  /// No description provided for @backupReminderLater.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعدين'**
+  String get backupReminderLater;
+
+  /// No description provided for @balanceHistoryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'فلوسك على مدار الشهور'**
+  String get balanceHistoryTitle;
+
+  /// No description provided for @balanceHistoryUp.
+  ///
+  /// In ar, this message translates to:
+  /// **'زادت {amount} من {month}'**
+  String balanceHistoryUp(String amount, String month);
+
+  /// No description provided for @balanceHistoryDown.
+  ///
+  /// In ar, this message translates to:
+  /// **'قلّت {amount} من {month}'**
+  String balanceHistoryDown(String amount, String month);
+
+  /// No description provided for @balanceHistorySame.
+  ///
+  /// In ar, this message translates to:
+  /// **'زي ما هي من {month}'**
+  String balanceHistorySame(String month);
+
+  /// No description provided for @monthReviewTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملخص الشهر'**
+  String get monthReviewTitle;
+
+  /// No description provided for @monthReviewReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملخص شهر {month} جاهز'**
+  String monthReviewReady(String month);
+
+  /// No description provided for @monthReviewReadyHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'صرفت كام، وعلى إيه، وإيه اللي اتغيّر'**
+  String get monthReviewReadyHint;
+
+  /// No description provided for @monthReviewEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش ملخص للشهر ده'**
+  String get monthReviewEmptyTitle;
+
+  /// No description provided for @monthReviewEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعاملات المسجّلة فيه قليلة. الملخص بيظهر لما يكون فيه خمس معاملات على الأقل.'**
+  String get monthReviewEmptyBody;
+
+  /// No description provided for @monthReviewSpent.
+  ///
+  /// In ar, this message translates to:
+  /// **'صرفت في الشهر'**
+  String get monthReviewSpent;
+
+  /// No description provided for @monthReviewMoreThanBefore.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكتر من الشهر اللي قبله بـ {amount}'**
+  String monthReviewMoreThanBefore(String amount);
+
+  /// No description provided for @monthReviewLessThanBefore.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقل من الشهر اللي قبله بـ {amount}'**
+  String monthReviewLessThanBefore(String amount);
+
+  /// No description provided for @monthReviewSameAsBefore.
+  ///
+  /// In ar, this message translates to:
+  /// **'زي الشهر اللي قبله بالظبط'**
+  String get monthReviewSameAsBefore;
+
+  /// No description provided for @monthReviewKept.
+  ///
+  /// In ar, this message translates to:
+  /// **'وفّرت {left} من دخل {income}'**
+  String monthReviewKept(String left, String income);
+
+  /// No description provided for @monthReviewOverIncome.
+  ///
+  /// In ar, this message translates to:
+  /// **'صرفت {over} أكتر من دخلك ({income})'**
+  String monthReviewOverIncome(String over, String income);
+
+  /// No description provided for @monthReviewWhere.
+  ///
+  /// In ar, this message translates to:
+  /// **'فلوسك راحت فين'**
+  String get monthReviewWhere;
+
+  /// No description provided for @monthReviewMoments.
+  ///
+  /// In ar, this message translates to:
+  /// **'أبرز ما حصل'**
+  String get monthReviewMoments;
+
+  /// No description provided for @monthReviewBiggestExpense.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكبر مصروف'**
+  String get monthReviewBiggestExpense;
+
+  /// No description provided for @monthReviewBiggestDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكتر يوم صرفت فيه'**
+  String get monthReviewBiggestDay;
+
+  /// No description provided for @monthReviewRisen.
+  ///
+  /// In ar, this message translates to:
+  /// **'{category} زادت'**
+  String monthReviewRisen(String category);
+
+  /// No description provided for @monthReviewFallen.
+  ///
+  /// In ar, this message translates to:
+  /// **'{category} قلّت'**
+  String monthReviewFallen(String category);
+
+  /// No description provided for @monthReviewQuietDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{يوم واحد من غير صرف} =2{يومين من غير صرف} few{{count} أيام من غير صرف} other{{count} يوم من غير صرف}}'**
+  String monthReviewQuietDays(int count);
+
+  /// No description provided for @monthReviewQuietDaysHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام ما سجّلتش فيها أي مصروف'**
+  String get monthReviewQuietDaysHint;
+
+  /// No description provided for @shortcutAddExpense.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل مصروف'**
+  String get shortcutAddExpense;
+
+  /// No description provided for @shortcutAddIncome.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل دخل'**
+  String get shortcutAddIncome;
+
+  /// No description provided for @addCircle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة جمعية'**
+  String get addCircle;
+
+  /// No description provided for @circleExplanation.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجمعية مش مصروف ولا دخل: كل دور بتدفعه فلوس ليك عندهم لحد ما تقبضها.'**
+  String get circleExplanation;
+
+  /// No description provided for @circleNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الجمعية'**
+  String get circleNameLabel;
+
+  /// No description provided for @circleNameRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسم الجمعية'**
+  String get circleNameRequired;
+
+  /// No description provided for @circleInstallmentLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'هتدفع كام كل دور'**
+  String get circleInstallmentLabel;
+
+  /// No description provided for @circleTurnCountLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الأدوار'**
+  String get circleTurnCountLabel;
+
+  /// No description provided for @circleMyTurnLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'دورك رقم كام'**
+  String get circleMyTurnLabel;
+
+  /// No description provided for @circleStartLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'ميعاد أول دور'**
+  String get circleStartLabel;
+
+  /// No description provided for @circleTurnsPaidLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعت كام دور قبل كده'**
+  String get circleTurnsPaidLabel;
+
+  /// No description provided for @circleTurnsPaidHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيتسجّلوا من غير ما يغيّروا أرصدة حساباتك.'**
+  String get circleTurnsPaidHint;
+
+  /// No description provided for @circlePayoutOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'هتقبض {amount} يوم {date}'**
+  String circlePayoutOn(String amount, String date);
+
+  /// No description provided for @circleCollected.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبضت {amount}'**
+  String circleCollected(String amount);
+
+  /// No description provided for @circleProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعت {paid} من {total}'**
+  String circleProgress(int paid, int total);
+
+  /// No description provided for @circleNextTurn.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدور الجاي {date}'**
+  String circleNextTurn(String date);
+
+  /// No description provided for @circleTurnLate.
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخر من {date}'**
+  String circleTurnLate(String date);
+
+  /// No description provided for @circlePayTurn.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل دفع الدور {turn}'**
+  String circlePayTurn(int turn);
+
+  /// No description provided for @circleCollect.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبضت الجمعية'**
+  String get circleCollect;
+
+  /// No description provided for @circleHoldsYours.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليك فيها {amount}'**
+  String circleHoldsYours(String amount);
+
+  /// No description provided for @circleYouOwe.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليك ليها {amount}'**
+  String circleYouOwe(String amount);
+
+  /// No description provided for @circleFinished.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلصت'**
+  String get circleFinished;
+
+  /// No description provided for @circleEntryPayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفع دور جمعية'**
+  String get circleEntryPayment;
+
+  /// No description provided for @circleEntryPayout.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبض جمعية'**
+  String get circleEntryPayout;
+
+  /// No description provided for @circleTurnsSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعت {paid} من {total}، ودورك رقم {mine}'**
+  String circleTurnsSemantics(int paid, int total, int mine);
+
+  /// No description provided for @circleSavedMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجمعية اتحفظت'**
+  String get circleSavedMessage;
+
+  /// No description provided for @circleDeletedMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجمعية اتمسحت'**
+  String get circleDeletedMessage;
+
+  /// No description provided for @circleDeleteConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هتتشال الجمعية وسجلها وأي تأثير ليها على أرصدة حساباتك.'**
+  String get circleDeleteConfirmBody;
+
+  /// No description provided for @circleReminderTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير بالجمعية'**
+  String get circleReminderTitle;
+
+  /// No description provided for @circleReminderPayout.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name}: هتقبض {when}'**
+  String circleReminderPayout(String name, String when);
+
+  /// No description provided for @circleReminderGeneric.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليك ميعاد في الجمعية {when}'**
+  String circleReminderGeneric(String when);
+
+  /// No description provided for @outlookUntilCircle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لحد قبل ما تقبض {title}'**
+  String outlookUntilCircle(String title);
 }
 
 class _AppLocalizationsDelegate

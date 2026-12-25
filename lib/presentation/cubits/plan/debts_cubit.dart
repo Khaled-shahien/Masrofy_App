@@ -29,21 +29,11 @@ class DebtsState extends Equatable {
   List<Debt> get settled =>
       debts.where((d) => d.isSettled).toList(growable: false);
 
-  Money get owedToMe => Money.sum(
-    open
-        .where((d) => d.direction == DebtDirection.owedToMe)
-        .map(
-          (d) => d.remaining,
-        ),
-  );
+  Money get owedToMe =>
+      Money.sum(open.map((d) => d.net).where((net) => net.isPositive));
 
-  Money get iOwe => Money.sum(
-    open
-        .where((d) => d.direction == DebtDirection.iOwe)
-        .map(
-          (d) => d.remaining,
-        ),
-  );
+  Money get iOwe =>
+      -Money.sum(open.map((d) => d.net).where((net) => net.isNegative));
 
   Debt? byId(String id) {
     for (final debt in debts) {
@@ -171,6 +161,57 @@ class DebtsCubit extends Cubit<DebtsState> {
           date: date,
           accountId: accountId,
           note: note,
+        );
+        return true;
+      }) ??
+      false;
+
+  Future<bool> createCircle({
+    required String name,
+    required MoneyCircle circle,
+    required int turnsPaid,
+    String? note,
+  }) async =>
+      await _run(() async {
+        await _service.createCircle(
+          name: name,
+          circle: circle,
+          turnsPaid: turnsPaid,
+          note: note,
+        );
+        return true;
+      }) ??
+      false;
+
+  Future<bool> updateCircle({
+    required String debtId,
+    required String name,
+    required int myTurn,
+    String? note,
+  }) async =>
+      await _run(() async {
+        await _service.updateCircle(
+          debtId: debtId,
+          name: name,
+          myTurn: myTurn,
+          note: note,
+        );
+        return true;
+      }) ??
+      false;
+
+  Future<bool> addCircleEntry({
+    required String debtId,
+    required DebtEntryKind kind,
+    required DateTime date,
+    String? accountId,
+  }) async =>
+      await _run(() async {
+        await _service.addCircleEntry(
+          debtId: debtId,
+          kind: kind,
+          date: date,
+          accountId: accountId,
         );
         return true;
       }) ??

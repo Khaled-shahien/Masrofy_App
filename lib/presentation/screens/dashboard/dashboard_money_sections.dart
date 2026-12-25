@@ -4,12 +4,17 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../core/theme/masrofy_theme_extension.dart';
+import '../../../domain/usecases/accounts/account_balances.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../routing/app_routes.dart';
 import '../../cubits/accounts/accounts_cubit.dart';
 import '../../cubits/plan/bills_cubit.dart';
 import '../../cubits/plan/debts_cubit.dart';
 import '../../widgets/accounts/account_visuals.dart';
+import '../../widgets/layout/grouped_row.dart';
+import '../../widgets/layout/hero_card.dart';
+import '../../widgets/layout/icon_badge.dart';
+import '../../widgets/layout/section_header.dart';
 import '../../widgets/money_text.dart';
 import '../plan/bills_tab.dart';
 
@@ -26,93 +31,142 @@ class DashboardBalanceCard extends StatelessWidget {
         )
         .overview;
     final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
+    final colors = context.appColors;
     final active = overview.active;
-    return Card(
+    return HeroCard(
       key: const ValueKey('dashboard-balance-card'),
-      color: colorScheme.primaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: AppSpacing.ml,
+              end: AppSpacing.xs,
+            ),
+            child: Row(
               children: [
                 Expanded(
                   child: Text(
                     l10n.dashboardTotalBalance,
-                    style: textTheme.titleSmall?.copyWith(
-                      color: colorScheme.onPrimaryContainer,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: colors.onHeroMuted,
                     ),
                   ),
                 ),
                 TextButton(
                   style: TextButton.styleFrom(
-                    foregroundColor: colorScheme.onPrimaryContainer,
+                    foregroundColor: colors.onHero,
                   ),
                   onPressed: () => context.go(AppRoutes.accounts),
                   child: Text(l10n.dashboardSeeAll),
                 ),
               ],
             ),
-            // Shrinks a long balance to fit instead of breaking it in two.
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.centerStart,
-              child: AnimatedMoneyText(
-                overview.available,
-                style: textTheme.headlineLarge?.copyWith(
-                  color: colorScheme.onPrimaryContainer,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-            if (overview.creditCardDebt.isPositive)
-              Text(
-                '${l10n.accountsCardDebtLabel}: '
-                '${formatMoneyIn(context, overview.creditCardDebt)}',
-                style: textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onPrimaryContainer,
-                ),
-              ),
-            if (active.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.sm),
-              // Wraps instead of a fixed-height strip so 200 % text fits.
-              Wrap(
-                spacing: AppSpacing.xs,
-                runSpacing: AppSpacing.xs,
-                children: [
-                  for (final balance in active.take(6))
-                    ActionChip(
-                      avatar: Icon(
-                        accountIcon(balance.account.iconKey),
-                        color: Color(balance.account.colorValue),
-                        size: AppIconSizes.sm,
-                      ),
-                      label: Text.rich(
-                        TextSpan(
-                          children: [
-                            TextSpan(
-                              text:
-                                  '${localizedAccountName(AppLocalizations.of(context), balance.account)}  ',
-                            ),
-                            TextSpan(
-                              text: formatMoneyIn(context, balance.balance),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      onPressed: () => context.push(
-                        '${AppRoutes.accounts}/${balance.account.id}',
-                      ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.ml),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Shrinks a long balance instead of breaking it in two.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: AnimatedMoneyText(
+                    overview.available,
+                    style: textTheme.displaySmall?.copyWith(
+                      color: colors.onHero,
                     ),
+                  ),
+                ),
+                if (overview.creditCardDebt.isPositive)
+                  Text(
+                    '${l10n.accountsCardDebtLabel}: '
+                    '${formatMoneyIn(context, overview.creditCardDebt)}',
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colors.onHeroMuted,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (active.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.md),
+            // Takes the height of its content, so 200 % text still fits.
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: Row(
+                spacing: AppSpacing.xs,
+                children: [
+                  for (final balance in active.take(8))
+                    _AccountPill(balance: balance),
                 ],
               ),
-            ],
+            ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+class _AccountPill extends StatelessWidget {
+  const _AccountPill({required this.balance});
+
+  final AccountBalance balance;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final textTheme = Theme.of(context).textTheme;
+    return Semantics(
+      button: true,
+      child: Material(
+        color: colors.onHero.withValues(alpha: 0.11),
+        borderRadius: AppRadii.control,
+        child: InkWell(
+          borderRadius: AppRadii.control,
+          onTap: () => context.push(
+            '${AppRoutes.accounts}/${balance.account.id}',
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.sm,
+              vertical: AppSpacing.xs,
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  accountIcon(balance.account.iconKey),
+                  color: colors.heroAccent,
+                  size: AppIconSizes.ml,
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      localizedAccountName(
+                        AppLocalizations.of(context),
+                        balance.account,
+                      ),
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colors.onHeroMuted,
+                      ),
+                    ),
+                    MoneyText(
+                      balance.balance,
+                      style: textTheme.titleSmall?.copyWith(
+                        color: colors.onHero,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -134,31 +188,21 @@ class DashboardUpcomingSection extends StatelessWidget {
     if (upcoming.isEmpty) {
       return const SizedBox.shrink();
     }
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.dashboardUpcomingTitle,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-              ),
-              TextButton(
-                onPressed: () => context.go('${AppRoutes.plan}?tab=1'),
-                child: Text(l10n.dashboardSeeAll),
-              ),
-            ],
-          ),
-          for (final (index, bill) in upcoming.take(3).indexed) ...[
-            if (index > 0) const SizedBox(height: AppSpacing.xs),
-            BillCard(bill: bill, compact: true),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader(
+          l10n.dashboardUpcomingTitle,
+          actionLabel: l10n.dashboardSeeAll,
+          onAction: () => context.go('${AppRoutes.plan}?tab=1'),
+        ),
+        GroupedCard(
+          children: [
+            for (final bill in upcoming.take(3))
+              BillCard(bill: bill, compact: true),
           ],
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -174,18 +218,17 @@ class DashboardDebtsCard extends StatelessWidget {
     if (state.open.isEmpty) {
       return const SizedBox.shrink();
     }
-    final colors = Theme.of(context).extension<MasrofyThemeExtension>()!;
+    final colors = context.appColors;
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.sm),
       child: Card(
         child: InkWell(
-          borderRadius: AppRadii.card,
           onTap: () => context.go('${AppRoutes.plan}?tab=3'),
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
             child: Row(
               children: [
-                const Icon(Icons.handshake_outlined),
+                IconBadge(icon: Icons.handshake_outlined, color: colors.info),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Column(

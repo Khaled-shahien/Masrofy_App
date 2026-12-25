@@ -26,7 +26,7 @@ class BackupEncryptionException implements Exception {
 ///
 /// ```json
 /// {"format": "masrofy-encrypted-backup", "version": 1,
-///  "kdf": {"name": "pbkdf2-hmac-sha256", "iterations": 310000, "salt": b64},
+///  "kdf": {"name": "pbkdf2-hmac-sha256", "iterations": 600000, "salt": b64},
 ///  "cipher": {"name": "aes-256-gcm", "nonce": b64},
 ///  "data": b64(ciphertext || 16-byte tag)}
 /// ```
@@ -45,9 +45,9 @@ class BackupEncryption {
   static const format = 'masrofy-encrypted-backup';
   static const version = 1;
 
-  /// OWASP's PBKDF2-HMAC-SHA256 guidance (2021); stored per file so it can
-  /// be raised later without breaking older backups.
-  static const defaultIterations = 310000;
+  /// OWASP's guidance for PBKDF2-HMAC-SHA256. Stored per file, so files made
+  /// with the earlier 310,000 rounds still open (DECISIONS D-032, D-051).
+  static const defaultIterations = 600000;
 
   /// Bounds accepted when opening a file, so a crafted header can neither
   /// skip key stretching nor stall the app for minutes.

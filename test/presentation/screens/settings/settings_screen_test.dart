@@ -94,9 +94,13 @@ void main() {
     final licenses = find.byKey(const ValueKey('settings-licenses-tile'));
     await tester.scrollUntilVisible(
       licenses,
-      500,
+      // Small steps: the last sections are short, and one long drag can pass
+      // this tile before the lazy list knows where it ends.
+      200,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.ensureVisible(licenses);
+    await tester.pumpAndSettle();
     await tester.tap(licenses);
     await tester.pumpAndSettle();
     expect(find.byType(LicensePage), findsOneWidget);

@@ -83,7 +83,7 @@ class _ExpenseDistributionChart extends StatelessWidget {
     String percent(Money amount) =>
         localizations.digits('${(amount.ratioTo(drawn) * 100).round()}%');
 
-    return _ChartCard(
+    return ChartCard(
       title: localizations.reportsDistributionTitle,
       semanticsLabel: [
         for (final slice in slices) '${slice.label} ${percent(slice.amount)}',
@@ -104,13 +104,13 @@ class _ExpenseDistributionChart extends StatelessWidget {
                       for (final slice in slices)
                         PieChartSectionData(
                           value: slice.amount.major,
-                          color: slice.color,
-                          radius: 24,
+                          color: readableOn(context, slice.color),
+                          radius: 22,
                           showTitle: false,
                         ),
                     ],
                   ),
-                  duration: _chartDuration(context),
+                  duration: chartDuration(context),
                 ),
                 SizedBox(
                   width: 100,
@@ -118,9 +118,7 @@ class _ExpenseDistributionChart extends StatelessWidget {
                     fit: BoxFit.scaleDown,
                     child: MoneyText(
                       drawn,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
+                      style: Theme.of(context).textTheme.titleMedium,
                     ),
                   ),
                 ),
@@ -132,7 +130,7 @@ class _ExpenseDistributionChart extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
               child: _LegendRow(
-                color: slice.color,
+                color: readableOn(context, slice.color),
                 label: slice.label,
                 value: percent(slice.amount),
               ),
@@ -152,7 +150,7 @@ class _TrendChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final colors = theme.extension<MasrofyThemeExtension>()!;
+    final colors = context.appColors;
     final obscure = financialAmountsObscured(context);
     final points = report.timeSeries;
     // Charts plot pounds as doubles; totals themselves stay exact.
@@ -163,7 +161,7 @@ class _TrendChart extends StatelessWidget {
         math.max(point.expenseAmount.major, point.incomeAmount.major),
       ),
     );
-    final tick = _niceTick(maxY / 3);
+    final tick = niceTick(maxY / 3);
     final axisStyle = theme.textTheme.labelSmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
@@ -183,7 +181,7 @@ class _TrendChart extends StatelessWidget {
       ),
     ];
 
-    return _ChartCard(
+    return ChartCard(
       title: localizations.reportsTrendTitle,
       semanticsLabel: [
         for (final line in series)
@@ -310,7 +308,7 @@ class _TrendChart extends StatelessWidget {
                           ),
                         ],
                       ),
-                      duration: _chartDuration(context),
+                      duration: chartDuration(context),
                     ),
                   ),
                 ),
@@ -358,31 +356,20 @@ class _TrendChart extends StatelessWidget {
           FlSpot(index.toDouble(), value(point)),
       ],
       color: color,
+      barWidth: 2.5,
       isStrokeCapRound: true,
       dotData: const FlDotData(show: false),
+      belowBarData: BarAreaData(
+        show: true,
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [color.withValues(alpha: 0.22), color.withValues(alpha: 0)],
+        ),
+      ),
     );
   }
 }
-
-/// The next round step (1, 2, 2.5 or 5 × 10ⁿ), so axes read 5K, 10K, 15K
-/// instead of 4.67K, 9.33K.
-double _niceTick(double raw) {
-  if (raw <= 0) {
-    return 1;
-  }
-  final power = math.pow(10, (math.log(raw) / math.ln10).floor()).toDouble();
-  for (final step in const [1.0, 2.0, 2.5, 5.0]) {
-    if (raw <= step * power) {
-      return step * power;
-    }
-  }
-  return 10 * power;
-}
-
-Duration _chartDuration(BuildContext context) =>
-    MediaQuery.disableAnimationsOf(context)
-    ? Duration.zero
-    : AppDurations.standard;
 
 class _LegendRow extends StatelessWidget {
   const _LegendRow({required this.color, required this.label, this.value});
@@ -415,46 +402,6 @@ class _LegendRow extends StatelessWidget {
           Text(value, style: style?.copyWith(fontWeight: FontWeight.w700)),
         ],
       ],
-    );
-  }
-}
-
-class _ChartCard extends StatelessWidget {
-  const _ChartCard({
-    required this.title,
-    required this.semanticsLabel,
-    required this.child,
-  });
-
-  final String title;
-
-  /// The chart in words: a screen reader cannot read drawn shapes.
-  final String semanticsLabel;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(
-                title,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Semantics(
-              label: semanticsLabel,
-              child: ExcludeSemantics(child: child),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

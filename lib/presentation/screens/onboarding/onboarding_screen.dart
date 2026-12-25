@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../core/branding/brand_assets.dart';
 import '../../../core/text/localized_digits.dart';
 import '../../../core/theme/app_design_tokens.dart';
-import '../../../core/theme/masrofy_theme_extension.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import 'onboarding_art.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({
@@ -76,21 +76,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   const SizedBox(height: AppSpacing.md),
                   Row(
                     children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: _pageIndex == 0 || _isFinishing
+                      if (_pageIndex > 0) ...[
+                        IconButton.outlined(
+                          key: const ValueKey('onboarding-back'),
+                          tooltip: l10n.onboardingBack,
+                          onPressed: _isFinishing
                               ? null
                               : () => _goToPage(
                                   _pageIndex - 1,
                                   disableAnimations: disableAnimations,
                                 ),
                           icon: const Icon(Icons.arrow_back),
-                          label: Text(l10n.onboardingBack),
                         ),
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
+                        const SizedBox(width: AppSpacing.sm),
+                      ],
                       Expanded(
-                        child: FilledButton.icon(
+                        child: FilledButton(
                           key: ValueKey(
                             isLast
                                 ? 'onboarding-get-started'
@@ -104,12 +105,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   _pageIndex + 1,
                                   disableAnimations: disableAnimations,
                                 ),
-                          icon: Icon(
-                            isLast
-                                ? Icons.check_circle_outline
-                                : Icons.arrow_forward,
-                          ),
-                          label: Text(
+                          child: Text(
                             isLast
                                 ? widget.previewMode
                                       ? l10n.commonConfirm
@@ -156,22 +152,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   List<_OnboardingPage> _pages(AppLocalizations l10n) {
     return [
       _OnboardingPage(
-        icon: Icons.account_balance_wallet_outlined,
+        art: OnboardingArt.entry,
         title: l10n.onboardingWelcomeTitle,
         body: l10n.onboardingWelcomeBody,
       ),
       _OnboardingPage(
-        icon: Icons.query_stats_outlined,
+        art: OnboardingArt.plan,
         title: l10n.onboardingBudgetsTitle,
         body: l10n.onboardingBudgetsBody,
       ),
       _OnboardingPage(
-        icon: Icons.privacy_tip_outlined,
+        art: OnboardingArt.privacy,
         title: l10n.onboardingPrivacyTitle,
         body: l10n.onboardingPrivacyBody,
       ),
       _OnboardingPage(
-        icon: Icons.backup_outlined,
+        art: OnboardingArt.backup,
         title: l10n.onboardingBackupTitle,
         body: l10n.onboardingBackupBody,
       ),
@@ -219,14 +215,8 @@ class _OnboardingPageView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<MasrofyThemeExtension>()!;
-    final colorScheme = Theme.of(context).colorScheme;
-
     return LayoutBuilder(
       builder: (context, constraints) {
-        final compact = constraints.maxHeight < 380;
-        final iconContainerSize = compact ? 108.0 : 132.0;
-        final iconSize = compact ? 48.0 : 58.0;
         return SingleChildScrollView(
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: constraints.maxHeight),
@@ -236,25 +226,8 @@ class _OnboardingPageView extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: colors.elevatedSurface,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: colors.cardBorder),
-                      ),
-                      child: SizedBox.square(
-                        dimension: iconContainerSize,
-                        child: Icon(
-                          page.icon,
-                          size: iconSize,
-                          color: colorScheme.primary,
-                          semanticLabel: page.title,
-                        ),
-                      ),
-                    ),
-                    SizedBox(
-                      height: compact ? AppSpacing.md : AppSpacing.xl,
-                    ),
+                    OnboardingArtView(page.art),
+                    const SizedBox(height: AppSpacing.lg),
                     Semantics(
                       header: true,
                       child: Text(
@@ -324,12 +297,12 @@ class _PageIndicators extends StatelessWidget {
 
 class _OnboardingPage {
   const _OnboardingPage({
-    required this.icon,
+    required this.art,
     required this.title,
     required this.body,
   });
 
-  final IconData icon;
+  final OnboardingArt art;
   final String title;
   final String body;
 }

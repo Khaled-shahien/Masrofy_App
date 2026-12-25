@@ -7,11 +7,14 @@ import '../../../../domain/entities/category.dart';
 import '../../../../domain/entities/transaction_type.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../cubits/categories/categories_cubit.dart';
-import '../../../widgets/categories/category_card.dart';
 import '../../../widgets/categories/category_editor_sheet.dart';
 import '../../../widgets/categories/category_localization.dart';
+import '../../../widgets/categories/category_row.dart';
 import '../../../widgets/categories/category_visual_registry.dart';
+import '../../../widgets/empty_state.dart';
 import '../../../widgets/feedback/app_snack.dart';
+import '../../../widgets/layout/app_segmented_control.dart';
+import '../../../widgets/layout/grouped_row.dart';
 
 part 'categories_content.dart';
 part 'categories_status_views.dart';

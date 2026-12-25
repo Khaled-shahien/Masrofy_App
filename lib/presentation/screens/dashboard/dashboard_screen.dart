@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../di/service_locator.dart';
 import '../../../domain/usecases/dashboard/build_dashboard_summary.dart';
+import '../../../domain/usecases/transactions/save_split_transaction.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../routing/app_routes.dart';
 import '../../cubits/accounts/accounts_cubit.dart';
@@ -12,17 +13,23 @@ import '../../cubits/plan/bills_cubit.dart';
 import '../../cubits/plan/debts_cubit.dart';
 import '../../cubits/transactions/transactions_cubit.dart';
 import '../../cubits/transactions/transactions_state.dart';
+import '../../models/transaction_row.dart';
 import '../../widgets/day_change_builder.dart';
 import '../../widgets/demo/demo_data_actions.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/insights/month_review_tile.dart';
+import '../../widgets/layout/grouped_row.dart';
+import '../../widgets/layout/section_header.dart';
 import '../../widgets/load_error_view.dart';
 import '../../widgets/loading_skeleton.dart';
 import '../../widgets/transactions/show_add_transaction_sheet.dart';
 import '../../widgets/transactions/transaction_details_sheet.dart';
 import '../../widgets/transactions/transaction_list_tile.dart';
+import 'dashboard_backup_card.dart';
 import 'dashboard_budgets_card.dart';
 import 'dashboard_insights_card.dart';
 import 'dashboard_money_sections.dart';
+import 'dashboard_outlook_card.dart';
 import 'dashboard_period_card.dart';
 
 class DashboardScreen extends StatelessWidget {
@@ -92,7 +99,10 @@ class DashboardScreen extends StatelessWidget {
               final categoriesById = {
                 for (final category in state.categories) category.id: category,
               };
-              final recent = state.transactions.take(5).toList(growable: false);
+              // Enough entries for five rows even if each is a full split.
+              final recent = groupSplitParts(
+                state.transactions.take(5 * maxSplitParts),
+              ).take(5).toList(growable: false);
 
               return LayoutBuilder(
                 builder: (context, constraints) {
@@ -102,7 +112,7 @@ class DashboardScreen extends StatelessWidget {
                       SliverPadding(
                         padding: EdgeInsets.fromLTRB(
                           padding.left,
-                          AppSpacing.md,
+                          AppSpacing.xs,
                           padding.right,
                           0,
                         ),
@@ -114,15 +124,27 @@ class DashboardScreen extends StatelessWidget {
                             children: [
                               const DemoDataBanner(),
                               const DashboardBalanceCard(),
+                              MonthReviewTile(
+                                today: today,
+                                onlyInFirstDays: true,
+                              ),
+                              DashboardOutlookCard(
+                                transactions: state.transactions,
+                                today: today,
+                              ),
                               const SizedBox(height: AppSpacing.sm),
                               DashboardPeriodCard(summary: summary),
+                              DashboardBackupCard(
+                                transactions: state.transactions,
+                                today: today,
+                              ),
+                              const DashboardUpcomingSection(),
                               // A new day may be a new budget period.
                               DashboardBudgetsCard(key: ValueKey(today)),
                               DashboardInsightsCard(
                                 transactions: state.transactions,
                                 categoriesById: categoriesById,
                               ),
-                              const DashboardUpcomingSection(),
                               const DashboardDebtsCard(),
                             ],
                           ),
@@ -130,33 +152,17 @@ class DashboardScreen extends StatelessWidget {
                       ),
                       if (recent.isNotEmpty)
                         SliverPadding(
-                          padding: EdgeInsets.fromLTRB(
-                            padding.left,
-                            AppSpacing.lg,
-                            padding.right,
-                            AppSpacing.xs,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: padding.left,
                           ),
                           sliver: SliverToBoxAdapter(
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Semantics(
-                                    header: true,
-                                    child: Text(
-                                      l10n.dashboardRecentTransactionsTitle,
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.titleLarge,
-                                    ),
-                                  ),
-                                ),
-                                TextButton(
-                                  key: const ValueKey('dashboard-see-activity'),
-                                  onPressed: () =>
-                                      context.go(AppRoutes.history),
-                                  child: Text(l10n.dashboardSeeAll),
-                                ),
-                              ],
+                            child: SectionHeader(
+                              l10n.dashboardRecentTransactionsTitle,
+                              actionLabel: l10n.dashboardSeeAll,
+                              actionKey: const ValueKey(
+                                'dashboard-see-activity',
+                              ),
+                              onAction: () => context.go(AppRoutes.history),
                             ),
                           ),
                         ),
@@ -167,26 +173,20 @@ class DashboardScreen extends StatelessWidget {
                           padding.right,
                           padding.bottom,
                         ),
-                        sliver: SliverList.separated(
+                        sliver: SliverList.builder(
                           itemCount: recent.length,
-                          separatorBuilder: (context, index) =>
-                              const SizedBox(height: AppSpacing.xs),
                           itemBuilder: (context, index) {
-                            final transaction = recent[index];
-                            return Card(
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: AppSpacing.xs,
-                                ),
-                                child: TransactionListTile(
-                                  transaction: transaction,
-                                  category:
-                                      categoriesById[transaction.categoryId],
-                                  onTap: () => showTransactionDetails(
-                                    context,
-                                    transaction,
-                                    categoriesById[transaction.categoryId],
-                                  ),
+                            final row = recent[index];
+                            return GroupedRow(
+                              isFirst: index == 0,
+                              isLast: index == recent.length - 1,
+                              child: TransactionListTile.row(
+                                row,
+                                categoriesById: categoriesById,
+                                onTap: () => showTransactionDetails(
+                                  context,
+                                  row.first,
+                                  categoriesById[row.first.categoryId],
                                 ),
                               ),
                             );

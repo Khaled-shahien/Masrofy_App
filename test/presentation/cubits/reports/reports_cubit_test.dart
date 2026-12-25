@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:masrofy/core/diagnostics/app_logger.dart';
 import 'package:masrofy/data/datasources/categories/category_local_data_source.dart';
 import 'package:masrofy/data/datasources/transactions/transaction_local_data_source.dart';
 import 'package:masrofy/data/models/category_model.dart';
@@ -10,6 +11,7 @@ import 'package:masrofy/domain/entities/category.dart';
 import 'package:masrofy/domain/entities/financial_transaction.dart';
 import 'package:masrofy/domain/entities/report_filter.dart';
 import 'package:masrofy/domain/entities/transaction_type.dart';
+import 'package:masrofy/domain/repositories/transaction_repository.dart';
 import 'package:masrofy/domain/usecases/categories/watch_categories.dart';
 import 'package:masrofy/domain/usecases/reports/build_report.dart';
 import 'package:masrofy/domain/usecases/transactions/watch_transactions.dart';
@@ -79,6 +81,29 @@ void main() {
     expect(state.categories, hasLength(2));
   });
 
+  test('a failed load is shown and left in the diagnostics log', () async {
+    final previous = AppLogger.instance;
+    addTearDown(() => AppLogger.instance = previous);
+    AppLogger.instance = AppLogger(debugPrintEnabled: false);
+    final failing = ReportsCubit(
+      watchTransactions: WatchTransactions(_BrokenTransactions()),
+      watchCategories: WatchCategories(
+        CategoryRepositoryImpl(localDataSource: categoryDataSource),
+      ),
+      buildReport: const BuildReport(),
+    );
+    addTearDown(failing.close);
+    final failed = failing.stream.firstWhere(
+      (state) => state.status == ReportsStatus.failure,
+    );
+    failing.load();
+    await failed;
+
+    final entry = AppLogger.instance.entries.single;
+    expect(entry.source, 'reports');
+    expect(entry.errorType, 'FormatException');
+  });
+
   test('updates report when filters change', () async {
     final loaded = cubit.stream.firstWhere(
       (state) => state.status == ReportsStatus.loaded,
@@ -99,6 +124,12 @@ void main() {
     cubit.clearFilters();
     expect(cubit.state.filter, const ReportFilter());
   });
+}
+
+class _BrokenTransactions extends Fake implements TransactionRepository {
+  @override
+  Stream<List<FinancialTransaction>> watchTransactions() =>
+      Stream.error(const FormatException('damaged'));
 }
 
 Category _category(String id, TransactionType type) {

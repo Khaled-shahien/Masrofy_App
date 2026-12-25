@@ -15,13 +15,18 @@ import 'package:masrofy/domain/entities/financial_transaction.dart';
 import 'package:masrofy/domain/entities/transaction_type.dart';
 import 'package:masrofy/domain/usecases/categories/watch_categories.dart';
 import 'package:masrofy/domain/usecases/reports/build_report.dart';
+import 'package:masrofy/domain/usecases/transactions/delete_transaction.dart';
+import 'package:masrofy/domain/usecases/transactions/restore_transaction.dart';
+import 'package:masrofy/domain/usecases/transactions/save_transaction.dart';
 import 'package:masrofy/domain/usecases/transactions/watch_transactions.dart';
 import 'package:masrofy/domain/value_objects/money.dart';
 import 'package:masrofy/l10n/generated/app_localizations.dart';
 import 'package:masrofy/presentation/cubits/reports/reports_cubit.dart';
 import 'package:masrofy/presentation/cubits/reports/reports_state.dart';
 import 'package:masrofy/presentation/cubits/settings/app_settings_cubit.dart';
+import 'package:masrofy/presentation/cubits/transactions/transactions_cubit.dart';
 import 'package:masrofy/presentation/screens/reports/reports_screen.dart';
+import 'package:masrofy/presentation/widgets/layout/hero_card.dart';
 import '../../../support/accounts_test_support.dart';
 
 void main() {
@@ -34,9 +39,18 @@ void main() {
     harness.cubit.load();
     await loaded;
 
-    await _pumpScreen(tester, harness.cubit);
+    await _pumpScreen(tester, harness);
 
-    expect(find.text('Spending report'), findsOneWidget);
+    // The hero card: spent, received and what is left of it.
+    final hero = find.byType(HeroCard);
+    expect(hero, findsOneWidget);
+    for (final amount in ['250', '900', '650']) {
+      expect(
+        find.descendant(of: hero, matching: find.textContaining(amount)),
+        findsOneWidget,
+        reason: amount,
+      );
+    }
     expect(find.text('Filters'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Expense distribution'),
@@ -64,7 +78,7 @@ void main() {
     harness.cubit.load();
     await empty;
 
-    await _pumpScreen(tester, harness.cubit);
+    await _pumpScreen(tester, harness);
 
     expect(find.text('No report data'), findsOneWidget);
     expect(find.textContaining('Record one expense'), findsOneWidget);
@@ -85,7 +99,7 @@ void main() {
       ..physicalSize = const Size(500, 4000)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await _pumpScreen(tester, harness.cubit, settings: settings);
+    await _pumpScreen(tester, harness, settings: settings);
 
     expect(find.byKey(const ValueKey('report-category-food')), findsOneWidget);
     expect(find.textContaining('••••'), findsWidgets);
@@ -101,7 +115,7 @@ void main() {
     addTearDown(harness.close);
     harness.cubit.load();
     await tester.pumpAndSettle();
-    await _pumpScreen(tester, harness.cubit);
+    await _pumpScreen(tester, harness);
 
     // An account that no longer exists used to crash the dropdown.
     harness.cubit
@@ -109,16 +123,29 @@ void main() {
       ..setAccount('deleted-account');
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+    // What is filtered by is written on the page itself.
+    final active = find.widgetWithText(Chip, 'Food');
+    expect(active, findsOneWidget);
+    final openFilters = find.byKey(const ValueKey('reports-filters-button'));
     final category = find.byKey(const ValueKey('reports-category-filter'));
+    await tester.tap(openFilters);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     expect(
       find.descendant(of: category, matching: find.text('Food')),
       findsOneWidget,
     );
+    await tester.tap(find.byKey(const ValueKey('reports-filters-done')));
+    await tester.pumpAndSettle();
 
     final clear = find.byKey(const ValueKey('reports-clear-filters'));
-    await tester.ensureVisible(clear);
     await tester.tap(clear);
     await tester.pumpAndSettle();
+    expect(active, findsNothing);
+    expect(clear, findsNothing);
+    await tester.tap(openFilters);
+    await tester.pumpAndSettle();
+    expect(category, findsOneWidget);
     expect(
       find.descendant(of: category, matching: find.text('Food')),
       findsNothing,
@@ -128,14 +155,15 @@ void main() {
 
 Future<void> _pumpScreen(
   WidgetTester tester,
-  ReportsCubit cubit, {
+  _ReportHarness harness, {
   AppSettingsCubit? settings,
 }) async {
   await tester.pumpWidget(
     withTestAccounts(
       MultiBlocProvider(
         providers: [
-          BlocProvider.value(value: cubit),
+          BlocProvider.value(value: harness.cubit),
+          BlocProvider.value(value: harness.transactions),
           if (settings != null) BlocProvider.value(value: settings),
         ],
         child: MaterialApp(
@@ -190,14 +218,26 @@ class _ReportHarness {
       watchCategories: WatchCategories(categoryRepository),
       buildReport: BuildReport(now: () => DateTime(2026, 7, 15)),
     );
+    transactions = TransactionsCubit(
+      watchTransactions: WatchTransactions(transactionRepository),
+      watchCategories: WatchCategories(categoryRepository),
+      saveTransaction: SaveTransaction(
+        repository: transactionRepository,
+        categoryRepository: categoryRepository,
+      ),
+      deleteTransaction: DeleteTransaction(transactionRepository),
+      restoreTransaction: RestoreTransaction(transactionRepository),
+    );
   }
 
   late final InMemoryCategoryLocalDataSource categoryDataSource;
   late final InMemoryTransactionLocalDataSource transactionDataSource;
   late final ReportsCubit cubit;
+  late final TransactionsCubit transactions;
 
   Future<void> close() async {
     await cubit.close();
+    await transactions.close();
     await categoryDataSource.close();
     await transactionDataSource.close();
   }

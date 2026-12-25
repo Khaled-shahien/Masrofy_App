@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import '../../core/app_info.dart';
 import '../../core/diagnostics/app_logger.dart';
 import '../../core/export/export_file_namer.dart';
+import '../../core/settings/backup_history_store.dart';
 import '../../data/backup/backup_file_picker.dart';
 import '../../data/backup/backup_restore_service.dart';
 import '../../data/export/data_export_service.dart';
@@ -36,6 +37,7 @@ class DataManagementController {
     required CategoryRepository categoryRepository,
     required BuildReport buildReport,
     ReceiptStore? receipts,
+    BackupHistoryStore? backupHistory,
     AppLogger? logger,
     ExportFileNamer namer = const ExportFileNamer(),
   }) : _backup = backupRestoreService,
@@ -45,6 +47,7 @@ class DataManagementController {
        _categories = categoryRepository,
        _buildReport = buildReport,
        _receipts = receipts,
+       _backupHistory = backupHistory,
        _logger = logger,
        _namer = namer;
 
@@ -55,6 +58,7 @@ class DataManagementController {
   final CategoryRepository _categories;
   final BuildReport _buildReport;
   final ReceiptStore? _receipts;
+  final BackupHistoryStore? _backupHistory;
   final AppLogger? _logger;
   final ExportFileNamer _namer;
 
@@ -159,6 +163,31 @@ class DataManagementController {
   /// Lets the user save [file]; returns `null` when they cancel.
   Future<String?> save(ExportedFile file) => _export.save(file);
 
+  /// [save] for a backup file; remembers when it was last done.
+  Future<String?> saveBackup(ExportedFile file) async {
+    final location = await save(file);
+    if (location != null) {
+      await _noteBackup((history) => history.recordBackup(DateTime.now()));
+    }
+    return location;
+  }
+
+  /// The history only feeds a reminder, so failing to write it must not turn
+  /// a finished save, restore or deletion into an error.
+  Future<void> _noteBackup(
+    Future<void> Function(BackupHistoryStore history) write,
+  ) async {
+    final history = _backupHistory;
+    if (history == null) {
+      return;
+    }
+    try {
+      await write(history);
+    } on Object catch (error, stackTrace) {
+      _log.error('backup', error, stackTrace: stackTrace);
+    }
+  }
+
   Future<void> sharePdf(ExportedFile file) => _export.sharePdf(file);
 
   /// Throws [BackupFilePickerException] for invalid files.
@@ -174,6 +203,10 @@ class DataManagementController {
       mode: mode,
       passphrase: passphrase,
     );
+    if (mode == BackupImportMode.replace) {
+      // The phone now holds exactly what the file holds.
+      await _noteBackup((history) => history.recordBackup(DateTime.now()));
+    }
     _log.info('backup', 'restore completed (${mode.name})');
     return result;
   }
@@ -182,6 +215,7 @@ class DataManagementController {
     await _backup.deleteAllLocalData();
     // Photos are not in the data stores; delete them (and their key) too.
     await _receipts?.deleteAll();
+    await _noteBackup((history) => history.clear());
     _log.info('backup', 'local data deleted by user');
   }
 }

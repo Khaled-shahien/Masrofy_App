@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_design_tokens.dart';
-import '../../../data/backup/backup_encryption.dart';
-import '../../../l10n/generated/app_localizations.dart';
+import '../../core/theme/app_design_tokens.dart';
+import '../../data/backup/backup_encryption.dart';
+import '../../l10n/generated/app_localizations.dart';
 
 /// The user's choice when exporting a backup.
 sealed class BackupProtectChoice {

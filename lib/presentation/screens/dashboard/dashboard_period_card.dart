@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/feedback/app_feedback.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../core/theme/masrofy_theme_extension.dart';
 import '../../../domain/entities/dashboard_summary.dart';
 import '../../../domain/value_objects/money.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../widgets/layout/app_segmented_control.dart';
 import '../../widgets/money_text.dart';
 
 enum _Period { today, week, month }
@@ -29,7 +29,7 @@ class _DashboardPeriodCardState extends State<DashboardPeriodCard> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = Theme.of(context).extension<MasrofyThemeExtension>()!;
+    final colors = context.appColors;
     final textTheme = Theme.of(context).textTheme;
     final totals = switch (_period) {
       _Period.today => widget.summary.today,
@@ -57,27 +57,14 @@ class _DashboardPeriodCardState extends State<DashboardPeriodCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SegmentedButton<_Period>(
-              showSelectedIcon: false,
+            AppSegmentedControl<_Period>(
               segments: [
-                ButtonSegment(
-                  value: _Period.today,
-                  label: Text(l10n.summaryToday),
-                ),
-                ButtonSegment(
-                  value: _Period.week,
-                  label: Text(l10n.summaryWeek),
-                ),
-                ButtonSegment(
-                  value: _Period.month,
-                  label: Text(l10n.summaryMonth),
-                ),
+                AppSegment(value: _Period.today, label: l10n.summaryToday),
+                AppSegment(value: _Period.week, label: l10n.summaryWeek),
+                AppSegment(value: _Period.month, label: l10n.summaryMonth),
               ],
-              selected: {_period},
-              onSelectionChanged: (selection) {
-                AppFeedback.instance.play(FeedbackCue.selection);
-                setState(() => _period = selection.first);
-              },
+              selected: _period,
+              onChanged: (period) => setState(() => _period = period),
             ),
             const SizedBox(height: AppSpacing.md),
             Row(
@@ -91,12 +78,10 @@ class _DashboardPeriodCardState extends State<DashboardPeriodCard> {
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: AppSpacing.xs,
               children: [
-                Text(l10n.reportsNetLabel, style: textTheme.titleSmall),
+                Text(l10n.reportsNetLabel, style: textTheme.bodyMedium),
                 AnimatedMoneyText(
                   totals.net,
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: textTheme.titleMedium,
                 ),
               ],
             ),
@@ -131,7 +116,7 @@ class _Metric extends StatelessWidget {
             children: [
               Icon(icon, size: AppIconSizes.sm, color: color),
               const SizedBox(width: AppSpacing.xxs),
-              Expanded(child: Text(label, style: textTheme.labelLarge)),
+              Expanded(child: Text(label, style: textTheme.bodySmall)),
             ],
           ),
           const SizedBox(height: AppSpacing.xxs),
@@ -140,10 +125,7 @@ class _Metric extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: AnimatedMoneyText(
               value,
-              style: textTheme.titleLarge?.copyWith(
-                color: color,
-                fontWeight: FontWeight.w800,
-              ),
+              style: textTheme.titleLarge?.copyWith(color: color),
             ),
           ),
         ],

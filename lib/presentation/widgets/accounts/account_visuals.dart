@@ -6,6 +6,7 @@ import '../../../domain/entities/account.dart';
 import '../../../domain/usecases/accounts/account_balances.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../cubits/accounts/accounts_cubit.dart';
+import '../layout/icon_badge.dart';
 
 /// Icons offered for accounts, by stable storage key.
 const accountIconOptions = <String, IconData>{
@@ -95,26 +96,17 @@ List<Account> watchAllAccounts(BuildContext context) {
   ];
 }
 
-/// Round tinted avatar for an account.
+/// Tinted icon tile for an account.
 class AccountAvatar extends StatelessWidget {
-  const AccountAvatar({required this.account, this.size = 40, super.key});
+  const AccountAvatar({required this.account, this.size = 44, super.key});
 
   final Account account;
   final double size;
 
   @override
-  Widget build(BuildContext context) {
-    final color = Color(account.colorValue);
-    return ExcludeSemantics(
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.14),
-          shape: BoxShape.circle,
-        ),
-        child: Icon(accountIcon(account.iconKey), color: color, size: size / 2),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => IconBadge(
+    icon: accountIcon(account.iconKey),
+    color: Color(account.colorValue),
+    size: size,
+  );
 }
