@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+/// Colours with a meaning of their own, beyond the [ColorScheme].
 @immutable
 class MasrofyThemeExtension extends ThemeExtension<MasrofyThemeExtension> {
   const MasrofyThemeExtension({
@@ -21,6 +22,11 @@ class MasrofyThemeExtension extends ThemeExtension<MasrofyThemeExtension> {
     required this.subtleText,
     required this.maskedAmount,
     required this.disabled,
+    required this.heroStart,
+    required this.heroEnd,
+    required this.onHero,
+    required this.onHeroMuted,
+    required this.heroAccent,
   });
 
   final Color income;
@@ -45,6 +51,21 @@ class MasrofyThemeExtension extends ThemeExtension<MasrofyThemeExtension> {
   final Color maskedAmount;
   final Color disabled;
 
+  /// The one strong surface per screen: a gradient from [heroStart] to
+  /// [heroEnd] with [onHero] text. [onHeroMuted] is for labels on it and
+  /// [heroAccent] for progress and highlights.
+  final Color heroStart;
+  final Color heroEnd;
+  final Color onHero;
+  final Color onHeroMuted;
+  final Color heroAccent;
+
+  LinearGradient get heroGradient => LinearGradient(
+    begin: AlignmentDirectional.topStart,
+    end: AlignmentDirectional.bottomEnd,
+    colors: [heroStart, heroEnd],
+  );
+
   @override
   MasrofyThemeExtension copyWith({
     Color? income,
@@ -65,6 +86,11 @@ class MasrofyThemeExtension extends ThemeExtension<MasrofyThemeExtension> {
     Color? subtleText,
     Color? maskedAmount,
     Color? disabled,
+    Color? heroStart,
+    Color? heroEnd,
+    Color? onHero,
+    Color? onHeroMuted,
+    Color? heroAccent,
   }) {
     return MasrofyThemeExtension(
       income: income ?? this.income,
@@ -85,6 +111,11 @@ class MasrofyThemeExtension extends ThemeExtension<MasrofyThemeExtension> {
       subtleText: subtleText ?? this.subtleText,
       maskedAmount: maskedAmount ?? this.maskedAmount,
       disabled: disabled ?? this.disabled,
+      heroStart: heroStart ?? this.heroStart,
+      heroEnd: heroEnd ?? this.heroEnd,
+      onHero: onHero ?? this.onHero,
+      onHeroMuted: onHeroMuted ?? this.onHeroMuted,
+      heroAccent: heroAccent ?? this.heroAccent,
     );
   }
 
@@ -116,6 +147,17 @@ class MasrofyThemeExtension extends ThemeExtension<MasrofyThemeExtension> {
       subtleText: Color.lerp(subtleText, other.subtleText, t)!,
       maskedAmount: Color.lerp(maskedAmount, other.maskedAmount, t)!,
       disabled: Color.lerp(disabled, other.disabled, t)!,
+      heroStart: Color.lerp(heroStart, other.heroStart, t)!,
+      heroEnd: Color.lerp(heroEnd, other.heroEnd, t)!,
+      onHero: Color.lerp(onHero, other.onHero, t)!,
+      onHeroMuted: Color.lerp(onHeroMuted, other.onHeroMuted, t)!,
+      heroAccent: Color.lerp(heroAccent, other.heroAccent, t)!,
     );
   }
+}
+
+extension MasrofyColors on BuildContext {
+  /// The app's semantic colours for the current theme.
+  MasrofyThemeExtension get appColors =>
+      Theme.of(this).extension<MasrofyThemeExtension>()!;
 }

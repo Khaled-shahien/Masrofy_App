@@ -12,9 +12,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Masrofy';
 
   @override
-  String get settingsAboutTitle => 'About Masrofy';
-
-  @override
   String get settingsAboutDescription =>
       'A private, local-first money tracker: accounts, spending, budgets, bills, goals, debts and reports.';
 
@@ -67,9 +64,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteBudget => 'Delete budget';
 
   @override
-  String get monthlyBudget => 'Monthly budget';
-
-  @override
   String budgetMonthLabel(Object month) {
     return '$month';
   }
@@ -94,9 +88,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get budgetNoteLabel => 'Note';
-
-  @override
-  String get budgetSpent => 'Spent';
 
   @override
   String get budgetRemaining => 'Remaining';
@@ -324,9 +315,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyStartHint => 'Start from the Add button at the bottom.';
-
-  @override
-  String get historyTitle => 'History';
 
   @override
   String get reportsStartHint => 'Record one expense to see the distribution.';
@@ -823,28 +811,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingWelcomeBody =>
-      'Track daily income and expenses clearly while keeping your data on this device.';
+      'Type an expense the way you would say it. Masrofy finds the amount, category, account and day.';
 
   @override
-  String get onboardingBudgetsTitle => 'Budgets and reports';
+  String get onboardingBudgetsTitle => 'Know how the month will end';
 
   @override
   String get onboardingBudgetsBody =>
-      'Set monthly category budgets, follow your progress, and review charts that explain where money goes.';
+      'Budgets per category, your balance after the bills to come, and reports that show where money goes.';
 
   @override
-  String get onboardingPrivacyTitle => 'Private by default';
+  String get onboardingPrivacyTitle => 'Your data stays on this phone';
 
   @override
   String get onboardingPrivacyBody =>
-      'Hide amounts, use a PIN lock, and optionally unlock with biometrics when your device supports it.';
+      'No account and no internet. Lock the app with a PIN or biometrics, and hide amounts whenever you like.';
 
   @override
   String get onboardingBackupTitle => 'Backup and export';
 
   @override
   String get onboardingBackupBody =>
-      'Create local backups and export reports whenever you need to keep or share your records.';
+      'Keep a password-protected copy wherever you choose, and export reports as PDF or Excel.';
 
   @override
   String get startupUnreadableDataBody =>
@@ -1116,9 +1104,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transferSavedMessage => 'Transfer saved';
-
-  @override
-  String get transferAction => 'Transfer between accounts';
 
   @override
   String movementTransferTo(String name) {
@@ -2212,9 +2197,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteConfirmWord => 'DELETE';
 
   @override
-  String get quickCategoriesLabel => 'Used most';
-
-  @override
   String historyResultCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2395,4 +2377,157 @@ class AppLocalizationsEn extends AppLocalizations {
   String budgetOverBy(String amount) {
     return 'Over by $amount';
   }
+
+  @override
+  String get relativeToday => 'Today';
+
+  @override
+  String get relativeYesterday => 'Yesterday';
+
+  @override
+  String get outlookTodayTitle => 'You can spend today';
+
+  @override
+  String outlookUntil(String date) {
+    return 'So your money lasts until $date';
+  }
+
+  @override
+  String outlookOfToday(String amount) {
+    return 'of $amount for today';
+  }
+
+  @override
+  String outlookOverToday(String amount) {
+    return '$amount over today’s share';
+  }
+
+  @override
+  String get outlookShortTitle => 'Bills ahead need more than you have';
+
+  @override
+  String outlookShortBody(String amount, String date) {
+    return '$amount short until $date';
+  }
+
+  @override
+  String get outlookPageTitle => 'Your money ahead';
+
+  @override
+  String get outlookHowTitle => 'How is this worked out?';
+
+  @override
+  String get outlookSpendable => 'Money you can spend';
+
+  @override
+  String get outlookSpendableHint =>
+      'Without savings accounts and credit cards';
+
+  @override
+  String get outlookCommitted => 'Bills still to pay';
+
+  @override
+  String get outlookFree => 'Left for you';
+
+  @override
+  String outlookDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Over $count days',
+      one: 'Over 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String outlookUntilIncome(String title) {
+    return 'Until the day before your next $title';
+  }
+
+  @override
+  String get outlookUntilMonthEnd => 'Until the end of the month';
+
+  @override
+  String get outlookDailyShare => 'Share per day';
+
+  @override
+  String get outlookSpentToday => 'Spent today';
+
+  @override
+  String outlookExpectedLeft(String amount, String date) {
+    return 'At your usual pace you’ll have about $amount left on $date';
+  }
+
+  @override
+  String outlookExpectedShort(String amount, String date) {
+    return 'At your usual pace you’ll be about $amount short by $date';
+  }
+
+  @override
+  String get outlookTimelineTitle => 'The next 30 days';
+
+  @override
+  String get outlookTimelineHint =>
+      'What is left after each bill or income, before everyday spending.';
+
+  @override
+  String get outlookTimelineEmpty =>
+      'Add your bills and salary to make this more accurate.';
+
+  @override
+  String outlookBalanceAfter(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String outlookShortageWarning(String date, String title) {
+    return 'On $date there won’t be enough for $title';
+  }
+
+  @override
+  String get outlookOverdue => 'Overdue';
+
+  @override
+  String historyShowResults(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count results',
+      one: 'Show 1 result',
+      zero: 'No results',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String budgetSpentOf(String spent, String budget) {
+    return '$spent spent of $budget';
+  }
+
+  @override
+  String get settingsHelpTitle => 'Help';
+
+  @override
+  String settingsVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get quickEntryLabel => 'Write it in one line';
+
+  @override
+  String get quickEntryHint => 'coffee 45 cash yesterday';
+
+  @override
+  String get categoryPickerAll => 'All';
+
+  @override
+  String get categoryPickerTitle => 'Choose a category';
+
+  @override
+  String get repeatEntriesLabel => 'Repeat';
+
+  @override
+  String get transactionOtherDay => 'Another day';
 }

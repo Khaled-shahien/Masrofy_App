@@ -100,28 +100,27 @@ class _BudgetEditorSheetState extends State<_BudgetEditorSheet> {
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: AppSpacing.md),
-              SegmentedButton<BudgetCadence>(
+              AppSegmentedControl<BudgetCadence>(
                 key: const ValueKey('budget-cadence-field'),
-                showSelectedIcon: false,
                 segments: [
-                  ButtonSegment(
+                  AppSegment(
                     value: BudgetCadence.monthly,
-                    label: Text(localizations.budgetCadenceMonthly),
+                    label: localizations.budgetCadenceMonthly,
                   ),
-                  ButtonSegment(
+                  AppSegment(
                     value: BudgetCadence.weekly,
-                    label: Text(localizations.budgetCadenceWeekly),
+                    label: localizations.budgetCadenceWeekly,
                   ),
-                  ButtonSegment(
+                  AppSegment(
                     value: BudgetCadence.custom,
-                    label: Text(localizations.budgetCadenceCustom),
+                    label: localizations.budgetCadenceCustom,
                   ),
                 ],
-                selected: {_cadence},
+                selected: _cadence,
                 // Editing keeps the budget's kind; its history depends on it.
-                onSelectionChanged: widget.budget != null
+                onChanged: widget.budget != null
                     ? null
-                    : (selection) => setState(() => _cadence = selection.first),
+                    : (cadence) => setState(() => _cadence = cadence),
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(

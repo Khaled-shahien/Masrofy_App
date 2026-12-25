@@ -104,12 +104,6 @@ abstract class AppLocalizations {
   /// **'مصروفي'**
   String get appName;
 
-  /// No description provided for @settingsAboutTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'حول مصروفي'**
-  String get settingsAboutTitle;
-
   /// No description provided for @settingsAboutDescription.
   ///
   /// In ar, this message translates to:
@@ -206,12 +200,6 @@ abstract class AppLocalizations {
   /// **'حذف الميزانية'**
   String get deleteBudget;
 
-  /// No description provided for @monthlyBudget.
-  ///
-  /// In ar, this message translates to:
-  /// **'ميزانية شهرية'**
-  String get monthlyBudget;
-
   /// No description provided for @budgetMonthLabel.
   ///
   /// In ar, this message translates to:
@@ -259,12 +247,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ملاحظة'**
   String get budgetNoteLabel;
-
-  /// No description provided for @budgetSpent.
-  ///
-  /// In ar, this message translates to:
-  /// **'المصروف'**
-  String get budgetSpent;
 
   /// No description provided for @budgetRemaining.
   ///
@@ -697,12 +679,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ابدأ من زر إضافة بالأسفل.'**
   String get historyStartHint;
-
-  /// No description provided for @historyTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'السجل'**
-  String get historyTitle;
 
   /// No description provided for @reportsStartHint.
   ///
@@ -1601,37 +1577,37 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingWelcomeTitle.
   ///
   /// In ar, this message translates to:
-  /// **'مرحبًا بك في مصروفي'**
+  /// **'أهلًا بيك في مصروفي'**
   String get onboardingWelcomeTitle;
 
   /// No description provided for @onboardingWelcomeBody.
   ///
   /// In ar, this message translates to:
-  /// **'تابع دخلك ومصاريفك اليومية بوضوح مع بقاء بياناتك على هذا الجهاز.'**
+  /// **'اكتب المصروف زي ما بتقوله، ومصروفي يطلّع منه المبلغ والتصنيف والحساب واليوم.'**
   String get onboardingWelcomeBody;
 
   /// No description provided for @onboardingBudgetsTitle.
   ///
   /// In ar, this message translates to:
-  /// **'ميزانيات وتقارير'**
+  /// **'اعرف هتوصل لآخر الشهر بكام'**
   String get onboardingBudgetsTitle;
 
   /// No description provided for @onboardingBudgetsBody.
   ///
   /// In ar, this message translates to:
-  /// **'حدد ميزانيات شهرية للتصنيفات، تابع تقدمك، وراجع رسومًا توضح أين تذهب الأموال.'**
+  /// **'ميزانيات لكل تصنيف، وتوقّع للرصيد بعد الفواتير الجاية، وتقارير توضّح فلوسك بتروح فين.'**
   String get onboardingBudgetsBody;
 
   /// No description provided for @onboardingPrivacyTitle.
   ///
   /// In ar, this message translates to:
-  /// **'خصوصية من البداية'**
+  /// **'بياناتك على موبايلك بس'**
   String get onboardingPrivacyTitle;
 
   /// No description provided for @onboardingPrivacyBody.
   ///
   /// In ar, this message translates to:
-  /// **'أخفِ المبالغ، واستخدم قفل PIN، ويمكنك الفتح بالبصمة أو الوجه عندما يدعم جهازك ذلك.'**
+  /// **'من غير حساب ولا إنترنت. اقفل التطبيق برقم سري أو بصمة، واخفي المبالغ وقت ما تحب.'**
   String get onboardingPrivacyBody;
 
   /// No description provided for @onboardingBackupTitle.
@@ -1643,7 +1619,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBackupBody.
   ///
   /// In ar, this message translates to:
-  /// **'أنشئ نسخًا احتياطية محلية وصدّر التقارير عندما تحتاج للاحتفاظ بسجلاتك أو مشاركتها.'**
+  /// **'احفظ نسخة بكلمة سر في المكان اللي تختاره، وصدّر تقاريرك PDF أو Excel.'**
   String get onboardingBackupBody;
 
   /// Startup failure body when encrypted local data exists but its key is missing.
@@ -2143,12 +2119,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تم حفظ التحويل'**
   String get transferSavedMessage;
-
-  /// No description provided for @transferAction.
-  ///
-  /// In ar, this message translates to:
-  /// **'تحويل بين حساباتك'**
-  String get transferAction;
 
   /// No description provided for @movementTransferTo.
   ///
@@ -3431,13 +3401,13 @@ abstract class AppLocalizations {
   /// Budget periods: budgetWeeklyWindow
   ///
   /// In ar, this message translates to:
-  /// **'أسبوعية · {range}'**
+  /// **'أسبوعية: {range}'**
   String budgetWeeklyWindow(String range);
 
   /// Budget periods: budgetCustomWindow
   ///
   /// In ar, this message translates to:
-  /// **'فترة · {range}'**
+  /// **'فترة: {range}'**
   String budgetCustomWindow(String range);
 
   /// Receipts: receiptAdd
@@ -3956,12 +3926,6 @@ abstract class AppLocalizations {
   /// **'حذف'**
   String get deleteConfirmWord;
 
-  /// No description provided for @quickCategoriesLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأكثر استخدامًا'**
-  String get quickCategoriesLabel;
-
   /// No description provided for @historyResultCount.
   ///
   /// In ar, this message translates to:
@@ -4147,6 +4111,228 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تجاوزت بـ {amount}'**
   String budgetOverBy(String amount);
+
+  /// No description provided for @relativeToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'النهارده'**
+  String get relativeToday;
+
+  /// No description provided for @relativeYesterday.
+  ///
+  /// In ar, this message translates to:
+  /// **'امبارح'**
+  String get relativeYesterday;
+
+  /// No description provided for @outlookTodayTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدر تصرف النهارده'**
+  String get outlookTodayTitle;
+
+  /// No description provided for @outlookUntil.
+  ///
+  /// In ar, this message translates to:
+  /// **'عشان اللي معاك يكفّي لحد {date}'**
+  String outlookUntil(String date);
+
+  /// No description provided for @outlookOfToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {amount} نصيب اليوم'**
+  String outlookOfToday(String amount);
+
+  /// No description provided for @outlookOverToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدّيت نصيب النهارده بـ {amount}'**
+  String outlookOverToday(String amount);
+
+  /// No description provided for @outlookShortTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفواتير الجاية أكتر من اللي معاك'**
+  String get outlookShortTitle;
+
+  /// No description provided for @outlookShortBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ناقص {amount} لحد {date}'**
+  String outlookShortBody(String amount, String date);
+
+  /// No description provided for @outlookPageTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'فلوسك في الأيام الجاية'**
+  String get outlookPageTitle;
+
+  /// No description provided for @outlookHowTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحسبت إزاي؟'**
+  String get outlookHowTitle;
+
+  /// No description provided for @outlookSpendable.
+  ///
+  /// In ar, this message translates to:
+  /// **'معاك للصرف'**
+  String get outlookSpendable;
+
+  /// No description provided for @outlookSpendableHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير حسابات التوفير وكروت الائتمان'**
+  String get outlookSpendableHint;
+
+  /// No description provided for @outlookCommitted.
+  ///
+  /// In ar, this message translates to:
+  /// **'فواتير لسه ما اتدفعتش'**
+  String get outlookCommitted;
+
+  /// No description provided for @outlookFree.
+  ///
+  /// In ar, this message translates to:
+  /// **'الباقي ليك'**
+  String get outlookFree;
+
+  /// No description provided for @outlookDaysLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{على يوم واحد} =2{على يومين} few{على {count} أيام} other{على {count} يوم}}'**
+  String outlookDaysLeft(int count);
+
+  /// No description provided for @outlookUntilIncome.
+  ///
+  /// In ar, this message translates to:
+  /// **'لحد قبل {title} الجاي'**
+  String outlookUntilIncome(String title);
+
+  /// No description provided for @outlookUntilMonthEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'لحد آخر الشهر'**
+  String get outlookUntilMonthEnd;
+
+  /// No description provided for @outlookDailyShare.
+  ///
+  /// In ar, this message translates to:
+  /// **'نصيب اليوم'**
+  String get outlookDailyShare;
+
+  /// No description provided for @outlookSpentToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصرف النهارده'**
+  String get outlookSpentToday;
+
+  /// No description provided for @outlookExpectedLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو كمّلت على المتوسط ده، هيفضل معاك حوالي {amount} يوم {date}'**
+  String outlookExpectedLeft(String amount, String date);
+
+  /// No description provided for @outlookExpectedShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو كمّلت على المتوسط ده، هينقصك حوالي {amount} لحد {date}'**
+  String outlookExpectedShort(String amount, String date);
+
+  /// No description provided for @outlookTimelineTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي جاي في ٣٠ يوم'**
+  String get outlookTimelineTitle;
+
+  /// No description provided for @outlookTimelineHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد بعد كل فاتورة أو دخل، من غير المصاريف اليومية.'**
+  String get outlookTimelineHint;
+
+  /// No description provided for @outlookTimelineEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف فواتيرك ومرتبك عشان الحسبة تبقى أدق.'**
+  String get outlookTimelineEmpty;
+
+  /// No description provided for @outlookBalanceAfter.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتبقى {amount}'**
+  String outlookBalanceAfter(String amount);
+
+  /// No description provided for @outlookShortageWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم {date} مش هيكون معاك اللي يكفّي {title}'**
+  String outlookShortageWarning(String date, String title);
+
+  /// No description provided for @outlookOverdue.
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخرة'**
+  String get outlookOverdue;
+
+  /// No description provided for @historyShowResults.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{مفيش نتايج} =1{اعرض نتيجة واحدة} =2{اعرض نتيجتين} few{اعرض {count} نتايج} other{اعرض {count} نتيجة}}'**
+  String historyShowResults(int count);
+
+  /// No description provided for @budgetSpentOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصرف {spent} من {budget}'**
+  String budgetSpentOf(String spent, String budget);
+
+  /// No description provided for @settingsHelpTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساعدة'**
+  String get settingsHelpTitle;
+
+  /// No description provided for @settingsVersion.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإصدار {version}'**
+  String settingsVersion(String version);
+
+  /// No description provided for @quickEntryLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتبها في سطر'**
+  String get quickEntryLabel;
+
+  /// No description provided for @quickEntryHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'قهوة ٤٥ كاش امبارح'**
+  String get quickEntryHint;
+
+  /// No description provided for @categoryPickerAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get categoryPickerAll;
+
+  /// No description provided for @categoryPickerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار التصنيف'**
+  String get categoryPickerTitle;
+
+  /// No description provided for @repeatEntriesLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كرّر'**
+  String get repeatEntriesLabel;
+
+  /// No description provided for @transactionOtherDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم تاني'**
+  String get transactionOtherDay;
 }
 
 class _AppLocalizationsDelegate

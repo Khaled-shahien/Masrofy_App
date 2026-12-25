@@ -11,6 +11,7 @@ import '../../../core/text/localized_digits.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../widgets/feedback/app_snack.dart';
+import 'settings_icon.dart';
 
 /// Turns bill reminders on/off and picks when they fire. Permission is
 /// requested only at the moment the user enables reminders.
@@ -102,96 +103,92 @@ class _BillReminderSettingsCardState extends State<BillReminderSettingsCard> {
     return Material(
       key: const ValueKey('settings-bill-reminders-card'),
       type: MaterialType.transparency,
-      child: Padding(
-        padding: EdgeInsets.zero,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SwitchListTile(
-              key: const ValueKey('bill-reminders-switch'),
-              contentPadding: EdgeInsets.zero,
-              secondary: const Icon(Icons.notifications_active_outlined),
-              title: Text(l10n.billRemindersToggle),
-              subtitle: Text(l10n.billRemindersSubtitle),
-              value: _settings.enabled,
-              onChanged: _busy ? null : (v) => unawaited(_toggle(v)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SwitchListTile(
+            key: const ValueKey('bill-reminders-switch'),
+            secondary: const SettingsIcon(
+              Icons.notifications_active_outlined,
             ),
-            if (_settings.enabled)
-              Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.xs),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    DropdownButtonFormField<int>(
-                      key: const ValueKey('bill-reminder-days-field'),
-                      initialValue: _settings.daysBefore,
-                      isExpanded: true,
-                      decoration: InputDecoration(
-                        labelText: l10n.billReminderDaysLabel,
-                      ),
-                      items: [
-                        for (final days
-                            in BillReminderSettings.daysBeforeOptions)
-                          DropdownMenuItem(
-                            value: days,
-                            child: Text(
-                              l10n.digits(l10n.billReminderDaysOption(days)),
+            title: Text(l10n.billRemindersToggle),
+            subtitle: Text(l10n.billRemindersSubtitle),
+            value: _settings.enabled,
+            onChanged: _busy ? null : (v) => unawaited(_toggle(v)),
+          ),
+          if (_settings.enabled)
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  DropdownButtonFormField<int>(
+                    key: const ValueKey('bill-reminder-days-field'),
+                    initialValue: _settings.daysBefore,
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      labelText: l10n.billReminderDaysLabel,
+                    ),
+                    items: [
+                      for (final days in BillReminderSettings.daysBeforeOptions)
+                        DropdownMenuItem(
+                          value: days,
+                          child: Text(
+                            l10n.digits(l10n.billReminderDaysOption(days)),
+                          ),
+                        ),
+                    ],
+                    onChanged: (days) => unawaited(
+                      _save(_settings.copyWith(daysBefore: days)),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  DropdownButtonFormField<int>(
+                    key: const ValueKey('bill-reminder-hour-field'),
+                    initialValue:
+                        BillReminderSettings.hourOptions.contains(
+                          _settings.hour,
+                        )
+                        ? _settings.hour
+                        : null,
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      labelText: l10n.billReminderHourLabel,
+                    ),
+                    items: [
+                      for (final hour in BillReminderSettings.hourOptions)
+                        DropdownMenuItem(
+                          value: hour,
+                          child: Text(
+                            materialL10n.formatTimeOfDay(
+                              TimeOfDay(hour: hour, minute: 0),
                             ),
                           ),
-                      ],
-                      onChanged: (days) => unawaited(
-                        _save(_settings.copyWith(daysBefore: days)),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    DropdownButtonFormField<int>(
-                      key: const ValueKey('bill-reminder-hour-field'),
-                      initialValue:
-                          BillReminderSettings.hourOptions.contains(
-                            _settings.hour,
-                          )
-                          ? _settings.hour
-                          : null,
-                      isExpanded: true,
-                      decoration: InputDecoration(
-                        labelText: l10n.billReminderHourLabel,
-                      ),
-                      items: [
-                        for (final hour in BillReminderSettings.hourOptions)
-                          DropdownMenuItem(
-                            value: hour,
-                            child: Text(
-                              materialL10n.formatTimeOfDay(
-                                TimeOfDay(hour: hour, minute: 0),
-                              ),
-                            ),
-                          ),
-                      ],
-                      onChanged: (hour) =>
-                          unawaited(_save(_settings.copyWith(hour: hour))),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      l10n.billRemindersPrivacyNote,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  ],
-                ),
+                        ),
+                    ],
+                    onChanged: (hour) =>
+                        unawaited(_save(_settings.copyWith(hour: hour))),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    l10n.billRemindersPrivacyNote,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
               ),
-            if (widget.budgetAlerts != null)
-              SwitchListTile(
-                key: const ValueKey('budget-alerts-switch'),
-                contentPadding: EdgeInsets.zero,
-                secondary: const Icon(Icons.savings_outlined),
-                title: Text(l10n.budgetAlertsToggle),
-                subtitle: Text(l10n.budgetAlertsSubtitle),
-                value: _budgetAlerts,
-                onChanged: _busy
-                    ? null
-                    : (v) => unawaited(_toggleBudgetAlerts(v)),
-              ),
-          ],
-        ),
+            ),
+          if (widget.budgetAlerts != null)
+            SwitchListTile(
+              key: const ValueKey('budget-alerts-switch'),
+              secondary: const SettingsIcon(Icons.savings_outlined),
+              title: Text(l10n.budgetAlertsToggle),
+              subtitle: Text(l10n.budgetAlertsSubtitle),
+              value: _budgetAlerts,
+              onChanged: _busy
+                  ? null
+                  : (v) => unawaited(_toggleBudgetAlerts(v)),
+            ),
+        ],
       ),
     );
   }

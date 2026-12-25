@@ -18,14 +18,20 @@ class AppSpacing {
 class AppRadii {
   const AppRadii._();
 
-  static const sm = 8.0;
-  static const md = 12.0;
-  static const lg = 16.0;
-  static const xl = 24.0;
+  static const sm = 10.0;
+  static const md = 14.0;
+  static const lg = 20.0;
+  static const xl = 28.0;
 
-  static BorderRadius get card => BorderRadius.circular(md);
-  static BorderRadius get sheet => BorderRadius.circular(lg);
-  static BorderRadius get pill => BorderRadius.circular(999);
+  /// Buttons, fields and icon tiles.
+  static const control = BorderRadius.all(Radius.circular(md));
+
+  /// Cards and list groups.
+  static const card = BorderRadius.all(Radius.circular(lg));
+
+  /// The hero card, dialogs and sheets.
+  static const sheet = BorderRadius.all(Radius.circular(xl));
+  static const pill = BorderRadius.all(Radius.circular(999));
 }
 
 class AppElevation {
@@ -40,6 +46,7 @@ class AppIconSizes {
   const AppIconSizes._();
 
   static const sm = 18.0;
+  static const ml = 20.0;
   static const md = 24.0;
   static const lg = 32.0;
   static const empty = 48.0;

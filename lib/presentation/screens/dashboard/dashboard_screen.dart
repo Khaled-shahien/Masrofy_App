@@ -15,6 +15,8 @@ import '../../cubits/transactions/transactions_state.dart';
 import '../../widgets/day_change_builder.dart';
 import '../../widgets/demo/demo_data_actions.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/layout/grouped_row.dart';
+import '../../widgets/layout/section_header.dart';
 import '../../widgets/load_error_view.dart';
 import '../../widgets/loading_skeleton.dart';
 import '../../widgets/transactions/show_add_transaction_sheet.dart';
@@ -23,6 +25,7 @@ import '../../widgets/transactions/transaction_list_tile.dart';
 import 'dashboard_budgets_card.dart';
 import 'dashboard_insights_card.dart';
 import 'dashboard_money_sections.dart';
+import 'dashboard_outlook_card.dart';
 import 'dashboard_period_card.dart';
 
 class DashboardScreen extends StatelessWidget {
@@ -102,7 +105,7 @@ class DashboardScreen extends StatelessWidget {
                       SliverPadding(
                         padding: EdgeInsets.fromLTRB(
                           padding.left,
-                          AppSpacing.md,
+                          AppSpacing.xs,
                           padding.right,
                           0,
                         ),
@@ -114,15 +117,19 @@ class DashboardScreen extends StatelessWidget {
                             children: [
                               const DemoDataBanner(),
                               const DashboardBalanceCard(),
+                              DashboardOutlookCard(
+                                transactions: state.transactions,
+                                today: today,
+                              ),
                               const SizedBox(height: AppSpacing.sm),
                               DashboardPeriodCard(summary: summary),
+                              const DashboardUpcomingSection(),
                               // A new day may be a new budget period.
                               DashboardBudgetsCard(key: ValueKey(today)),
                               DashboardInsightsCard(
                                 transactions: state.transactions,
                                 categoriesById: categoriesById,
                               ),
-                              const DashboardUpcomingSection(),
                               const DashboardDebtsCard(),
                             ],
                           ),
@@ -130,33 +137,17 @@ class DashboardScreen extends StatelessWidget {
                       ),
                       if (recent.isNotEmpty)
                         SliverPadding(
-                          padding: EdgeInsets.fromLTRB(
-                            padding.left,
-                            AppSpacing.lg,
-                            padding.right,
-                            AppSpacing.xs,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: padding.left,
                           ),
                           sliver: SliverToBoxAdapter(
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Semantics(
-                                    header: true,
-                                    child: Text(
-                                      l10n.dashboardRecentTransactionsTitle,
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.titleLarge,
-                                    ),
-                                  ),
-                                ),
-                                TextButton(
-                                  key: const ValueKey('dashboard-see-activity'),
-                                  onPressed: () =>
-                                      context.go(AppRoutes.history),
-                                  child: Text(l10n.dashboardSeeAll),
-                                ),
-                              ],
+                            child: SectionHeader(
+                              l10n.dashboardRecentTransactionsTitle,
+                              actionLabel: l10n.dashboardSeeAll,
+                              actionKey: const ValueKey(
+                                'dashboard-see-activity',
+                              ),
+                              onAction: () => context.go(AppRoutes.history),
                             ),
                           ),
                         ),
@@ -167,26 +158,22 @@ class DashboardScreen extends StatelessWidget {
                           padding.right,
                           padding.bottom,
                         ),
-                        sliver: SliverList.separated(
+                        sliver: SliverList.builder(
                           itemCount: recent.length,
-                          separatorBuilder: (context, index) =>
-                              const SizedBox(height: AppSpacing.xs),
                           itemBuilder: (context, index) {
                             final transaction = recent[index];
-                            return Card(
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: AppSpacing.xs,
-                                ),
-                                child: TransactionListTile(
-                                  transaction: transaction,
-                                  category:
-                                      categoriesById[transaction.categoryId],
-                                  onTap: () => showTransactionDetails(
-                                    context,
-                                    transaction,
-                                    categoriesById[transaction.categoryId],
-                                  ),
+                            final category =
+                                categoriesById[transaction.categoryId];
+                            return GroupedRow(
+                              isFirst: index == 0,
+                              isLast: index == recent.length - 1,
+                              child: TransactionListTile(
+                                transaction: transaction,
+                                category: category,
+                                onTap: () => showTransactionDetails(
+                                  context,
+                                  transaction,
+                                  category,
                                 ),
                               ),
                             );

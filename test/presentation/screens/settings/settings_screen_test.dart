@@ -97,6 +97,8 @@ void main() {
       500,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.ensureVisible(licenses);
+    await tester.pumpAndSettle();
     await tester.tap(licenses);
     await tester.pumpAndSettle();
     expect(find.byType(LicensePage), findsOneWidget);

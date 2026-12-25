@@ -22,6 +22,7 @@ import 'package:masrofy/presentation/cubits/reports/reports_cubit.dart';
 import 'package:masrofy/presentation/cubits/reports/reports_state.dart';
 import 'package:masrofy/presentation/cubits/settings/app_settings_cubit.dart';
 import 'package:masrofy/presentation/screens/reports/reports_screen.dart';
+import 'package:masrofy/presentation/widgets/layout/hero_card.dart';
 import '../../../support/accounts_test_support.dart';
 
 void main() {
@@ -36,7 +37,16 @@ void main() {
 
     await _pumpScreen(tester, harness.cubit);
 
-    expect(find.text('Spending report'), findsOneWidget);
+    // The hero card: spent, received and what is left of it.
+    final hero = find.byType(HeroCard);
+    expect(hero, findsOneWidget);
+    for (final amount in ['250', '900', '650']) {
+      expect(
+        find.descendant(of: hero, matching: find.textContaining(amount)),
+        findsOneWidget,
+        reason: amount,
+      );
+    }
     expect(find.text('Filters'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Expense distribution'),
@@ -109,16 +119,29 @@ void main() {
       ..setAccount('deleted-account');
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+    // What is filtered by is written on the page itself.
+    final active = find.widgetWithText(Chip, 'Food');
+    expect(active, findsOneWidget);
+    final openFilters = find.byKey(const ValueKey('reports-filters-button'));
     final category = find.byKey(const ValueKey('reports-category-filter'));
+    await tester.tap(openFilters);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     expect(
       find.descendant(of: category, matching: find.text('Food')),
       findsOneWidget,
     );
+    await tester.tap(find.byKey(const ValueKey('reports-filters-done')));
+    await tester.pumpAndSettle();
 
     final clear = find.byKey(const ValueKey('reports-clear-filters'));
-    await tester.ensureVisible(clear);
     await tester.tap(clear);
     await tester.pumpAndSettle();
+    expect(active, findsNothing);
+    expect(clear, findsNothing);
+    await tester.tap(openFilters);
+    await tester.pumpAndSettle();
+    expect(category, findsOneWidget);
     expect(
       find.descendant(of: category, matching: find.text('Food')),
       findsNothing,

@@ -19,6 +19,9 @@ import '../../widgets/categories/category_localization.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/feedback/app_snack.dart';
 import '../../widgets/forms/plan_form_fields.dart';
+import '../../widgets/layout/app_segmented_control.dart';
+import '../../widgets/layout/icon_badge.dart';
+import '../../widgets/layout/trailing_slot.dart';
 import '../../widgets/load_error_view.dart';
 import '../../widgets/loading_skeleton.dart';
 import '../../widgets/money_text.dart';
@@ -147,120 +150,148 @@ class BillCard extends StatelessWidget {
 
   final BillView bill;
 
-  /// Dashboard variant: no secondary actions.
+  /// Dashboard variant: a row of a grouped card with one action.
   final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
     final rule = bill.rule;
     final visual = billStatusVisual(context, bill);
     final isIncome = rule.type == TransactionType.income;
+    final payLabel = isIncome ? l10n.billMarkReceived : l10n.billMarkPaid;
+    final header = Row(
+      children: [
+        IconBadge(icon: visual.icon, color: visual.color),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(rule.title, style: textTheme.titleMedium),
+              Text(
+                l10n.details([
+                  visual.label,
+                  if (!compact && bill.paidCount > 0)
+                    l10n.digits(l10n.billPaidCount(bill.paidCount)),
+                ]),
+                style: textTheme.bodySmall?.copyWith(
+                  color: readableOn(context, visual.color),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: AppSpacing.xs),
+        TrailingSlot(
+          child: MoneyText(
+            rule.amount,
+            textAlign: TextAlign.end,
+            style: textTheme.titleMedium?.copyWith(
+              color: isIncome ? context.appColors.income : null,
+            ),
+          ),
+        ),
+        if (compact && bill.isActive)
+          IconButton(
+            key: ValueKey('bill-pay-${rule.id}'),
+            tooltip: payLabel,
+            onPressed: () => _showPaySheet(context, bill),
+            icon: const Icon(Icons.check_circle_outline),
+          )
+        else if (!compact)
+          PopupMenuButton<_BillAction>(
+            onSelected: (action) => _onAction(context, action),
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                value: _BillAction.edit,
+                child: Text(l10n.commonEdit),
+              ),
+              if (bill.nextDue != null)
+                PopupMenuItem(
+                  value: _BillAction.pause,
+                  child: Text(
+                    rule.isPaused ? l10n.billResume : l10n.billPause,
+                  ),
+                ),
+              PopupMenuItem(
+                value: _BillAction.delete,
+                child: Text(l10n.commonDelete),
+              ),
+            ],
+          ),
+      ],
+    );
+    if (compact) {
+      return Padding(
+        padding: const EdgeInsetsDirectional.only(
+          start: AppSpacing.sm,
+          top: AppSpacing.xs,
+          bottom: AppSpacing.xs,
+          end: AppSpacing.xxs,
+        ),
+        child: header,
+      );
+    }
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: const EdgeInsetsDirectional.only(
+          start: AppSpacing.sm,
+          top: AppSpacing.sm,
+          bottom: AppSpacing.sm,
+          end: AppSpacing.xxs,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        rule.title,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: AppSpacing.xxs),
-                      StatusChip(
-                        label: visual.label,
-                        icon: visual.icon,
-                        color: visual.color,
-                      ),
-                    ],
-                  ),
+            header,
+            if (bill.isActive)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  start: 44 + AppSpacing.sm,
+                  top: AppSpacing.xs,
                 ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                child: Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
                   children: [
-                    MoneyText(
-                      rule.amount,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    FilledButton.tonalIcon(
+                      key: ValueKey('bill-pay-${rule.id}'),
+                      onPressed: () => _showPaySheet(context, bill),
+                      icon: const Icon(Icons.check),
+                      label: Text(payLabel),
                     ),
-                    if (!compact)
-                      Text(
-                        l10n.digits(l10n.billPaidCount(bill.paidCount)),
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                  ],
-                ),
-                if (!compact)
-                  PopupMenuButton<_BillAction>(
-                    onSelected: (action) => _onAction(context, action),
-                    itemBuilder: (context) => [
-                      PopupMenuItem(
-                        value: _BillAction.edit,
-                        child: Text(l10n.commonEdit),
-                      ),
-                      if (bill.nextDue != null)
-                        PopupMenuItem(
-                          value: _BillAction.pause,
-                          child: Text(
-                            rule.isPaused ? l10n.billResume : l10n.billPause,
-                          ),
-                        ),
-                      PopupMenuItem(
-                        value: _BillAction.delete,
-                        child: Text(l10n.commonDelete),
-                      ),
-                    ],
-                  ),
-              ],
-            ),
-            if (bill.isActive) ...[
-              const SizedBox(height: AppSpacing.sm),
-              Wrap(
-                spacing: AppSpacing.xs,
-                runSpacing: AppSpacing.xs,
-                children: [
-                  FilledButton.tonalIcon(
-                    key: ValueKey('bill-pay-${rule.id}'),
-                    onPressed: () => _showPaySheet(context, bill),
-                    icon: const Icon(Icons.check),
-                    label: Text(
-                      isIncome ? l10n.billMarkReceived : l10n.billMarkPaid,
-                    ),
-                  ),
-                  if (!compact)
                     TextButton(
-                      onPressed: () async {
-                        final ok = await context.read<BillsCubit>().skip(
-                          rule.id,
-                          bill.nextDue!,
-                        );
-                        if (!context.mounted) {
-                          return;
-                        }
-                        if (ok) {
-                          showAppSnack(
-                            context,
-                            l10n.billSkippedMessage,
-                            cue: FeedbackCue.success,
-                          );
-                        } else {
-                          _showFailure(context);
-                        }
-                      },
+                      onPressed: () => _skip(context),
                       child: Text(l10n.billSkip),
                     ),
-                ],
+                  ],
+                ),
               ),
-            ],
           ],
         ),
       ),
     );
+  }
+
+  Future<void> _skip(BuildContext context) async {
+    final ok = await context.read<BillsCubit>().skip(
+      bill.rule.id,
+      bill.nextDue!,
+    );
+    if (!context.mounted) {
+      return;
+    }
+    if (ok) {
+      showAppSnack(
+        context,
+        AppLocalizations.of(context).billSkippedMessage,
+        cue: FeedbackCue.success,
+      );
+    } else {
+      _showFailure(context);
+    }
   }
 
   Future<void> _onAction(BuildContext context, _BillAction action) async {
@@ -513,23 +544,22 @@ class _BillEditorSheetState extends State<_BillEditorSheet> {
         label: Text(l10n.commonSave),
       ),
       children: [
-        SegmentedButton<TransactionType>(
-          showSelectedIcon: false,
+        AppSegmentedControl<TransactionType>(
           segments: [
-            ButtonSegment(
+            AppSegment(
               value: TransactionType.expense,
-              icon: const Icon(Icons.arrow_downward),
-              label: Text(l10n.transactionTypeExpenseForm),
+              icon: Icons.arrow_upward,
+              label: l10n.transactionTypeExpenseForm,
             ),
-            ButtonSegment(
+            AppSegment(
               value: TransactionType.income,
-              icon: const Icon(Icons.arrow_upward),
-              label: Text(l10n.transactionTypeIncomeForm),
+              icon: Icons.arrow_downward,
+              label: l10n.transactionTypeIncomeForm,
             ),
           ],
-          selected: {_type},
-          onSelectionChanged: (s) => setState(() {
-            _type = s.first;
+          selected: _type,
+          onChanged: (type) => setState(() {
+            _type = type;
             _categoryId = null;
           }),
         ),

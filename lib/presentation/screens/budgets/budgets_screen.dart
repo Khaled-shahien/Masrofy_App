@@ -18,9 +18,12 @@ import '../../widgets/categories/category_visual_registry.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/feedback/app_snack.dart';
 import '../../widgets/feedback/inline_error.dart';
+import '../../widgets/layout/app_segmented_control.dart';
+import '../../widgets/layout/hero_card.dart';
+import '../../widgets/layout/icon_badge.dart';
+import '../../widgets/layout/progress_bar.dart';
 import '../../widgets/loading_skeleton.dart';
-import '../../widgets/privacy/financial_privacy.dart';
-import '../../widgets/transactions/transaction_formatters.dart';
+import '../../widgets/money_text.dart';
 
 part 'budget_editor_sheet.dart';
 
@@ -158,9 +161,8 @@ class _BudgetSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
-    final colorScheme = Theme.of(context).colorScheme;
-    final colors = Theme.of(context).extension<MasrofyThemeExtension>()!;
-    final obscureAmounts = financialAmountsObscured(context);
+    final textTheme = Theme.of(context).textTheme;
+    final colors = context.appColors;
     // Weekly and custom limits cover other spans, so the month summary
     // adds up monthly budgets only.
     final monthly = progress.where(
@@ -169,68 +171,42 @@ class _BudgetSummaryCard extends StatelessWidget {
     final totalBudget = Money.sum(monthly.map((item) => item.budget.amount));
     final totalSpent = Money.sum(monthly.map((item) => item.spentAmount));
     final totalRemaining = totalBudget - totalSpent;
-    final ratio = totalBudget.isPositive
-        ? totalSpent.ratioTo(totalBudget)
-        : 0.0;
-    final statusColor = ratio >= 1
-        ? colors.budgetExceeded
-        : ratio >= 0.8
-        ? colors.budgetWarning
-        : colors.budgetSafe;
-
-    return Card(
-      color: colorScheme.secondaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              localizations.monthlyBudget,
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: colorScheme.onSecondaryContainer,
-              ),
+    if (!totalBudget.isPositive) {
+      return const SizedBox.shrink();
+    }
+    final over = totalRemaining.isNegative;
+    final muted = textTheme.bodyMedium?.copyWith(color: colors.onHeroMuted);
+    return HeroCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            over ? localizations.budgetExceeded : localizations.budgetRemaining,
+            style: muted,
+          ),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: AnimatedMoneyText(
+              totalRemaining,
+              style: textTheme.displaySmall?.copyWith(color: colors.onHero),
             ),
-            const SizedBox(height: AppSpacing.sm),
-            TweenAnimationBuilder<double>(
-              duration: AppDurations.standard,
-              curve: AppCurves.standard,
-              tween: Tween<double>(begin: 0, end: ratio.clamp(0, 1)),
-              builder: (context, value, child) {
-                return LinearProgressIndicator(
-                  value: value,
-                  minHeight: 10,
-                  color: statusColor,
-                  backgroundColor: colorScheme.surface.withValues(alpha: 0.5),
-                  borderRadius: AppRadii.pill,
-                );
-              },
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          ProgressBar(
+            value: totalSpent.ratioTo(totalBudget),
+            color: over ? colors.onHero : colors.heroAccent,
+            trackColor: colors.onHero.withValues(alpha: 0.18),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            localizations.budgetSpentOf(
+              formatMoneyIn(context, totalSpent),
+              formatMoneyIn(context, totalBudget),
             ),
-            const SizedBox(height: AppSpacing.md),
-            Wrap(
-              spacing: AppSpacing.lg,
-              runSpacing: AppSpacing.sm,
-              children: [
-                _BudgetAmount(
-                  label: localizations.budget,
-                  value: _money(localizations, totalBudget, obscureAmounts),
-                ),
-                _BudgetAmount(
-                  label: localizations.budgetSpent,
-                  value: _money(localizations, totalSpent, obscureAmounts),
-                ),
-                _BudgetAmount(
-                  label: localizations.budgetRemaining,
-                  value: _money(
-                    localizations,
-                    totalRemaining,
-                    obscureAmounts,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
+            style: muted,
+          ),
+        ],
       ),
     );
   }
@@ -248,86 +224,64 @@ class _BudgetMonthHeader extends StatelessWidget {
       localizations.localeName,
     ).format(state.selectedPeriod.start);
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final title = Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  localizations.monthlyBudget,
-                  style: Theme.of(context).textTheme.labelLarge,
-                ),
-                const SizedBox(height: AppSpacing.xxs),
-                Text(
+    final cubit = context.read<BudgetsCubit>();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            IconButton(
+              key: const ValueKey('budget-previous-month'),
+              tooltip: localizations.budgetPreviousMonth,
+              onPressed: cubit.previousMonth,
+              icon: const Icon(Icons.chevron_left),
+            ),
+            Expanded(
+              child: Semantics(
+                header: true,
+                liveRegion: true,
+                child: Text(
                   localizations.budgetMonthLabel(monthName),
-                  style: Theme.of(context).textTheme.titleLarge,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
-              ],
-            );
-            final controls = Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                IconButton(
-                  key: const ValueKey('budget-previous-month'),
-                  tooltip: localizations.budgetPreviousMonth,
-                  onPressed: context.read<BudgetsCubit>().previousMonth,
-                  icon: const Icon(Icons.chevron_left),
-                ),
-                IconButton(
-                  key: const ValueKey('budget-next-month'),
-                  tooltip: localizations.budgetNextMonth,
-                  onPressed: context.read<BudgetsCubit>().nextMonth,
-                  icon: const Icon(Icons.chevron_right),
-                ),
-                FilledButton.icon(
-                  key: const ValueKey('add-budget-button'),
-                  onPressed: state.isSaving
-                      ? null
-                      : () => _showBudgetEditor(context, state),
-                  icon: const Icon(Icons.add),
-                  label: Text(localizations.addBudget),
-                ),
-                if (state.copyableBudgets > 0)
-                  OutlinedButton.icon(
-                    key: const ValueKey('copy-budgets-button'),
-                    onPressed: state.isSaving ? null : () => _copy(context),
-                    icon: const Icon(Icons.content_copy_outlined),
-                    label: Text(
-                      localizations.digits(
-                        localizations.budgetsCopyPrevious(
-                          state.copyableBudgets,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            );
-
-            if (constraints.maxWidth < 520) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  title,
-                  const SizedBox(height: AppSpacing.md),
-                  controls,
-                ],
-              );
-            }
-            return Row(
-              children: [
-                Expanded(child: title),
-                const SizedBox(width: AppSpacing.md),
-                controls,
-              ],
-            );
-          },
+              ),
+            ),
+            IconButton(
+              key: const ValueKey('budget-next-month'),
+              tooltip: localizations.budgetNextMonth,
+              onPressed: cubit.nextMonth,
+              icon: const Icon(Icons.chevron_right),
+            ),
+          ],
         ),
-      ),
+        const SizedBox(height: AppSpacing.xs),
+        Wrap(
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xs,
+          children: [
+            FilledButton.tonalIcon(
+              key: const ValueKey('add-budget-button'),
+              onPressed: state.isSaving
+                  ? null
+                  : () => _showBudgetEditor(context, state),
+              icon: const Icon(Icons.add),
+              label: Text(localizations.addBudget),
+            ),
+            if (state.copyableBudgets > 0)
+              OutlinedButton.icon(
+                key: const ValueKey('copy-budgets-button'),
+                onPressed: state.isSaving ? null : () => _copy(context),
+                icon: const Icon(Icons.content_copy_outlined),
+                label: Text(
+                  localizations.digits(
+                    localizations.budgetsCopyPrevious(state.copyableBudgets),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -358,113 +312,117 @@ class _BudgetCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
     final categoryName = category == null
         ? localizations.budgetCategoryUnavailable
         : localizedCategoryName(localizations, category!);
     final statusColor = _statusColor(context, progress.status);
-    final statusLabel = _statusLabel(localizations, progress.status);
-    final ratio = progress.progressRatio.clamp(0.0, 1.0).toDouble();
-    final categoryColor = category == null
-        ? colorScheme.primary
-        : Color(category!.colorValue);
+    final remaining = progress.remainingAmount;
+    final details = [
+      if (progress.budget.cadence != BudgetCadence.monthly)
+        _windowLabel(localizations, progress),
+      if (category?.isHidden ?? false) localizations.budgetHiddenCategory,
+      ?progress.budget.note,
+    ];
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: const EdgeInsets.all(AppSpacing.sm),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
-                CircleAvatar(
-                  backgroundColor: categoryColor.withValues(alpha: 0.16),
-                  foregroundColor: categoryColor,
-                  child: Icon(categoryIconFor(category?.iconKey ?? 'category')),
+                IconBadge(
+                  icon: categoryIconFor(category?.iconKey ?? 'category'),
+                  color: category == null
+                      ? colorScheme.primary
+                      : Color(category!.colorValue),
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        categoryName,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      if (progress.budget.cadence != BudgetCadence.monthly)
-                        Text(
-                          _windowLabel(localizations, progress),
-                          key: ValueKey('budget-window-${progress.budget.id}'),
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: colorScheme.onSurfaceVariant),
-                        ),
-                      if (category?.isHidden ?? false)
-                        Text(
-                          localizations.budgetHiddenCategory,
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: colorScheme.onSurfaceVariant),
-                        ),
+                      Text(categoryName, style: textTheme.titleMedium),
+                      for (final detail in details)
+                        Text(detail, style: textTheme.bodySmall),
                     ],
                   ),
                 ),
-                IconButton(
-                  key: ValueKey('budget-edit-${progress.budget.id}'),
-                  tooltip: localizations.editBudget,
-                  onPressed: () => _showBudgetEditor(
-                    context,
-                    context.read<BudgetsCubit>().state,
-                    budget: progress.budget,
+                const SizedBox(width: AppSpacing.xs),
+                Text(
+                  localizations.digits('${progress.progressPercentage}%'),
+                  textDirection: TextDirection.ltr,
+                  semanticsLabel: localizations.digits(
+                    localizations.budgetProgressSemantics(
+                      categoryName,
+                      progress.progressPercentage,
+                    ),
                   ),
-                  icon: const Icon(Icons.edit_outlined),
+                  style: textTheme.titleMedium?.copyWith(color: statusColor),
                 ),
-                IconButton(
-                  key: ValueKey('budget-delete-${progress.budget.id}'),
-                  tooltip: localizations.deleteBudget,
-                  onPressed: () => _confirmDelete(
-                    context,
-                    progress.budget,
-                    categoryName,
-                  ),
-                  icon: const Icon(Icons.delete_outline),
+                PopupMenuButton<bool>(
+                  key: ValueKey('budget-menu-${progress.budget.id}'),
+                  onSelected: (edit) => edit
+                      ? _showBudgetEditor(
+                          context,
+                          context.read<BudgetsCubit>().state,
+                          budget: progress.budget,
+                        )
+                      : _confirmDelete(context, progress.budget, categoryName),
+                  itemBuilder: (context) => [
+                    PopupMenuItem(
+                      key: ValueKey('budget-edit-${progress.budget.id}'),
+                      value: true,
+                      child: Text(localizations.editBudget),
+                    ),
+                    PopupMenuItem(
+                      key: ValueKey('budget-delete-${progress.budget.id}'),
+                      value: false,
+                      child: Text(localizations.deleteBudget),
+                    ),
+                  ],
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.md),
-            Semantics(
-              label: localizations.digits(
-                localizations.budgetProgressSemantics(
-                  categoryName,
-                  progress.progressPercentage,
+            const SizedBox(height: AppSpacing.sm),
+            ProgressBar(value: progress.progressRatio, color: statusColor),
+            const SizedBox(height: AppSpacing.xs),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: AppSpacing.sm,
+              children: [
+                Text(
+                  localizations.budgetSpentOf(
+                    formatMoneyIn(context, progress.spentAmount),
+                    formatMoneyIn(context, progress.budget.amount),
+                  ),
+                  style: textTheme.bodySmall,
                 ),
-              ),
-              child: TweenAnimationBuilder<double>(
-                duration: AppDurations.standard,
-                curve: AppCurves.standard,
-                tween: Tween<double>(begin: 0, end: ratio),
-                builder: (context, value, child) {
-                  return LinearProgressIndicator(
-                    value: value,
-                    minHeight: 8,
-                    color: statusColor,
-                    backgroundColor: colorScheme.surfaceContainerHighest,
-                    borderRadius: AppRadii.pill,
-                  );
-                },
-              ),
+                // Words, not only colour, say how it is going.
+                Text(
+                  localizations.details([
+                    if (progress.status == BudgetStatus.approaching)
+                      localizations.budgetApproachingLimit,
+                    remaining.isNegative
+                        ? localizations.budgetOverBy(
+                            formatMoneyIn(context, remaining.abs()),
+                          )
+                        : localizations.budgetLeft(
+                            formatMoneyIn(context, remaining),
+                          ),
+                  ]),
+                  style: textTheme.titleSmall?.copyWith(
+                    fontSize: 13,
+                    color: progress.status == BudgetStatus.safe
+                        ? null
+                        : statusColor,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: AppSpacing.sm),
-            _BudgetAmounts(progress: progress),
-            const SizedBox(height: AppSpacing.sm),
-            _BudgetStatusChip(label: statusLabel, color: statusColor),
-            if (progress.budget.note != null) ...[
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                progress.budget.note!,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
           ],
         ),
       ),
@@ -531,95 +489,6 @@ class _BudgetCard extends StatelessWidget {
   }
 }
 
-class _BudgetAmounts extends StatelessWidget {
-  const _BudgetAmounts({required this.progress});
-
-  final BudgetProgress progress;
-
-  @override
-  Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context);
-    final obscureAmounts = financialAmountsObscured(context);
-    final budget = formatMoney(
-      progress.budget.amount,
-      localeName: localizations.localeName,
-      currencySymbol: localizations.currencySymbol,
-      obscure: obscureAmounts,
-    );
-    final spent = formatMoney(
-      progress.spentAmount,
-      localeName: localizations.localeName,
-      currencySymbol: localizations.currencySymbol,
-      obscure: obscureAmounts,
-    );
-    final remaining = formatMoney(
-      progress.remainingAmount,
-      localeName: localizations.localeName,
-      currencySymbol: localizations.currencySymbol,
-      obscure: obscureAmounts,
-    );
-
-    return Wrap(
-      spacing: AppSpacing.md,
-      runSpacing: AppSpacing.xs,
-      children: [
-        _BudgetAmount(label: localizations.budget, value: budget),
-        _BudgetAmount(label: localizations.budgetSpent, value: spent),
-        _BudgetAmount(label: localizations.budgetRemaining, value: remaining),
-      ],
-    );
-  }
-}
-
-class _BudgetAmount extends StatelessWidget {
-  const _BudgetAmount({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: Theme.of(context).textTheme.labelLarge),
-        const SizedBox(height: AppSpacing.xxs),
-        Text(value, style: Theme.of(context).textTheme.titleMedium),
-      ],
-    );
-  }
-}
-
-class _BudgetStatusChip extends StatelessWidget {
-  const _BudgetStatusChip({required this.label, required this.color});
-
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.16),
-        borderRadius: AppRadii.pill,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm,
-          vertical: AppSpacing.xs,
-        ),
-        child: Text(
-          label,
-          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-            color: color,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _BudgetsErrorBody extends StatelessWidget {
   const _BudgetsErrorBody({required this.onRetry});
 
@@ -675,32 +544,11 @@ String _windowLabel(AppLocalizations localizations, BudgetProgress progress) {
       : localizations.budgetCustomWindow(range);
 }
 
-String _statusLabel(AppLocalizations localizations, BudgetStatus status) {
-  return switch (status) {
-    BudgetStatus.safe => localizations.budgetSafe,
-    BudgetStatus.approaching => localizations.budgetApproachingLimit,
-    BudgetStatus.exceeded => localizations.budgetExceeded,
-  };
-}
-
 Color _statusColor(BuildContext context, BudgetStatus status) {
-  final colors = Theme.of(context).extension<MasrofyThemeExtension>()!;
+  final colors = context.appColors;
   return switch (status) {
     BudgetStatus.safe => colors.budgetSafe,
     BudgetStatus.approaching => colors.budgetWarning,
     BudgetStatus.exceeded => colors.budgetExceeded,
   };
-}
-
-String _money(
-  AppLocalizations localizations,
-  Money value,
-  bool obscureAmounts,
-) {
-  return formatMoney(
-    value,
-    localeName: localizations.localeName,
-    currencySymbol: localizations.currencySymbol,
-    obscure: obscureAmounts,
-  );
 }

@@ -50,9 +50,11 @@ void main() {
       find.byKey(const ValueKey('transaction_amount_field')),
       '١٬٢٥٠٫٥',
     );
-    await tester.tap(find.byKey(const ValueKey('transaction_category_field')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byType(DropdownMenuItem<String>).last);
+    final category = find.byKey(
+      const ValueKey('category-tile-expense_transport'),
+    );
+    await tester.ensureVisible(category);
+    await tester.tap(category);
     await tester.pumpAndSettle();
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
@@ -79,15 +81,15 @@ void main() {
     // On a phone-sized screen the floating add button can sit over the
     // row; like a user, scroll the list end above it (the list keeps
     // AppSpacing.bottomNavigationClearance free below its last row).
-    final delete = find.byIcon(Icons.delete_outline).first;
+    final row = find.byKey(ValueKey('swipe-${saved.single.id}'));
     await tester.drag(
-      find.ancestor(of: delete, matching: find.byType(Scrollable)).first,
+      find.ancestor(of: row, matching: find.byType(Scrollable)).first,
       const Offset(0, -600),
     );
     await tester.pumpAndSettle();
 
-    // Delete (confirm) and undo.
-    await tester.tap(delete);
+    // Swipe away, confirm, and undo.
+    await tester.fling(row, const Offset(-400, 0), 1200);
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pumpAndSettle();

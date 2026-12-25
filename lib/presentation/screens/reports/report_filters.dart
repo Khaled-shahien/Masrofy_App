@@ -1,81 +1,134 @@
 part of 'reports_screen.dart';
 
 class _ReportFilters extends StatelessWidget {
-  const _ReportFilters({required this.filter, required this.categories});
+  const _ReportFilters({
+    required this.filter,
+    required this.categories,
+    required this.sidePadding,
+  });
 
   final ReportFilter filter;
   final List<Category> categories;
+  final double sidePadding;
+
+  int get _count => [
+    filter.categoryId,
+    filter.accountId,
+    filter.transactionType,
+  ].nonNulls.length;
 
   bool get _isActive => filter != const ReportFilter();
 
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Wrap, not Row: at large text sizes the button moves to its
-            // own line instead of overflowing.
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: AppSpacing.xs,
-              children: [
-                Text(
-                  localizations.reportsFiltersTitle,
-                  style: Theme.of(context).textTheme.titleMedium,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // One line that scrolls: wrapped chips pushed the report itself
+        // below the fold.
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: EdgeInsets.symmetric(horizontal: sidePadding),
+          child: Row(
+            spacing: AppSpacing.xs,
+            children: [
+              Badge(
+                isLabelVisible: _count > 0,
+                label: Text(localizations.digits('$_count')),
+                child: ActionChip(
+                  key: const ValueKey('reports-filters-button'),
+                  avatar: const Icon(Icons.tune, size: AppIconSizes.sm),
+                  label: Text(localizations.reportsFiltersTitle),
+                  onPressed: () => _openFilters(context),
                 ),
+              ),
+              for (final period in ReportPeriodType.values)
+                ChoiceChip(
+                  key: ValueKey('report-period-${period.name}'),
+                  label: Text(_periodLabel(localizations, period)),
+                  selected: filter.periodType == period,
+                  onSelected: (_) => period == ReportPeriodType.custom
+                      ? _pickCustomRange(context)
+                      : context.read<ReportsCubit>().setPeriod(period),
+                ),
+            ],
+          ),
+        ),
+        if (_isActive)
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: sidePadding),
+            child: Wrap(
+              spacing: AppSpacing.xs,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                for (final label in _activeLabels(context))
+                  Chip(label: Text(label)),
                 TextButton.icon(
                   key: const ValueKey('reports-clear-filters'),
-                  onPressed: _isActive
-                      ? context.read<ReportsCubit>().clearFilters
-                      : null,
+                  onPressed: context.read<ReportsCubit>().clearFilters,
                   icon: const Icon(Icons.filter_alt_off_outlined),
                   label: Text(localizations.reportsClearFilters),
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.sm),
-            Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              children: [
-                for (final period in ReportPeriodType.values)
-                  ChoiceChip(
-                    key: ValueKey('report-period-${period.name}'),
-                    label: Text(_periodLabel(localizations, period)),
-                    selected: filter.periodType == period,
-                    onSelected: (_) => period == ReportPeriodType.custom
-                        ? _pickCustomRange(context)
-                        : context.read<ReportsCubit>().setPeriod(period),
+          ),
+      ],
+    );
+  }
+
+  List<String> _activeLabels(BuildContext context) {
+    final localizations = AppLocalizations.of(context);
+    final accountId = filter.accountId;
+    return [
+      if (filter.categoryId != null)
+        _categoryName(
+          localizations,
+          categories.where((c) => c.id == filter.categoryId).firstOrNull,
+        ),
+      if (accountId != null)
+        accountNameFor(
+          localizations,
+          context.watch<AccountsCubit>().state,
+          accountId,
+        ),
+      if (filter.transactionType case final type?)
+        localizedTransactionType(localizations, type),
+    ];
+  }
+
+  void _openFilters(BuildContext context) {
+    final cubit = context.read<ReportsCubit>();
+    unawaited(
+      showModalBottomSheet<void>(
+        context: context,
+        useRootNavigator: true,
+        isScrollControlled: true,
+        useSafeArea: true,
+        showDragHandle: true,
+        builder: (_) => BlocProvider.value(
+          value: cubit,
+          child: BlocBuilder<ReportsCubit, ReportsState>(
+            builder: (context, state) {
+              final localizations = AppLocalizations.of(context);
+              return FormSheetScaffold(
+                title: localizations.reportsFiltersTitle,
+                action: FilledButton(
+                  key: const ValueKey('reports-filters-done'),
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(localizations.commonConfirm),
+                ),
+                children: [
+                  _CategoryFilter(
+                    filter: state.filter,
+                    categories: state.categories,
                   ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final wide = constraints.maxWidth >= AppBreakpoints.tablet;
-                final controls = [
-                  _CategoryFilter(filter: filter, categories: categories),
-                  _WalletFilter(filter: filter),
-                  _TypeFilter(filter: filter),
-                ];
-                return wide
-                    ? Row(
-                        spacing: AppSpacing.xs,
-                        children: [
-                          for (final control in controls)
-                            Expanded(child: control),
-                        ],
-                      )
-                    : Column(spacing: AppSpacing.xs, children: controls);
-              },
-            ),
-          ],
+                  _WalletFilter(filter: state.filter),
+                  _TypeFilter(filter: state.filter),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

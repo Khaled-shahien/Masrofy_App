@@ -14,6 +14,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../cubits/accounts/accounts_cubit.dart';
 import '../../cubits/import/csv_import_cubit.dart';
 import '../../widgets/accounts/account_visuals.dart';
+import '../../widgets/empty_state.dart';
 import '../../widgets/feedback/app_snack.dart';
 import '../../widgets/money_text.dart';
 
@@ -175,33 +176,21 @@ class _FailureView extends StatelessWidget {
       CsvImportError.invalidFile => l10n.csvImportInvalidFile,
       _ => l10n.csvImportUnreadable,
     };
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.error_outline, size: 48),
-            const SizedBox(height: AppSpacing.md),
-            Text(message, textAlign: TextAlign.center),
-            const SizedBox(height: AppSpacing.md),
-            FilledButton(
-              key: const ValueKey('csv-import-pick-again'),
-              onPressed: () {
-                final accounts = context
-                    .read<AccountsCubit>()
-                    .state
-                    .activeAccounts;
-                unawaited(
-                  context.read<CsvImportCubit>().pick(
-                    accountId: accounts.isEmpty ? null : accounts.first.id,
-                  ),
-                );
-              },
-              child: Text(l10n.csvImportPickAnother),
+    return EmptyState(
+      icon: Icons.table_chart_outlined,
+      title: l10n.csvImportTitle,
+      body: message,
+      action: FilledButton(
+        key: const ValueKey('csv-import-pick-again'),
+        onPressed: () {
+          final accounts = context.read<AccountsCubit>().state.activeAccounts;
+          unawaited(
+            context.read<CsvImportCubit>().pick(
+              accountId: accounts.isEmpty ? null : accounts.first.id,
             ),
-          ],
-        ),
+          );
+        },
+        child: Text(l10n.csvImportPickAnother),
       ),
     );
   }
@@ -504,13 +493,13 @@ class _PreviewRow extends StatelessWidget {
     };
     final line = l10n.digits(l10n.csvImportLine(row.lineNumber));
     final subtitle = transaction == null
-        ? '$line · $status'
-        : [
+        ? l10n.details([line, status])
+        : l10n.details([
             line,
             intl.DateFormat.yMMMd(l10n.localeName).format(transaction.date),
             if (transaction.note != null) transaction.note!,
             status,
-          ].join(' · ');
+          ]);
     return ListTile(
       key: ValueKey('csv-row-${row.lineNumber}'),
       contentPadding: EdgeInsets.zero,

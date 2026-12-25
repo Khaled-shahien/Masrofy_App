@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -30,7 +31,31 @@ class _MainShellState extends State<MainShell> {
   final _visited = <int>[];
   var _goingBack = false;
 
+  /// The add button shows only its icon while the user scrolls down, so it
+  /// covers less of what they are reading.
+  final _addButtonOpen = ValueNotifier(true);
+
   StatefulNavigationShell get navigationShell => widget.navigationShell;
+
+  @override
+  void dispose() {
+    _addButtonOpen.dispose();
+    super.dispose();
+  }
+
+  bool _onScroll(UserScrollNotification notification) {
+    if (notification.metrics.axis == Axis.vertical) {
+      switch (notification.direction) {
+        case ScrollDirection.reverse:
+          _addButtonOpen.value = false;
+        case ScrollDirection.forward:
+          _addButtonOpen.value = true;
+        case ScrollDirection.idle:
+          break;
+      }
+    }
+    return false;
+  }
 
   @override
   void didUpdateWidget(MainShell oldWidget) {
@@ -40,6 +65,12 @@ class _MainShellState extends State<MainShell> {
     if (current == previous) {
       return;
     }
+    // After this frame: the button may be built already.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _addButtonOpen.value = true;
+      }
+    });
     final goingBack = _goingBack;
     _goingBack = false;
     if (current == 0) {
@@ -106,9 +137,20 @@ class _MainShellState extends State<MainShell> {
     double width,
   ) {
     final showNavigationRail = width >= AppBreakpoints.tablet;
+    final index = navigationShell.currentIndex;
+    final content = NotificationListener<UserScrollNotification>(
+      onNotification: _onScroll,
+      child: navigationShell,
+    );
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.appName),
+        // The page name lives here, once; Home carries the app's name.
+        title: Semantics(
+          header: true,
+          child: Text(
+            index == 0 ? l10n.appName : _destinations(l10n)[index].label,
+          ),
+        ),
         actions: [
           const _PrivacyRevealButton(),
           KeyedSubtree(
@@ -133,14 +175,17 @@ class _MainShellState extends State<MainShell> {
                     extended: width >= AppBreakpoints.desktop,
                   ),
                 ),
-                const VerticalDivider(width: 1),
-                Expanded(child: navigationShell),
+                Expanded(child: content),
               ],
             )
-          : navigationShell,
+          : content,
       floatingActionButton: KeyedSubtree(
         key: ShellTourKeys.add,
-        child: _AddTransactionFab(extended: width >= 390),
+        child: ValueListenableBuilder(
+          valueListenable: _addButtonOpen,
+          builder: (context, open, _) =>
+              _AddTransactionFab(extended: open && width >= 360),
+        ),
       ),
       bottomNavigationBar: showNavigationRail
           ? null
@@ -206,17 +251,14 @@ class _AddTransactionFabState extends State<_AddTransactionFab> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final button = widget.extended
-        ? FloatingActionButton.extended(
-            onPressed: () => _openAddTransaction(context),
-            icon: const Icon(Icons.add),
-            label: Text(l10n.addTransaction),
-          )
-        : FloatingActionButton(
-            tooltip: l10n.addTransaction,
-            onPressed: () => _openAddTransaction(context),
-            child: const Icon(Icons.add),
-          );
+    final button = FloatingActionButton.extended(
+      isExtended: widget.extended,
+      // The icon alone needs a name; the open button already shows it.
+      tooltip: widget.extended ? null : l10n.addTransaction,
+      onPressed: () => _openAddTransaction(context),
+      icon: const Icon(Icons.add),
+      label: Text(l10n.addTransaction),
+    );
 
     return Listener(
       onPointerDown: (_) => setState(() => _pressed = true),

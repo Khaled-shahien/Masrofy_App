@@ -16,6 +16,7 @@ import '../../widgets/feedback/app_snack.dart';
 import '../../widgets/feedback/inline_error.dart';
 import '../../widgets/forms/plan_form_fields.dart';
 import '../../widgets/forms/visual_option_pickers.dart';
+import '../../widgets/layout/icon_badge.dart';
 import '../../widgets/load_error_view.dart';
 import '../../widgets/loading_skeleton.dart';
 import '../../widgets/money_text.dart';
@@ -73,11 +74,9 @@ class GoalsTab extends StatelessWidget {
           builder: (context, constraints) => ListView(
             padding: responsivePagePadding(constraints),
             children: [
-              Card(
-                child: ListTile(
-                  leading: const Icon(Icons.info_outline),
-                  title: Text(l10n.goalsVirtualNote),
-                ),
+              Text(
+                l10n.goalsVirtualNote,
+                style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: AppSpacing.sm),
               Align(
@@ -125,60 +124,103 @@ class _GoalCard extends StatelessWidget {
     final colors = Theme.of(context).extension<MasrofyThemeExtension>()!;
     final monthly = goal.monthlyNeeded(DateTime.now());
     final percent = (goal.progress * 100).round();
+    final textTheme = Theme.of(context).textTheme;
+    final color = Color(goal.colorValue);
     return Card(
       child: InkWell(
-        borderRadius: AppRadii.card,
         onTap: () => _showGoalDetails(context, goal.id),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
             children: [
-              Row(
-                children: [
-                  Icon(_goalIcon(goal.iconKey), color: Color(goal.colorValue)),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Text(
-                      goal.name,
-                      style: Theme.of(context).textTheme.titleMedium,
+              Semantics(
+                label: l10n.digits('$percent%'),
+                child: GoalRing(
+                  progress: goal.progress,
+                  icon: _goalIcon(goal.iconKey),
+                  color: color,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(goal.name, style: textTheme.titleMedium),
+                    Text(
+                      l10n.goalSavedOf(
+                        formatMoneyIn(context, goal.saved),
+                        formatMoneyIn(context, goal.target),
+                      ),
+                      style: textTheme.bodyMedium,
+                    ),
+                    if (monthly != null)
+                      Text(
+                        l10n.goalMonthlyNeeded(formatMoneyIn(context, monthly)),
+                        style: textTheme.bodySmall,
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              if (goal.isReached)
+                Icon(
+                  Icons.emoji_events,
+                  color: colors.success,
+                  semanticLabel: l10n.goalReached,
+                )
+              else
+                // The ring already says it.
+                ExcludeSemantics(
+                  child: Text(
+                    l10n.digits('$percent%'),
+                    textDirection: TextDirection.ltr,
+                    style: textTheme.titleMedium?.copyWith(
+                      color: readableOn(context, color),
                     ),
                   ),
-                  if (goal.isReached)
-                    StatusChip(
-                      label: l10n.goalReached,
-                      icon: Icons.emoji_events_outlined,
-                      color: colors.success,
-                    )
-                  else
-                    Text(
-                      l10n.digits('$percent%'),
-                      textDirection: TextDirection.ltr,
-                    ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Semantics(
-                label: '$percent%',
-                child: LinearProgressIndicator(
-                  value: goal.progress,
-                  color: Color(goal.colorValue),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                l10n.goalSavedOf(
-                  formatMoneyIn(context, goal.saved),
-                  formatMoneyIn(context, goal.target),
-                ),
-              ),
-              if (monthly != null)
-                Text(
-                  l10n.goalMonthlyNeeded(formatMoneyIn(context, monthly)),
-                  style: Theme.of(context).textTheme.bodySmall,
                 ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The goal's icon inside a ring that fills as money is put aside.
+class GoalRing extends StatelessWidget {
+  const GoalRing({
+    required this.progress,
+    required this.icon,
+    required this.color,
+    this.size = 56,
+    super.key,
+  });
+
+  final double progress;
+  final IconData icon;
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final readable = readableOn(context, color);
+    return ExcludeSemantics(
+      child: SizedBox.square(
+        dimension: size,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            CircularProgressIndicator(
+              value: progress.clamp(0.0, 1.0),
+              strokeWidth: size * 0.09,
+              strokeCap: StrokeCap.round,
+              color: readable,
+              backgroundColor: readable.withValues(alpha: 0.16),
+            ),
+            Icon(icon, size: size * 0.42, color: readable),
+          ],
         ),
       ),
     );
@@ -437,13 +479,13 @@ class _GoalDetailsSheetState extends State<_GoalDetailsSheet> {
                       : l10n.goalContribute,
                 ),
                 subtitle: Text(
-                  [
+                  l10n.details([
                     formatShortDate(
                       entry.date,
                       localeName: l10n.localeName,
                     ),
                     ?entry.note,
-                  ].join(' · '),
+                  ]),
                 ),
                 trailing: MoneyText(entry.amount.abs()),
               ),

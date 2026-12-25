@@ -36,16 +36,16 @@ class _CategoriesBody extends StatelessWidget {
                 ),
               ),
               if (state.categories.isEmpty)
-                SliverFillRemaining(
+                const SliverFillRemaining(
                   hasScrollBody: false,
-                  child: _NoCategoriesBody(horizontalPadding: sidePadding),
+                  child: _NoCategoriesBody(),
                 )
               else ...[
                 _SectionHeadingSliver(
                   title: AppLocalizations.of(context).defaultCategoriesSection,
                   horizontalPadding: sidePadding,
                 ),
-                _CategoryGridSliver(
+                _CategoryListSliver(
                   categories: defaultCategories,
                   horizontalPadding: sidePadding,
                   state: state,
@@ -67,7 +67,7 @@ class _CategoriesBody extends StatelessWidget {
                     ),
                   )
                 else
-                  _CategoryGridSliver(
+                  _CategoryListSliver(
                     categories: customCategories,
                     horizontalPadding: sidePadding,
                     state: state,
@@ -100,27 +100,24 @@ class _CategoriesHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        SegmentedButton<TransactionType>(
+        AppSegmentedControl<TransactionType>(
           key: const ValueKey('category-type-segment'),
-          expandedInsets: EdgeInsets.zero,
-          showSelectedIcon: false,
           segments: [
-            ButtonSegment(
+            AppSegment(
               value: TransactionType.expense,
-              icon: const Icon(Icons.arrow_upward),
-              label: Text(localizations.transactionTypeExpense),
+              icon: Icons.arrow_upward,
+              label: localizations.transactionTypeExpense,
             ),
-            ButtonSegment(
+            AppSegment(
               value: TransactionType.income,
-              icon: const Icon(Icons.arrow_downward),
-              label: Text(localizations.transactionTypeIncome),
+              icon: Icons.arrow_downward,
+              label: localizations.transactionTypeIncome,
             ),
           ],
-          selected: {state.selectedType},
-          onSelectionChanged: state.isSaving
+          selected: state.selectedType,
+          onChanged: state.isSaving
               ? null
-              : (selection) =>
-                    context.read<CategoriesCubit>().selectType(selection.first),
+              : context.read<CategoriesCubit>().selectType,
         ),
         if (state.status == CategoriesStatus.loading || state.isSaving) ...[
           const SizedBox(height: AppSpacing.sm),
@@ -150,19 +147,17 @@ class _SectionHeadingSliver extends StatelessWidget {
         AppSpacing.xs,
       ),
       sliver: SliverToBoxAdapter(
-        child: Text(
-          title,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
+        child: Semantics(
+          header: true,
+          child: Text(title, style: Theme.of(context).textTheme.titleMedium),
         ),
       ),
     );
   }
 }
 
-class _CategoryGridSliver extends StatelessWidget {
-  const _CategoryGridSliver({
+class _CategoryListSliver extends StatelessWidget {
+  const _CategoryListSliver({
     required this.categories,
     required this.horizontalPadding,
     required this.state,
@@ -183,25 +178,20 @@ class _CategoryGridSliver extends StatelessWidget {
         horizontalPadding,
         bottomPadding,
       ),
-      sliver: SliverGrid.builder(
-        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-          maxCrossAxisExtent: 430,
-          mainAxisExtent: 132,
-          mainAxisSpacing: AppSpacing.xs,
-          crossAxisSpacing: AppSpacing.xs,
-        ),
+      sliver: SliverList.builder(
         itemCount: categories.length,
-        itemBuilder: (context, index) {
-          final category = categories[index];
-          return _CategoryGridItem(category: category, state: state);
-        },
+        itemBuilder: (context, index) => GroupedRow(
+          isFirst: index == 0,
+          isLast: index == categories.length - 1,
+          child: _CategoryListItem(category: categories[index], state: state),
+        ),
       ),
     );
   }
 }
 
-class _CategoryGridItem extends StatelessWidget {
-  const _CategoryGridItem({required this.category, required this.state});
+class _CategoryListItem extends StatelessWidget {
+  const _CategoryListItem({required this.category, required this.state});
 
   final Category category;
   final CategoriesState state;
@@ -210,7 +200,7 @@ class _CategoryGridItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
     final cubit = context.read<CategoriesCubit>();
-    return CategoryCard(
+    return CategoryRow(
       id: category.id,
       name: localizedCategoryName(localizations, category),
       icon: categoryIconFor(category.iconKey),

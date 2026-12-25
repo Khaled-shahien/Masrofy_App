@@ -1,65 +1,72 @@
 part of 'history_screen.dart';
 
-class _TransactionFilters extends StatefulWidget {
-  const _TransactionFilters({required this.state});
+/// Search, the way into the filters, and what is currently filtered.
+class _ActivitySearch extends StatefulWidget {
+  const _ActivitySearch({required this.state});
 
   final TransactionsState state;
 
   @override
-  State<_TransactionFilters> createState() => _TransactionFiltersState();
+  State<_ActivitySearch> createState() => _ActivitySearchState();
 }
 
-class _TransactionFiltersState extends State<_TransactionFilters> {
-  late final TextEditingController _searchController;
-  late final TextEditingController _minAmountController;
-  late final TextEditingController _maxAmountController;
+class _ActivitySearchState extends State<_ActivitySearch> {
+  late final _searchController = TextEditingController(
+    text: widget.state.filter.query,
+  );
 
   @override
-  void initState() {
-    super.initState();
-    _searchController = TextEditingController(text: widget.state.filter.query);
-    _minAmountController = TextEditingController(
-      text: _amountText(widget.state.filter.minAmount),
-    );
-    _maxAmountController = TextEditingController(
-      text: _amountText(widget.state.filter.maxAmount),
-    );
-  }
-
-  @override
-  void didUpdateWidget(covariant _TransactionFilters oldWidget) {
+  void didUpdateWidget(covariant _ActivitySearch oldWidget) {
     super.didUpdateWidget(oldWidget);
     // Follow the filter only when it changed elsewhere (for example "clear
     // filters"). Rewriting the text on every rebuild dropped characters
-    // typed during the search delay and turned "12." into "12".
-    final old = oldWidget.state.filter;
-    final filter = widget.state.filter;
-    if (old.query != filter.query && filter.query != _searchController.text) {
-      _searchController.text = filter.query;
-    }
-    if (old.minAmount != filter.minAmount &&
-        filter.minAmount != Money.tryParse(_minAmountController.text)) {
-      _minAmountController.text = _amountText(filter.minAmount);
-    }
-    if (old.maxAmount != filter.maxAmount &&
-        filter.maxAmount != Money.tryParse(_maxAmountController.text)) {
-      _maxAmountController.text = _amountText(filter.maxAmount);
+    // typed during the search delay.
+    final query = widget.state.filter.query;
+    if (oldWidget.state.filter.query != query &&
+        query != _searchController.text) {
+      _searchController.text = query;
     }
   }
 
   void _clearAll() {
     // Also drops text that has not reached the filter yet.
     _searchController.clear();
-    _minAmountController.clear();
-    _maxAmountController.clear();
     context.read<TransactionsCubit>().clearFilters();
+  }
+
+  void _search(String query) {
+    final l10n = AppLocalizations.of(context);
+    final accounts = context.read<AccountsCubit>().state.overview.balances;
+    context.read<TransactionsCubit>()
+      ..setSearchLabels({
+        for (final category in widget.state.categories)
+          category.id: localizedCategoryName(l10n, category),
+        for (final balance in accounts)
+          balance.account.id: localizedAccountName(l10n, balance.account),
+      })
+      ..updateSearchQuery(query);
+  }
+
+  void _openFilters() {
+    final cubit = context.read<TransactionsCubit>();
+    unawaited(
+      showModalBottomSheet<void>(
+        context: context,
+        useRootNavigator: true,
+        isScrollControlled: true,
+        useSafeArea: true,
+        showDragHandle: true,
+        builder: (_) => BlocProvider.value(
+          value: cubit,
+          child: const _FiltersSheet(),
+        ),
+      ),
+    );
   }
 
   @override
   void dispose() {
     _searchController.dispose();
-    _minAmountController.dispose();
-    _maxAmountController.dispose();
     super.dispose();
   }
 
@@ -67,194 +74,285 @@ class _TransactionFiltersState extends State<_TransactionFilters> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final filter = widget.state.filter;
-    final panelFilters = _panelFilterCount(filter);
+    final count = _panelFilterCount(filter);
+    final scheme = Theme.of(context).colorScheme;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
           children: [
-            TextField(
-              key: const ValueKey('transaction-search-field'),
-              controller: _searchController,
-              decoration: InputDecoration(
-                labelText: l10n.transactionSearchLabel,
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: filter.query.isEmpty
-                    ? null
-                    : IconButton(
-                        tooltip: l10n.commonClearSearch,
-                        onPressed: () {
-                          _searchController.clear();
-                          context.read<TransactionsCubit>().updateSearchQuery(
-                            '',
-                          );
-                        },
-                        icon: const Icon(Icons.clear),
-                      ),
+            Expanded(
+              child: TextField(
+                key: const ValueKey('transaction-search-field'),
+                controller: _searchController,
+                textInputAction: TextInputAction.search,
+                decoration: InputDecoration(
+                  hintText: l10n.transactionSearchLabel,
+                  prefixIcon: const Icon(Icons.search),
+                  suffixIcon: filter.query.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: l10n.commonClearSearch,
+                          onPressed: () {
+                            _searchController.clear();
+                            context.read<TransactionsCubit>().updateSearchQuery(
+                              '',
+                            );
+                          },
+                          icon: const Icon(Icons.clear),
+                        ),
+                ),
+                onChanged: _search,
               ),
-              onChanged: (query) {
-                final l10n = AppLocalizations.of(context);
-                context.read<TransactionsCubit>()
-                  ..setSearchLabels({
-                    for (final category in widget.state.categories)
-                      category.id: localizedCategoryName(l10n, category),
-                    for (final balance
-                        in context
-                            .read<AccountsCubit>()
-                            .state
-                            .overview
-                            .balances)
-                      balance.account.id: localizedAccountName(
-                        l10n,
-                        balance.account,
-                      ),
-                  })
-                  ..updateSearchQuery(query);
-              },
             ),
-            const SizedBox(height: AppSpacing.sm),
-            ExpansionTile(
-              tilePadding: EdgeInsets.zero,
-              title: Text(
-                panelFilters == 0
+            const SizedBox(width: AppSpacing.xs),
+            Badge(
+              isLabelVisible: count > 0,
+              label: Text(l10n.digits('$count')),
+              child: IconButton.filled(
+                key: const ValueKey('history-filters-button'),
+                tooltip: count == 0
                     ? l10n.transactionFiltersTitle
-                    : l10n.digits(l10n.historyFiltersActive(panelFilters)),
+                    : l10n.digits(l10n.historyFiltersActive(count)),
+                style: IconButton.styleFrom(
+                  fixedSize: const Size.square(52),
+                  backgroundColor: scheme.surfaceContainerHigh,
+                  foregroundColor: scheme.onSurface,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: AppRadii.control,
+                  ),
+                ),
+                onPressed: _openFilters,
+                icon: const Icon(Icons.tune),
               ),
-              children: [
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final wide = constraints.maxWidth >= AppBreakpoints.desktop;
-                    final controls = [
-                      _TypeFilter(filter: filter),
-                      _CategoryFilter(
-                        filter: filter,
-                        categories: widget.state.categories,
-                      ),
-                      _WalletFilter(filter: filter),
-                    ];
-                    if (!wide) {
-                      return Column(
-                        children: [
-                          for (final control in controls) ...[
-                            control,
-                            if (control != controls.last)
-                              const SizedBox(height: AppSpacing.xs),
-                          ],
-                        ],
-                      );
-                    }
-                    return Row(
-                      children: [
-                        for (final control in controls) ...[
-                          Expanded(child: control),
-                          if (control != controls.last)
-                            const SizedBox(width: AppSpacing.xs),
-                        ],
-                      ],
-                    );
-                  },
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                _DateRangeFilter(filter: filter),
-                const SizedBox(height: AppSpacing.xs),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        key: const ValueKey('transaction-min-amount-field'),
-                        controller: _minAmountController,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        decoration: InputDecoration(
-                          labelText: l10n.transactionMinAmount,
-                        ),
-                        onChanged: (_) => _setAmountRange(context),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    Expanded(
-                      child: TextField(
-                        key: const ValueKey('transaction-max-amount-field'),
-                        controller: _maxAmountController,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        decoration: InputDecoration(
-                          labelText: l10n.transactionMaxAmount,
-                        ),
-                        onChanged: (_) => _setAmountRange(context),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Wrap(
-                  spacing: AppSpacing.xs,
-                  children: [
-                    FilterChip(
-                      label: Text(l10n.transactionWithPersonName),
-                      selected: filter.hasPersonName == true,
-                      onSelected: (selected) => context
-                          .read<TransactionsCubit>()
-                          .setHasPersonName(selected ? true : null),
-                    ),
-                    FilterChip(
-                      label: Text(l10n.transactionWithNotes),
-                      selected: filter.hasNote == true,
-                      onSelected: (selected) => context
-                          .read<TransactionsCubit>()
-                          .setHasNote(selected ? true : null),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.xs),
-              ],
             ),
-            if (filter.isActive)
-              _FilterResultSummary(
-                transactions: widget.state.filteredTransactions,
-                onClear: _clearAll,
-              ),
           ],
         ),
-      ),
-    );
-  }
-
-  void _setAmountRange(BuildContext context) {
-    context.read<TransactionsCubit>().setAmountRange(
-      minAmount: Money.tryParse(_minAmountController.text),
-      maxAmount: Money.tryParse(_maxAmountController.text),
+        if (count > 0) _ActiveFilterChips(state: widget.state),
+        if (filter.isActive)
+          _FilterResultSummary(
+            transactions: widget.state.filteredTransactions,
+            onClear: _clearAll,
+          ),
+      ],
     );
   }
 }
 
-class _TypeFilter extends StatelessWidget {
-  const _TypeFilter({required this.filter});
+/// One removable chip per filter in use, so nobody has to open the sheet to
+/// see why a transaction is missing.
+class _ActiveFilterChips extends StatelessWidget {
+  const _ActiveFilterChips({required this.state});
 
-  final TransactionFilter filter;
+  final TransactionsState state;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return DropdownButtonFormField<String>(
-      key: ValueKey('transaction-type-filter-${filter.type?.name ?? 'all'}'),
-      initialValue: filter.type?.name ?? '',
-      isExpanded: true,
-      decoration: InputDecoration(labelText: l10n.transactionTypeLabel),
-      items: [
-        DropdownMenuItem(value: '', child: Text(l10n.transactionAllTypes)),
-        for (final type in TransactionType.values)
-          DropdownMenuItem(
-            value: type.name,
-            child: Text(localizedTransactionType(l10n, type)),
-          ),
-      ],
-      onChanged: (value) => context.read<TransactionsCubit>().setTypeFilter(
-        _transactionTypeFromName(value),
+    final cubit = context.read<TransactionsCubit>();
+    final filter = state.filter;
+    final category = state.categories
+        .where((c) => c.id == filter.categoryId)
+        .firstOrNull;
+    final accountId = filter.accountId;
+    final accounts = context.watch<AccountsCubit>().state;
+    final chips = <(String, VoidCallback)>[
+      if (filter.type case final type?)
+        (
+          localizedTransactionType(l10n, type),
+          () => cubit.setTypeFilter(null),
+        ),
+      if (filter.categoryId != null)
+        (
+          category == null
+              ? l10n.unknownCategory
+              : localizedCategoryName(l10n, category),
+          () => cubit.setCategoryFilter(null),
+        ),
+      if (accountId != null)
+        (
+          accountNameFor(l10n, accounts, accountId),
+          () => cubit.setAccountFilter(null),
+        ),
+      if (_rangeLabel(l10n, filter) case final range?)
+        (range, cubit.setDateRange),
+      if (filter.minAmount != null || filter.maxAmount != null)
+        (
+          _amountRangeLabel(context, filter),
+          cubit.setAmountRange,
+        ),
+      if (filter.hasPersonName ?? false)
+        (l10n.transactionWithPersonName, () => cubit.setHasPersonName(null)),
+      if (filter.hasNote ?? false)
+        (l10n.transactionWithNotes, () => cubit.setHasNote(null)),
+    ];
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.xs),
+      child: Wrap(
+        spacing: AppSpacing.xs,
+        children: [
+          for (final (label, onRemove) in chips)
+            InputChip(
+              label: Text(label),
+              deleteButtonTooltipMessage: l10n.transactionClearFilters,
+              onDeleted: onRemove,
+            ),
+        ],
       ),
+    );
+  }
+}
+
+String? _rangeLabel(AppLocalizations l10n, TransactionFilter filter) {
+  final parts = [
+    for (final date in [filter.startDate, filter.endDate].nonNulls)
+      formatShortDate(date, localeName: l10n.localeName),
+  ];
+  return parts.isEmpty ? null : parts.join(' - ');
+}
+
+String _amountRangeLabel(BuildContext context, TransactionFilter filter) {
+  final l10n = AppLocalizations.of(context);
+  return l10n.details([
+    if (filter.minAmount case final min?)
+      '${l10n.transactionMinAmount} ${formatMoneyIn(context, min)}',
+    if (filter.maxAmount case final max?)
+      '${l10n.transactionMaxAmount} ${formatMoneyIn(context, max)}',
+  ]);
+}
+
+class _FiltersSheet extends StatefulWidget {
+  const _FiltersSheet();
+
+  @override
+  State<_FiltersSheet> createState() => _FiltersSheetState();
+}
+
+class _FiltersSheetState extends State<_FiltersSheet> {
+  // Read once: writing the parsed value back while typing turned "12."
+  // into "12".
+  late final TextEditingController _min;
+  late final TextEditingController _max;
+
+  @override
+  void initState() {
+    super.initState();
+    final filter = context.read<TransactionsCubit>().state.filter;
+    _min = TextEditingController(text: _amountText(filter.minAmount));
+    _max = TextEditingController(text: _amountText(filter.maxAmount));
+  }
+
+  @override
+  void dispose() {
+    _min.dispose();
+    _max.dispose();
+    super.dispose();
+  }
+
+  void _setAmountRange() {
+    context.read<TransactionsCubit>().setAmountRange(
+      minAmount: Money.tryParse(_min.text),
+      maxAmount: Money.tryParse(_max.text),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final cubit = context.read<TransactionsCubit>();
+    return BlocBuilder<TransactionsCubit, TransactionsState>(
+      builder: (context, state) {
+        final filter = state.filter;
+        return FormSheetScaffold(
+          title: l10n.transactionFiltersTitle,
+          action: FilledButton(
+            key: const ValueKey('filters-show-button'),
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(
+              l10n.digits(
+                l10n.historyShowResults(state.filteredTransactions.length),
+              ),
+            ),
+          ),
+          children: [
+            AppSegmentedControl<TransactionType?>(
+              segments: [
+                AppSegment(value: null, label: l10n.transactionAllTypes),
+                for (final type in TransactionType.values)
+                  AppSegment(
+                    value: type,
+                    label: localizedTransactionType(l10n, type),
+                  ),
+              ],
+              selected: filter.type,
+              onChanged: cubit.setTypeFilter,
+            ),
+            _DateRangeFilter(filter: filter),
+            _CategoryFilter(filter: filter, categories: state.categories),
+            _WalletFilter(filter: filter),
+            Row(
+              children: [
+                for (final (key, controller, label) in [
+                  (
+                    'transaction-min-amount-field',
+                    _min,
+                    l10n.transactionMinAmount,
+                  ),
+                  (
+                    'transaction-max-amount-field',
+                    _max,
+                    l10n.transactionMaxAmount,
+                  ),
+                ]) ...[
+                  if (controller == _max) const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: TextField(
+                      key: ValueKey(key),
+                      controller: controller,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: InputDecoration(labelText: label),
+                      onChanged: (_) => _setAmountRange(),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            Wrap(
+              spacing: AppSpacing.xs,
+              children: [
+                FilterChip(
+                  label: Text(l10n.transactionWithPersonName),
+                  selected: filter.hasPersonName ?? false,
+                  onSelected: (selected) =>
+                      cubit.setHasPersonName(selected ? true : null),
+                ),
+                FilterChip(
+                  label: Text(l10n.transactionWithNotes),
+                  selected: filter.hasNote ?? false,
+                  onSelected: (selected) =>
+                      cubit.setHasNote(selected ? true : null),
+                ),
+              ],
+            ),
+            if (_panelFilterCount(filter) > 0)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  onPressed: () {
+                    _min.clear();
+                    _max.clear();
+                    cubit.clearFilters();
+                  },
+                  icon: const Icon(Icons.filter_alt_off_outlined),
+                  label: Text(l10n.transactionClearFilters),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }
@@ -335,14 +433,7 @@ class _DateRangeFilter extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final hasRange = filter.startDate != null || filter.endDate != null;
-    final label = hasRange
-        ? [
-            if (filter.startDate != null)
-              formatShortDate(filter.startDate!, localeName: l10n.localeName),
-            if (filter.endDate != null)
-              formatShortDate(filter.endDate!, localeName: l10n.localeName),
-          ].join(' - ')
-        : l10n.transactionDateRange;
+    final label = _rangeLabel(l10n, filter) ?? l10n.transactionDateRange;
 
     final presets = datePresets(
       DateTime.now(),
@@ -441,7 +532,7 @@ class _FilterResultSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = Theme.of(context).extension<MasrofyThemeExtension>()!;
+    final colors = context.appColors;
     final totals = netTotals(transactions);
     final strong = Theme.of(context).textTheme.titleSmall;
     return Padding(
@@ -482,18 +573,6 @@ class _FilterResultSummary extends StatelessWidget {
       ),
     );
   }
-}
-
-TransactionType? _transactionTypeFromName(String? value) {
-  if (value == null || value.isEmpty) {
-    return null;
-  }
-  for (final type in TransactionType.values) {
-    if (type.name == value) {
-      return type;
-    }
-  }
-  return null;
 }
 
 String _amountText(Money? value) => value?.toInputString() ?? '';

@@ -11,6 +11,7 @@ import '../../../domain/value_objects/calendar_week.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../routing/app_routes.dart';
 import '../../widgets/categories/category_localization.dart';
+import '../../widgets/layout/icon_badge.dart';
 import '../../widgets/money_text.dart';
 
 /// Up to three short, factual observations about spending. Hidden when
@@ -49,8 +50,6 @@ class DashboardInsightsCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.lightbulb_outline),
-                  const SizedBox(width: AppSpacing.xs),
                   Expanded(
                     child: Text(
                       l10n.insightsTitle,
@@ -95,7 +94,7 @@ class _InsightRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = Theme.of(context).extension<MasrofyThemeExtension>()!;
+    final colors = context.appColors;
     final percent = insight.percent ?? 0;
     // Icon shape carries the direction too, not only its colour.
     final (icon, color, text) = switch (insight.kind) {
@@ -134,9 +133,8 @@ class _InsightRow extends StatelessWidget {
       ),
     };
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 20, color: color),
+        IconBadge(icon: icon, color: color, size: 36),
         const SizedBox(width: AppSpacing.sm),
         Expanded(
           child: Text(text, style: Theme.of(context).textTheme.bodyMedium),

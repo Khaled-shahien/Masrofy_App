@@ -16,6 +16,13 @@ extension LocalizedDigits on AppLocalizations {
           : String.fromCharCode(match[0]!.codeUnitAt(0) + _toArabicIndic),
     );
   }
+
+  /// Joins short facts on one line: `Cash · Dec 24`, `كاش، ٢٤ ديسمبر`.
+  ///
+  /// Arabic never uses the middle dot: next to Arabic digits it reads as a
+  /// zero (٠), which turned "أوبر · ٩٠" into 900.
+  String details(Iterable<String> parts) =>
+      parts.join(localeName.startsWith('ar') ? '، ' : ' · ');
 }
 
 final _latinDigitOrPercent = RegExp('[0-9%]');

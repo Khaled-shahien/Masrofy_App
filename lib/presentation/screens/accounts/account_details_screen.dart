@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/feedback/app_feedback.dart';
+import '../../../core/text/localized_digits.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../core/theme/masrofy_theme_extension.dart';
 import '../../../domain/entities/account_movement.dart';
 import '../../../domain/entities/debt.dart';
 import '../../../domain/entities/financial_transaction.dart';
-import '../../../domain/entities/transaction_type.dart';
 import '../../../domain/usecases/accounts/account_balances.dart';
 import '../../../domain/value_objects/money.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -17,9 +17,16 @@ import '../../cubits/transactions/transactions_state.dart';
 import '../../widgets/accounts/account_failure_text.dart';
 import '../../widgets/accounts/account_visuals.dart';
 import '../../widgets/categories/category_localization.dart';
+import '../../widgets/categories/category_visual_registry.dart';
 import '../../widgets/feedback/app_snack.dart';
+import '../../widgets/layout/grouped_row.dart';
+import '../../widgets/layout/hero_card.dart';
+import '../../widgets/layout/icon_badge.dart';
+import '../../widgets/layout/quick_action.dart';
+import '../../widgets/layout/section_header.dart';
 import '../../widgets/loading_skeleton.dart';
 import '../../widgets/money_text.dart';
+import '../../widgets/privacy/financial_privacy.dart';
 import '../../widgets/transactions/add_transaction_sheet.dart';
 import '../../widgets/transactions/show_add_transaction_sheet.dart';
 import '../../widgets/transactions/transaction_formatters.dart';
@@ -102,80 +109,43 @@ class AccountDetailsScreen extends StatelessWidget {
           padding: responsivePagePadding(constraints),
           items: items,
           header: [
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: Row(
-                  children: [
-                    AccountAvatar(account: account, size: 48),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(accountKindLabel(l10n, account.kind)),
-                          MoneyText(
-                            balance.balance,
-                            style: Theme.of(context).textTheme.headlineSmall
-                                ?.copyWith(fontWeight: FontWeight.w800),
-                          ),
-                          if (balance.availableCredit case final credit?)
-                            Text(
-                              l10n.accountAvailableCredit(
-                                formatMoneyIn(context, credit),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            HeroCard(child: _AccountBalanceHeader(balance: balance)),
             if (!account.isArchived) ...[
               const SizedBox(height: AppSpacing.sm),
-              Wrap(
-                spacing: AppSpacing.xs,
-                runSpacing: AppSpacing.xs,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  FilledButton.tonalIcon(
-                    key: const ValueKey('account-reconcile-button'),
-                    onPressed: () => showReconcileDialog(context, balance),
-                    icon: const Icon(Icons.tune),
-                    label: Text(l10n.reconcileAction),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () => showAddTransactionSheet(
-                      context,
-                      accountId: account.id,
-                    ),
-                    icon: const Icon(Icons.add),
-                    label: Text(l10n.addTransactionTitle),
-                  ),
-                  if (accounts.activeAccounts.length >= 2)
-                    OutlinedButton.icon(
-                      onPressed: () => showAddTransactionSheet(
+                  for (final action in [
+                    QuickAction(
+                      icon: Icons.add,
+                      label: l10n.addTransactionTitle,
+                      onTap: () => showAddTransactionSheet(
                         context,
-                        mode: TransactionEntryMode.transfer,
                         accountId: account.id,
                       ),
-                      icon: const Icon(Icons.swap_horiz),
-                      label: Text(l10n.transferModeLabel),
                     ),
+                    if (accounts.activeAccounts.length >= 2)
+                      QuickAction(
+                        icon: Icons.swap_horiz,
+                        label: l10n.transferModeLabel,
+                        onTap: () => showAddTransactionSheet(
+                          context,
+                          mode: TransactionEntryMode.transfer,
+                          accountId: account.id,
+                        ),
+                      ),
+                    QuickAction(
+                      key: const ValueKey('account-reconcile-button'),
+                      icon: Icons.tune,
+                      label: l10n.reconcileAction,
+                      onTap: () => showReconcileDialog(context, balance),
+                    ),
+                  ])
+                    Expanded(child: action),
                 ],
               ),
             ],
-            const SizedBox(height: AppSpacing.md),
-            Semantics(
-              header: true,
-              child: Text(
-                l10n.accountActivityTitle,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
+            SectionHeader(l10n.accountActivityTitle),
             if (items.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
@@ -208,11 +178,13 @@ class AccountDetailsScreen extends StatelessWidget {
                     categories[transaction.categoryId]!,
                   ),
             subtitle: transaction.note,
-            icon: transaction.isRefund
-                ? Icons.undo
-                : transaction.type == TransactionType.income
-                ? Icons.arrow_upward
-                : Icons.arrow_downward,
+            icon: categoryIconFor(
+              categories[transaction.categoryId]?.iconKey ?? 'category',
+            ),
+            color: switch (categories[transaction.categoryId]) {
+              final category? => Color(category.colorValue),
+              null => null,
+            },
             amount: transaction.balanceEffect,
             transaction: transaction,
           ),
@@ -234,8 +206,10 @@ class AccountDetailsScreen extends StatelessWidget {
           if (entry.accountId == accountId)
             _ActivityItem(
               date: entry.date,
-              title:
-                  '${_debtEntryLabel(l10n, debt, entry)} · ${debt.personName}',
+              title: l10n.details([
+                _debtEntryLabel(l10n, debt, entry),
+                debt.personName,
+              ]),
               subtitle: entry.note,
               icon: Icons.handshake_outlined,
               amount: debt.accountEffectOf(entry),
@@ -341,6 +315,49 @@ class AccountDetailsScreen extends StatelessWidget {
   );
 }
 
+class _AccountBalanceHeader extends StatelessWidget {
+  const _AccountBalanceHeader({required this.balance});
+
+  final AccountBalance balance;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final colors = context.appColors;
+    final account = balance.account;
+    final muted = textTheme.bodyMedium?.copyWith(color: colors.onHeroMuted);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Icon(accountIcon(account.iconKey), color: colors.heroAccent),
+            const SizedBox(width: AppSpacing.xs),
+            Expanded(
+              child: Text(accountKindLabel(l10n, account.kind), style: muted),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: AnimatedMoneyText(
+            balance.balance,
+            style: textTheme.displaySmall?.copyWith(color: colors.onHero),
+          ),
+        ),
+        if (balance.availableCredit case final credit?)
+          Text(
+            l10n.accountAvailableCredit(formatMoneyIn(context, credit)),
+            style: muted,
+          ),
+      ],
+    );
+  }
+}
+
 String _debtEntryLabel(AppLocalizations l10n, Debt debt, DebtEntry entry) {
   if (entry.kind == DebtEntryKind.repayment) {
     return l10n.debtEntryRepayment;
@@ -358,6 +375,7 @@ class _ActivityItem {
     required this.title,
     required this.icon,
     required this.amount,
+    this.color,
     this.subtitle,
     this.transaction,
     this.movement,
@@ -367,6 +385,9 @@ class _ActivityItem {
   final String title;
   final String? subtitle;
   final IconData icon;
+
+  /// The category's colour; transfers and other entries use a neutral one.
+  final Color? color;
 
   /// Signed effect on this account.
   final Money amount;
@@ -404,7 +425,11 @@ class _ActivityList extends StatelessWidget {
           padding: padding.copyWith(top: 0),
           sliver: SliverList.builder(
             itemCount: items.length,
-            itemBuilder: (context, index) => _ActivityTile(item: items[index]),
+            itemBuilder: (context, index) => GroupedRow(
+              isFirst: index == 0,
+              isLast: index == items.length - 1,
+              child: _ActivityTile(item: items[index]),
+            ),
           ),
         ),
       ],
@@ -420,25 +445,31 @@ class _ActivityTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = Theme.of(context).extension<MasrofyThemeExtension>();
     final positive = !item.amount.isNegative;
-    final details = [
+    final details = l10n.details([
       formatShortDate(item.date, localeName: l10n.localeName),
       if (item.subtitle case final note? when note.isNotEmpty) note,
-    ].join(' · ');
+    ]);
     final transaction = item.transaction;
     final movement = item.movement;
     return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: Icon(item.icon),
+      contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+      leading: IconBadge(
+        icon: item.icon,
+        color: item.color ?? context.appColors.info,
+      ),
       title: Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text(details, maxLines: 1, overflow: TextOverflow.ellipsis),
       trailing: Text(
-        '${positive ? '+' : '-'} ${formatMoneyIn(context, item.amount.abs())}',
+        formatSignedMoney(
+          item.amount,
+          localeName: l10n.localeName,
+          currencySymbol: l10n.currencySymbol,
+          obscure: financialAmountsObscured(context),
+        ),
         textDirection: TextDirection.ltr,
-        style: TextStyle(
-          fontWeight: FontWeight.w700,
-          color: positive ? colors?.income : colors?.expense,
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+          color: positive ? context.appColors.income : null,
         ),
       ),
       onTap: transaction != null

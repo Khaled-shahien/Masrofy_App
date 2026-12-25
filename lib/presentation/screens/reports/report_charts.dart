@@ -104,8 +104,8 @@ class _ExpenseDistributionChart extends StatelessWidget {
                       for (final slice in slices)
                         PieChartSectionData(
                           value: slice.amount.major,
-                          color: slice.color,
-                          radius: 24,
+                          color: readableOn(context, slice.color),
+                          radius: 22,
                           showTitle: false,
                         ),
                     ],
@@ -118,9 +118,7 @@ class _ExpenseDistributionChart extends StatelessWidget {
                     fit: BoxFit.scaleDown,
                     child: MoneyText(
                       drawn,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
+                      style: Theme.of(context).textTheme.titleMedium,
                     ),
                   ),
                 ),
@@ -132,7 +130,7 @@ class _ExpenseDistributionChart extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
               child: _LegendRow(
-                color: slice.color,
+                color: readableOn(context, slice.color),
                 label: slice.label,
                 value: percent(slice.amount),
               ),
@@ -152,7 +150,7 @@ class _TrendChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final colors = theme.extension<MasrofyThemeExtension>()!;
+    final colors = context.appColors;
     final obscure = financialAmountsObscured(context);
     final points = report.timeSeries;
     // Charts plot pounds as doubles; totals themselves stay exact.
@@ -358,8 +356,17 @@ class _TrendChart extends StatelessWidget {
           FlSpot(index.toDouble(), value(point)),
       ],
       color: color,
+      barWidth: 2.5,
       isStrokeCapRound: true,
       dotData: const FlDotData(show: false),
+      belowBarData: BarAreaData(
+        show: true,
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [color.withValues(alpha: 0.22), color.withValues(alpha: 0)],
+        ),
+      ),
     );
   }
 }

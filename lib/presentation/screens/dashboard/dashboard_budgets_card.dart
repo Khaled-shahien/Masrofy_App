@@ -13,6 +13,7 @@ import '../../../routing/app_routes.dart';
 import '../../cubits/budgets/budgets_cubit.dart';
 import '../../cubits/budgets/budgets_state.dart';
 import '../../widgets/categories/category_localization.dart';
+import '../../widgets/layout/progress_bar.dart';
 import '../../widgets/money_text.dart';
 
 /// The budgets closest to their limit; hidden without budgets.
@@ -39,7 +40,6 @@ class DashboardBudgetsCard extends StatelessWidget {
             child: Card(
               key: const ValueKey('dashboard-budgets-card'),
               child: InkWell(
-                borderRadius: AppRadii.card,
                 onTap: () => context.go('${AppRoutes.plan}?tab=0'),
                 child: Padding(
                   padding: const EdgeInsets.all(AppSpacing.md),
@@ -84,7 +84,7 @@ class _BudgetLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = Theme.of(context).extension<MasrofyThemeExtension>()!;
+    final colors = context.appColors;
     final textTheme = Theme.of(context).textTheme;
     final color = switch (progress.status) {
       BudgetStatus.safe => colors.budgetSafe,
@@ -125,18 +125,7 @@ class _BudgetLine extends StatelessWidget {
           ),
           Semantics(
             label: l10n.digits('${progress.progressPercentage}%'),
-            // The bar announces its own bare number as well.
-            child: ExcludeSemantics(
-              child: LinearProgressIndicator(
-                minHeight: 6,
-                value: progress.progressRatio.clamp(0.0, 1.0),
-                color: color,
-                backgroundColor: Theme.of(
-                  context,
-                ).colorScheme.surfaceContainerHighest,
-                borderRadius: AppRadii.pill,
-              ),
-            ),
+            child: ProgressBar(value: progress.progressRatio, color: color),
           ),
         ],
       ),

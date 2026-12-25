@@ -12,9 +12,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appName => 'مصروفي';
 
   @override
-  String get settingsAboutTitle => 'حول مصروفي';
-
-  @override
   String get settingsAboutDescription =>
       'متتبع فلوس محلي وخاص: حسابات، مصاريف، ميزانيات، فواتير، أهداف، ديون وتقارير.';
 
@@ -64,9 +61,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deleteBudget => 'حذف الميزانية';
 
   @override
-  String get monthlyBudget => 'ميزانية شهرية';
-
-  @override
   String budgetMonthLabel(Object month) {
     return '$month';
   }
@@ -91,9 +85,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get budgetNoteLabel => 'ملاحظة';
-
-  @override
-  String get budgetSpent => 'المصروف';
 
   @override
   String get budgetRemaining => 'المتبقي';
@@ -319,9 +310,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get historyStartHint => 'ابدأ من زر إضافة بالأسفل.';
-
-  @override
-  String get historyTitle => 'السجل';
 
   @override
   String get reportsStartHint => 'سجل مصروفًا واحدًا لترى التوزيع.';
@@ -812,32 +800,32 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get onboardingWelcomeTitle => 'مرحبًا بك في مصروفي';
+  String get onboardingWelcomeTitle => 'أهلًا بيك في مصروفي';
 
   @override
   String get onboardingWelcomeBody =>
-      'تابع دخلك ومصاريفك اليومية بوضوح مع بقاء بياناتك على هذا الجهاز.';
+      'اكتب المصروف زي ما بتقوله، ومصروفي يطلّع منه المبلغ والتصنيف والحساب واليوم.';
 
   @override
-  String get onboardingBudgetsTitle => 'ميزانيات وتقارير';
+  String get onboardingBudgetsTitle => 'اعرف هتوصل لآخر الشهر بكام';
 
   @override
   String get onboardingBudgetsBody =>
-      'حدد ميزانيات شهرية للتصنيفات، تابع تقدمك، وراجع رسومًا توضح أين تذهب الأموال.';
+      'ميزانيات لكل تصنيف، وتوقّع للرصيد بعد الفواتير الجاية، وتقارير توضّح فلوسك بتروح فين.';
 
   @override
-  String get onboardingPrivacyTitle => 'خصوصية من البداية';
+  String get onboardingPrivacyTitle => 'بياناتك على موبايلك بس';
 
   @override
   String get onboardingPrivacyBody =>
-      'أخفِ المبالغ، واستخدم قفل PIN، ويمكنك الفتح بالبصمة أو الوجه عندما يدعم جهازك ذلك.';
+      'من غير حساب ولا إنترنت. اقفل التطبيق برقم سري أو بصمة، واخفي المبالغ وقت ما تحب.';
 
   @override
   String get onboardingBackupTitle => 'نسخ احتياطي وتصدير';
 
   @override
   String get onboardingBackupBody =>
-      'أنشئ نسخًا احتياطية محلية وصدّر التقارير عندما تحتاج للاحتفاظ بسجلاتك أو مشاركتها.';
+      'احفظ نسخة بكلمة سر في المكان اللي تختاره، وصدّر تقاريرك PDF أو Excel.';
 
   @override
   String get startupUnreadableDataBody =>
@@ -1107,9 +1095,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get transferSavedMessage => 'تم حفظ التحويل';
-
-  @override
-  String get transferAction => 'تحويل بين حساباتك';
 
   @override
   String movementTransferTo(String name) {
@@ -1883,12 +1868,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String budgetWeeklyWindow(String range) {
-    return 'أسبوعية · $range';
+    return 'أسبوعية: $range';
   }
 
   @override
   String budgetCustomWindow(String range) {
-    return 'فترة · $range';
+    return 'فترة: $range';
   }
 
   @override
@@ -2214,9 +2199,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deleteConfirmWord => 'حذف';
 
   @override
-  String get quickCategoriesLabel => 'الأكثر استخدامًا';
-
-  @override
   String historyResultCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2403,4 +2385,159 @@ class AppLocalizationsAr extends AppLocalizations {
   String budgetOverBy(String amount) {
     return 'تجاوزت بـ $amount';
   }
+
+  @override
+  String get relativeToday => 'النهارده';
+
+  @override
+  String get relativeYesterday => 'امبارح';
+
+  @override
+  String get outlookTodayTitle => 'تقدر تصرف النهارده';
+
+  @override
+  String outlookUntil(String date) {
+    return 'عشان اللي معاك يكفّي لحد $date';
+  }
+
+  @override
+  String outlookOfToday(String amount) {
+    return 'من $amount نصيب اليوم';
+  }
+
+  @override
+  String outlookOverToday(String amount) {
+    return 'عدّيت نصيب النهارده بـ $amount';
+  }
+
+  @override
+  String get outlookShortTitle => 'الفواتير الجاية أكتر من اللي معاك';
+
+  @override
+  String outlookShortBody(String amount, String date) {
+    return 'ناقص $amount لحد $date';
+  }
+
+  @override
+  String get outlookPageTitle => 'فلوسك في الأيام الجاية';
+
+  @override
+  String get outlookHowTitle => 'اتحسبت إزاي؟';
+
+  @override
+  String get outlookSpendable => 'معاك للصرف';
+
+  @override
+  String get outlookSpendableHint => 'من غير حسابات التوفير وكروت الائتمان';
+
+  @override
+  String get outlookCommitted => 'فواتير لسه ما اتدفعتش';
+
+  @override
+  String get outlookFree => 'الباقي ليك';
+
+  @override
+  String outlookDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'على $count يوم',
+      few: 'على $count أيام',
+      two: 'على يومين',
+      one: 'على يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String outlookUntilIncome(String title) {
+    return 'لحد قبل $title الجاي';
+  }
+
+  @override
+  String get outlookUntilMonthEnd => 'لحد آخر الشهر';
+
+  @override
+  String get outlookDailyShare => 'نصيب اليوم';
+
+  @override
+  String get outlookSpentToday => 'اتصرف النهارده';
+
+  @override
+  String outlookExpectedLeft(String amount, String date) {
+    return 'لو كمّلت على المتوسط ده، هيفضل معاك حوالي $amount يوم $date';
+  }
+
+  @override
+  String outlookExpectedShort(String amount, String date) {
+    return 'لو كمّلت على المتوسط ده، هينقصك حوالي $amount لحد $date';
+  }
+
+  @override
+  String get outlookTimelineTitle => 'اللي جاي في ٣٠ يوم';
+
+  @override
+  String get outlookTimelineHint =>
+      'الرصيد بعد كل فاتورة أو دخل، من غير المصاريف اليومية.';
+
+  @override
+  String get outlookTimelineEmpty => 'ضيف فواتيرك ومرتبك عشان الحسبة تبقى أدق.';
+
+  @override
+  String outlookBalanceAfter(String amount) {
+    return 'يتبقى $amount';
+  }
+
+  @override
+  String outlookShortageWarning(String date, String title) {
+    return 'يوم $date مش هيكون معاك اللي يكفّي $title';
+  }
+
+  @override
+  String get outlookOverdue => 'متأخرة';
+
+  @override
+  String historyShowResults(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'اعرض $count نتيجة',
+      few: 'اعرض $count نتايج',
+      two: 'اعرض نتيجتين',
+      one: 'اعرض نتيجة واحدة',
+      zero: 'مفيش نتايج',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String budgetSpentOf(String spent, String budget) {
+    return 'اتصرف $spent من $budget';
+  }
+
+  @override
+  String get settingsHelpTitle => 'المساعدة';
+
+  @override
+  String settingsVersion(String version) {
+    return 'الإصدار $version';
+  }
+
+  @override
+  String get quickEntryLabel => 'اكتبها في سطر';
+
+  @override
+  String get quickEntryHint => 'قهوة ٤٥ كاش امبارح';
+
+  @override
+  String get categoryPickerAll => 'الكل';
+
+  @override
+  String get categoryPickerTitle => 'اختار التصنيف';
+
+  @override
+  String get repeatEntriesLabel => 'كرّر';
+
+  @override
+  String get transactionOtherDay => 'يوم تاني';
 }

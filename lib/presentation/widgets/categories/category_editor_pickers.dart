@@ -39,7 +39,7 @@ class _IconPicker extends StatelessWidget {
               child: InkWell(
                 key: ValueKey('category-icon-${option.key}'),
                 onTap: enabled ? () => onSelected(option.key) : null,
-                borderRadius: AppRadii.card,
+                borderRadius: AppRadii.control,
                 child: AnimatedContainer(
                   duration: AppDurations.fast,
                   decoration: BoxDecoration(
@@ -52,7 +52,7 @@ class _IconPicker extends StatelessWidget {
                           : Colors.transparent,
                       width: 2,
                     ),
-                    borderRadius: AppRadii.card,
+                    borderRadius: AppRadii.control,
                   ),
                   child: Icon(option.icon),
                 ),
