@@ -285,7 +285,7 @@ class _DayCell extends StatelessWidget {
             AppLocalizations.of(context).digits('${day.date.day}'),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: scheme.outlineVariant,
+              color: scheme.onSurfaceVariant,
             ),
           ),
         ),

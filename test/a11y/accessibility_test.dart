@@ -10,6 +10,7 @@ import 'package:masrofy/domain/entities/transaction_type.dart';
 import 'package:masrofy/domain/repositories/transaction_repository.dart';
 import 'package:masrofy/domain/value_objects/money.dart';
 import '../support/accounts_test_support.dart';
+import '../support/painted_text_contrast_guideline.dart';
 
 /// Accessibility floor for every main screen: tap targets, labels and
 /// contrast in both languages and themes, and no overflow at 200% text.
@@ -103,7 +104,10 @@ void main() {
         await visitTabs(tester, (index) async {
           await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
           await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          await expectLater(
+            tester,
+            meetsGuideline(const PaintedTextContrastGuideline()),
+          );
         });
         handle.dispose();
       });
