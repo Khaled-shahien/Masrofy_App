@@ -19,6 +19,7 @@ import '../../cubits/transactions/transactions_cubit.dart';
 import '../../cubits/transactions/transactions_state.dart';
 import '../../models/date_presets.dart';
 import '../../models/transaction_day_group.dart';
+import '../../models/transaction_row.dart';
 import '../../widgets/accounts/account_visuals.dart';
 import '../../widgets/categories/category_localization.dart';
 import '../../widgets/empty_state.dart';
@@ -118,12 +119,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         final rows = <Object>[
           for (final group in groups) ...[
             group,
-            for (final (index, transaction) in group.transactions.indexed)
-              (
-                transaction: transaction,
-                isFirst: index == 0,
-                isLast: index == group.transactions.length - 1,
-              ),
+            ..._rowsOf(group),
           ],
         ];
 
@@ -238,23 +234,22 @@ class _HistoryScreenState extends State<HistoryScreen> {
                             group: group,
                           ),
                           final _ActivityRow row => GroupedRow(
-                            key: ValueKey('activity-${row.transaction.id}'),
+                            key: ValueKey('activity-${row.entry.first.id}'),
                             isFirst: row.isFirst,
                             isLast: row.isLast,
-                            child: TransactionListTile(
-                              transaction: row.transaction,
-                              category:
-                                  categoriesById[row.transaction.categoryId],
+                            child: TransactionListTile.row(
+                              row.entry,
+                              categoriesById: categoriesById,
                               showDate: false,
                               onTap: () => showTransactionDetails(
                                 context,
-                                row.transaction,
-                                categoriesById[row.transaction.categoryId],
+                                row.entry.first,
+                                categoriesById[row.entry.first.categoryId],
                               ),
                               onDelete: () => unawaited(
                                 deleteTransactionWithUndo(
                                   context,
-                                  row.transaction,
+                                  row.entry.first,
                                 ),
                               ),
                             ),
@@ -275,11 +270,15 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 }
 
-typedef _ActivityRow = ({
-  FinancialTransaction transaction,
-  bool isFirst,
-  bool isLast,
-});
+typedef _ActivityRow = ({TransactionRow entry, bool isFirst, bool isLast});
+
+List<_ActivityRow> _rowsOf(TransactionDayGroup group) {
+  final rows = groupSplitParts(group.transactions);
+  return [
+    for (final (index, row) in rows.indexed)
+      (entry: row, isFirst: index == 0, isLast: index == rows.length - 1),
+  ];
+}
 
 /// The day and what it added up to.
 class _DayHeader extends StatelessWidget {

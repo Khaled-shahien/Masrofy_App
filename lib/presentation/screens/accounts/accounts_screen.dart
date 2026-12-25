@@ -6,10 +6,13 @@ import '../../../core/text/localized_digits.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../core/theme/masrofy_theme_extension.dart';
 import '../../../domain/usecases/accounts/account_balances.dart';
+import '../../../domain/usecases/accounts/balance_history.dart';
 import '../../../domain/value_objects/money.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../cubits/accounts/accounts_cubit.dart';
+import '../../cubits/transactions/transactions_cubit.dart';
 import '../../widgets/accounts/account_visuals.dart';
+import '../../widgets/charts/balance_history_card.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/layout/grouped_row.dart';
 import '../../widgets/layout/hero_card.dart';
@@ -109,6 +112,7 @@ class _AccountsContent extends StatelessWidget {
                 for (final balance in active) AccountTile(balance: balance),
               ],
             ),
+          const _BalanceHistory(),
           // Not at the very end: the floating Add button would cover it and
           // a short list does not scroll.
           Padding(
@@ -130,6 +134,36 @@ class _AccountsContent extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// Hidden until there are two months to compare.
+class _BalanceHistory extends StatelessWidget {
+  const _BalanceHistory();
+
+  @override
+  Widget build(BuildContext context) {
+    final transactions = context.select(
+      (TransactionsCubit cubit) => cubit.state.transactions,
+    );
+    final state = context.watch<AccountsCubit>().state;
+    final points = buildBalanceHistory(
+      accounts: state.overview.balances.map((balance) => balance.account),
+      transactions: transactions,
+      movements: state.movements,
+      debts: state.debts,
+      now: DateTime.now(),
+    );
+    if (points.length < 2) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      child: BalanceHistoryCard(
+        key: const ValueKey('balance-history-card'),
+        points: points,
       ),
     );
   }

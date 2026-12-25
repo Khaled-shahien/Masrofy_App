@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../di/service_locator.dart';
 import '../../../domain/usecases/dashboard/build_dashboard_summary.dart';
+import '../../../domain/usecases/transactions/save_split_transaction.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../routing/app_routes.dart';
 import '../../cubits/accounts/accounts_cubit.dart';
@@ -12,9 +13,11 @@ import '../../cubits/plan/bills_cubit.dart';
 import '../../cubits/plan/debts_cubit.dart';
 import '../../cubits/transactions/transactions_cubit.dart';
 import '../../cubits/transactions/transactions_state.dart';
+import '../../models/transaction_row.dart';
 import '../../widgets/day_change_builder.dart';
 import '../../widgets/demo/demo_data_actions.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/insights/month_review_tile.dart';
 import '../../widgets/layout/grouped_row.dart';
 import '../../widgets/layout/section_header.dart';
 import '../../widgets/load_error_view.dart';
@@ -95,7 +98,10 @@ class DashboardScreen extends StatelessWidget {
               final categoriesById = {
                 for (final category in state.categories) category.id: category,
               };
-              final recent = state.transactions.take(5).toList(growable: false);
+              // Enough entries for five rows even if each is a full split.
+              final recent = groupSplitParts(
+                state.transactions.take(5 * maxSplitParts),
+              ).take(5).toList(growable: false);
 
               return LayoutBuilder(
                 builder: (context, constraints) {
@@ -117,6 +123,10 @@ class DashboardScreen extends StatelessWidget {
                             children: [
                               const DemoDataBanner(),
                               const DashboardBalanceCard(),
+                              MonthReviewTile(
+                                today: today,
+                                onlyInFirstDays: true,
+                              ),
                               DashboardOutlookCard(
                                 transactions: state.transactions,
                                 today: today,
@@ -161,19 +171,17 @@ class DashboardScreen extends StatelessWidget {
                         sliver: SliverList.builder(
                           itemCount: recent.length,
                           itemBuilder: (context, index) {
-                            final transaction = recent[index];
-                            final category =
-                                categoriesById[transaction.categoryId];
+                            final row = recent[index];
                             return GroupedRow(
                               isFirst: index == 0,
                               isLast: index == recent.length - 1,
-                              child: TransactionListTile(
-                                transaction: transaction,
-                                category: category,
+                              child: TransactionListTile.row(
+                                row,
+                                categoriesById: categoriesById,
                                 onTap: () => showTransactionDetails(
                                   context,
-                                  transaction,
-                                  category,
+                                  row.first,
+                                  categoriesById[row.first.categoryId],
                                 ),
                               ),
                             );

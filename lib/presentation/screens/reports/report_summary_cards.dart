@@ -90,49 +90,31 @@ class _ReportHero extends StatelessWidget {
     final localizations = AppLocalizations.of(context);
     final service = context.read<DataManagementController>();
     final labels = exportLabelsOf(context);
-    try {
-      final file = await runWithBlockingProgress(
-        context,
-        label: localizations.commonPleaseWait,
-        task: () async => switch (action) {
-          _ReportExportAction.excel => service.buildExcelFrom(
-            labels: labels,
-            transactions: report.transactions,
-            categoriesById: categoriesById,
-            localeName: localizations.localeName,
-          ),
-          _ReportExportAction.pdf => await service.buildPdfFrom(
-            labels: labels,
-            report: report,
-            categoriesById: categoriesById,
-            title: localizations.reportsTitle,
-            dateRangeLabel: rangeLabel,
-            localeName: localizations.localeName,
-          ),
-        },
-      );
-      if (action == _ReportExportAction.pdf) {
-        await service.sharePdf(file);
-        return;
-      }
-      final location = await service.save(file);
-      if (location != null && context.mounted) {
-        showAppSnack(
-          context,
-          localizations.exportSavedMessage(file.fileName),
-          cue: FeedbackCue.success,
-        );
-      }
-    } on Object catch (error, stackTrace) {
-      AppLogger.instance.error('reports', error, stackTrace: stackTrace);
-      if (context.mounted) {
-        showAppSnack(
-          context,
-          localizations.exportFailedMessage,
-          cue: FeedbackCue.error,
-        );
-      }
-    }
+    await exportFile(
+      context,
+      build: () async => switch (action) {
+        _ReportExportAction.excel => service.buildExcelFrom(
+          labels: labels,
+          transactions: report.transactions,
+          categoriesById: categoriesById,
+          localeName: localizations.localeName,
+        ),
+        _ReportExportAction.pdf => await service.buildPdfFrom(
+          labels: labels,
+          report: report,
+          categoriesById: categoriesById,
+          title: localizations.reportsTitle,
+          dateRangeLabel: rangeLabel,
+          localeName: localizations.localeName,
+        ),
+      },
+      deliver: action == _ReportExportAction.pdf
+          ? (file) async {
+              await service.sharePdf(file);
+              return null;
+            }
+          : null,
+    );
   }
 }
 

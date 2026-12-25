@@ -8,8 +8,10 @@ import '../../../core/theme/masrofy_theme_extension.dart';
 import '../../../domain/entities/category.dart';
 import '../../../domain/entities/financial_transaction.dart';
 import '../../../domain/entities/transaction_type.dart';
+import '../../../domain/value_objects/money.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../cubits/accounts/accounts_cubit.dart';
+import '../../models/transaction_row.dart';
 import '../accounts/account_visuals.dart';
 import '../categories/category_localization.dart';
 import '../categories/category_visual_registry.dart';
@@ -18,7 +20,7 @@ import '../layout/trailing_slot.dart';
 import '../privacy/financial_privacy.dart';
 import 'transaction_formatters.dart';
 
-/// One recorded expense, income or refund.
+/// One recorded expense, income or refund, or a whole split purchase.
 ///
 /// Expenses keep the text colour and income is green: in a list where most
 /// rows are expenses, red everywhere said nothing. The sign carries the
@@ -31,10 +33,33 @@ class TransactionListTile extends StatelessWidget {
     this.onDelete,
     this.showDate = true,
     super.key,
-  });
+  }) : otherCategories = const [],
+       total = null;
+
+  /// One row for all parts of a split purchase: every category by name and
+  /// what they cost together.
+  TransactionListTile.row(
+    TransactionRow row, {
+    required Map<String, Category> categoriesById,
+    this.onTap,
+    this.onDelete,
+    this.showDate = true,
+    super.key,
+  }) : transaction = row.first,
+       category = categoriesById[row.first.categoryId],
+       otherCategories = [
+         for (final id in row.categoryIds.skip(1)) categoriesById[id],
+       ],
+       total = row.parts.length > 1 ? row.amount : null;
 
   final FinancialTransaction transaction;
   final Category? category;
+
+  /// Categories of the other parts; `null` for one that no longer exists.
+  final List<Category?> otherCategories;
+
+  /// Shown instead of the transaction's own amount.
+  final Money? total;
   final VoidCallback? onTap;
 
   /// Adds swipe to delete, after a confirmation.
@@ -56,11 +81,14 @@ class TransactionListTile extends StatelessWidget {
           : accountNameFor(l10n, cubit.state, accountId),
     );
     final category = this.category;
-    final categoryName = category == null
-        ? l10n.unknownCategory
-        : localizedCategoryName(l10n, category);
+    final categoryName = l10n.details([
+      for (final category in [category, ...otherCategories])
+        category == null
+            ? l10n.unknownCategory
+            : localizedCategoryName(l10n, category),
+    ]);
     final amountText = formatTransactionAmount(
-      transaction,
+      transaction.copyWith(amount: total),
       localeName: l10n.localeName,
       currencySymbol: l10n.currencySymbol,
       obscure: financialAmountsObscured(context),

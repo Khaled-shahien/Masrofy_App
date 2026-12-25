@@ -4333,6 +4333,216 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'يوم تاني'**
   String get transactionOtherDay;
+
+  /// No description provided for @dailyReminderTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صرفت حاجة النهارده؟'**
+  String get dailyReminderTitle;
+
+  /// No description provided for @dailyReminderBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتبها في سطر قبل ما تنساها، زي \"قهوة 45 كاش\".'**
+  String get dailyReminderBody;
+
+  /// No description provided for @dailyReminderToggle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير يومي بالتسجيل'**
+  String get dailyReminderToggle;
+
+  /// No description provided for @dailyReminderSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الأيام اللي ما سجّلتش فيها حاجة بس.'**
+  String get dailyReminderSubtitle;
+
+  /// No description provided for @notificationChannelDaily.
+  ///
+  /// In ar, this message translates to:
+  /// **'التذكير اليومي'**
+  String get notificationChannelDaily;
+
+  /// No description provided for @backupLastSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر نسخة: {date}'**
+  String backupLastSaved(String date);
+
+  /// No description provided for @backupReminderTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, few{{count} معاملات موجودة على الموبايل ده بس} many{{count} معاملة موجودة على الموبايل ده بس} other{{count} معاملة موجودة على الموبايل ده بس}}'**
+  String backupReminderTitle(int count);
+
+  /// No description provided for @backupReminderBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو الموبايل ضاع أو اتغيّر، مفيش نسخة تانية منها. احفظ ملف في مكان آمن.'**
+  String get backupReminderBody;
+
+  /// No description provided for @backupReminderSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ نسخة'**
+  String get backupReminderSave;
+
+  /// No description provided for @backupReminderLater.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعدين'**
+  String get backupReminderLater;
+
+  /// No description provided for @balanceHistoryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'فلوسك على مدار الشهور'**
+  String get balanceHistoryTitle;
+
+  /// No description provided for @balanceHistoryUp.
+  ///
+  /// In ar, this message translates to:
+  /// **'زادت {amount} من {month}'**
+  String balanceHistoryUp(String amount, String month);
+
+  /// No description provided for @balanceHistoryDown.
+  ///
+  /// In ar, this message translates to:
+  /// **'قلّت {amount} من {month}'**
+  String balanceHistoryDown(String amount, String month);
+
+  /// No description provided for @balanceHistorySame.
+  ///
+  /// In ar, this message translates to:
+  /// **'زي ما هي من {month}'**
+  String balanceHistorySame(String month);
+
+  /// No description provided for @monthReviewTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملخص الشهر'**
+  String get monthReviewTitle;
+
+  /// No description provided for @monthReviewReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملخص شهر {month} جاهز'**
+  String monthReviewReady(String month);
+
+  /// No description provided for @monthReviewReadyHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'صرفت كام، وعلى إيه، وإيه اللي اتغيّر'**
+  String get monthReviewReadyHint;
+
+  /// No description provided for @monthReviewEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش ملخص للشهر ده'**
+  String get monthReviewEmptyTitle;
+
+  /// No description provided for @monthReviewEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعاملات المسجّلة فيه قليلة. الملخص بيظهر لما يكون فيه خمس معاملات على الأقل.'**
+  String get monthReviewEmptyBody;
+
+  /// No description provided for @monthReviewSpent.
+  ///
+  /// In ar, this message translates to:
+  /// **'صرفت في الشهر'**
+  String get monthReviewSpent;
+
+  /// No description provided for @monthReviewMoreThanBefore.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكتر من الشهر اللي قبله بـ {amount}'**
+  String monthReviewMoreThanBefore(String amount);
+
+  /// No description provided for @monthReviewLessThanBefore.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقل من الشهر اللي قبله بـ {amount}'**
+  String monthReviewLessThanBefore(String amount);
+
+  /// No description provided for @monthReviewSameAsBefore.
+  ///
+  /// In ar, this message translates to:
+  /// **'زي الشهر اللي قبله بالظبط'**
+  String get monthReviewSameAsBefore;
+
+  /// No description provided for @monthReviewKept.
+  ///
+  /// In ar, this message translates to:
+  /// **'وفّرت {left} من دخل {income}'**
+  String monthReviewKept(String left, String income);
+
+  /// No description provided for @monthReviewOverIncome.
+  ///
+  /// In ar, this message translates to:
+  /// **'صرفت {over} أكتر من دخلك ({income})'**
+  String monthReviewOverIncome(String over, String income);
+
+  /// No description provided for @monthReviewWhere.
+  ///
+  /// In ar, this message translates to:
+  /// **'فلوسك راحت فين'**
+  String get monthReviewWhere;
+
+  /// No description provided for @monthReviewMoments.
+  ///
+  /// In ar, this message translates to:
+  /// **'أبرز ما حصل'**
+  String get monthReviewMoments;
+
+  /// No description provided for @monthReviewBiggestExpense.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكبر مصروف'**
+  String get monthReviewBiggestExpense;
+
+  /// No description provided for @monthReviewBiggestDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكتر يوم صرفت فيه'**
+  String get monthReviewBiggestDay;
+
+  /// No description provided for @monthReviewRisen.
+  ///
+  /// In ar, this message translates to:
+  /// **'{category} زادت'**
+  String monthReviewRisen(String category);
+
+  /// No description provided for @monthReviewFallen.
+  ///
+  /// In ar, this message translates to:
+  /// **'{category} قلّت'**
+  String monthReviewFallen(String category);
+
+  /// No description provided for @monthReviewQuietDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{يوم واحد من غير صرف} =2{يومين من غير صرف} few{{count} أيام من غير صرف} other{{count} يوم من غير صرف}}'**
+  String monthReviewQuietDays(int count);
+
+  /// No description provided for @monthReviewQuietDaysHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام ما سجّلتش فيها أي مصروف'**
+  String get monthReviewQuietDaysHint;
+
+  /// No description provided for @shortcutAddExpense.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل مصروف'**
+  String get shortcutAddExpense;
+
+  /// No description provided for @shortcutAddIncome.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل دخل'**
+  String get shortcutAddIncome;
 }
 
 class _AppLocalizationsDelegate

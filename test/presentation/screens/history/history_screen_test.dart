@@ -32,6 +32,7 @@ import 'package:masrofy/presentation/cubits/transactions/transactions_cubit.dart
 import 'package:masrofy/presentation/cubits/transactions/transactions_state.dart';
 import 'package:masrofy/presentation/screens/history/history_screen.dart';
 import 'package:masrofy/presentation/widgets/transactions/show_add_transaction_sheet.dart';
+import 'package:masrofy/presentation/widgets/transactions/transaction_list_tile.dart';
 
 import '../../../support/accounts_test_support.dart';
 
@@ -257,8 +258,17 @@ void main() {
       Money.fromMajor(120),
     );
 
-    // Details of one part show the whole purchase.
-    await tester.tap(find.text('Home goods'));
+    // The purchase is one row with its total; its details show the parts.
+    expect(find.text('Home goods'), findsNothing);
+    final row = find.ancestor(
+      of: find.text('Food · Home goods'),
+      matching: find.byType(TransactionListTile),
+    );
+    expect(
+      find.descendant(of: row, matching: find.textContaining('120')),
+      findsOneWidget,
+    );
+    await tester.tap(row);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('split-details')), findsOneWidget);
     expect(find.text('Split into 2 categories'), findsOneWidget);

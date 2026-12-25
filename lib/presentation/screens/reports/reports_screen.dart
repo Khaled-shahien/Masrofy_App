@@ -7,8 +7,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 
-import '../../../core/diagnostics/app_logger.dart';
-import '../../../core/feedback/app_feedback.dart';
 import '../../../core/text/localized_digits.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../core/theme/masrofy_theme_extension.dart';
@@ -25,14 +23,15 @@ import '../../cubits/reports/reports_cubit.dart';
 import '../../cubits/reports/reports_state.dart';
 import '../../cubits/transactions/transactions_cubit.dart';
 import '../../data_management/data_management_controller.dart';
+import '../../data_management/export_actions.dart';
 import '../../data_management/export_labels_l10n.dart';
 import '../../widgets/accounts/account_visuals.dart';
-import '../../widgets/blocking_progress.dart';
 import '../../widgets/categories/category_localization.dart';
 import '../../widgets/categories/category_visual_registry.dart';
+import '../../widgets/charts/chart_support.dart';
 import '../../widgets/empty_state.dart';
-import '../../widgets/feedback/app_snack.dart';
 import '../../widgets/forms/plan_form_fields.dart';
+import '../../widgets/insights/month_review_tile.dart';
 import '../../widgets/layout/grouped_row.dart';
 import '../../widgets/layout/hero_card.dart';
 import '../../widgets/layout/icon_badge.dart';
@@ -123,6 +122,14 @@ class _ReportsBody extends StatelessWidget {
                   child: _ReportHero(
                     report: report,
                     categoriesById: categoriesById,
+                  ),
+                ),
+              ),
+              SliverPadding(
+                padding: EdgeInsets.symmetric(horizontal: padding.left),
+                sliver: SliverToBoxAdapter(
+                  child: MonthReviewTile(
+                    today: DateTime.now(),
                   ),
                 ),
               ),

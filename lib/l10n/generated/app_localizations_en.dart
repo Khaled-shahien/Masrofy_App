@@ -2530,4 +2530,150 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transactionOtherDay => 'Another day';
+
+  @override
+  String get dailyReminderTitle => 'Did you spend anything today?';
+
+  @override
+  String get dailyReminderBody =>
+      'Write it in one line before you forget, like \"coffee 45 cash\".';
+
+  @override
+  String get dailyReminderToggle => 'Daily reminder to record';
+
+  @override
+  String get dailyReminderSubtitle => 'Only on days when nothing was recorded.';
+
+  @override
+  String get notificationChannelDaily => 'Daily reminder';
+
+  @override
+  String backupLastSaved(String date) {
+    return 'Last backup: $date';
+  }
+
+  @override
+  String backupReminderTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries exist only on this phone',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupReminderBody =>
+      'If the phone is lost or replaced, there is no other copy. Save a file somewhere safe.';
+
+  @override
+  String get backupReminderSave => 'Save a backup';
+
+  @override
+  String get backupReminderLater => 'Later';
+
+  @override
+  String get balanceHistoryTitle => 'Your money over time';
+
+  @override
+  String balanceHistoryUp(String amount, String month) {
+    return 'Up $amount since $month';
+  }
+
+  @override
+  String balanceHistoryDown(String amount, String month) {
+    return 'Down $amount since $month';
+  }
+
+  @override
+  String balanceHistorySame(String month) {
+    return 'The same as in $month';
+  }
+
+  @override
+  String get monthReviewTitle => 'Month in review';
+
+  @override
+  String monthReviewReady(String month) {
+    return 'Your $month in review is ready';
+  }
+
+  @override
+  String get monthReviewReadyHint =>
+      'What you spent, on what, and what changed';
+
+  @override
+  String get monthReviewEmptyTitle => 'No review for this month';
+
+  @override
+  String get monthReviewEmptyBody =>
+      'Too little was recorded in it. A review needs at least five entries.';
+
+  @override
+  String get monthReviewSpent => 'You spent';
+
+  @override
+  String monthReviewMoreThanBefore(String amount) {
+    return '$amount more than the month before';
+  }
+
+  @override
+  String monthReviewLessThanBefore(String amount) {
+    return '$amount less than the month before';
+  }
+
+  @override
+  String get monthReviewSameAsBefore => 'Exactly the same as the month before';
+
+  @override
+  String monthReviewKept(String left, String income) {
+    return 'You kept $left of $income income';
+  }
+
+  @override
+  String monthReviewOverIncome(String over, String income) {
+    return 'You spent $over more than your income ($income)';
+  }
+
+  @override
+  String get monthReviewWhere => 'Where the money went';
+
+  @override
+  String get monthReviewMoments => 'What stood out';
+
+  @override
+  String get monthReviewBiggestExpense => 'Biggest purchase';
+
+  @override
+  String get monthReviewBiggestDay => 'Your most expensive day';
+
+  @override
+  String monthReviewRisen(String category) {
+    return '$category went up';
+  }
+
+  @override
+  String monthReviewFallen(String category) {
+    return '$category went down';
+  }
+
+  @override
+  String monthReviewQuietDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days without spending',
+      one: '1 day without spending',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get monthReviewQuietDaysHint => 'Days with no recorded spending';
+
+  @override
+  String get shortcutAddExpense => 'Add expense';
+
+  @override
+  String get shortcutAddIncome => 'Add income';
 }

@@ -16,6 +16,7 @@ import '../../../domain/value_objects/money.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../routing/app_routes.dart';
 import '../../cubits/plan/bills_cubit.dart';
+import '../../models/transaction_row.dart';
 import '../../widgets/layout/grouped_row.dart';
 import '../../widgets/layout/icon_badge.dart';
 import '../../widgets/money_text.dart';
@@ -439,12 +440,12 @@ class _DayDetails extends StatelessWidget {
                   ),
                   onTap: () => context.go('${AppRoutes.plan}?tab=1'),
                 ),
-              for (final transaction in day.transactions)
-                TransactionListTile(
-                  transaction: transaction,
-                  category: categoriesById[transaction.categoryId],
+              for (final row in groupSplitParts(day.transactions))
+                TransactionListTile.row(
+                  row,
+                  categoriesById: categoriesById,
                   showDate: false,
-                  onTap: () => onTransactionTap(transaction),
+                  onTap: () => onTransactionTap(row.first),
                 ),
             ],
           ),

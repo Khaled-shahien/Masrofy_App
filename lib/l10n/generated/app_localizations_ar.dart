@@ -2540,4 +2540,153 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get transactionOtherDay => 'يوم تاني';
+
+  @override
+  String get dailyReminderTitle => 'صرفت حاجة النهارده؟';
+
+  @override
+  String get dailyReminderBody =>
+      'اكتبها في سطر قبل ما تنساها، زي \"قهوة 45 كاش\".';
+
+  @override
+  String get dailyReminderToggle => 'تذكير يومي بالتسجيل';
+
+  @override
+  String get dailyReminderSubtitle => 'في الأيام اللي ما سجّلتش فيها حاجة بس.';
+
+  @override
+  String get notificationChannelDaily => 'التذكير اليومي';
+
+  @override
+  String backupLastSaved(String date) {
+    return 'آخر نسخة: $date';
+  }
+
+  @override
+  String backupReminderTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count معاملة موجودة على الموبايل ده بس',
+      many: '$count معاملة موجودة على الموبايل ده بس',
+      few: '$count معاملات موجودة على الموبايل ده بس',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupReminderBody =>
+      'لو الموبايل ضاع أو اتغيّر، مفيش نسخة تانية منها. احفظ ملف في مكان آمن.';
+
+  @override
+  String get backupReminderSave => 'احفظ نسخة';
+
+  @override
+  String get backupReminderLater => 'بعدين';
+
+  @override
+  String get balanceHistoryTitle => 'فلوسك على مدار الشهور';
+
+  @override
+  String balanceHistoryUp(String amount, String month) {
+    return 'زادت $amount من $month';
+  }
+
+  @override
+  String balanceHistoryDown(String amount, String month) {
+    return 'قلّت $amount من $month';
+  }
+
+  @override
+  String balanceHistorySame(String month) {
+    return 'زي ما هي من $month';
+  }
+
+  @override
+  String get monthReviewTitle => 'ملخص الشهر';
+
+  @override
+  String monthReviewReady(String month) {
+    return 'ملخص شهر $month جاهز';
+  }
+
+  @override
+  String get monthReviewReadyHint => 'صرفت كام، وعلى إيه، وإيه اللي اتغيّر';
+
+  @override
+  String get monthReviewEmptyTitle => 'مفيش ملخص للشهر ده';
+
+  @override
+  String get monthReviewEmptyBody =>
+      'المعاملات المسجّلة فيه قليلة. الملخص بيظهر لما يكون فيه خمس معاملات على الأقل.';
+
+  @override
+  String get monthReviewSpent => 'صرفت في الشهر';
+
+  @override
+  String monthReviewMoreThanBefore(String amount) {
+    return 'أكتر من الشهر اللي قبله بـ $amount';
+  }
+
+  @override
+  String monthReviewLessThanBefore(String amount) {
+    return 'أقل من الشهر اللي قبله بـ $amount';
+  }
+
+  @override
+  String get monthReviewSameAsBefore => 'زي الشهر اللي قبله بالظبط';
+
+  @override
+  String monthReviewKept(String left, String income) {
+    return 'وفّرت $left من دخل $income';
+  }
+
+  @override
+  String monthReviewOverIncome(String over, String income) {
+    return 'صرفت $over أكتر من دخلك ($income)';
+  }
+
+  @override
+  String get monthReviewWhere => 'فلوسك راحت فين';
+
+  @override
+  String get monthReviewMoments => 'أبرز ما حصل';
+
+  @override
+  String get monthReviewBiggestExpense => 'أكبر مصروف';
+
+  @override
+  String get monthReviewBiggestDay => 'أكتر يوم صرفت فيه';
+
+  @override
+  String monthReviewRisen(String category) {
+    return '$category زادت';
+  }
+
+  @override
+  String monthReviewFallen(String category) {
+    return '$category قلّت';
+  }
+
+  @override
+  String monthReviewQuietDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم من غير صرف',
+      few: '$count أيام من غير صرف',
+      two: 'يومين من غير صرف',
+      one: 'يوم واحد من غير صرف',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get monthReviewQuietDaysHint => 'أيام ما سجّلتش فيها أي مصروف';
+
+  @override
+  String get shortcutAddExpense => 'سجّل مصروف';
+
+  @override
+  String get shortcutAddIncome => 'سجّل دخل';
 }
