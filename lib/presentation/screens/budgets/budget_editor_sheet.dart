@@ -5,12 +5,8 @@ Future<void> _showBudgetEditor(
   BudgetsState state, {
   Budget? budget,
 }) {
-  return showModalBottomSheet<void>(
+  return showFormSheet<void>(
     context: context,
-    useRootNavigator: true,
-    isScrollControlled: true,
-    useSafeArea: true,
-    showDragHandle: true,
     builder: (sheetContext) => BlocProvider.value(
       value: context.read<BudgetsCubit>(),
       child: _BudgetEditorSheet(state: state, budget: budget),
@@ -89,17 +85,16 @@ class _BudgetEditorSheetState extends State<_BudgetEditorSheet> {
         ),
         child: Form(
           key: _formKey,
+          onChanged: () => UnsavedChanges.mark(context),
           child: ListView(
             key: const ValueKey('budget-editor-sheet'),
             shrinkWrap: true,
             children: [
-              Text(
+              SheetTitle(
                 widget.budget == null
                     ? localizations.addBudget
                     : localizations.editBudget,
-                style: Theme.of(context).textTheme.titleLarge,
               ),
-              const SizedBox(height: AppSpacing.md),
               AppSegmentedControl<BudgetCadence>(
                 key: const ValueKey('budget-cadence-field'),
                 segments: [

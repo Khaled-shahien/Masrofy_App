@@ -4,7 +4,7 @@ import '../../../core/feedback/app_feedback.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../domain/entities/category.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../forms/plan_form_fields.dart';
+import '../forms/form_sheet.dart';
 import '../layout/icon_badge.dart';
 import 'category_localization.dart';
 import 'category_visual_registry.dart';

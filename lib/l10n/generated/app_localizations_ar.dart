@@ -906,6 +906,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commonUndo => 'تراجع';
 
   @override
+  String get discardEntryTitle => 'تقفل من غير حفظ؟';
+
+  @override
+  String get discardEntryBody => 'اللي كتبته هيضيع.';
+
+  @override
+  String get discardEntryConfirm => 'اقفل';
+
+  @override
+  String get discardEntryCancel => 'كمّل كتابة';
+
+  @override
   String get accountsTab => 'الحسابات';
 
   @override

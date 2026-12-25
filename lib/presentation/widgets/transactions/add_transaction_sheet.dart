@@ -25,6 +25,7 @@ import '../accounts/account_visuals.dart';
 import '../categories/category_picker.dart';
 import '../feedback/app_snack.dart';
 import '../feedback/inline_error.dart';
+import '../forms/form_sheet.dart';
 import '../layout/app_segmented_control.dart';
 import '../layout/icon_badge.dart';
 import '../money_text.dart';
@@ -241,6 +242,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
             ),
             child: Form(
               key: _formKey,
+              onChanged: () => UnsavedChanges.mark(context),
               // Each field validates after its own edit (and all fields on
               // save), so a fresh empty split row is not flagged early.
               child: ConstrainedBox(
@@ -264,13 +266,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                             ),
                           ),
                         ),
-                        IconButton(
-                          tooltip: MaterialLocalizations.of(
-                            context,
-                          ).closeButtonTooltip,
-                          onPressed: () => Navigator.of(context).pop(),
-                          icon: const Icon(Icons.close),
-                        ),
+                        const SheetCloseButton(),
                       ],
                     ),
                     const SizedBox(height: AppSpacing.xs),
@@ -309,9 +305,12 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                                 controller: _lineController,
                                 repeats: _repeats(state),
                                 onFocused: _rememberForm,
-                                onChanged: (line) => setState(
-                                  () => _applyLine(line, state, accounts),
-                                ),
+                                onChanged: (line) {
+                                  UnsavedChanges.mark(context);
+                                  setState(
+                                    () => _applyLine(line, state, accounts),
+                                  );
+                                },
                                 onRepeat: (entry) => setState(
                                   () => _applyRepeat(entry, accounts),
                                 ),

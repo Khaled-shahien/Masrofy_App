@@ -18,6 +18,7 @@ import '../../widgets/accounts/account_visuals.dart';
 import '../../widgets/categories/category_localization.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/feedback/app_snack.dart';
+import '../../widgets/forms/form_sheet.dart';
 import '../../widgets/forms/plan_form_fields.dart';
 import '../../widgets/layout/app_segmented_control.dart';
 import '../../widgets/layout/icon_badge.dart';
@@ -351,12 +352,8 @@ class BillCard extends StatelessWidget {
 
   Future<void> _showPaySheet(BuildContext context, BillView bill) {
     final cubit = context.read<BillsCubit>();
-    return showModalBottomSheet<void>(
+    return showFormSheet<void>(
       context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
       builder: (_) => BlocProvider.value(
         value: cubit,
         child: _PayBillSheet(bill: bill),
@@ -369,12 +366,8 @@ enum _BillAction { edit, pause, delete }
 
 Future<void> showBillEditor(BuildContext context, {RecurringPayment? rule}) {
   final cubit = context.read<BillsCubit>();
-  return showModalBottomSheet<void>(
+  return showFormSheet<void>(
     context: context,
-    useRootNavigator: true,
-    isScrollControlled: true,
-    useSafeArea: true,
-    showDragHandle: true,
     builder: (_) => BlocProvider.value(
       value: cubit,
       child: _BillEditorSheet(rule: rule),

@@ -14,6 +14,7 @@ import '../../widgets/accounts/account_visuals.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/feedback/app_snack.dart';
 import '../../widgets/feedback/inline_error.dart';
+import '../../widgets/forms/form_sheet.dart';
 import '../../widgets/forms/plan_form_fields.dart';
 import '../../widgets/forms/visual_option_pickers.dart';
 import '../../widgets/layout/icon_badge.dart';
@@ -229,12 +230,8 @@ class GoalRing extends StatelessWidget {
 
 Future<void> _showGoalEditor(BuildContext context, {SavingsGoal? goal}) {
   final cubit = context.read<GoalsCubit>();
-  return showModalBottomSheet<void>(
+  return showFormSheet<void>(
     context: context,
-    useRootNavigator: true,
-    isScrollControlled: true,
-    useSafeArea: true,
-    showDragHandle: true,
     builder: (_) => BlocProvider.value(
       value: cubit,
       child: _GoalEditorSheet(goal: goal),
@@ -532,12 +529,8 @@ class _GoalDetailsSheetState extends State<_GoalDetailsSheet> {
     required bool withdraw,
   }) {
     final cubit = context.read<GoalsCubit>();
-    return showModalBottomSheet<void>(
+    return showFormSheet<void>(
       context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
       builder: (_) => BlocProvider.value(
         value: cubit,
         child: _GoalEntrySheet(goal: goal, withdraw: withdraw),

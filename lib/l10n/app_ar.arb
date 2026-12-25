@@ -636,6 +636,10 @@
     "description": "Snackbar after deleting a transaction."
   },
   "commonUndo": "تراجع",
+  "discardEntryTitle": "تقفل من غير حفظ؟",
+  "discardEntryBody": "اللي كتبته هيضيع.",
+  "discardEntryConfirm": "اقفل",
+  "discardEntryCancel": "كمّل كتابة",
   "@commonUndo": {
     "description": "Undo action label."
   },

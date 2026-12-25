@@ -1766,6 +1766,30 @@ abstract class AppLocalizations {
   /// **'تراجع'**
   String get commonUndo;
 
+  /// No description provided for @discardEntryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقفل من غير حفظ؟'**
+  String get discardEntryTitle;
+
+  /// No description provided for @discardEntryBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي كتبته هيضيع.'**
+  String get discardEntryBody;
+
+  /// No description provided for @discardEntryConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقفل'**
+  String get discardEntryConfirm;
+
+  /// No description provided for @discardEntryCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل كتابة'**
+  String get discardEntryCancel;
+
   /// No description provided for @accountsTab.
   ///
   /// In ar, this message translates to:

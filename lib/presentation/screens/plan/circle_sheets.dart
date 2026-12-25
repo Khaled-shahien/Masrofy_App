@@ -18,6 +18,7 @@ import '../../cubits/plan/plan_failure.dart';
 import '../../widgets/accounts/account_visuals.dart';
 import '../../widgets/feedback/app_snack.dart';
 import '../../widgets/feedback/inline_error.dart';
+import '../../widgets/forms/form_sheet.dart';
 import '../../widgets/forms/plan_form_fields.dart';
 import '../../widgets/layout/icon_badge.dart';
 import '../../widgets/layout/progress_bar.dart';
@@ -145,7 +146,7 @@ String _payoutLine(BuildContext context, Debt debt) {
 }
 
 Future<void> showCircleEditor(BuildContext context, {Debt? debt}) =>
-    _showSheet(context, _CircleEditorSheet(debt: debt));
+    _showForm(context, _CircleEditorSheet(debt: debt));
 
 Future<void> showCircleDetails(BuildContext context, String debtId) =>
     _showSheet(context, _CircleDetailsSheet(debtId: debtId));
@@ -158,6 +159,14 @@ Future<void> _showSheet(BuildContext context, Widget sheet) {
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
+    builder: (_) => BlocProvider.value(value: cubit, child: sheet),
+  );
+}
+
+Future<void> _showForm(BuildContext context, Widget sheet) {
+  final cubit = context.read<DebtsCubit>();
+  return showFormSheet<void>(
+    context: context,
     builder: (_) => BlocProvider.value(value: cubit, child: sheet),
   );
 }
@@ -566,7 +575,7 @@ class _CircleDetailsSheetState extends State<_CircleDetailsSheet> {
   }
 
   Future<void> _openEntry(Debt debt, DebtEntryKind kind) =>
-      _showSheet(context, _CircleEntrySheet(debt: debt, kind: kind));
+      _showForm(context, _CircleEntrySheet(debt: debt, kind: kind));
 
   Future<void> _deleteEntry(Debt debt, DebtEntry entry) async {
     final l10n = AppLocalizations.of(context);

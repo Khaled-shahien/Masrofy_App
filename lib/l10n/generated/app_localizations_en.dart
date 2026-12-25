@@ -914,6 +914,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonUndo => 'Undo';
 
   @override
+  String get discardEntryTitle => 'Close without saving?';
+
+  @override
+  String get discardEntryBody => 'What you typed will be lost.';
+
+  @override
+  String get discardEntryConfirm => 'Close';
+
+  @override
+  String get discardEntryCancel => 'Keep editing';
+
+  @override
   String get accountsTab => 'Accounts';
 
   @override
