@@ -2849,7 +2849,7 @@ abstract class AppLocalizations {
   /// No description provided for @billRemindersSubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'إشعار قبل ميعاد كل فاتورة. المبالغ مش بتظهر في الإشعار.'**
+  /// **'إشعار قبل ميعاد كل فاتورة أو دور جمعية. المبالغ مش بتظهر في الإشعار.'**
   String get billRemindersSubtitle;
 
   /// No description provided for @billReminderDaysLabel.

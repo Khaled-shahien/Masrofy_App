@@ -458,7 +458,7 @@
   "notificationChannelBills": "Bill reminders",
   "settingsRemindersTitle": "Reminders",
   "billRemindersToggle": "Bill reminders",
-  "billRemindersSubtitle": "A notification before each bill is due. Amounts are never shown.",
+  "billRemindersSubtitle": "A notification before each bill or circle turn is due. Amounts are never shown.",
   "billReminderDaysLabel": "When",
   "billReminderDaysOption": "{days, plural, =0{On the due day} =1{1 day before} other{{days} days before}}",
   "billReminderHourLabel": "Time",

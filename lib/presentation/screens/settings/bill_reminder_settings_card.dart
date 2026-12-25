@@ -221,19 +221,22 @@ class _HourField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final material = MaterialLocalizations.of(context);
     return DropdownButtonFormField<int>(
       initialValue: options.contains(hour) ? hour : null,
       isExpanded: true,
       decoration: InputDecoration(
-        labelText: AppLocalizations.of(context).billReminderHourLabel,
+        labelText: l10n.billReminderHourLabel,
       ),
       items: [
         for (final option in options)
           DropdownMenuItem(
             value: option,
             child: Text(
-              material.formatTimeOfDay(TimeOfDay(hour: option, minute: 0)),
+              l10n.digits(
+                material.formatTimeOfDay(TimeOfDay(hour: option, minute: 0)),
+              ),
             ),
           ),
       ],

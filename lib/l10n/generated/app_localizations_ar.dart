@@ -1535,7 +1535,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get billRemindersSubtitle =>
-      'إشعار قبل ميعاد كل فاتورة. المبالغ مش بتظهر في الإشعار.';
+      'إشعار قبل ميعاد كل فاتورة أو دور جمعية. المبالغ مش بتظهر في الإشعار.';
 
   @override
   String get billReminderDaysLabel => 'إمتى';

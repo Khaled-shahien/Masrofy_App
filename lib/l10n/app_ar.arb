@@ -958,7 +958,7 @@
   "notificationChannelBills": "تذكيرات الفواتير",
   "settingsRemindersTitle": "التذكيرات",
   "billRemindersToggle": "تذكير بالفواتير",
-  "billRemindersSubtitle": "إشعار قبل ميعاد كل فاتورة. المبالغ مش بتظهر في الإشعار.",
+  "billRemindersSubtitle": "إشعار قبل ميعاد كل فاتورة أو دور جمعية. المبالغ مش بتظهر في الإشعار.",
   "billReminderDaysLabel": "إمتى",
   "billReminderDaysOption": "{days, plural, =0{يوم الميعاد} =1{قبلها بيوم} =2{قبلها بيومين} few{قبلها بـ {days} أيام} other{قبلها بـ {days} يوم}}",
   "@billReminderDaysOption": {

@@ -10,11 +10,12 @@ void main() {
   Future<void> pump(
     WidgetTester tester,
     InMemoryReminderSettingsStore store,
-    FakeNotificationGateway gateway,
-  ) async {
+    FakeNotificationGateway gateway, {
+    String language = 'en',
+  }) async {
     await tester.pumpWidget(
       MaterialApp(
-        locale: const Locale('en'),
+        locale: Locale(language),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
@@ -87,6 +88,19 @@ void main() {
     await tester.tap(find.textContaining('6:00').last);
     await tester.pumpAndSettle();
     expect(store.dailyReminder.hour, 18);
+  });
+
+  testWidgets('hours use the same digits as the rest of the app', (
+    tester,
+  ) async {
+    final store = InMemoryReminderSettingsStore();
+    await pump(tester, store, FakeNotificationGateway(), language: 'ar');
+
+    await tester.tap(find.byKey(const ValueKey('daily-reminder-switch')));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('٩:٠٠'), findsOneWidget);
+    expect(find.textContaining('9:00'), findsNothing);
   });
 
   testWidgets('the daily reminder stays off without permission', (

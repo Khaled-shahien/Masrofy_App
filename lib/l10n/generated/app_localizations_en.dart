@@ -1540,7 +1540,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get billRemindersSubtitle =>
-      'A notification before each bill is due. Amounts are never shown.';
+      'A notification before each bill or circle turn is due. Amounts are never shown.';
 
   @override
   String get billReminderDaysLabel => 'When';

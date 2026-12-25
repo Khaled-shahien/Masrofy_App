@@ -54,7 +54,8 @@ class FlnNotificationGateway
     _dailyChannelName = dailyChannelName ?? _dailyChannelName;
     await _plugin.initialize(
       settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        // Also listed in res/raw/keep.xml, or release builds drop it.
+        android: AndroidInitializationSettings('ic_notification'),
         // Permission is requested only when the user enables reminders.
         iOS: DarwinInitializationSettings(
           requestAlertPermission: false,
