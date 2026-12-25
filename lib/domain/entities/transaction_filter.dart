@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-import '../../core/text/numeral_normalizer.dart';
+import '../../core/text/fold_text.dart';
 import '../value_objects/money.dart';
 import 'category.dart';
 import 'financial_transaction.dart';
@@ -84,9 +84,9 @@ class TransactionFilter extends Equatable {
       return false;
     }
 
-    // Users may type Arabic-Indic digits when searching for an amount.
-    final normalizedQuery = normalizeDigits(query.trim()).toLowerCase();
-    if (normalizedQuery.isEmpty) {
+    // "قهوه" finds "قهوة", and Arabic digits find an amount.
+    final foldedQuery = foldText(query.trim());
+    if (foldedQuery.isEmpty) {
       return true;
     }
 
@@ -101,7 +101,7 @@ class TransactionFilter extends Equatable {
         searchLabels[accountId] ?? '',
     ];
     return fields.any(
-      (field) => field.toLowerCase().contains(normalizedQuery),
+      (field) => foldText(field).contains(foldedQuery),
     );
   }
 
