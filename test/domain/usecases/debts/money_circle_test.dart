@@ -230,7 +230,6 @@ void main() {
           transactions: const [],
           rules: circleRules([circle]),
           today: _now,
-          firstWeekday: DateTime.saturday,
         ).dayOf(day)!.bills.first.state;
     expect(
       stateOf(DateTime(2026, 10), DateTime(2026, 10, 31)),
