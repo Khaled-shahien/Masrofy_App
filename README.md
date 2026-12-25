@@ -10,6 +10,7 @@ Masrofy helps users record daily income and expenses, organize wallets and
 budgets, review financial reports, and keep recoverable local backups—without
 requiring an account or sending financial data to a remote backend.
 
+[![Quality checks](https://github.com/Khaled-shahien/Masrofy_App/actions/workflows/flutter-quality.yml/badge.svg?branch=main)](https://github.com/Khaled-shahien/Masrofy_App/actions/workflows/flutter-quality.yml)
 ![Flutter](https://img.shields.io/badge/Flutter-02569B?style=flat-square&logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-0175C2?style=flat-square&logo=dart&logoColor=white)
 ![BLoC](https://img.shields.io/badge/State-BLoC%20%2F%20Cubit-42A5F5?style=flat-square)
@@ -47,7 +48,10 @@ Captured from the app running on an Android emulator (release build) with the ap
 - Know what is safe to spend today, after the bills that are still due, with the
   next 30 days laid out
 - Write an expense in one line ("coffee 45 cash yesterday"); it is read on the
-  phone and shown for checking before saving
+  phone, and the amount, category, account and day it understood appear right
+  under the line before saving
+- Forms ask before closing once something was typed, so a stray tap never loses
+  an entry
 - Record, edit, search, filter, and delete income and expense transactions
 - Organize transactions with built-in and custom categories
 - Manage accounts — cash, Vodafone Cash, e& Cash, Orange Cash, WE Pay,
@@ -177,8 +181,8 @@ after changing Freezed models, JSON mappings, or localization resources.
 
 ## Testing
 
-The suite has **527 unit, widget, accessibility and golden tests** (all passing
-on Flutter 3.47.9, verified 2026-12-25) plus **3 device integration tests**
+The suite has **533 unit, widget, accessibility and golden tests** (all passing
+on Flutter 3.47.9, verified 2026-12-26) plus **3 device integration tests**
 (onboarding flow, transaction journey, large-history benchmark):
 
 - Exact money arithmetic, Arabic-digit amount parsing and DST-safe date ranges
