@@ -549,7 +549,8 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
   bool get _offersLine =>
       !_isEditing && widget.template == null && !_isTransfer && !_isSplit;
 
-  /// Entries the user keeps recording; only before anything is filled in.
+  /// Entries of the chosen type that the user keeps recording; only before
+  /// anything is filled in.
   List<FinancialTransaction> _repeats(TransactionsState state) {
     if (_lineController.text.isNotEmpty || _amountController.text.isNotEmpty) {
       return const [];
@@ -560,7 +561,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
     };
     return [
       for (final entry in frequentEntries(
-        state.transactions,
+        state.transactions.where((entry) => entry.type == _type),
         now: DateTime.now(),
       ))
         if (known.contains(entry.categoryId)) entry,
