@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/text/localized_digits.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../core/theme/masrofy_theme_extension.dart';
+import '../../../domain/usecases/debts/circle_schedule.dart';
 import '../../../domain/usecases/outlook/spending_outlook.dart';
 import '../../../domain/value_objects/money.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -217,6 +218,8 @@ class _Breakdown extends StatelessWidget {
           label: l10n.digits(l10n.outlookDaysLeft(outlook.daysLeft)),
           hint: income == null
               ? l10n.outlookUntilMonthEnd
+              : isCircleRule(income)
+              ? l10n.outlookUntilCircle(income.title)
               : l10n.outlookUntilIncome(income.title),
         ),
         if (outlook.spentToday.isPositive)

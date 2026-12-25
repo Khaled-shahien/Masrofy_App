@@ -1922,7 +1922,7 @@
   "outlookHowTitle": "اتحسبت إزاي؟",
   "outlookSpendable": "معاك للصرف",
   "outlookSpendableHint": "من غير حسابات التوفير وكروت الائتمان",
-  "outlookCommitted": "فواتير لسه ما اتدفعتش",
+  "outlookCommitted": "مدفوعات جاية لسه ما اتدفعتش",
   "outlookFree": "الباقي ليك",
   "outlookDaysLeft": "{count, plural, =1{على يوم واحد} =2{على يومين} few{على {count} أيام} other{على {count} يوم}}",
   "@outlookDaysLeft": {
@@ -2159,5 +2159,134 @@
   },
   "monthReviewQuietDaysHint": "أيام ما سجّلتش فيها أي مصروف",
   "shortcutAddExpense": "سجّل مصروف",
-  "shortcutAddIncome": "سجّل دخل"
+  "shortcutAddIncome": "سجّل دخل",
+  "addCircle": "إضافة جمعية",
+  "circleExplanation": "الجمعية مش مصروف ولا دخل: كل دور بتدفعه فلوس ليك عندهم لحد ما تقبضها.",
+  "circleNameLabel": "اسم الجمعية",
+  "circleNameRequired": "اكتب اسم الجمعية",
+  "circleInstallmentLabel": "هتدفع كام كل دور",
+  "circleTurnCountLabel": "عدد الأدوار",
+  "circleMyTurnLabel": "دورك رقم كام",
+  "circleStartLabel": "ميعاد أول دور",
+  "circleTurnsPaidLabel": "دفعت كام دور قبل كده",
+  "circleTurnsPaidHint": "بيتسجّلوا من غير ما يغيّروا أرصدة حساباتك.",
+  "circlePayoutOn": "هتقبض {amount} يوم {date}",
+  "@circlePayoutOn": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "circleCollected": "قبضت {amount}",
+  "@circleCollected": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "circleProgress": "دفعت {paid} من {total}",
+  "@circleProgress": {
+    "placeholders": {
+      "paid": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "circleNextTurn": "الدور الجاي {date}",
+  "@circleNextTurn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "circleTurnLate": "متأخر من {date}",
+  "@circleTurnLate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "circlePayTurn": "سجّل دفع الدور {turn}",
+  "@circlePayTurn": {
+    "placeholders": {
+      "turn": {
+        "type": "int"
+      }
+    }
+  },
+  "circleCollect": "قبضت الجمعية",
+  "circleHoldsYours": "ليك فيها {amount}",
+  "@circleHoldsYours": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "circleYouOwe": "عليك ليها {amount}",
+  "@circleYouOwe": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "circleFinished": "خلصت",
+  "circleEntryPayment": "دفع دور جمعية",
+  "circleEntryPayout": "قبض جمعية",
+  "circleTurnsSemantics": "دفعت {paid} من {total}، ودورك رقم {mine}",
+  "@circleTurnsSemantics": {
+    "placeholders": {
+      "paid": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "mine": {
+        "type": "int"
+      }
+    }
+  },
+  "circleSavedMessage": "الجمعية اتحفظت",
+  "circleDeletedMessage": "الجمعية اتمسحت",
+  "circleDeleteConfirmBody": "هتتشال الجمعية وسجلها وأي تأثير ليها على أرصدة حساباتك.",
+  "circleReminderTitle": "تذكير بالجمعية",
+  "circleReminderPayout": "{name}: هتقبض {when}",
+  "@circleReminderPayout": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "circleReminderGeneric": "ليك ميعاد في الجمعية {when}",
+  "@circleReminderGeneric": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "outlookUntilCircle": "لحد قبل ما تقبض {title}",
+  "@outlookUntilCircle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

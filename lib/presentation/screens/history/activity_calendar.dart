@@ -7,14 +7,17 @@ import '../../../core/text/localized_digits.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../core/theme/masrofy_theme_extension.dart';
 import '../../../domain/entities/category.dart';
+import '../../../domain/entities/debt.dart';
 import '../../../domain/entities/financial_transaction.dart';
 import '../../../domain/entities/transaction_type.dart';
 import '../../../domain/usecases/calendar/month_calendar.dart';
+import '../../../domain/usecases/debts/circle_schedule.dart';
 import '../../../domain/usecases/recurring/recurring_service.dart';
 import '../../../domain/value_objects/calendar_week.dart';
 import '../../../domain/value_objects/money.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../routing/app_routes.dart';
+import '../../cubits/accounts/accounts_cubit.dart';
 import '../../cubits/plan/bills_cubit.dart';
 import '../../models/transaction_row.dart';
 import '../../widgets/layout/grouped_row.dart';
@@ -78,10 +81,16 @@ class _ActivityCalendarState extends State<ActivityCalendar> {
     final rules = context.select<BillsCubit, List<BillView>>(
       (cubit) => cubit.state.bills,
     );
+    final debts = context.select<AccountsCubit, List<Debt>>(
+      (cubit) => cubit.state.debts,
+    );
     final calendar = buildMonthCalendar(
       month: _month,
       transactions: widget.transactions,
-      rules: [for (final bill in rules) bill.rule],
+      rules: [
+        for (final bill in rules) bill.rule,
+        ...circleRules(debts),
+      ],
       today: _today,
       firstWeekday: firstWeekdayForLanguage(l10n.localeName),
     );
@@ -438,7 +447,9 @@ class _DayDetails extends StatelessWidget {
                         : bill.rule.amount,
                     style: theme.textTheme.titleMedium,
                   ),
-                  onTap: () => context.go('${AppRoutes.plan}?tab=1'),
+                  onTap: () => context.go(
+                    '${AppRoutes.plan}?tab=${isCircleRule(bill.rule) ? 3 : 1}',
+                  ),
                 ),
               for (final row in groupSplitParts(day.transactions))
                 TransactionListTile.row(

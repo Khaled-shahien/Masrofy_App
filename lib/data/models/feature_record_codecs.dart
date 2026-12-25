@@ -133,12 +133,47 @@ Map<String, dynamic> debtToJson(Debt debt) => <String, dynamic>{
         'note': entry.note,
       },
   ],
+  // Written only for a circle, so other debts look as they always did.
+  if (debt.circle case final circle?)
+    'circle': <String, dynamic>{
+      'installmentMinor': circle.installment.minorUnits,
+      'turnCount': circle.turnCount,
+      'myTurn': circle.myTurn,
+      'startDate': circle.startDate.toIso8601String(),
+      'frequency': circle.frequency.name,
+    },
 };
+
+MoneyCircle? _circleFromJson(Object? json) {
+  if (json == null) {
+    return null;
+  }
+  if (json is! Map) {
+    throw const FormatException('Invalid circle.');
+  }
+  final map = Map<String, dynamic>.from(json);
+  final circle = MoneyCircle(
+    installment: _money(map, 'installmentMinor'),
+    turnCount: _int(map, 'turnCount'),
+    myTurn: _int(map, 'myTurn'),
+    startDate: _date(map, 'startDate'),
+    frequency: _enum(
+      RecurrenceFrequency.values,
+      map['frequency'],
+      'frequency',
+    ),
+  );
+  if (!circle.isWellFormed) {
+    throw const FormatException('Invalid circle.');
+  }
+  return circle;
+}
 
 Debt debtFromJson(Map<String, dynamic> json) => Debt(
   id: _string(json, 'id'),
   personName: _string(json, 'personName'),
   direction: _enum(DebtDirection.values, json['direction'], 'direction'),
+  circle: _circleFromJson(json['circle']),
   dueDate: _optionalDate(json, 'dueDate'),
   note: _optionalString(json, 'note'),
   isArchived: _bool(json, 'isArchived', fallback: false),

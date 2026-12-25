@@ -2424,7 +2424,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Without savings accounts and credit cards';
 
   @override
-  String get outlookCommitted => 'Bills still to pay';
+  String get outlookCommitted => 'Payments still to make';
 
   @override
   String get outlookFree => 'Left for you';
@@ -2676,4 +2676,121 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shortcutAddIncome => 'Add income';
+
+  @override
+  String get addCircle => 'Add money circle';
+
+  @override
+  String get circleExplanation =>
+      'A money circle is neither spending nor income: what you pay stays yours until you collect it.';
+
+  @override
+  String get circleNameLabel => 'Circle name';
+
+  @override
+  String get circleNameRequired => 'Enter a name';
+
+  @override
+  String get circleInstallmentLabel => 'You pay each turn';
+
+  @override
+  String get circleTurnCountLabel => 'Number of turns';
+
+  @override
+  String get circleMyTurnLabel => 'Which turn is yours';
+
+  @override
+  String get circleStartLabel => 'Date of the first turn';
+
+  @override
+  String get circleTurnsPaidLabel => 'Turns you already paid';
+
+  @override
+  String get circleTurnsPaidHint =>
+      'Recorded without changing your account balances.';
+
+  @override
+  String circlePayoutOn(String amount, String date) {
+    return 'You collect $amount on $date';
+  }
+
+  @override
+  String circleCollected(String amount) {
+    return 'You collected $amount';
+  }
+
+  @override
+  String circleProgress(int paid, int total) {
+    return 'Paid $paid of $total';
+  }
+
+  @override
+  String circleNextTurn(String date) {
+    return 'Next turn $date';
+  }
+
+  @override
+  String circleTurnLate(String date) {
+    return 'Due since $date';
+  }
+
+  @override
+  String circlePayTurn(int turn) {
+    return 'Record turn $turn';
+  }
+
+  @override
+  String get circleCollect => 'I collected the pot';
+
+  @override
+  String circleHoldsYours(String amount) {
+    return 'It holds $amount of yours';
+  }
+
+  @override
+  String circleYouOwe(String amount) {
+    return 'You still owe it $amount';
+  }
+
+  @override
+  String get circleFinished => 'Finished';
+
+  @override
+  String get circleEntryPayment => 'Circle turn paid';
+
+  @override
+  String get circleEntryPayout => 'Circle pot collected';
+
+  @override
+  String circleTurnsSemantics(int paid, int total, int mine) {
+    return 'Paid $paid of $total turns; yours is turn $mine';
+  }
+
+  @override
+  String get circleSavedMessage => 'Money circle saved';
+
+  @override
+  String get circleDeletedMessage => 'Money circle deleted';
+
+  @override
+  String get circleDeleteConfirmBody =>
+      'This removes the circle, its history and its effect on your account balances.';
+
+  @override
+  String get circleReminderTitle => 'Money circle reminder';
+
+  @override
+  String circleReminderPayout(String name, String when) {
+    return '$name: you collect $when';
+  }
+
+  @override
+  String circleReminderGeneric(String when) {
+    return 'Your circle has a date $when';
+  }
+
+  @override
+  String outlookUntilCircle(String title) {
+    return 'Until the day before you collect $title';
+  }
 }

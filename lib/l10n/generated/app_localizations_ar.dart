@@ -2431,7 +2431,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get outlookSpendableHint => 'من غير حسابات التوفير وكروت الائتمان';
 
   @override
-  String get outlookCommitted => 'فواتير لسه ما اتدفعتش';
+  String get outlookCommitted => 'مدفوعات جاية لسه ما اتدفعتش';
 
   @override
   String get outlookFree => 'الباقي ليك';
@@ -2689,4 +2689,121 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shortcutAddIncome => 'سجّل دخل';
+
+  @override
+  String get addCircle => 'إضافة جمعية';
+
+  @override
+  String get circleExplanation =>
+      'الجمعية مش مصروف ولا دخل: كل دور بتدفعه فلوس ليك عندهم لحد ما تقبضها.';
+
+  @override
+  String get circleNameLabel => 'اسم الجمعية';
+
+  @override
+  String get circleNameRequired => 'اكتب اسم الجمعية';
+
+  @override
+  String get circleInstallmentLabel => 'هتدفع كام كل دور';
+
+  @override
+  String get circleTurnCountLabel => 'عدد الأدوار';
+
+  @override
+  String get circleMyTurnLabel => 'دورك رقم كام';
+
+  @override
+  String get circleStartLabel => 'ميعاد أول دور';
+
+  @override
+  String get circleTurnsPaidLabel => 'دفعت كام دور قبل كده';
+
+  @override
+  String get circleTurnsPaidHint =>
+      'بيتسجّلوا من غير ما يغيّروا أرصدة حساباتك.';
+
+  @override
+  String circlePayoutOn(String amount, String date) {
+    return 'هتقبض $amount يوم $date';
+  }
+
+  @override
+  String circleCollected(String amount) {
+    return 'قبضت $amount';
+  }
+
+  @override
+  String circleProgress(int paid, int total) {
+    return 'دفعت $paid من $total';
+  }
+
+  @override
+  String circleNextTurn(String date) {
+    return 'الدور الجاي $date';
+  }
+
+  @override
+  String circleTurnLate(String date) {
+    return 'متأخر من $date';
+  }
+
+  @override
+  String circlePayTurn(int turn) {
+    return 'سجّل دفع الدور $turn';
+  }
+
+  @override
+  String get circleCollect => 'قبضت الجمعية';
+
+  @override
+  String circleHoldsYours(String amount) {
+    return 'ليك فيها $amount';
+  }
+
+  @override
+  String circleYouOwe(String amount) {
+    return 'عليك ليها $amount';
+  }
+
+  @override
+  String get circleFinished => 'خلصت';
+
+  @override
+  String get circleEntryPayment => 'دفع دور جمعية';
+
+  @override
+  String get circleEntryPayout => 'قبض جمعية';
+
+  @override
+  String circleTurnsSemantics(int paid, int total, int mine) {
+    return 'دفعت $paid من $total، ودورك رقم $mine';
+  }
+
+  @override
+  String get circleSavedMessage => 'الجمعية اتحفظت';
+
+  @override
+  String get circleDeletedMessage => 'الجمعية اتمسحت';
+
+  @override
+  String get circleDeleteConfirmBody =>
+      'هتتشال الجمعية وسجلها وأي تأثير ليها على أرصدة حساباتك.';
+
+  @override
+  String get circleReminderTitle => 'تذكير بالجمعية';
+
+  @override
+  String circleReminderPayout(String name, String when) {
+    return '$name: هتقبض $when';
+  }
+
+  @override
+  String circleReminderGeneric(String when) {
+    return 'ليك ميعاد في الجمعية $when';
+  }
+
+  @override
+  String outlookUntilCircle(String title) {
+    return 'لحد قبل ما تقبض $title';
+  }
 }

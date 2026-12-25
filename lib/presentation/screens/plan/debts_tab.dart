@@ -23,6 +23,7 @@ import '../../widgets/load_error_view.dart';
 import '../../widgets/loading_skeleton.dart';
 import '../../widgets/money_text.dart';
 import '../../widgets/transactions/transaction_formatters.dart';
+import 'circle_sheets.dart';
 
 /// People-based debts: who owes the user and whom the user owes.
 class DebtsTab extends StatelessWidget {
@@ -49,12 +50,7 @@ class DebtsTab extends StatelessWidget {
             icon: Icons.handshake_outlined,
             title: l10n.debtsEmptyTitle,
             body: l10n.debtsEmptyBody,
-            action: FilledButton.icon(
-              key: const ValueKey('debts-add-button'),
-              onPressed: () => _showDebtEditor(context),
-              icon: const Icon(Icons.add),
-              label: Text(l10n.addDebt),
-            ),
+            action: const _AddButtons(),
           );
         }
         return LayoutBuilder(
@@ -68,18 +64,10 @@ class DebtsTab extends StatelessWidget {
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: AppSpacing.sm),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: FilledButton.tonalIcon(
-                  key: const ValueKey('debts-add-button'),
-                  onPressed: () => _showDebtEditor(context),
-                  icon: const Icon(Icons.add),
-                  label: Text(l10n.addDebt),
-                ),
-              ),
+              const _AddButtons(),
               const SizedBox(height: AppSpacing.sm),
               for (final debt in state.open) ...[
-                _DebtTile(debt: debt),
+                _tile(debt),
                 const SizedBox(height: AppSpacing.xs),
               ],
               if (state.settled.isNotEmpty) ...[
@@ -90,7 +78,7 @@ class DebtsTab extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 for (final debt in state.settled) ...[
-                  _DebtTile(debt: debt),
+                  _tile(debt),
                   const SizedBox(height: AppSpacing.xs),
                 ],
               ],
@@ -98,6 +86,36 @@ class DebtsTab extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+Widget _tile(Debt debt) =>
+    debt.circle == null ? _DebtTile(debt: debt) : CircleTile(debt: debt);
+
+class _AddButtons extends StatelessWidget {
+  const _AddButtons();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Wrap(
+      spacing: AppSpacing.xs,
+      runSpacing: AppSpacing.xs,
+      children: [
+        FilledButton.tonalIcon(
+          key: const ValueKey('debts-add-button'),
+          onPressed: () => _showDebtEditor(context),
+          icon: const Icon(Icons.add),
+          label: Text(l10n.addDebt),
+        ),
+        OutlinedButton.icon(
+          key: const ValueKey('circles-add-button'),
+          onPressed: () => showCircleEditor(context),
+          icon: const Icon(Icons.groups_outlined),
+          label: Text(l10n.addCircle),
+        ),
+      ],
     );
   }
 }

@@ -223,6 +223,8 @@ Future<void> _startBillReminders() async {
     void openPayload(String? payload) {
       if (payload == BillReminderSync.billsPayload) {
         serviceLocator<GoRouter>().go('${AppRoutes.plan}?tab=1');
+      } else if (payload == BillReminderSync.circlesPayload) {
+        serviceLocator<GoRouter>().go('${AppRoutes.plan}?tab=3');
       } else if (payload == BudgetAlertService.payload) {
         serviceLocator<GoRouter>().go('${AppRoutes.plan}?tab=0');
       } else if (payload == BillReminderSync.dailyPayload) {

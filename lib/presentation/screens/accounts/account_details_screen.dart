@@ -31,6 +31,7 @@ import '../../widgets/transactions/add_transaction_sheet.dart';
 import '../../widgets/transactions/show_add_transaction_sheet.dart';
 import '../../widgets/transactions/transaction_formatters.dart';
 import '../not_found_screen.dart';
+import '../plan/circle_sheets.dart';
 import 'account_editor_sheet.dart';
 import 'reconcile_dialog.dart';
 
@@ -359,6 +360,9 @@ class _AccountBalanceHeader extends StatelessWidget {
 }
 
 String _debtEntryLabel(AppLocalizations l10n, Debt debt, DebtEntry entry) {
+  if (debt.circle != null) {
+    return circleEntryLabel(l10n, entry);
+  }
   if (entry.kind == DebtEntryKind.repayment) {
     return l10n.debtEntryRepayment;
   }

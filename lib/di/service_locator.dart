@@ -65,6 +65,7 @@ import '../domain/usecases/categories/set_category_default_wallet.dart';
 import '../domain/usecases/categories/set_category_visibility.dart';
 import '../domain/usecases/categories/watch_categories.dart';
 import '../domain/usecases/dashboard/build_dashboard_summary.dart';
+import '../domain/usecases/debts/circle_schedule.dart';
 import '../domain/usecases/debts/debt_service.dart';
 import '../domain/usecases/goals/goal_service.dart';
 import '../domain/usecases/recurring/recurring_service.dart';
@@ -469,7 +470,10 @@ Future<void> configureDependencies({
     () => BillReminderSync(
       gateway: serviceLocator<NotificationGateway>(),
       settings: serviceLocator<ReminderSettingsStore>(),
-      rules: serviceLocator<RecordStore<RecurringPayment>>().getAll,
+      rules: () async => [
+        ...await serviceLocator<RecordStore<RecurringPayment>>().getAll(),
+        ...circleRules(await serviceLocator<RecordStore<Debt>>().getAll()),
+      ],
       transactions: serviceLocator<TransactionRepository>().getTransactions,
       hideNames: () async =>
           serviceLocator<AppSettingsStore>().hideFinancialAmounts ||
@@ -488,6 +492,7 @@ Future<void> configureDependencies({
       sync: serviceLocator<BillReminderSync>(),
       changes: [
         serviceLocator<RecordStore<RecurringPayment>>().watchAll(),
+        serviceLocator<RecordStore<Debt>>().watchAll(),
         serviceLocator<TransactionRepository>().watchTransactions(),
         serviceLocator<ReminderSettingsStore>().watch(),
       ],

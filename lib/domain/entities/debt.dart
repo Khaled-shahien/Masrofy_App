@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../value_objects/money.dart';
+import 'recurring_payment.dart';
 
 /// Who owes whom.
 enum DebtDirection {
@@ -45,8 +46,66 @@ class DebtEntry extends Equatable {
   List<Object?> get props => [id, kind, amount, date, accountId, note];
 }
 
-/// Money lent to or borrowed from one person. Never income or expense
-/// (PHASE_02_PRODUCT_STRATEGY accounting rules).
+/// The terms of a money circle (جمعية): everyone pays the same amount each
+/// turn, and each turn one member collects the whole pot.
+///
+/// The circle holds the user's money until their turn, and the user owes it
+/// money afterwards, so it is kept as a [Debt] with terms: a payment is
+/// principal, collecting the pot is the repayment (DECISIONS D-050).
+class MoneyCircle extends Equatable {
+  const MoneyCircle({
+    required this.installment,
+    required this.turnCount,
+    required this.myTurn,
+    required this.startDate,
+    this.frequency = RecurrenceFrequency.monthly,
+  });
+
+  static const minTurns = 2;
+  static const maxTurns = 60;
+
+  /// What the user pays each turn.
+  final Money installment;
+  final int turnCount;
+
+  /// The turn in which the user collects, from 1 to [turnCount].
+  final int myTurn;
+
+  /// Due date of the first turn.
+  final DateTime startDate;
+
+  /// Weekly or monthly.
+  final RecurrenceFrequency frequency;
+
+  Money get payout => Money.minor(installment.minorUnits * turnCount);
+
+  bool get isWellFormed =>
+      installment.isPositive &&
+      turnCount >= minTurns &&
+      turnCount <= maxTurns &&
+      myTurn >= 1 &&
+      myTurn <= turnCount;
+
+  MoneyCircle copyWith({int? myTurn}) => MoneyCircle(
+    installment: installment,
+    turnCount: turnCount,
+    myTurn: myTurn ?? this.myTurn,
+    startDate: startDate,
+    frequency: frequency,
+  );
+
+  @override
+  List<Object?> get props => [
+    installment,
+    turnCount,
+    myTurn,
+    startDate,
+    frequency,
+  ];
+}
+
+/// Money lent to or borrowed from one person, or held in a money circle.
+/// Never income or expense (PHASE_02_PRODUCT_STRATEGY accounting rules).
 class Debt extends Equatable {
   const Debt({
     required this.id,
@@ -58,10 +117,15 @@ class Debt extends Equatable {
     this.dueDate,
     this.note,
     this.isArchived = false,
+    this.circle,
   });
 
   final String id;
+
+  /// The person, or the name of the circle.
   final String personName;
+
+  /// Always [DebtDirection.owedToMe] for a circle: paying it is lending.
   final DebtDirection direction;
   final List<DebtEntry> entries;
   final DateTime? dueDate;
@@ -69,6 +133,17 @@ class Debt extends Equatable {
   final bool isArchived;
   final DateTime createdAt;
   final DateTime updatedAt;
+
+  /// Set when this is a money circle.
+  final MoneyCircle? circle;
+
+  /// Turns of the circle already paid; payments are made in order.
+  int get turnsPaid =>
+      entries.where((e) => e.kind == DebtEntryKind.principal).length;
+
+  /// Whether the circle's pot was collected.
+  bool get isPayoutReceived =>
+      entries.any((e) => e.kind == DebtEntryKind.repayment);
 
   Money get principal => Money.sum(
     entries
@@ -88,7 +163,22 @@ class Debt extends Equatable {
     return value.isNegative ? Money.zero : value;
   }
 
-  bool get isSettled => principal.isPositive && remaining.isZero;
+  /// What others owe the user (positive) or the user owes them (negative).
+  /// Only a circle changes sides: after the pot is collected, the rest of
+  /// the turns is owed to it.
+  Money get net {
+    if (circle != null) {
+      return principal - repaid;
+    }
+    return direction == DebtDirection.owedToMe ? remaining : -remaining;
+  }
+
+  bool get isSettled {
+    final circle = this.circle;
+    return circle == null
+        ? principal.isPositive && remaining.isZero
+        : turnsPaid >= circle.turnCount && isPayoutReceived;
+  }
 
   /// Signed effect of [entry] on its account's balance.
   Money accountEffectOf(DebtEntry entry) {
@@ -111,6 +201,7 @@ class Debt extends Equatable {
     bool clearNote = false,
     bool? isArchived,
     DateTime? updatedAt,
+    MoneyCircle? circle,
   }) {
     return Debt(
       id: id,
@@ -122,6 +213,7 @@ class Debt extends Equatable {
       isArchived: isArchived ?? this.isArchived,
       createdAt: createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      circle: circle ?? this.circle,
     );
   }
 
@@ -136,5 +228,6 @@ class Debt extends Equatable {
     isArchived,
     createdAt,
     updatedAt,
+    circle,
   ];
 }

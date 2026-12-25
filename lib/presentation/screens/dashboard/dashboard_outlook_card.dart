@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_design_tokens.dart';
 import '../../../core/theme/masrofy_theme_extension.dart';
 import '../../../domain/entities/financial_transaction.dart';
+import '../../../domain/usecases/debts/circle_schedule.dart';
 import '../../../domain/usecases/outlook/spending_outlook.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../routing/app_routes.dart';
@@ -24,9 +25,15 @@ SpendingOutlook? watchSpendingOutlook(
 }) {
   final outlook = buildSpendingOutlook(
     overview: context.select((AccountsCubit cubit) => cubit.state.overview),
-    rules: context
-        .select((BillsCubit cubit) => cubit.state.bills)
-        .map((bill) => bill.rule),
+    rules: [
+      for (final bill in context.select(
+        (BillsCubit cubit) => cubit.state.bills,
+      ))
+        bill.rule,
+      ...circleRules(
+        context.select((AccountsCubit cubit) => cubit.state.debts),
+      ),
+    ],
     transactions: transactions,
     now: today,
   );

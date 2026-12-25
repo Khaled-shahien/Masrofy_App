@@ -2,9 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:masrofy/core/notifications/bill_reminder_planner.dart';
 import 'package:masrofy/core/notifications/bill_reminder_sync.dart';
 import 'package:masrofy/core/notifications/reminder_settings_store.dart';
+import 'package:masrofy/domain/entities/debt.dart';
 import 'package:masrofy/domain/entities/financial_transaction.dart';
 import 'package:masrofy/domain/entities/recurring_payment.dart';
 import 'package:masrofy/domain/entities/transaction_type.dart';
+import 'package:masrofy/domain/usecases/debts/circle_schedule.dart';
 import 'package:masrofy/domain/usecases/recurring/recurrence_schedule.dart';
 import 'package:masrofy/domain/value_objects/money.dart';
 import 'package:masrofy/presentation/notifications/bill_reminder_text.dart';
@@ -251,5 +253,66 @@ void main() {
       billReminderText('ar', reminder, showName: false).body,
       'عندك دفعة مستحقة بكرة',
     );
+  });
+
+  group('money circles', () {
+    final circle = Debt(
+      id: 'c1',
+      personName: 'Family',
+      direction: DebtDirection.owedToMe,
+      circle: MoneyCircle(
+        installment: Money.fromMajor(1000),
+        turnCount: 3,
+        myTurn: 2,
+        startDate: DateTime(2026, 12, 5),
+      ),
+      entries: const [],
+      createdAt: _now,
+      updatedAt: _now,
+    );
+
+    test('turns and the pot are reminded about, and open the debts', () async {
+      final gateway = FakeNotificationGateway();
+      await BillReminderSync(
+        gateway: gateway,
+        settings: InMemoryReminderSettingsStore(_on),
+        rules: () async => [
+          _rule(),
+          ...circleRules([circle]),
+        ],
+        transactions: () async => const [],
+        hideNames: () async => false,
+        text: (reminder, {required showName}) =>
+            billReminderText('en', reminder, showName: showName),
+        dailyText: () => dailyReminderText('en'),
+        now: () => _now,
+      ).sync();
+      Iterable<String> bodies(String payload) => gateway.pending.values
+          .where((n) => n.payload == payload)
+          .map((n) => n.body);
+      expect(bodies(BillReminderSync.circlesPayload), hasLength(4));
+      expect(
+        bodies(BillReminderSync.circlesPayload),
+        containsAll(<String>[
+          'Family is due tomorrow',
+          'Family: you collect tomorrow',
+        ]),
+      );
+      expect(bodies(BillReminderSync.billsPayload), hasLength(3));
+    });
+
+    test('a hidden name stays hidden', () {
+      final payout = circleRules([circle]).last;
+      final text = billReminderText(
+        'en',
+        PlannedBillReminder(
+          rule: payout,
+          dueDate: DateTime(2027, 1, 5),
+          fireAt: DateTime(2027, 1, 4, 10),
+        ),
+        showName: false,
+      );
+      expect(text.body, 'Your circle has a date tomorrow');
+    });
   });
 }

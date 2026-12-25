@@ -4187,7 +4187,7 @@ abstract class AppLocalizations {
   /// No description provided for @outlookCommitted.
   ///
   /// In ar, this message translates to:
-  /// **'فواتير لسه ما اتدفعتش'**
+  /// **'مدفوعات جاية لسه ما اتدفعتش'**
   String get outlookCommitted;
 
   /// No description provided for @outlookFree.
@@ -4543,6 +4543,186 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'سجّل دخل'**
   String get shortcutAddIncome;
+
+  /// No description provided for @addCircle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة جمعية'**
+  String get addCircle;
+
+  /// No description provided for @circleExplanation.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجمعية مش مصروف ولا دخل: كل دور بتدفعه فلوس ليك عندهم لحد ما تقبضها.'**
+  String get circleExplanation;
+
+  /// No description provided for @circleNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الجمعية'**
+  String get circleNameLabel;
+
+  /// No description provided for @circleNameRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسم الجمعية'**
+  String get circleNameRequired;
+
+  /// No description provided for @circleInstallmentLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'هتدفع كام كل دور'**
+  String get circleInstallmentLabel;
+
+  /// No description provided for @circleTurnCountLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الأدوار'**
+  String get circleTurnCountLabel;
+
+  /// No description provided for @circleMyTurnLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'دورك رقم كام'**
+  String get circleMyTurnLabel;
+
+  /// No description provided for @circleStartLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'ميعاد أول دور'**
+  String get circleStartLabel;
+
+  /// No description provided for @circleTurnsPaidLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعت كام دور قبل كده'**
+  String get circleTurnsPaidLabel;
+
+  /// No description provided for @circleTurnsPaidHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيتسجّلوا من غير ما يغيّروا أرصدة حساباتك.'**
+  String get circleTurnsPaidHint;
+
+  /// No description provided for @circlePayoutOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'هتقبض {amount} يوم {date}'**
+  String circlePayoutOn(String amount, String date);
+
+  /// No description provided for @circleCollected.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبضت {amount}'**
+  String circleCollected(String amount);
+
+  /// No description provided for @circleProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعت {paid} من {total}'**
+  String circleProgress(int paid, int total);
+
+  /// No description provided for @circleNextTurn.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدور الجاي {date}'**
+  String circleNextTurn(String date);
+
+  /// No description provided for @circleTurnLate.
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخر من {date}'**
+  String circleTurnLate(String date);
+
+  /// No description provided for @circlePayTurn.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل دفع الدور {turn}'**
+  String circlePayTurn(int turn);
+
+  /// No description provided for @circleCollect.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبضت الجمعية'**
+  String get circleCollect;
+
+  /// No description provided for @circleHoldsYours.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليك فيها {amount}'**
+  String circleHoldsYours(String amount);
+
+  /// No description provided for @circleYouOwe.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليك ليها {amount}'**
+  String circleYouOwe(String amount);
+
+  /// No description provided for @circleFinished.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلصت'**
+  String get circleFinished;
+
+  /// No description provided for @circleEntryPayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفع دور جمعية'**
+  String get circleEntryPayment;
+
+  /// No description provided for @circleEntryPayout.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبض جمعية'**
+  String get circleEntryPayout;
+
+  /// No description provided for @circleTurnsSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعت {paid} من {total}، ودورك رقم {mine}'**
+  String circleTurnsSemantics(int paid, int total, int mine);
+
+  /// No description provided for @circleSavedMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجمعية اتحفظت'**
+  String get circleSavedMessage;
+
+  /// No description provided for @circleDeletedMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجمعية اتمسحت'**
+  String get circleDeletedMessage;
+
+  /// No description provided for @circleDeleteConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هتتشال الجمعية وسجلها وأي تأثير ليها على أرصدة حساباتك.'**
+  String get circleDeleteConfirmBody;
+
+  /// No description provided for @circleReminderTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير بالجمعية'**
+  String get circleReminderTitle;
+
+  /// No description provided for @circleReminderPayout.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name}: هتقبض {when}'**
+  String circleReminderPayout(String name, String when);
+
+  /// No description provided for @circleReminderGeneric.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليك ميعاد في الجمعية {when}'**
+  String circleReminderGeneric(String when);
+
+  /// No description provided for @outlookUntilCircle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لحد قبل ما تقبض {title}'**
+  String outlookUntilCircle(String title);
 }
 
 class _AppLocalizationsDelegate

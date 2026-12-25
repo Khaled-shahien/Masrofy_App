@@ -1,5 +1,6 @@
 import '../../domain/entities/financial_transaction.dart';
 import '../../domain/entities/recurring_payment.dart';
+import '../../domain/usecases/debts/circle_schedule.dart';
 import '../diagnostics/app_logger.dart';
 import 'bill_reminder_planner.dart';
 import 'daily_reminder_planner.dart';
@@ -156,7 +157,9 @@ class BillReminderSync {
             fireAt: reminder.fireAt,
             title: text.title,
             body: text.body,
-            payload: billsPayload,
+            payload: isCircleRule(reminder.rule)
+                ? circlesPayload
+                : billsPayload,
           );
         }(),
     ];
@@ -164,6 +167,9 @@ class BillReminderSync {
 
   /// Tap payload that opens Plan → Bills.
   static const billsPayload = 'bills';
+
+  /// Tap payload that opens Plan → Debts, where money circles are.
+  static const circlesPayload = 'circles';
 
   /// Tap payload that opens the add sheet.
   static const dailyPayload = 'add';
