@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/diagnostics/app_logger.dart';
 import '../../../domain/entities/category.dart';
 import '../../../domain/entities/financial_transaction.dart';
 import '../../../domain/entities/report_filter.dart';
@@ -149,6 +150,7 @@ class ReportsCubit extends Cubit<ReportsState> {
   }
 
   void _emitFailure(Object error, StackTrace stackTrace) {
+    AppLogger.instance.error('reports', error, stackTrace: stackTrace);
     emit(state.copyWith(status: ReportsStatus.failure));
   }
 

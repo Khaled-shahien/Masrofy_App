@@ -71,6 +71,17 @@ void main() {
     );
   });
 
+  test('new files use at least the recommended key stretching', () async {
+    // OWASP, PBKDF2-HMAC-SHA256.
+    expect(BackupEncryption().iterations, greaterThanOrEqualTo(600000));
+  });
+
+  test('a file made with fewer rounds still opens', () async {
+    final older = BackupEncryption(iterations: 3100);
+    final file = await older.encrypt(_bytes(secret), 'pw-12345');
+    expect(await _encryption().decrypt(file, 'pw-12345'), _bytes(secret));
+  });
+
   test('headers are authenticated: weakening iterations fails', () async {
     final strong = BackupEncryption(iterations: 2000, random: Random(1));
     final envelope = _envelope(

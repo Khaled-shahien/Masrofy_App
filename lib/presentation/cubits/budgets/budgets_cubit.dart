@@ -346,6 +346,7 @@ class BudgetsCubit extends Cubit<BudgetsState> {
   }
 
   void _emitStorageFailure(Object error, StackTrace stackTrace) {
+    AppLogger.instance.error('budgets', error, stackTrace: stackTrace);
     emit(
       state.copyWith(
         status: BudgetsStatus.failure,
