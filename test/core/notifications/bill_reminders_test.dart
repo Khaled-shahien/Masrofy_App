@@ -163,6 +163,7 @@ void main() {
       hideNames: () async => hideNames,
       text: (reminder, {required showName}) =>
           billReminderText('en', reminder, showName: showName),
+      dailyText: () => dailyReminderText('en'),
       now: () => _now,
     );
 

@@ -6,14 +6,18 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/feedback/app_feedback.dart';
+import '../../core/launcher/launcher_quick_add.dart';
 import '../../core/theme/app_design_tokens.dart';
+import '../../di/service_locator.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../routing/app_routes.dart';
 import '../cubits/settings/app_settings_cubit.dart';
 import '../cubits/transactions/transactions_cubit.dart';
 import '../cubits/transactions/transactions_state.dart';
+import '../quick_add/quick_add_requests.dart';
 import '../tour/shell_tour.dart';
 import '../widgets/feedback/app_snack.dart';
+import '../widgets/transactions/add_transaction_sheet.dart';
 import '../widgets/transactions/show_add_transaction_sheet.dart';
 
 class MainShell extends StatefulWidget {
@@ -35,10 +39,63 @@ class _MainShellState extends State<MainShell> {
   /// covers less of what they are reading.
   final _addButtonOpen = ValueNotifier(true);
 
+  /// The add sheet is open; a second request must not stack another one.
+  var _adding = false;
+
+  final QuickAddRequests? _quickAdd =
+      serviceLocator.isRegistered<QuickAddRequests>()
+      ? serviceLocator<QuickAddRequests>()
+      : null;
+
   StatefulNavigationShell get navigationShell => widget.navigationShell;
 
   @override
+  void initState() {
+    super.initState();
+    _quickAdd?.addListener(_takeQuickAdd);
+    // A request may have started the app.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _takeQuickAdd());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Only once the app is set up, and again when its language changes.
+    if (serviceLocator.isRegistered<LauncherQuickAddService>()) {
+      final l10n = AppLocalizations.of(context);
+      unawaited(
+        serviceLocator<LauncherQuickAddService>().setShortcuts({
+          LauncherQuickAdd.expense: l10n.shortcutAddExpense,
+          LauncherQuickAdd.income: l10n.shortcutAddIncome,
+        }),
+      );
+    }
+  }
+
+  void _takeQuickAdd() {
+    final mode = _quickAdd?.take();
+    if (mode != null && mounted) {
+      unawaited(_openAddSheet(mode));
+    }
+  }
+
+  Future<void> _openAddSheet([
+    TransactionEntryMode mode = TransactionEntryMode.expense,
+  ]) async {
+    if (_adding) {
+      return;
+    }
+    _adding = true;
+    try {
+      await showAddTransactionSheet(context, mode: mode);
+    } finally {
+      _adding = false;
+    }
+  }
+
+  @override
   void dispose() {
+    _quickAdd?.removeListener(_takeQuickAdd);
     _addButtonOpen.dispose();
     super.dispose();
   }
@@ -183,8 +240,10 @@ class _MainShellState extends State<MainShell> {
         key: ShellTourKeys.add,
         child: ValueListenableBuilder(
           valueListenable: _addButtonOpen,
-          builder: (context, open, _) =>
-              _AddTransactionFab(extended: open && width >= 360),
+          builder: (context, open, _) => _AddTransactionFab(
+            extended: open && width >= 360,
+            onPressed: _openAddSheet,
+          ),
         ),
       ),
       bottomNavigationBar: showNavigationRail
@@ -237,9 +296,10 @@ class _PrivacyRevealButton extends StatelessWidget {
 }
 
 class _AddTransactionFab extends StatefulWidget {
-  const _AddTransactionFab({required this.extended});
+  const _AddTransactionFab({required this.extended, required this.onPressed});
 
   final bool extended;
+  final VoidCallback onPressed;
 
   @override
   State<_AddTransactionFab> createState() => _AddTransactionFabState();
@@ -255,7 +315,7 @@ class _AddTransactionFabState extends State<_AddTransactionFab> {
       isExtended: widget.extended,
       // The icon alone needs a name; the open button already shows it.
       tooltip: widget.extended ? null : l10n.addTransaction,
-      onPressed: () => _openAddTransaction(context),
+      onPressed: widget.onPressed,
       icon: const Icon(Icons.add),
       label: Text(l10n.addTransaction),
     );
@@ -273,10 +333,6 @@ class _AddTransactionFabState extends State<_AddTransactionFab> {
         child: button,
       ),
     );
-  }
-
-  void _openAddTransaction(BuildContext context) {
-    unawaited(showAddTransactionSheet(context));
   }
 }
 

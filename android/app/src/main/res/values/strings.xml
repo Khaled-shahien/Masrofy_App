@@ -2,4 +2,10 @@
 <resources>
     <!-- Launcher label; follows the phone language. -->
     <string name="app_name">Masrofy</string>
+
+    <!-- Home-screen widget; follows the phone language, like the label. -->
+    <string name="quick_add_widget_label">Quick add</string>
+    <string name="quick_add_widget_description">Record an expense or income without looking for the app. It never shows your amounts.</string>
+    <string name="quick_add_expense">Add expense</string>
+    <string name="quick_add_income">Income</string>
 </resources>

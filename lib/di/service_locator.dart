@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import '../core/feedback/app_feedback.dart';
 import '../core/feedback/feedback_settings_store.dart';
 import '../core/feedback/sound_player.dart';
+import '../core/launcher/launcher_quick_add.dart';
 import '../core/notifications/bill_reminder_coordinator.dart';
 import '../core/notifications/bill_reminder_sync.dart';
 import '../core/notifications/budget_alert_service.dart';
@@ -88,6 +89,7 @@ import '../presentation/cubits/transactions/transactions_cubit.dart';
 import '../presentation/data_management/data_management_controller.dart';
 import '../presentation/notifications/bill_reminder_text.dart';
 import '../presentation/notifications/budget_alert_text.dart';
+import '../presentation/quick_add/quick_add_requests.dart';
 import '../presentation/tour/guided_tour_controller.dart';
 import '../routing/app_router.dart';
 
@@ -439,6 +441,10 @@ Future<void> configureDependencies({
           )
         : InMemoryBackupHistoryStore(),
   );
+  _registerLazySingletonIfAbsent<QuickAddRequests>(QuickAddRequests.new);
+  _registerLazySingletonIfAbsent<LauncherQuickAddService>(
+    MethodChannelLauncherQuickAddService.new,
+  );
   _registerSingletonIfAbsent<FeedbackSettingsStore>(
     Hive.isBoxOpen(LocalStorageBootstrap.settingsBoxName)
         ? HiveFeedbackSettingsStore(
@@ -473,6 +479,8 @@ Future<void> configureDependencies({
         reminder,
         showName: showName,
       ),
+      dailyText: () =>
+          dailyReminderText(serviceLocator<AppSettingsStore>().localeCode),
     ),
   );
   _registerLazySingletonIfAbsent<BillReminderCoordinator>(

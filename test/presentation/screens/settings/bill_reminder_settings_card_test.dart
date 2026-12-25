@@ -65,4 +65,40 @@ void main() {
     expect(store.billReminders.daysBefore, 3);
     expect(find.textContaining('Amounts are never shown'), findsOneWidget);
   });
+
+  testWidgets('turns the daily reminder on and saves its hour', (tester) async {
+    final store = InMemoryReminderSettingsStore();
+    final gateway = FakeNotificationGateway();
+    await pump(tester, store, gateway);
+    expect(
+      find.byKey(const ValueKey('daily-reminder-hour-field')),
+      findsNothing,
+    );
+
+    await tester.tap(find.byKey(const ValueKey('daily-reminder-switch')));
+    await tester.pumpAndSettle();
+    expect(gateway.permissionRequests, 1);
+    expect(store.dailyReminder.enabled, isTrue);
+    // One switch never turns on the other.
+    expect(store.billReminders.enabled, isFalse);
+
+    await tester.tap(find.byKey(const ValueKey('daily-reminder-hour-field')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('6:00').last);
+    await tester.pumpAndSettle();
+    expect(store.dailyReminder.hour, 18);
+  });
+
+  testWidgets('the daily reminder stays off without permission', (
+    tester,
+  ) async {
+    final store = InMemoryReminderSettingsStore();
+    await pump(tester, store, FakeNotificationGateway(grant: false));
+
+    await tester.tap(find.byKey(const ValueKey('daily-reminder-switch')));
+    await tester.pumpAndSettle();
+
+    expect(store.dailyReminder.enabled, isFalse);
+    expect(find.textContaining('turned off in your phone'), findsOneWidget);
+  });
 }

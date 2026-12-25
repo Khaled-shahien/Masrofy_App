@@ -1,5 +1,20 @@
 import 'package:equatable/equatable.dart';
 
+/// What a scheduled notification is about. Each kind can be turned off on
+/// its own in the phone's settings.
+enum ReminderChannel { bills, daily }
+
+/// A stable 31-bit notification ID for [key] (FNV-1a): the same reminder
+/// keeps its ID, an edited one gets another.
+int stableNotificationId(String key) {
+  var hash = 0x811c9dc5;
+  for (final unit in key.codeUnits) {
+    hash ^= unit;
+    hash = (hash * 0x01000193) & 0xFFFFFFFF;
+  }
+  return hash & 0x7FFFFFFF;
+}
+
 /// A notification to show at a local wall-clock time.
 ///
 /// [fireAt] is interpreted in the device's time zone when scheduled (its
@@ -12,6 +27,7 @@ class ScheduledNotification extends Equatable {
     required this.title,
     required this.body,
     required this.payload,
+    this.channel = ReminderChannel.bills,
   });
 
   /// Deterministic: changes whenever the time or the content changes.
@@ -22,9 +38,10 @@ class ScheduledNotification extends Equatable {
 
   /// Serializable route hint for taps, e.g. `bills`.
   final String payload;
+  final ReminderChannel channel;
 
   @override
-  List<Object?> get props => [id, fireAt, title, body, payload];
+  List<Object?> get props => [id, fireAt, title, body, payload, channel];
 }
 
 /// A notification to show now (budget alerts).

@@ -29,3 +29,14 @@ import '../../l10n/generated/app_localizations.dart';
         : l10n.billReminderBodyGeneric(when),
   );
 }
+
+/// The daily reminder's text in [localeCode].
+({String title, String body}) dailyReminderText(String localeCode) {
+  final l10n = lookupAppLocalizations(
+    Locale(localeCode == 'en' ? 'en' : 'ar'),
+  );
+  return (
+    title: l10n.dailyReminderTitle,
+    body: l10n.digits(l10n.dailyReminderBody),
+  );
+}
